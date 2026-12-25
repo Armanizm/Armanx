@@ -10,11 +10,12 @@
 - معماری: لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی گوشی‌های **armeabi-v7a** برنامه نصب می‌شود ولی این دو بخش کار نمی‌کنند.
 
 <p>
-<img src="docs/screens-3.5.1/12-home-approval-en-light.png" width="200" alt="Home">
-<img src="docs/screens-3.5.2/10-offline-sources-en-light.png" width="200" alt="Offline chat with sources">
-<img src="docs/screens-3.6/01-offline-interrupted-en-light.png" width="200" alt="Interrupted answer: Continue / Retry (3.6)">
-<img src="docs/screens-3.5.2/20-skills-switches-en-light.png" width="200" alt="Skills switches">
-<img src="docs/screens-3.5.3/353-34-toolbox-wiki-card-fa-light.png" width="200" alt="Toolbox (fa, RTL)">
+<img src="docs/screens-3.7-phone/01-settings.jpg" width="200" alt="Settings">
+<img src="docs/screens-3.7-phone/02-tools.jpg" width="200" alt="Tools">
+<img src="docs/screens-3.7-phone/03-agent-toolkit.jpg" width="200" alt="Agent toolkit">
+<img src="docs/screens-3.7-phone/04-scheduled-tasks.jpg" width="200" alt="Scheduled tasks">
+<img src="docs/screens-3.7-phone/05-offline-chat.jpg" width="200" alt="Offline chat (Qwen3.5 4B)">
+<img src="docs/screens-3.7-phone/06-about.jpg" width="200" alt="About">
 </p>
 
 ## امکانات / Features
