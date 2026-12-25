@@ -3,6 +3,13 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 3.7 — versionCode 29 — 2026-12-26 — «ابزار ساخت تازه»
+- فقط ارتقای ابزار ساخت؛ ظاهر و رفتار برنامه مثل ۳.۶: AGP 8.5.2 → 8.13.2، Gradle wrapper 8.7 → 8.13، Kotlin 1.9.24 → 2.1.21 (K2)، build-tools 34.0.0 → 35.0.0، JDK 17 بدون تغییر.
+- پرچم `android.suppressUnsupportedCompileSdk` برداشته شد (AGP 8.13 خودش API 36 را پشتیبانی می‌کند)؛ `kotlinOptions` → `kotlin { compilerOptions { … } }`.
+- AndroidX، coroutines، OkHttp، WorkManager و Robolectric بدون تغییر. دو آزمون که `JSONObject.similar` را صدا می‌زدند برای K2 از راه reflection صدا می‌زنند.
+- آزمون‌ها: 800 tests (797 pass, 0 failed, 3 skipped).
+- EN: build toolchain upgrade only (AGP 8.13.2, Gradle 8.13, Kotlin 2.1.21 K2, build-tools 35.0.0); no app or UI change.
+
 ## 3.6 — versionCode 28 — 2026-12-26 — «گفتگوها با ViewModel»
 - پذیرش تدریجی ViewModel (بازنویسی نیست): `OfflineChatActivity` → `OfflineChatViewModel` و `ChatActivity` → `ChatViewModel` (جلسه، پیام‌ها، پیش‌نویس، پیوست‌ها، مدل، پاسخ در جریان، لنگر اسکرول، تأییدهای در انتظار). `App.hub` / `App.server` فقط برای سرویس‌های سراسری (اتصال سرور، پردازهٔ مدل، AgentRunner).
 - SavedStateHandle: جلسه، پیش‌نویس، مسیر پیوست‌ها، اسکرول و شناسهٔ اجرای در جریان؛ پس از بسته‌شدن برنامه توسط اندروید همان گفتگو با پیش‌نویس و پیوست‌ها برمی‌گردد.

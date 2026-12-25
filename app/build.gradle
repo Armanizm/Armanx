@@ -1,7 +1,7 @@
 // Armanx (formerly Ayar «دستیار کد»; package com.ayar.agent kept so it updates 2.0 in place): Persian OpenCode app; built-in Linux (proot). Single module, Kotlin + Android Views.
 plugins {
-    id 'com.android.application' version '8.5.2'
-    id 'org.jetbrains.kotlin.android' version '1.9.24'
+    id 'com.android.application' version '8.13.2'
+    id 'org.jetbrains.kotlin.android' version '2.1.21'
 }
 
 // Release signing from keystore.properties (never committed, never zipped, never printed).
@@ -24,8 +24,8 @@ android {
         applicationId 'com.ayar.agent'
         minSdk 26
         targetSdk 36
-        versionCode 28
-        versionName '3.6'
+        versionCode 29
+        versionName '3.7'
         resourceConfigurations += ['fa', 'en']
     }
 
@@ -52,7 +52,6 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = '17' }
 
     packaging {
         // 2.0: proot ships as lib*.so; it must be extracted to nativeLibraryDir to be executable (W^X on API 29+)
@@ -81,7 +80,7 @@ android {
                     systemProperty 'robolectric.dependency.proxy.host', hp[0]
                     systemProperty 'robolectric.dependency.proxy.port', hp.length > 1 ? hp[1] : '3128'
                 }
-                systemProperty 'screens.out', rootProject.file('../out/' + (project.findProperty('screensDir') ?: 'shots-3.6')).absolutePath
+                systemProperty 'screens.out', rootProject.file('../out/' + (project.findProperty('screensDir') ?: 'shots-3.7')).absolutePath
                 // 2.3.1: simulate a 28dp status bar + 48dp 3-button navigation bar (edge-to-edge insets)
                 systemProperty 'screens.insets', '1'
                 maxHeapSize = '2g'
@@ -99,6 +98,9 @@ android {
     }
 }
 
+// 3.7: Kotlin 2.x compilerOptions DSL (kotlinOptions is deprecated in Kotlin 2.x)
+kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
+
 base { archivesName = 'Armanx' }
 
 dependencies {
@@ -110,7 +112,7 @@ dependencies {
     // 3.2 «اهداف»: background goal scheduling with charging / Wi-Fi / battery constraints that survives kills and reboots
     implementation 'androidx.work:work-runtime-ktx:2.9.1'
     // 3.6: ViewModel + SavedStateHandle for the chat screens (state survives rotation and process death).
-    // activity 1.8.2 / lifecycle 2.6.2 / savedstate 1.2.1: built with Kotlin 1.8, fine with Kotlin 1.9 + AGP 8.5.2.
+    // activity 1.8.2 / lifecycle 2.6.2 / savedstate 1.2.1: built with Kotlin 1.8; 3.7: unchanged, fine with Kotlin 2.1.21 (K2) + AGP 8.13.2.
     implementation 'androidx.activity:activity-ktx:1.8.2'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2'

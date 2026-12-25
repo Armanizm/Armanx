@@ -22,7 +22,7 @@ class DetectorTest {
 
     /** JSON equality regardless of key order. */
     private fun assertJson(expected: String, actual: String) =
-        assertTrue("expected $expected but was $actual", org.json.JSONObject(expected).similar(org.json.JSONObject(actual)))
+        assertTrue("expected $expected but was $actual", jsonSimilar(org.json.JSONObject(expected), org.json.JSONObject(actual)))
 
     private fun cfg(pw: String = "s3cret") = ConnectionConfig(server.hostName, server.port, pw)
     private fun json(body: String, code: Int = 200) = MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(body)

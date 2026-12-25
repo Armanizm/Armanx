@@ -9,22 +9,25 @@
 
 ## Requirements
 
-- **JDK 17** (e.g. Eclipse Temurin 17). Set `JAVA_HOME` to it.
-- **Android SDK** with **platform 36** (`platforms;android-36`) and **build-tools 34.0.0**.
+- **JDK 17** (e.g. Eclipse Temurin 17; AGP 8.13 needs at least 17). Set `JAVA_HOME` to it.
+- **Android SDK** with **platform 36** (`platforms;android-36`) and **build-tools 35.0.0** (minimum for AGP 8.13; since 3.7, before that 34.0.0).
   Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) to the SDK folder, or write it in `app/local.properties`:
   ```properties
   sdk.dir=/path/to/Android/Sdk
   ```
   `local.properties` is machine-specific and ignored by git.
-- Internet access for the first build (Gradle 8.7 via the wrapper, AGP 8.5.2, Kotlin 1.9.24, AndroidX from Google/Maven Central).
+- Internet access for the first build (Gradle **8.13** via the wrapper, **AGP 8.13.2**, **Kotlin 2.1.21** (K2), AndroidX from Google/Maven Central).
+  Since 3.7; up to 3.6 it was Gradle 8.7 / AGP 8.5.2 / Kotlin 1.9.24 with `android.suppressUnsupportedCompileSdk`, which is no longer needed.
 - About 6–8 GB RAM. Run the unit tests and `assembleRelease` as two separate Gradle runs.
 - On an arm64 Linux host, Google's `aapt2` is x86_64-only; either use an x86_64 machine or point
-  `android.aapt2FromMavenOverride` (in `~/.gradle/gradle.properties`) at an `aapt2` that runs on your host.
+  `android.aapt2FromMavenOverride` (in `~/.gradle/gradle.properties` or `-P…` on the command line) at an `aapt2` that runs on
+  your host. It should match the AGP version: for AGP 8.13.2 that is `com.android.tools.build:aapt2:8.13.2-14304508:linux`
+  (x86_64, e.g. run through `qemu-x86_64`).
 
 ```sh
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=$HOME/Android/Sdk
-sdkmanager "platforms;android-36" "build-tools;34.0.0"
+sdkmanager "platforms;android-36" "build-tools;35.0.0"
 ```
 
 ## Signing
@@ -55,15 +58,15 @@ keyPassword=…
 
 ```sh
 cd app
-./gradlew testReleaseUnitTest     # unit tests (Robolectric); 3.5.2: 783 tests, 3 skipped
+./gradlew testReleaseUnitTest     # unit tests (Robolectric); 3.7: 800 tests, 3 skipped
 ./gradlew assembleRelease         # separate run → build/outputs/apk/release/Armanx-release.apk
 ```
 
-Check the result (build-tools 34.0.0):
+Check the result (build-tools 35.0.0):
 
 ```sh
 apksigner verify --print-certs build/outputs/apk/release/Armanx-release.apk | grep SHA-256
-aapt2 dump badging build/outputs/apk/release/Armanx-release.apk | head -1   # versionCode='26' versionName='3.5.2'
+aapt2 dump badging build/outputs/apk/release/Armanx-release.apk | head -1   # versionCode='29' versionName='3.7'
 ```
 
 ## Optional helper scripts

@@ -23,7 +23,7 @@ class V13ApiTest {
     @After fun tearDown() { server.shutdown() }
 
     private fun assertJson(expected: String, actual: String) =
-        assertTrue("expected $expected but was $actual", JSONObject(expected).similar(JSONObject(actual)))
+        assertTrue("expected $expected but was $actual", jsonSimilar(JSONObject(expected), JSONObject(actual)))
 
     private fun json(body: String, code: Int = 200) = MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(body)
 
