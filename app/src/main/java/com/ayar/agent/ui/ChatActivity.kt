@@ -74,8 +74,13 @@ import kotlinx.coroutines.launch
  * permissions, abort, compact, undo, new session.
  */
 class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
-    private lateinit var sessionId: String
+    // 3.6: session, messages, draft, attachments, scroll anchor and the in-flight run live in ChatViewModel
+    private lateinit var vm: ChatViewModel
+    private var sessionId: String
+        get() = vm.sessionId.orEmpty()
+        set(v) { vm.sessionId = v }
     private lateinit var state: ChatState
+    private var interruptedBox: LinearLayout? = null
     private lateinit var adapter: ChatAdapter
     private lateinit var list: RecyclerView
     private lateinit var input: EditText
@@ -103,8 +108,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     private lateinit var attachStrip: LinearLayout
     private lateinit var attachScroll: HorizontalScrollView
     private lateinit var micBtn: ImageView
-    private val attachments = ArrayList<PendingFile>()
-    private class PendingFile(val file: FileAttachment, val thumb: Bitmap?)
+    private val attachments get() = vm.attachments
 
     // toolbar (3.1: title + model chip; new chat, stop and «بیشتر…» moved from the bottom chip row into ⋮)
     private var header: ChatHeader? = null
@@ -128,12 +132,23 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val id = intent.getStringExtra(EXTRA_SESSION)
+        vm = androidx.lifecycle.ViewModelProvider(this)[ChatViewModel::class.java]
+        val id = vm.sessionId ?: intent.getStringExtra(EXTRA_SESSION)
         if (id == null) { finish(); return }
         useDirectoryOf(intent)
         setupActionBar()
         build()
         openSession(id, intent.getStringExtra(EXTRA_TITLE))
+        // 3.6: the draft and the files come back after a rotation or process death
+        if (attachments.isEmpty()) attachments.addAll(vm.restoreAttachments())
+        renderAttachments()
+        vm.draft.takeIf { it.isNotEmpty() }?.let { input.setText(it); input.setSelection(it.length) }
+        renderInterrupted()
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun afterTextChanged(s: Editable?) { vm.draft = s?.toString().orEmpty() }
+        })
         intent.getStringExtra(EXTRA_DRAFT)?.let { intent.removeExtra(EXTRA_DRAFT); useSuggestion(it) } // 2.4: «از عامل بپرس» in the file manager
     }
 
@@ -210,7 +225,10 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             clipToPadding = false
             setPadding(0, dp(4), 0, dp(8))
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = updateJumpFab()
+                override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                    updateJumpFab()
+                    if (::vm.isInitialized && historyLoaded) vm.scrollAnchor = if (atBottom()) -1 else (layoutManager as LinearLayoutManager).findFirstVisibleItemPosition() // 3.6
+                }
             })
         }
         val listFrame = android.widget.FrameLayout(this)
@@ -234,6 +252,10 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
         // 3.1: no chip row any more (the user asked for it): model is the header chip, «گفتگوی تازه», «توقف» and
         // «بیشتر…» are in the top ⋮ menu, so the bottom of the chat is only the composer.
+
+        // 3.6: «پاسخ نیمه‌کاره» card when Android killed the app while the agent was answering
+        interruptedBox = vertical(this).apply { setPadding(dp(10), dp(4), dp(10), 0); visibility = View.GONE }
+        root.addView(interruptedBox, matchWrap())
 
         // ---- attachments waiting to be sent ----
         attachStrip = horizontal(this).apply { setPadding(dp(8), dp(4), dp(8), dp(2)) }
@@ -360,12 +382,34 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         if (Motion.enabled()) list.smoothScrollToPosition(last) else list.scrollToPosition(last)
     }
 
+    // ---------------------------------------------------------------- 3.6 interrupted run (process death)
+
+    /** Shown after a restore when the agent was answering and the server is not busy with this chat any more. */
+    private fun renderInterrupted() {
+        val box = interruptedBox ?: return
+        box.removeAllViews()
+        var i = vm.interrupted?.takeIf { it.sessionId == sessionId }
+        if (i != null && (state.busy || sessionId in hub.busySessions)) { vm.resolveInterrupted(); i = null } // still running on the server
+        if (i == null) { box.visibility = View.GONE; return }
+        box.addView(InterruptedCard.view(this, online = true, onContinue = {
+            vm.resolveInterrupted(); renderInterrupted()
+            val text = getString(R.string.vm_continue_prompt)
+            sendWith(text) { api -> api.prompt(sessionId, text, sendModel(api), agentFor(selectedModel())) }
+        }, onRetry = {
+            vm.resolveInterrupted(); renderInterrupted()
+            val text = i.prompt.ifBlank { getString(R.string.vm_continue_prompt) }
+            sendWith(text) { api -> api.prompt(sessionId, text, sendModel(api), agentFor(selectedModel())) }
+        }), matchWrap())
+        box.visibility = View.VISIBLE
+    }
+
     // ---------------------------------------------------------------- session lifecycle
 
     private fun openSession(id: String, title: String?) {
         sessionId = id
         intent.putExtra(EXTRA_SESSION, id).putExtra(EXTRA_TITLE, title) // so a theme/font rebuild reopens this chat
-        state = ChatState(id)
+        if (vm.state?.sessionId != id) vm.scrollAnchor = -1
+        state = vm.stateFor(id) // 3.6: kept across rotation
         adapter = ChatAdapter(state, this, hub.settings.fontSize.scale)
         list.adapter = adapter
         serverContext = null
@@ -444,6 +488,10 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                 adapter.markAllSeen()
                 updateEmptyState()
                 scrollToEnd()
+                // 3.6: back at the place the user was reading (once, after a restore)
+                vm.scrollAnchor.takeIf { vm.restored && it in 0 until adapter.rowCount }?.let { list.scrollToPosition(it) }
+                vm.restored = false
+                renderInterrupted()
                 refreshControls()
                 refreshUsage()
             } catch (e: CancellationException) {
@@ -665,10 +713,12 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             ChatState.Change.Reset -> adapter.refresh()
             ChatState.Change.None -> if (wasBusy != state.busy) { adapter.refresh(); if (atEnd) scrollToEnd() }
         }
+        if (state.busy && vm.interrupted != null) { vm.resolveInterrupted(); renderInterrupted() } // 3.6: the run is still going on the server
         if (!wasBusy && state.busy && busySince == 0L) busySince = android.os.SystemClock.elapsedRealtime()
         when (ev) {
             is AgentEvent.Usage -> { serverContext = null; renderUsage() }
             is AgentEvent.Idle -> {
+                vm.endRun() // 3.6
                 refreshControls(); refreshUsage()
                 if (wasBusy && !ev.interrupted) {
                     val ran = if (busySince > 0) android.os.SystemClock.elapsedRealtime() - busySince else 0L
@@ -786,6 +836,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         Motion.haptic(sendBtn, done = false)
         scrollToEnd()
         hub.markBusy(sessionId)
+        val runId = vm.beginRun(sessionId, shown) // 3.6: an answer cut by process death is offered «ادامه» / «تلاش دوباره»
         if (busySince == 0L) busySince = android.os.SystemClock.elapsedRealtime()
         refreshControls()
         val sid = sessionId
@@ -800,6 +851,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                vm.endRun(runId)
                 if (sid != sessionId) return@launch
                 onFail()
                 state.setBusy(false)
@@ -1049,7 +1101,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                     val pf = withContext(Dispatchers.IO) {
                         val bytes = contentResolver.openInputStream(uri)?.use { readLimited(it) } ?: throw java.io.IOException("open")
                         val f = Attachments.create(name, mime, bytes)
-                        PendingFile(f, if (Attachments.isImage(f.mime)) thumbnail(bytes) else null)
+                        ChatViewModel.Pending(f, if (Attachments.isImage(f.mime)) thumbnail(bytes) else null)
                     }
                     val again = Attachments.check(attachments.map { it.file }, pf.file.size)
                     if (again != null) { attachmentRejected(name, again); continue }
@@ -1117,6 +1169,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     /** Thumbnail / file chips above the composer, each with ✕ to remove it before sending. */
     private fun renderAttachments() {
+        vm.saveAttachments() // 3.6: paths in SavedStateHandle
         attachStrip.removeAllViews()
         for (pf in attachments) {
             val chip = horizontal(this).apply {

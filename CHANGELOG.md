@@ -3,6 +3,14 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 3.6 — versionCode 28 — 2026-12-26 — «گفتگوها با ViewModel»
+- پذیرش تدریجی ViewModel (بازنویسی نیست): `OfflineChatActivity` → `OfflineChatViewModel` و `ChatActivity` → `ChatViewModel` (جلسه، پیام‌ها، پیش‌نویس، پیوست‌ها، مدل، پاسخ در جریان، لنگر اسکرول، تأییدهای در انتظار). `App.hub` / `App.server` فقط برای سرویس‌های سراسری (اتصال سرور، پردازهٔ مدل، AgentRunner).
+- SavedStateHandle: جلسه، پیش‌نویس، مسیر پیوست‌ها، اسکرول و شناسهٔ اجرای در جریان؛ پس از بسته‌شدن برنامه توسط اندروید همان گفتگو با پیش‌نویس و پیوست‌ها برمی‌گردد.
+- پاسخ نیمه‌کاره پس از مرگ پردازه «قطع شد» علامت می‌خورد با «ادامه» / «تلاش دوباره»؛ آفلاین llama-server با ارسال بعدی دوباره روشن می‌شود، آنلاین دوباره به رویدادهای جلسهٔ OpenCode وصل می‌شود.
+- وابستگی‌های تازه: activity-ktx 1.8.2، lifecycle-viewmodel-ktx / -savedstate 2.6.2، savedstate-ktx 1.2.1 (آزمون: androidx.test core-ktx 1.5.0). AGP 8.5.2 و Kotlin 1.9.24 بدون تغییر.
+- آزمون‌ها: 800 tests (797 pass, 0 failed, 3 skipped).
+- EN: chat screens moved to ViewModel + SavedStateHandle (state survives rotation and process death; interrupted answers offer Continue / Retry).
+
 ## 3.5.3 — versionCode 27 — 2026-12-25 — «جمع‌ها، دستور فارسی، محافظ کامل‌تر»
 - جمع‌های درست در انگلیسی (`<plurals>`): «1 step / 2 steps» در کارت اجرای عامل و ۲۱ شمارش دیگر؛ رشته‌های چندعددی به شکل «برچسب: عدد».
 - جعبه‌ابزار فارسی: دستوری که آرگومان نقل‌قول‌شدهٔ فارسی دارد (`armanx-wiki "پرسش"`) در سطر جداگانهٔ چپ‌به‌راست نمایش داده می‌شود.

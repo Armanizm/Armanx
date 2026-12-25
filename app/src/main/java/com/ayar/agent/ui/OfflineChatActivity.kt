@@ -64,7 +64,7 @@ import java.util.concurrent.TimeUnit
  * for saved chats; «متن عکس (OCR)» when the toolkit's OCR is installed; 🎤 voice notes transcribed by whisper when the
  * toolkit's speech-to-text is installed (otherwise Android's speech input); optional thinking mode (menu).
  */
-class OfflineChatActivity : BaseActivity() {
+class OfflineChatActivity : BaseActivity(), StreamUi {
     private val llm get() = App.server.llm
     private lateinit var list: LinearLayout
     private lateinit var scroll: ScrollView
@@ -81,9 +81,18 @@ class OfflineChatActivity : BaseActivity() {
     private lateinit var projectBox: LinearLayout
     /** 3.4: pictures found inside an attached zip (for a vision model), added after the zip chip. */
     private val zipPictures = java.util.Collections.synchronizedList(ArrayList<OfflineAttachment>())
-    private var chat = OfflineChat.new()
-    private val pending = ArrayList<OfflineAttachment>()
-    private var job: Job? = null
+    // 3.6: the chat, the composer's files, the draft and the streaming answer live in OfflineChatViewModel
+    private lateinit var vm: OfflineChatViewModel
+    private var chat: OfflineChat
+        get() = vm.chat
+        set(v) { vm.chat = v }
+    private val pending get() = vm.pending
+    private var job: Job?
+        get() = vm.job
+        set(v) { vm.job = v }
+    /** 3.6: the answer box the streaming answer draws into on this screen. */
+    private var streamBox: LinearLayout? = null
+    private var interruptedBox: LinearLayout? = null
     private var readJob: Job? = null
     private val onChange: () -> Unit = { renderState() }
     private val chatsDir by lazy { File(filesDir, CHATS_DIR) }
@@ -103,6 +112,7 @@ class OfflineChatActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        vm = androidx.lifecycle.ViewModelProvider(this)[OfflineChatViewModel::class.java]
         header = ChatHeader(this) { startActivity(Intent(this, OfflineModelActivity::class.java)) }.also { it.install() }
         title = getString(R.string.llm_chat_title)
         val root = vertical(this)
@@ -119,8 +129,12 @@ class OfflineChatActivity : BaseActivity() {
             val child = scroll.getChildAt(0)
             val away = child != null && child.height - (y + scroll.height) > dp(240)
             if (away != (jump.visibility == View.VISIBLE)) { if (away) Motion.fadeIn(jump) else Motion.fadeOut(jump) }
+            if (::vm.isInitialized && !bulk) vm.scrollAnchor = if (away) y else -1 // 3.6
         }
         root.addView(frame, LinearLayout.LayoutParams(-1, 0, 1f))
+        // 3.6: «پاسخ نیمه‌کاره» card (a stream cut by the process dying): «ادامه» / «تلاش دوباره»
+        interruptedBox = vertical(this).apply { setPadding(dp(10), dp(4), dp(10), 0); visibility = View.GONE }
+        root.addView(interruptedBox, matchWrap())
 
         projectBox = vertical(this).apply { setPadding(dp(10), dp(4), dp(10), 0); visibility = View.GONE }
         root.addView(projectBox, matchWrap())
@@ -161,13 +175,84 @@ class OfflineChatActivity : BaseActivity() {
         root.addView(row, matchWrap())
         setContentView(root)
 
-        val wanted = savedInstanceState?.getString(STATE_CHAT) ?: intent.getStringExtra(EXTRA_CHAT_ID)
-        // 3.0: a running (or just finished) agent run keeps its chat object: reuse it so nothing is lost on recreation
-        val live = AgentRunner.current?.takeIf { wanted != null && it.chat.id == wanted }
-        if (live != null) chat = live.chat else wanted?.let { OfflineChatStore.load(chatsDir, it) }?.let { chat = it }
+        // 3.6: a recreated screen (rotation, theme) keeps the ViewModel's chat as it is; after process death the session id
+        // comes back from SavedStateHandle and the chat is read from its file again
+        val fresh = !vm.loaded
+        if (fresh) {
+            val wanted = vm.sessionId ?: savedInstanceState?.getString(STATE_CHAT) ?: intent.getStringExtra(EXTRA_CHAT_ID)
+            // 3.0: a running (or just finished) agent run keeps its chat object: reuse it so nothing is lost on recreation
+            val live = AgentRunner.current?.takeIf { wanted != null && it.chat.id == wanted }
+            if (live != null) chat = live.chat else wanted?.let { OfflineChatStore.load(chatsDir, it) }?.let { chat = it }
+            if (pending.isEmpty()) pending.addAll(vm.restorePending())
+            vm.loaded = true
+        }
+        val draft = vm.draft
+        input.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) { vm.draft = s?.toString().orEmpty() }
+        })
+        if (draft.isNotEmpty()) { input.setText(draft); input.setSelection(draft.length) }
         renderAll()
+        renderChips()
+        if (vm.streaming) attachStream()
+        val anchor = vm.scrollAnchor
+        if (anchor >= 0) scroll.post { scroll.scrollTo(0, anchor) }
         handleFiles(intent)
         draftFrom(intent)
+    }
+
+    // ---------------------------------------------------------------- 3.6 ViewModel stream + interrupted answers
+
+    /** A recreated screen while an answer streams: a box at its place, drawn with the last frame, gets the rest. */
+    private fun attachStream() {
+        vm.ui = this
+        streamBox = answerBox(vm.streamIndex)
+        vm.lastShown?.let { (t, st, e) -> renderAnswer(streamBox!!, t, st, e) }
+    }
+
+    override fun streamShow(index: Int, text: String, status: CharSequence?, error: Boolean) {
+        val b = streamBox?.takeIf { it.parent === list } ?: answerBox(index).also { streamBox = it }
+        renderAnswer(b, text, status, error)
+    }
+    override fun streamLoading() { header?.setLoading(true) }
+    override fun streamScroll() { if (vm.scrollAnchor < 0) scroll.post { scroll.fullScroll(View.FOCUS_DOWN) } }
+    override fun streamState() = renderState()
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (::vm.isInitialized && vm.ui === this) vm.ui = null
+    }
+
+    /** The answer cut by the process dying: its text marked «قطع شد» and the «ادامه» / «تلاش دوباره» card. */
+    private fun renderInterrupted() {
+        val box = interruptedBox ?: return
+        box.removeAllViews()
+        val i = vm.interrupted?.takeIf { it.sessionId == chat.id && job?.isActive != true }
+        if (i == null) { box.visibility = View.GONE; return }
+        if (i.partial.isNotBlank()) renderAnswer(answerBox(chat.messages.size), i.partial, "⚠️ " + getString(R.string.vm_interrupted_mark), error = true)
+        box.addView(InterruptedCard.view(this, onContinue = { continueInterrupted(i) }, onRetry = { retryInterrupted() }), matchWrap())
+        box.visibility = View.VISIBLE
+    }
+
+    /** «ادامه»: keep the partial answer and ask the model to go on from there (the model server restarts lazily). */
+    private fun continueInterrupted(i: InterruptedRun) {
+        vm.resolveInterrupted()
+        if (i.partial.isNotBlank() && chat.messages.lastOrNull()?.role == "user") {
+            chat.messages += com.ayar.agent.chat.OfflineMessage("assistant", i.partial, i.partial, emptyList(), System.currentTimeMillis())
+            save()
+        }
+        renderAll()
+        input.setText(getString(R.string.vm_continue_prompt))
+        onSend()
+    }
+
+    /** «تلاش دوباره»: drop the partial answer and ask the last question again. */
+    private fun retryInterrupted() {
+        vm.resolveInterrupted()
+        renderAll()
+        if (chat.messages.lastOrNull()?.role == "user") { if (llm.ready() || llm.anyReady()) generate() else startActivity(Intent(this, OfflineModelActivity::class.java)) }
+        else regenerate()
     }
 
     /** 3.4: «اجرای آزمایشی» of a skill opens the chat with the task typed in and agent mode on (the user presses send). */
@@ -213,6 +298,7 @@ class OfflineChatActivity : BaseActivity() {
         agentRun()?.let { it.state == AgentRunner.State.RUNNING && it.phase == "start" } == true
 
     private fun renderState() {
+        vm.sessionId = chat.id // 3.6
         val m = llm.runningModel ?: llm.selected()
         header?.setLoading(modelLoading())
         renderNeedModel()
@@ -374,6 +460,7 @@ class OfflineChatActivity : BaseActivity() {
         bulk = false
         if (AgentRunner.visibleChat != null) AgentRunner.visibleChat = chat.id
         renderState()
+        renderInterrupted() // 3.6
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
 
@@ -1139,6 +1226,7 @@ class OfflineChatActivity : BaseActivity() {
     }
 
     private fun renderChips() {
+        if (::vm.isInitialized) vm.savePending() // 3.6: the files survive process death (paths in SavedStateHandle)
         chips.removeAllViews()
         chipsScroll.visibility = if (pending.isEmpty()) View.GONE else View.VISIBLE
         for (a in pending.toList()) {
@@ -1201,14 +1289,26 @@ class OfflineChatActivity : BaseActivity() {
 
     // ---------------------------------------------------------------- sending
 
-    @Volatile private var call: okhttp3.Call? = null
+    private var call: okhttp3.Call?
+        get() = vm.call
+        set(v) { vm.call = v }
     /** Why the current answer was cut: user / first / stall / total / loop (2.4.1). */
-    @Volatile private var stopReason: String? = null
-    @Volatile private var firstAt = 0L
-    @Volatile private var lastAt = 0L
-    @Volatile private var pendingRender = false
+    private var stopReason: String?
+        get() = vm.stopReason
+        set(v) { vm.stopReason = v }
+    private var firstAt: Long
+        get() = vm.firstAt
+        set(v) { vm.firstAt = v }
+    private var lastAt: Long
+        get() = vm.lastAt
+        set(v) { vm.lastAt = v }
+    private var pendingRender: Boolean
+        get() = vm.pendingRender
+        set(v) { vm.pendingRender = v }
     /** 2.8: characters of thinking received for the current answer (shown as progress, not as text). */
-    @Volatile private var thoughtChars = 0
+    private var thoughtChars: Int
+        get() = vm.thoughtChars
+        set(v) { vm.thoughtChars = v }
 
     private fun onSend() {
         if (agentRun()?.state == AgentRunner.State.RUNNING) { AgentRunner.stop(); return } // 3.0: ■ stops the agent
@@ -1248,7 +1348,10 @@ class OfflineChatActivity : BaseActivity() {
     private fun generate() {
         val index = chat.messages.size
         val box = answerBox(index)
-        renderAnswer(box, "", "…")
+        streamBox = box; vm.ui = this; vm.streamIndex = index // 3.6: a recreated screen takes over the drawing
+        fun show(text: String, status: CharSequence? = null, error: Boolean = false) = vm.show(index, text, status, error)
+        show("", "…")
+        val runId = vm.beginRun(chat.id, chat.messages.lastOrNull { it.role == "user" }?.text.orEmpty())
         stopReason = null
         val system = OfflineFiles.system(chat.persona)
         val chatAtStart = chat
@@ -1265,17 +1368,17 @@ class OfflineChatActivity : BaseActivity() {
             try {
                 val want = llm.selected().takeIf { llm.modelInstalled(it) } ?: llm.runningModel?.takeIf { llm.isRunning } ?: llm.installedModels().first()
                 if (!llm.isRunning || llm.status != com.ayar.agent.runtime.ServerStatus.RUNNING || llm.runningModel?.id != want.id) {
-                    renderAnswer(box, "", "…") // 3.5.2: the loading state shows only in the composer chip
-                    header?.setLoading(true)
+                    show("", "…") // 3.5.2: the loading state shows only in the composer chip
+                    vm.ui?.streamLoading()
                     if (!llm.start(want)) {
-                        renderAnswer(box, "", startFailText(), error = true); return@launch
+                        show("", startFailText(), error = true); return@launch
                     }
                 }
                 llm.touch()
                 val m = llm.runningModel ?: llm.selected()
                 // 2.9: profile + relevant memories from the shared memory (local), within a token budget
                 val sys = if (memReady() && hub.settings.memoryUse) {
-                    renderAnswer(box, "", getString(R.string.mem_recalling))
+                    show("", getString(R.string.mem_recalling))
                     withContext(Dispatchers.IO) { memorySystem(system, chatAtStart) }
                 } else system
                 // 2.8: pictures as data URLs (read from app storage off the main thread), thinking per the menu switch
@@ -1292,7 +1395,7 @@ class OfflineChatActivity : BaseActivity() {
                 val totalLimit = LocalLlm.ANSWER_TIMEOUT_MS + (firstLimit - LocalLlm.FIRST_TOKEN_TIMEOUT_MS)
                 val t0 = System.currentTimeMillis()
                 firstAt = 0L; lastAt = t0
-                renderAnswer(box, "", getString(R.string.llm_chat_thinking, 0))
+                show("", getString(R.string.llm_chat_thinking, 0))
                 // watchdog: a clear message instead of a spinner forever (and a live "reading…" counter until the first word)
                 watchdog = hub.scope.launch {
                     while (true) {
@@ -1305,33 +1408,34 @@ class OfflineChatActivity : BaseActivity() {
                             else -> null
                         }
                         if (why != null) { stopReason = why; call?.cancel(); break }
-                        if (firstAt == 0L) renderAnswer(box, "", getString(R.string.llm_chat_thinking, ((now - t0) / 1000).toInt()))
+                        if (firstAt == 0L) show("", getString(R.string.llm_chat_thinking, ((now - t0) / 1000).toInt()))
                         else if (thoughtChars > 0 && synchronized(sb) { sb.isEmpty() })
-                            renderAnswer(box, "", getString(R.string.ochat_thinking_progress, thoughtChars, ((now - t0) / 1000).toInt()))
+                            show("", getString(R.string.ochat_thinking_progress, thoughtChars, ((now - t0) / 1000).toInt()))
                     }
                 }
                 pendingRender = false
                 val render = Runnable {
                     pendingRender = false
-                    renderAnswer(box, synchronized(sb) { sb.toString() })
-                    scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+                    val now = synchronized(sb) { sb.toString() }
+                    show(now); vm.progress(now) // 3.6: the partial answer survives process death
+                    vm.ui?.streamScroll()
                 }
                 finish = withContext(Dispatchers.IO) {
                     stream(body) { delta ->
                         synchronized(sb) { sb.append(delta) }
                         // re-render at most ~6 times a second: rebuilding a long answer on every token made the UI lag
-                        if (!pendingRender) { pendingRender = true; box.postDelayed(render, 160) }
+                        if (!pendingRender) { pendingRender = true; vm.main.postDelayed(render, 160) }
                         LoopGuard.looping(synchronized(sb) { sb.toString() })
                     }
                 }
                 watchdog.cancel()
-                box.removeCallbacks(render)
+                vm.main.removeCallbacks(render)
                 var out = sb.toString()
                 if (finish == "loop") out = LoopGuard.clean(out)
                 if (out.isBlank() && stopReason == null) {
-                    renderAnswer(box, "", getString(R.string.llm_chat_empty), error = true)
+                    show("", getString(R.string.llm_chat_empty), error = true)
                 } else {
-                    renderAnswer(box, out, note(finish))
+                    show(out, note(finish))
                     addAnswer(out)
                     if (chat === chatAtStart) maybeRemember(chatAtStart, leaving = false)
                 }
@@ -1339,8 +1443,8 @@ class OfflineChatActivity : BaseActivity() {
             } catch (e: CancellationException) {
                 watchdog?.cancel()
                 val out = sb.toString()
-                if (out.isNotBlank()) { addAnswer(out); renderAnswer(box, out, "⏹") }
-                else renderAnswer(box, "", getString(R.string.llm_chat_stopped))
+                if (out.isNotBlank()) { addAnswer(out); show(out, "⏹") }
+                else show("", getString(R.string.llm_chat_stopped))
                 throw e
             } catch (e: Exception) {
                 watchdog?.cancel()
@@ -1355,11 +1459,12 @@ class OfflineChatActivity : BaseActivity() {
                 }
                 if (out.isNotBlank()) {
                     addAnswer(out)
-                    if (reason == "user") renderAnswer(box, out, "⏹") else renderAnswer(box, out, "⚠️ $msg", error = true)
-                } else renderAnswer(box, "", msg, error = reason != "user")
+                    if (reason == "user") show(out, "⏹") else show(out, "⚠️ $msg", error = true)
+                } else show("", msg, error = reason != "user")
             } finally {
                 call = null
-                renderState()
+                vm.endRun(runId)
+                vm.ui?.streamState()
             }
         }
         renderState()

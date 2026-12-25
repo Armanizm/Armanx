@@ -1670,4 +1670,11 @@
     <string name="lic_gpl_note">proot (GPL-2.0) و talloc (LGPL-3.0) بدون تغییر و همان‌طور که Termux ساخته در برنامه هستند؛ کد منبع همین نسخه‌ها در پیوندهای بالاست. متن کامل در assets/licenses داخل APK.</string>
     <string name="te_date_btn">📅 %1$s</string>
     <string name="te_time_btn">🕘 %1$s</string>
+    <string name="vm_interrupted_title">پاسخ نیمه‌کاره ماند</string>
+    <string name="vm_interrupted_body">اندروید برنامه را وسط پاسخ بست. می‌توانید از همان‌جا ادامه دهید یا دوباره بپرسید.</string>
+    <string name="vm_interrupted_online">اندروید برنامه را وسط کار عامل بست. اگر عامل کارش را تمام نکرده، ادامه دهید یا پیام آخر را دوباره بفرستید.</string>
+    <string name="vm_interrupted_mark">قطع شد</string>
+    <string name="vm_continue">ادامه</string>
+    <string name="vm_retry">تلاش دوباره</string>
+    <string name="vm_continue_prompt">ادامه بده؛ از همان جایی که پاسخت قطع شد.</string>
 </resources>

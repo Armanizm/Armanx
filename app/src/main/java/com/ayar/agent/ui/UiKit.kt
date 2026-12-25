@@ -192,7 +192,8 @@ fun Activity.showError(t: Throwable) {
 }
 
 /** Base for all screens: applies the in-app language (Persian by default, RTL). */
-abstract class BaseActivity : Activity() {
+/** 3.6: a ComponentActivity (ViewModel + SavedStateHandle owner); behaviour otherwise as before. */
+abstract class BaseActivity : androidx.activity.ComponentActivity() {
     companion object { const val BRANCH_ID = 0x7f35 }
 
     override fun attachBaseContext(newBase: Context) {

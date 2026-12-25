@@ -1649,4 +1649,11 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="lic_gpl_note">proot (GPL-2.0) and talloc (LGPL-3.0) ship unmodified, as built by Termux; the source of these exact versions is linked above. Full texts in assets/licenses inside the APK.</string>
     <string name="te_date_btn">📅 %1$s</string>
     <string name="te_time_btn">🕘 %1$s</string>
+    <string name="vm_interrupted_title">The answer was cut off</string>
+    <string name="vm_interrupted_body">Android closed Armanx in the middle of the answer. Continue from where it stopped, or ask again.</string>
+    <string name="vm_interrupted_online">Android closed Armanx while the agent was working. If it did not finish, continue or send the last message again.</string>
+    <string name="vm_interrupted_mark">Interrupted</string>
+    <string name="vm_continue">Continue</string>
+    <string name="vm_retry">Retry</string>
+    <string name="vm_continue_prompt">Please continue from where your answer stopped.</string>
 </resources>
