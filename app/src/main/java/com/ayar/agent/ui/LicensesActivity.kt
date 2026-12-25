@@ -26,8 +26,10 @@ object Notices {
             "https://github.com/termux/proot/archive/v5.1.107.105.zip"),
         Entry("talloc 2.5.0", "LGPL-3.0-or-later", "کتابخانهٔ حافظهٔ proot (libtalloc.so)", "proot's memory library (libtalloc.so)",
             "https://talloc.samba.org/", Group.CODE, "https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz"),
-        Entry("libandroid-shmem", "BSD-3-Clause", "حافظهٔ مشترک System V برای proot", "System V shared memory for proot",
-            "https://github.com/termux/libandroid-shmem", Group.CODE),
+        // 3.5.3: licence verified against the upstream LICENSE (BSD-3-Clause, © 2013 Sergii Pylypenko, © 2017 Fredrik Fornwall)
+        Entry("libandroid-shmem 0.7 (Termux build)", "BSD-3-Clause", "حافظهٔ مشترک System V برای proot (© Sergii Pylypenko، Fredrik Fornwall)",
+            "System V shared memory for proot (© Sergii Pylypenko, Fredrik Fornwall)",
+            "https://github.com/termux/libandroid-shmem/blob/master/LICENSE", Group.CODE),
         Entry("Termux terminal-emulator / terminal-view 0.118.1", "Apache-2.0", "ترمینال داخل برنامه", "The in-app terminal",
             "https://github.com/termux/termux-app/tree/v0.118.1", Group.CODE),
         Entry("OkHttp 4.12", "Apache-2.0", "اتصال به سرور و دانلودها", "Server connection and downloads", "https://github.com/square/okhttp", Group.CODE),

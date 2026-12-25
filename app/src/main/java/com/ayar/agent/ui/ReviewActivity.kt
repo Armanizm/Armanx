@@ -94,7 +94,7 @@ class ReviewActivity : BaseActivity() {
         if (files.size == 1) expanded += files[0].path
         @Suppress("NotifyDataSetChanged") adapter.notifyDataSetChanged()
         header.text = if (files.isEmpty()) getString(R.string.review_none) + "\n" + mode
-        else getString(R.string.review_count, files.size) + "\n" + mode
+        else resources.getQuantityString(R.plurals.review_count, files.size, files.size) + "\n" + mode
         actions.removeAllViews()
         if (files.isNotEmpty()) {
             actions.addView(chip(getString(R.string.review_accept_all)) { acceptAll() }, wrapWrap().apply { marginEnd = dp(8); topMargin = dp(6) })
@@ -156,7 +156,7 @@ class ReviewActivity : BaseActivity() {
 
     private fun revertAll() {
         if (busy) return
-        AlertDialog.Builder(this).setTitle(R.string.review_revert_all).setMessage(getString(R.string.review_revert_all_confirm, files.size))
+        AlertDialog.Builder(this).setTitle(R.string.review_revert_all).setMessage(resources.getQuantityString(R.plurals.review_revert_all_confirm, files.size, files.size))
             .setPositiveButton(R.string.review_revert) { _, _ ->
                 hub.scope.launch {
                     busy = true

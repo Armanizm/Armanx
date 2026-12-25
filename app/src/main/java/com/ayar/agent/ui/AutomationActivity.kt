@@ -145,7 +145,7 @@ class AutomationActivity : BaseActivity() {
     private fun describe(s: Schedule): String = when (s) {
         is Schedule.Once -> getString(R.string.sch_once_at, s.at.toLocalDate().toString() + " " + s.at.toLocalTime().toString())
         is Schedule.Daily -> getString(R.string.sch_daily_at, s.time.toString())
-        is Schedule.Interval -> if (s.minutes % 60 == 0) getString(R.string.sch_every_hours, s.minutes / 60) else getString(R.string.sch_every_minutes, s.minutes)
+        is Schedule.Interval -> if (s.minutes % 60 == 0) resources.getQuantityString(R.plurals.sch_every_hours, s.minutes / 60, s.minutes / 60) else resources.getQuantityString(R.plurals.sch_every_minutes, s.minutes, s.minutes)
         is Schedule.Weekly -> getString(R.string.sch_weekly_at, s.days.sortedBy { TaskEditActivity.WEEK.indexOf(it) }.joinToString(getString(R.string.list_sep)) { dayName(it) }, s.time.toString())
     }
 

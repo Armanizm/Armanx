@@ -115,7 +115,7 @@ class TaskEditActivity : BaseActivity() {
         unitGroup.addView(unitMin); unitGroup.addView(unitHours)
         intervalRow.addView(unitGroup)
         root.addView(intervalRow, matchWrap())
-        root.addView(hint(getString(R.string.sch_min_interval, Schedule.MIN_INTERVAL_MINUTES)).also { it.tag = "ih" }, matchWrap())
+        root.addView(hint(resources.getQuantityString(R.plurals.sch_min_interval, Schedule.MIN_INTERVAL_MINUTES, Schedule.MIN_INTERVAL_MINUTES)).also { it.tag = "ih" }, matchWrap())
         daysBox = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val names = resources.getStringArray(R.array.week_days_short)
         WEEK.forEachIndexed { i, _ -> dayChecks += CheckBox(this).apply { text = names[i]; setTextColor(color(R.color.text)) } }
@@ -132,7 +132,7 @@ class TaskEditActivity : BaseActivity() {
         root.addView(hint(getString(R.string.auto_approve_hint)), matchWrap())
         val toRow = horizontal(this)
         toRow.addView(textView(getString(R.string.auto_timeout), 14f))
-        timeout = EditText(this).apply { inputType = InputType.TYPE_CLASS_NUMBER; setText("60"); minEms = 3 }
+        timeout = EditText(this).apply { inputType = InputType.TYPE_CLASS_NUMBER; setText(DEFAULT_TIMEOUT); minEms = 3 }
         toRow.addView(timeout)
         root.addView(toRow, matchWrap())
         root.addView(primaryButton(getString(R.string.save)) { save() }, matchWrap().apply { topMargin = dp(16) })
@@ -163,8 +163,8 @@ class TaskEditActivity : BaseActivity() {
 
     private fun showWhen() {
         val t = type()
-        dateBtn.text = "📅 $date"
-        timeBtn.text = "🕘 " + time.toString()
+        dateBtn.text = getString(R.string.te_date_btn, date.toString())
+        timeBtn.text = getString(R.string.te_time_btn, time.toString())
         dateBtn.gone(t != 0)
         timeBtn.gone(t == 2)
         (intervalEdit.parent as View).gone(t != 2)
@@ -212,7 +212,7 @@ class TaskEditActivity : BaseActivity() {
             2 -> {
                 val n = intervalEdit.text.toString().toIntOrNull()?.coerceAtLeast(1) ?: 1
                 val minutes = if (unitHours.isChecked) n * 60 else n
-                if (minutes < Schedule.MIN_INTERVAL_MINUTES) { intervalEdit.error = getString(R.string.sch_min_interval, Schedule.MIN_INTERVAL_MINUTES); return }
+                if (minutes < Schedule.MIN_INTERVAL_MINUTES) { intervalEdit.error = resources.getQuantityString(R.plurals.sch_min_interval, Schedule.MIN_INTERVAL_MINUTES, Schedule.MIN_INTERVAL_MINUTES); return }
                 Schedule.Interval(minutes, System.currentTimeMillis())
             }
             else -> {
@@ -249,3 +249,6 @@ class TaskEditActivity : BaseActivity() {
         val WEEK = listOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
     }
 }
+
+/** 3.5.3: default step time limit in the task editor (seconds, not translated). */
+private const val DEFAULT_TIMEOUT = "60"

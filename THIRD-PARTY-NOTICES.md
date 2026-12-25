@@ -10,7 +10,7 @@ against the exact version shipped and include the full license texts.
 |---|---|---|---|
 | **proot** (Termux build) | Built-in Linux (`app/src/main/jniLibs/*/libproot*.so`, fetched by `scripts/fetch_runtime.sh`) | **GPL-2.0** | https://github.com/termux/proot (upstream https://github.com/proot-me/proot); binary package from https://packages-cf.termux.dev/apt/termux-main |
 | **talloc** 2.5.0 (Termux build) | Library used by proot (`libtalloc.so`) | **LGPL-3.0** | https://www.samba.org/ftp/talloc/ (https://talloc.samba.org) |
-| libandroid-shmem 0.7 (Termux build) | Shared-memory shim used by proot (`libandroid-shmem.so`) | See upstream LICENSE (verify before publishing) | https://github.com/termux/libandroid-shmem |
+| libandroid-shmem 0.7 (Termux build) | Shared-memory shim used by proot (`libandroid-shmem.so`) | BSD-3-Clause (© 2013 Sergii Pylypenko, © 2017 Fredrik Fornwall; verified 2026-12-25 against the upstream LICENSE; full text in `app/src/main/assets/licenses/proot-talloc-NOTICE.txt`) | https://github.com/termux/libandroid-shmem |
 | Termux terminal-emulator / terminal-view v0.118.1 | Terminal (`app/libs/*.aar`) | Apache-2.0 | https://github.com/termux/termux-app — details in `docs/licenses/THIRD-PARTY-2.4.md` |
 | **Vazirmatn** v33.003 | Persian font | **SIL OFL-1.1** | https://github.com/rastikerdar/vazirmatn — `docs/fonts/OFL-Vazirmatn.txt` |
 | **Lucide** icons | Line icons (`res/drawable/ic_l_*.xml`) | **ISC** | https://github.com/lucide-icons/lucide — `docs/licenses/Lucide-ISC.txt` |

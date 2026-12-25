@@ -1109,7 +1109,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     private fun attachmentRejected(name: String, r: Attachments.Reject) {
         val msg = when (r) {
             Attachments.Reject.TOO_BIG -> getString(R.string.attach_too_big, name, Attachments.formatSize(Attachments.MAX_FILE_BYTES))
-            Attachments.Reject.TOO_MANY -> getString(R.string.attach_too_many, Attachments.MAX_FILES)
+            Attachments.Reject.TOO_MANY -> resources.getQuantityString(R.plurals.attach_too_many, Attachments.MAX_FILES, Attachments.MAX_FILES)
             Attachments.Reject.TOTAL_TOO_BIG -> getString(R.string.attach_total_too_big, Attachments.formatSize(Attachments.MAX_TOTAL_BYTES))
         }
         Toast.makeText(this, msg, Toast.LENGTH_LONG).show()

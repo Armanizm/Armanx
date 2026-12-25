@@ -73,7 +73,7 @@ class GoalResultsActivity : BaseActivity() {
         row.addView(GoalUi.statusChip(this, r.state), wrapWrap())
         c.addView(row, matchWrap())
         val dur = ((r.ended - r.started).coerceAtLeast(0) / 60_000).toInt()
-        c.addView(hint(getString(R.string.goal_res_sessions, r.sessions) + " · " + getString(R.string.goal_res_minutes, dur)), matchWrap().apply { topMargin = dp(2) })
+        c.addView(hint(resources.getQuantityString(R.plurals.goal_res_sessions, r.sessions, r.sessions) + " · " + getString(R.string.goal_res_minutes, dur)), matchWrap().apply { topMargin = dp(2) })
         if (r.summary.isNotBlank()) c.addView(textView(r.summary, 14.5f).apply { setTextIsSelectable(true) }, matchWrap().apply { topMargin = dp(8) })
         if (r.files.isNotEmpty()) files(c, r.files)
         if (r.runs.isNotEmpty()) c.addView(GoalUi.pill(this, R.drawable.ic_l_file_text, getString(R.string.goal_res_logs)) { logs(r.runs) }, wrapWrap().apply { topMargin = dp(10) })

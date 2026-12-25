@@ -33,6 +33,10 @@ object PhoneNotes {
 
     fun canPost(ctx: Context) = NotificationManagerCompat.from(ctx).areNotificationsEnabled()
 
+    // 3.5.3: lint's MissingPermission is a false positive here: canPost() (areNotificationsEnabled) is false whenever
+    // POST_NOTIFICATIONS is not granted on Android 13+, so notify() is only reached with the permission (and any
+    // SecurityException is still caught below).
+    @android.annotation.SuppressLint("MissingPermission")
     fun post(ctx: Context, id: Int, b: NotificationCompat.Builder): Boolean {
         channels(ctx)
         if (!canPost(ctx)) return false

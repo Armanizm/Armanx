@@ -167,7 +167,7 @@ class MemoryActivity : BaseActivity() {
 
     /** Index a Linux file or folder (text, code, PDF with poppler, docx with pandoc) for search. */
     private fun indexPath() {
-        val e = EditText(this).apply { setText("/root/armanx/"); setSingleLine(); textDirection = android.view.View.TEXT_DIRECTION_LTR }
+        val e = EditText(this).apply { setText(DEFAULT_IMPORT_DIR); setSingleLine(); textDirection = android.view.View.TEXT_DIRECTION_LTR }
         val box = vertical(this, 20)
         box.addView(hint(getString(R.string.mem_index_sub)), matchWrap())
         box.addView(e, matchWrap())
@@ -177,7 +177,7 @@ class MemoryActivity : BaseActivity() {
                 run(Memory.indexCommand(e.text.toString().trim())) { out ->
                     val o = Memory.jsonOf(out)
                     Toast.makeText(this, if (o == null || o.has("error")) getString(R.string.mem_failed)
-                        else getString(R.string.mem_indexed, o.optJSONArray("indexed")?.length() ?: 0), Toast.LENGTH_LONG).show()
+                        else resources.getQuantityString(R.plurals.mem_indexed, o.optJSONArray("indexed")?.length() ?: 0, o.optJSONArray("indexed")?.length() ?: 0), Toast.LENGTH_LONG).show()
                     load()
                 }
             }.setNegativeButton(R.string.cancel, null).show()
@@ -230,7 +230,7 @@ class MemoryActivity : BaseActivity() {
             val o = Memory.jsonOf(out)
             tk.guestFile(tmp).delete()
             Toast.makeText(this, if (o == null || o.has("error")) getString(R.string.mem_failed)
-                else getString(R.string.mem_imported, o.optInt("added"), o.optInt("duplicates")), Toast.LENGTH_LONG).show()
+                else resources.getQuantityString(R.plurals.mem_imported, o.optInt("added"), o.optInt("added"), o.optInt("duplicates")), Toast.LENGTH_LONG).show()
             load()
         }
     }
@@ -252,3 +252,6 @@ class MemoryActivity : BaseActivity() {
         @Suppress("unused") private val ITEM = Toolkit.MEMORY
     }
 }
+
+/** 3.5.3: a Linux path, never translated. */
+private const val DEFAULT_IMPORT_DIR = "/root/armanx/"

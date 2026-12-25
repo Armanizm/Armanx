@@ -165,7 +165,7 @@ class OnboardingActivity : BaseActivity() {
             if (f != null) bar.progress = (f * 1000).toInt()
             detailText.text = when {
                 p.total != null && p.total > 0 -> getString(R.string.inst_bytes, size(p.bytes), size(p.total))
-                p.bytes > 0 && p.step == com.ayar.agent.runtime.InstallStep.EXTRACT_ROOTFS -> getString(R.string.inst_files, p.bytes)
+                p.bytes > 0 && p.step == com.ayar.agent.runtime.InstallStep.EXTRACT_ROOTFS -> resources.getQuantityString(R.plurals.inst_files, p.bytes.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), p.bytes)
                 p.bytes > 0 -> size(p.bytes)
                 else -> ""
             }

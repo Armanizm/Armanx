@@ -57,7 +57,6 @@
     <string name="link_reconnecting">Reconnecting…</string>
     <string name="link_disconnected">Offline</string>
     <string name="running_badge">Working</string>
-    <string name="message_hint">Describe your idea or task…</string>
     <string name="send">Send</string>
     <string name="stop">Stop</string>
     <string name="agent">Mode</string>
@@ -85,7 +84,10 @@
     <string name="file_deleted">deleted</string>
     <string name="file_modified">modified</string>
     <string name="notif_running_title">Armanx is working</string>
-    <string name="notif_running_text">%1$d session(s) running</string>
+    <plurals name="notif_running_text">
+        <item quantity="one">%1$d session running</item>
+        <item quantity="other">%1$d sessions running</item>
+    </plurals>
     <string name="notif_done_title">Task finished ✓</string>
     <string name="notif_done_text">The agent’s reply is ready. Tap to view.</string>
     <string name="notif_error_title">Task stopped with an error</string>
@@ -170,7 +172,10 @@
     <string name="no_file_picker">No file picker found on this phone.</string>
     <string name="attach_failed">Could not read “%1$s”.</string>
     <string name="attach_too_big">“%1$s” is larger than %2$s and was not attached.</string>
-    <string name="attach_too_many">At most %1$d files per message.</string>
+    <plurals name="attach_too_many">
+        <item quantity="one">At most %1$d file per message.</item>
+        <item quantity="other">At most %1$d files per message.</item>
+    </plurals>
     <string name="attach_total_too_big">Attachments together must stay under %1$s.</string>
     <string name="voice_input">Voice input</string>
     <string name="voice_prompt_fa">به فارسی صحبت کنید…</string>
@@ -225,7 +230,10 @@
     <string name="inst_keep_open">This happens once and takes a few minutes. If it stops, it resumes where it left off.</string>
     <string name="inst_step_of">Step %1$d of %2$d: %3$s</string>
     <string name="inst_bytes">%1$s of %2$s</string>
-    <string name="inst_files">%1$d files unpacked</string>
+    <plurals name="inst_files">
+        <item quantity="one">%1$d file unpacked</item>
+        <item quantity="other">%1$d files unpacked</item>
+    </plurals>
     <string name="inst_starting_server">Starting the OpenCode server…</string>
     <string name="inst_notif">Installing the Linux environment…</string>
     <string name="step_check">Checking phone and free space</string>
@@ -369,13 +377,22 @@ You can use an external server.</string>
     <string name="sch_every">Every</string>
     <string name="sch_minutes">minutes</string>
     <string name="sch_hours">hours</string>
-    <string name="sch_min_interval">The minimum interval is %1$d minutes.</string>
+    <plurals name="sch_min_interval">
+        <item quantity="one">The minimum interval is %1$d minute.</item>
+        <item quantity="other">The minimum interval is %1$d minutes.</item>
+    </plurals>
     <string name="sch_pick_day">Pick at least one day.</string>
     <string name="sch_in_past">That time is in the past.</string>
     <string name="sch_once_at">Once: %1$s</string>
     <string name="sch_daily_at">Daily at %1$s</string>
-    <string name="sch_every_minutes">Every %1$d minutes</string>
-    <string name="sch_every_hours">Every %1$d hours</string>
+    <plurals name="sch_every_minutes">
+        <item quantity="one">Every %1$d minute</item>
+        <item quantity="other">Every %1$d minutes</item>
+    </plurals>
+    <plurals name="sch_every_hours">
+        <item quantity="one">Every %1$d hour</item>
+        <item quantity="other">Every %1$d hours</item>
+    </plurals>
     <string name="sch_weekly_at">%1$s at %2$s</string>
     <string-array name="week_days">
         <item>Saturday</item>
@@ -398,7 +415,6 @@ You can use an external server.</string>
 
     <!-- Armanx 2.1: chat -->
     <string name="typing_desc">Armanx is typing</string>
-    <string name="jump_latest">Jump to latest</string>
     <string name="empty_greeting">Hi! What shall we build today?</string>
     <string name="empty_sub">Describe your idea; Armanx writes the code, runs commands and shows you the result.</string>
     <string-array name="chat_suggestions">
@@ -485,10 +501,9 @@ You can use an external server.</string>
     <string name="llm_chat_open">Offline chat</string>
     <string name="llm_chat_intro">Chat with the model on this phone: no internet, no server.\n\n• Attach pictures, text, code, PDF or zip files with ＋.\n• The model chip in the composer switches the model; while it loads, the chip says “loading…”.\n• Chats are saved (⋮ › Chat: saved chats, new chat, persona).\n• Agent mode, memory and thinking are in ⋮ too.\n• Long-press a message to copy, regenerate or edit it.</string>
     <string name="llm_chat_need_model">Download an offline model first.</string>
-    <string name="llm_chat_state_on">On: %1$s</string>
     <string name="llm_chat_state_off">%1$s · starts with your first message</string>
     <string name="llm_starting">Starting %1$s… (a few seconds to a minute)</string>
-    <string name="llm_speed">Speed: %1$d tokens/s (reading %2$d)</string>
+    <string name="llm_speed">Speed: %1$d tok/s (reading: %2$d)</string>
     <string name="llm_chat_error">No answer: %1$s</string>
     <string name="llm_fail_memory">Not enough memory. Close some apps or pick a smaller model or a smaller conversation memory.</string>
     <string name="llm_fail_port">Another program uses the offline model\'s port. Close the app completely and open it again.</string>
@@ -517,7 +532,7 @@ You can use an external server.</string>
     <string name="llm_delete_all_confirm">Remove every offline model and the llama.cpp engine?</string>
     <string name="llm_applies_next_start">Applies from the next start.</string>
     <string name="llm_ram">RAM ~%1$s</string>
-    <string name="llm_speed_est">~%1$d–%2$d tokens/s (estimate)</string>
+    <string name="llm_speed_est">Estimated speed: ~%1$d–%2$d tok/s</string>
     <string name="llm_badge_default">Default</string>
     <string name="llm_badge_tools">Works with files (tools)</string>
     <string name="llm_badge_chat">chat only (no file work)</string>
@@ -537,7 +552,7 @@ You can use an external server.</string>
     <string name="llm_off">⚪ Off (ready)</string>
     <string name="llm_partial">Download not finished</string>
     <string name="llm_not_downloaded">Not downloaded yet</string>
-    <string name="llm_on_detail">%1$d threads · %2$dK context · in the model list as “Offline (on phone)”</string>
+    <string name="llm_on_detail">Threads: %1$d · context: %2$dK · in the model list as “Offline (on phone)”</string>
     <string name="llm_space">Space needed: %1$s · free: %2$s</string>
     <string name="llm_stop">Turn the model off</string>
     <string name="llm_start">Turn the model on</string>
@@ -561,7 +576,6 @@ You can use an external server.</string>
     <string name="onb_go_chat">Go to chat</string>
     <string name="pref_general">General</string>
     <string name="pref_language">App language</string>
-    <string name="pref_connection">Where the agent runs</string>
     <string name="pref_downloads">Download sources and proxy</string>
     <string name="pref_storage">Storage</string>
     <string name="tc_intro_simple">With these tools the agent can build Android apps (APK) right on this phone. Installed once; takes about 1 GB.</string>
@@ -581,7 +595,10 @@ You can use an external server.</string>
     <string name="shared_open_failed">No file manager opened. Path copied: %1$s</string>
     <string name="shared_moved_title">The Armanx folder moved</string>
     <string name="shared_moved_body">From this version the shared Armanx folder is in the phone\'s Downloads, easy to find in any file manager:\n%1$s</string>
-    <string name="shared_moved_files">%1$d files from the old folder (/sdcard/Armanx or /sdcard/Ayar) were moved here and verified.</string>
+    <plurals name="shared_moved_files">
+        <item quantity="one">%1$d file from the old folder (/sdcard/Armanx or /sdcard/Ayar) was moved here and verified.</item>
+        <item quantity="other">%1$d files from the old folder (/sdcard/Armanx or /sdcard/Ayar) were moved here and verified.</item>
+    </plurals>
     <string name="shared_moved_kept">These folders were not fully moved and were left untouched (nothing deleted):\n%1$s</string>
     <string name="shared_need_access">“All files access” is needed to create the folder and move your old files.</string>
     <string name="close">Close</string>
@@ -598,8 +615,11 @@ You can use an external server.</string>
     <string name="term_font_bigger">Larger text</string>
     <string name="term_font_smaller">Smaller text</string>
     <string name="term_compat_keyboard">Keyboard compatibility mode</string>
-    <string name="term_notif">%1$d terminal tab(s) open</string>
-    <string name="term_tabs_mark">%1$d open</string>
+    <plurals name="term_notif">
+        <item quantity="one">%1$d terminal tab open</item>
+        <item quantity="other">%1$d terminal tabs open</item>
+    </plurals>
+    <string name="term_tabs_mark">open: %1$d</string>
     <string name="files_title">Files</string>
     <string name="tools_files_sub">Whole phone storage, the Armanx folder and Linux projects; copy, move, zip</string>
     <string name="files_root_shared">Armanx (Downloads)</string>
@@ -662,7 +682,10 @@ You can use an external server.</string>
     <string name="ed_replace_with">Replace with</string>
     <string name="ed_replace">Replace</string>
     <string name="ed_replace_all">All</string>
-    <string name="ed_replaced_n">%1$d replaced.</string>
+    <plurals name="ed_replaced_n">
+        <item quantity="one">%1$d replacement made.</item>
+        <item quantity="other">%1$d replacements made.</item>
+    </plurals>
     <string name="ed_match_case">Match case</string>
     <string name="ed_regex">Regex</string>
     <string name="ed_bad_regex">Invalid regular expression.</string>
@@ -684,14 +707,20 @@ You can use an external server.</string>
     <string name="review_no_snapshot">This project has no git and no snapshot yet. Armanx takes one before the first message to the agent in each project; you can take one now.</string>
     <string name="review_take_snapshot">Take snapshot</string>
     <string name="review_none">No changes to review.</string>
-    <string name="review_count">%1$d file(s) changed.</string>
+    <plurals name="review_count">
+        <item quantity="one">%1$d file changed.</item>
+        <item quantity="other">%1$d files changed.</item>
+    </plurals>
     <string name="review_accept">Accept</string>
     <string name="review_revert">Revert</string>
     <string name="review_accept_all">Accept all</string>
     <string name="review_revert_all">Revert all</string>
     <string name="review_revert_confirm">This file goes back to its earlier version; the new changes are lost.</string>
     <string name="review_revert_new_confirm">This file is new: reverting deletes it.</string>
-    <string name="review_revert_all_confirm">%1$d file(s) go back to their earlier version (new files are deleted).</string>
+    <plurals name="review_revert_all_confirm">
+        <item quantity="one">%1$d file goes back to its earlier version (a new file is deleted).</item>
+        <item quantity="other">%1$d files go back to their earlier version (new files are deleted).</item>
+    </plurals>
     <string name="review_all_accepted">All changes accepted.</string>
     <string name="review_action_failed">That did not work.</string>
     <string name="review_failed">Review failed:\n%1$s</string>
@@ -771,7 +800,6 @@ You can use an external server.</string>
     <string name="ochat_attach">Attach a file</string>
     <string name="ochat_attach_phone">From phone storage (Android picker)</string>
     <string name="ochat_attach_armanx">From Armanx files</string>
-    <string name="ochat_persona_on">persona on</string>
     <string name="ochat_select">Select text</string>
     <string name="ochat_regenerate">Regenerate answer</string>
     <string name="ochat_edit_resend">Edit and resend</string>
@@ -793,9 +821,11 @@ You can use an external server.</string>
     <string name="ochat_persona_hint">e.g. Kotlin only, short answers</string>
     <string name="ochat_persona_clear">Clear persona</string>
     <string name="ochat_reading">Reading the file…</string>
-    <string name="ochat_too_many">At most %1$d files per message.</string>
+    <plurals name="ochat_too_many">
+        <item quantity="one">At most %1$d file per message.</item>
+        <item quantity="other">At most %1$d files per message.</item>
+    </plurals>
     <string name="ochat_read_failed">Could not read the file: %1$s</string>
-    <string name="ochat_image_later">\"%1$s\" is an image. The current model (Qwen3 4B) understands text only; images need a vision model, coming in a later version.</string>
     <string name="ochat_unsupported">\"%1$s\" is not text or PDF, so the offline model cannot read it. Text, code and PDF files are supported.</string>
     <string name="ochat_pdf_too_big">\"%1$s\" is too large to read on the phone (over 25 MB).</string>
     <string name="ochat_pdf_encrypted">\"%1$s\" is password-protected; its text cannot be read.</string>
@@ -841,9 +871,9 @@ You can use an external server.</string>
     <string name="files_unzipping">Extracting…</string>
     <string name="files_copying">Copying…</string>
     <string name="files_moving">Moving…</string>
-    <string name="files_progress">%1$d of %2$d files · %3$s of %4$s</string>
+    <string name="files_progress">Files: %1$d / %2$d · %3$s of %4$s</string>
     <string name="files_cancelled">Cancelled. What was already done stays in place.</string>
-    <string name="files_done_skipped">Done; %1$d skipped.</string>
+    <string name="files_done_skipped">Done; skipped: %1$d.</string>
     <string name="files_zip_unsafe">This archive has an unsafe path (\"%1$s\" would be written outside the destination) and was not extracted.</string>
     <string name="files_zip_bad">The archive is damaged or not a zip file.</string>
     <string name="files_share_files_only">Only files are shared, not folders (zip a folder first).</string>
@@ -865,7 +895,7 @@ You can use an external server.</string>
     <string name="files_info_path">Path</string>
     <string name="files_info_linux">Path in Linux</string>
     <string name="files_info_counting">Contents: counting…</string>
-    <string name="files_info_contents">Contents: %1$d files, %2$d folders · %3$s</string>
+    <string name="files_info_contents">Contents: files: %1$d, folders: %2$d · %3$s</string>
     <!-- 2.8 -->
     <string name="ochat_attach_gallery">From the gallery (pictures)</string>
     <string name="ochat_ocr">Picture text (OCR)</string>
@@ -877,7 +907,10 @@ You can use an external server.</string>
     <string name="ochat_switch_to">Switch to %1$s</string>
     <string name="ochat_get_model">Download %1$s</string>
     <string name="ochat_ocr_running">Reading the text in the picture…</string>
-    <string name="ochat_ocr_added">The text of %1$d picture(s) was attached as a text file.</string>
+    <plurals name="ochat_ocr_added">
+        <item quantity="one">The text of %1$d picture was attached as a text file.</item>
+        <item quantity="other">The text of %1$d pictures was attached as a text file.</item>
+    </plurals>
     <string name="ochat_ocr_empty">No text found in the picture.</string>
     <string name="ochat_mic_denied">Without microphone access, Android\'s voice input is used.</string>
     <string name="ochat_mic_failed">Could not open the microphone.</string>
@@ -887,10 +920,9 @@ You can use an external server.</string>
     <string name="ochat_stt_empty">No speech was recognised.</string>
     <string name="ochat_voice_unavailable">Android voice input is not available on this phone. Install “Speech to text” from the Agent toolkit to transcribe on the phone itself.</string>
     <string name="ochat_thinking">Thinking mode (slower, more careful)</string>
-    <string name="ochat_thinking_on">thinking on</string>
     <string name="ochat_thinking_on_toast">Thinking on: the model thinks before answering; answers come later.</string>
     <string name="ochat_thinking_off_toast">Thinking off: short, fast answers.</string>
-    <string name="ochat_thinking_progress">💭 Thinking… (%1$d characters, %2$d s)</string>
+    <string name="ochat_thinking_progress">💭 Thinking… (length: %1$d, %2$d s)</string>
     <string name="llm_img_detail">Picture detail</string>
     <string name="llm_img_auto">Default</string>
     <string name="llm_img_low">Low</string>
@@ -981,7 +1013,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="mem_not_installed">Shared memory is not installed yet. Install it from Tools › Agent toolkit › Shared memory.</string>
     <string name="mem_intro">One mind, many bodies: whichever model you pick (offline Qwen and Gemma or online OpenCode models) reads and writes this same memory.</string>
     <string name="mem_privacy">Everything stays on this phone (~/.armanx/memory). Nothing goes online, except when you chat with an online model yourself; then only the memory snippets relevant to that question are sent to it.</string>
-    <string name="mem_stats">%1$d notes · %2$d chat summaries · %3$d files · %4$s</string>
+    <string name="mem_stats">Notes: %1$d · chat summaries: %2$d · files: %3$d · %4$s</string>
     <string name="mem_mode_vector">meaning search (%1$s)</string>
     <string name="mem_mode_keyword">keyword search</string>
     <string name="mem_use">Use in the offline chat</string>
@@ -1013,21 +1045,26 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="mem_index_sub">Path of a file or folder in Linux (e.g. /root/armanx/Docs). Text, code, PDF (with the documents tools) and docx are indexed so search finds them.</string>
     <string name="mem_index_go">Index</string>
     <string name="mem_indexing">Indexing… this can take a few minutes.</string>
-    <string name="mem_indexed">%1$d file(s) indexed.</string>
+    <plurals name="mem_indexed">
+        <item quantity="one">%1$d file indexed.</item>
+        <item quantity="other">%1$d files indexed.</item>
+    </plurals>
     <string name="mem_backup">Backup</string>
     <string name="mem_export">Export (zip)</string>
     <string name="mem_import">Import (zip or json)</string>
     <string name="mem_import_q">Merge with the current memory or replace it?</string>
     <string name="mem_import_merge">Merge</string>
     <string name="mem_import_replace">Replace</string>
-    <string name="mem_imported">%1$d new item(s) imported, %2$d already known.</string>
+    <plurals name="mem_imported">
+        <item quantity="one">%1$d new item imported, %2$d already known.</item>
+        <item quantity="other">%1$d new items imported, %2$d already known.</item>
+    </plurals>
     <string name="mem_exported">Memory backup saved.</string>
     <string name="mem_clear">Clear all memory</string>
     <string name="mem_clear_q">All notes, summaries and indexed files are deleted (the profile stays). Export first.</string>
     <string name="mem_clear_yes">Clear</string>
     <string name="mem_clear_q2">Are you sure? This cannot be undone.</string>
     <string name="mem_private">Private chat</string>
-    <string name="mem_private_on">🔒 private</string>
     <string name="mem_private_on_toast">Private chat: nothing from this chat is saved to memory.</string>
     <string name="mem_private_off_toast">Normal chat: lasting facts are saved to memory.</string>
     <string name="mem_recalling">Remembering…</string>
@@ -1035,7 +1072,6 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
 
     <!-- 3.0 offline agent -->
     <string name="agent_mode">Agent mode</string>
-    <string name="agent_mode_on">🤖 agent</string>
     <string name="agent_mode_on_toast">Agent mode on: the offline model works step by step with tools (terminal, files, wiki, memory…).</string>
     <string name="agent_mode_off_toast">Agent mode off: normal chat.</string>
     <string name="agent_settings">Agent settings</string>
@@ -1058,8 +1094,14 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="agent_phase_memory">🤖 Reading memory…</string>
     <string name="agent_waiting">🤖 Waiting for your permission</string>
     <string name="agent_running">🤖 Step %1$d of %2$d · %3$d s</string>
-    <string name="agent_finished">✅ Done · %1$d steps · %2$d s</string>
-    <string name="agent_ended">⚠️ Ended · %1$d steps · %2$d s</string>
+    <plurals name="agent_finished">
+        <item quantity="one">✅ Done · %1$d step · %2$d s</item>
+        <item quantity="other">✅ Done · %1$d steps · %2$d s</item>
+    </plurals>
+    <plurals name="agent_ended">
+        <item quantity="one">⚠️ Ended · %1$d step · %2$d s</item>
+        <item quantity="other">⚠️ Ended · %1$d steps · %2$d s</item>
+    </plurals>
     <string name="agent_done">Task finished.</string>
     <string name="agent_stopped">Agent stopped.</string>
     <string name="agent_max_steps">Reached the step limit; the task may be incomplete. Raise it in Agent settings or ask it to continue.</string>
@@ -1220,7 +1262,10 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="goal_res_none">No results yet. When a run finishes, its summary and files appear here.</string>
     <string name="goal_res_minutes">%1$d min</string>
     <string name="goal_res_logs">Logs</string>
-    <string name="goal_res_sessions">%1$d sessions</string>
+    <plurals name="goal_res_sessions">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
     <string name="goal_res_open">Open</string>
     <string name="goal_res_share">Share</string>
     <string name="goal_res_missing">This file is gone.</string>
@@ -1253,11 +1298,13 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="ph_always_asks">Always asks</string>
     <string name="ph_grant">Allow</string>
     <string name="ph_tools_line">Tools: %1$s</string>
-    <string name="ph_ready_count">%1$d abilities on and ready</string>
+    <plurals name="ph_ready_count">
+        <item quantity="one">%1$d ability on and ready</item>
+        <item quantity="other">%1$d abilities on and ready</item>
+    </plurals>
     <string name="ph_none_on">No ability is on yet.</string>
     <string name="ph_open_from_agent">Abilities</string>
     <string name="ph_perm_denied">Android did not grant it. You can allow it in the app settings.</string>
-    <string name="ph_brightness_perm">Screen brightness: «Modify system settings» permission</string>
     <string name="ph_brightness_on">Screen brightness can be set too</string>
     <string name="ph_a_notify">Notify me</string>
     <string name="ph_a_notify_d">The agent can send you a notification, e.g. when background work is done.</string>
@@ -1284,7 +1331,10 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="ph_a_screen">Screen control</string>
     <string name="ph_a_screen_d">Reads the screen and taps, scrolls, types or goes back on your request. Every action asks you. Banking, payment, password apps and Armanx itself are blocked.</string>
     <string name="ph_notif_apps">Choose apps</string>
-    <string name="ph_notif_apps_n">%1$d apps chosen</string>
+    <plurals name="ph_notif_apps_n">
+        <item quantity="one">%1$d app chosen</item>
+        <item quantity="other">%1$d apps chosen</item>
+    </plurals>
     <string name="ph_notif_apps_none">No app chosen yet; nothing is read until you choose.</string>
     <string name="ph_excluded">Excluded apps</string>
     <string name="ph_excluded_hint">Banks, payment, wallets, password managers, authenticators, Android permission screens and Armanx are always blocked. You can add more apps.</string>
@@ -1318,7 +1368,6 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="ph_ask_title">An online model wants to use the phone</string>
     <string name="ph_ask_allow">Allow</string>
     <string name="ph_ask_deny">Deny</string>
-    <string name="ph_bridge_pending">An online model\'s request is waiting for approval</string>
     <string name="ph_d_notify">Show the notification «%1$s»</string>
     <string name="ph_d_read_notifs">Read recent notifications</string>
     <string name="ph_d_alarm">Set an alarm for %1$s</string>
@@ -1365,11 +1414,11 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="st_running">Testing: %1$d of %2$d · %3$s</string>
     <string name="st_done_title">Test finished</string>
     <string name="st_stopped_title">Test stopped</string>
-    <string name="st_counts">%1$d passed · %2$d warnings · %3$d failed · %4$d skipped</string>
+    <string name="st_counts">Passed: %1$d · warnings: %2$d · failed: %3$d · skipped: %4$d</string>
     <string name="st_copy">Copy report</string>
     <string name="st_share">Share</string>
     <string name="st_view">View report</string>
-    <string name="st_copied">Short report copied (%1$d characters). Send it to Hark in your chat.</string>
+    <string name="st_copied">Short report copied (length: %1$d). Send it to Hark in your chat.</string>
     <string name="st_send_hint">To get problems fixed, tap «Copy report» and send the text to Hark. The report is also saved in «Error reports».</string>
     <string name="st_keep_open">Keep this screen open until the end; the display checks need it.</string>
     <string name="st_full_q">Full test?</string>
@@ -1378,7 +1427,6 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="st_busy">The agent or a goal is running; test after it ends.</string>
     <string name="st_stress">Chat stress test (10 s)…</string>
     <string name="st_details">Details</string>
-    <string name="st_last">Last test: %1$s</string>
     <string name="sk_title">Skills</string>
     <string name="sk_sub">Procedures the agent learned and reuses</string>
     <string name="sk_intro">A skill is a saved way of doing something: name, description, when to use it, steps and optional scripts. At the start of a run only the names and descriptions of relevant skills go to the model, which loads the steps when needed. Saving or changing a skill always asks you.</string>
@@ -1397,7 +1445,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="sk_src_agent">From the agent</string>
     <string name="sk_src_user">Written by you</string>
     <string name="sk_src_import">Imported</string>
-    <string name="sk_runs">Used %1$d times · last %2$s</string>
+    <string name="sk_runs">Uses: %1$d · last %2$s</string>
     <string name="sk_never">Not used yet</string>
     <string name="sk_version">Version %1$d</string>
     <string name="sk_view">View</string>
@@ -1407,13 +1455,19 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="sk_delete_q">Delete the skill «%1$s»? Its earlier versions are removed too.</string>
     <string name="sk_history">Versions</string>
     <string name="sk_restore">Restore</string>
-    <string name="sk_restored">Version %1$d restored (new version: %2$d).</string>
+    <string name="sk_restored">Restored version: %1$d (new version: %2$d).</string>
     <string name="sk_review_title">Review the imported skill</string>
     <string name="sk_review_hint">This skill came from outside. Read all steps and scripts and turn it on only if you trust it.</string>
     <string name="sk_review_ok">I read it, turn it on</string>
-    <string name="sk_imported">%1$d skills imported; they stay off until reviewed.</string>
-    <string name="sk_import_errors">%1$d items were not imported:\n%2$s</string>
-    <string name="sk_exported">%1$d skills saved to %2$s.</string>
+    <plurals name="sk_imported">
+        <item quantity="one">%1$d skill imported; it stays off until reviewed.</item>
+        <item quantity="other">%1$d skills imported; they stay off until reviewed.</item>
+    </plurals>
+    <string name="sk_import_errors">Not imported (%1$d):\n%2$s</string>
+    <plurals name="sk_exported">
+        <item quantity="one">%1$d skill saved to %2$s.</item>
+        <item quantity="other">%1$d skills saved to %2$s.</item>
+    </plurals>
     <string name="sk_f_name">Name (a-z, e.g. sort-downloads)</string>
     <string name="sk_f_title">Title</string>
     <string name="sk_f_desc">Description (what it does)</string>
@@ -1443,7 +1497,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="sk_scripts_note">Scripts run in the Linux under the same approval and protected-folder rules.</string>
     <string name="sk_safety">A skill is only a procedure: it cannot change the approval mode or turn on phone abilities.</string>
     <string name="sk_cli_hint">In the Linux: armanx-skill list and armanx-skill load &lt;name&gt; — online OpenCode models use these too.</string>
-    <string name="sk_count">%1$d skills · %2$d on</string>
+    <string name="sk_count">Skills: %1$d · on: %2$d</string>
     <string name="st_status_pass">Passed</string>
     <string name="st_status_warn">Warning</string>
     <string name="st_status_fail">Failed</string>
@@ -1451,7 +1505,6 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="st_status_running">Running</string>
     <string name="st_status_pending">Waiting</string>
     <string name="zp_chip">ZIP · %1$s files</string>
-    <string name="zp_reading">Reading the zip…</string>
     <string name="zp_too_big">«%1$s» is larger than %2$d MB; bigger zips are not attached.</string>
     <string name="zp_summary_title">📦 %1$s</string>
     <string name="zp_open_project">Open as project</string>
@@ -1460,7 +1513,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="zp_no_linux">Project mode needs Armanx\'s built-in Linux («Settings» › «Linux»).</string>
     <string name="zp_gone">The kept copy of this zip is gone; attach it again.</string>
     <string name="pj_opening">Opening the project…</string>
-    <string name="pj_opened">Project «%1$s» opened in %2$s (%3$d files). The agent now works on this project.</string>
+    <string name="pj_opened">Project «%1$s» opened in %2$s (files: %3$d). The agent now works on this project.</string>
     <string name="pj_bar">Project: %1$s</string>
     <string name="pj_bar_files">%1$s files, %2$s undoable steps</string>
     <string name="pj_undo">Undo</string>
@@ -1470,7 +1523,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="pj_undo_none">Nothing to undo.</string>
     <string name="pj_export">Export zip</string>
     <string name="pj_exporting">Making the zip…</string>
-    <string name="pj_exported">Zip ready: %1$s\n%2$d modified, %3$d added, %4$d deleted. The change list (ARMANX-CHANGES.md) and patch (armanx-changes.patch) are inside.</string>
+    <string name="pj_exported">Zip ready: %1$s\nmodified: %2$d, added: %3$d, deleted: %4$d. The change list (ARMANX-CHANGES.md) and patch (armanx-changes.patch) are inside.</string>
     <string name="pj_share">Share</string>
     <string name="pj_leave">Leave project</string>
     <string name="pj_left">The agent left project mode; the project folder stays where it is.</string>
@@ -1479,7 +1532,6 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="pj_pick_title">Which project?</string>
     <string name="pj_none">No projects yet. Attach a source zip with ＋ and tap «Open as project».</string>
     <string name="pj_diff_title">Code change</string>
-    <string name="pj_diff_stats">+%1$d  −%2$d · %3$s</string>
     <string name="pj_diff_chip">Can be undone</string>
     <string name="pj_diff_error">This change cannot be applied: %1$s</string>
     <string name="h_title">Conversations</string>
@@ -1523,7 +1575,6 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="h_delete_q">Delete «%1$s»?</string>
     <string name="h_goal_open">Open goals</string>
     <string name="h_settings">Settings</string>
-    <string name="h_filter_desc">Filter: %1$s</string>
     <string name="set_models">Models</string>
     <string name="set_models_sub">Offline model, online connection, voice</string>
     <string name="set_agent">Agent &amp; approvals</string>
@@ -1543,17 +1594,13 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="set_offline_agent_sub">Approval mode, steps and step time limit</string>
     <string name="set_online_agent">Online agent</string>
     <string name="set_linux">Built-in Linux</string>
-    <string name="set_storage">Storage &amp; battery</string>
-    <string name="set_pages">Screens</string>
     <string name="set_about_text">Armanx: one mind with a shared memory and a small computer (Linux) on the phone itself; switch between the offline and online models whenever you like.</string>
     <string name="set_whatsnew">What\'s new in 3.5.2</string>
     <string name="set_whatsnew_text">A quieter offline chat (help in ⋮, model loading only in the model chip), Wikipedia «Sources» under answers and a clear note when Wikipedia had nothing, clear on/off switches, commands and addresses laid out right in Persian text, a guard against untrusted text, apt over https and a licenses screen.</string>
     <string name="set_credits">The 3.5 look is inspired by opencode-mobile-next (MIT); only ideas were taken, the code is Armanx\'s own. Icons: Lucide (ISC).</string>
     <string name="tl_jump">Jump to latest</string>
     <string name="tl_toggle">Show or hide the steps</string>
-    <string name="tl_working">Working…</string>
     <string name="cp_hint">Ask Armanx…</string>
-    <string name="cp_attach">Attach</string>
     <string name="cp_mode_title">Approval mode</string>
     <string name="cp_mode_desc">Approval mode: %1$s</string>
     <string name="cp_mode_ask">Always ask</string>
@@ -1568,9 +1615,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="mn_memory">Memory &amp; privacy</string>
     <string name="mn_model">Model &amp; answers</string>
     <string name="mn_pages">Other screens</string>
-    <string name="mn_project">Project &amp; files</string>
     <string name="mn_session">This chat</string>
-    <string name="st_home">New look (home screen)</string>
     <!-- 3.5.1 -->
     <string name="new_chat_title">New chat</string>
     <string name="model_free_tag">Free</string>
@@ -1592,6 +1637,8 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="guard_src_screen">another app\'s screen</string>
     <string name="guard_src_clip">the clipboard</string>
     <string name="guard_src_file">a downloaded or phone file</string>
+    <string name="guard_src_attach">a file attached to the chat</string>
+    <string name="guard_src_bridge">data returned by armanx-phone</string>
     <string name="guard_src_image">text in a picture</string>
     <string name="lic_title">Licenses &amp; notices</string>
     <string name="lic_sub">Third-party code, models and data</string>
@@ -1600,4 +1647,6 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="lic_models">Models and data (downloaded only when you ask)</string>
     <string name="lic_source">Source:</string>
     <string name="lic_gpl_note">proot (GPL-2.0) and talloc (LGPL-3.0) ship unmodified, as built by Termux; the source of these exact versions is linked above. Full texts in assets/licenses inside the APK.</string>
+    <string name="te_date_btn">📅 %1$s</string>
+    <string name="te_time_btn">🕘 %1$s</string>
 </resources>

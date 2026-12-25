@@ -169,7 +169,7 @@ class SkillsActivity : BaseActivity() {
                 }.getOrNull()
             }
             if (res == null) { Toast.makeText(this@SkillsActivity, R.string.crash_failed, Toast.LENGTH_LONG).show(); return@launch }
-            Toast.makeText(this@SkillsActivity, getString(R.string.sk_exported, res.first, res.second.path.substringAfter("/0/")), Toast.LENGTH_LONG).show()
+            Toast.makeText(this@SkillsActivity, resources.getQuantityString(R.plurals.sk_exported, res.first, res.first, res.second.path.substringAfter("/0/")), Toast.LENGTH_LONG).show()
             runCatching {
                 val uri = androidx.core.content.FileProvider.getUriForFile(this@SkillsActivity, packageName + ".files", res.second)
                 startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
@@ -194,7 +194,7 @@ class SkillsActivity : BaseActivity() {
         hub.scope.launch {
             val r = withContext(Dispatchers.IO) { runCatching { contentResolver.openInputStream(uri)!!.use { store.import(it) } }.getOrElse { com.ayar.agent.skills.SkillStore.ImportResult(emptyList(), listOf(it.message ?: "?")) } }
             render()
-            val msg = getString(R.string.sk_imported, r.imported.size) + if (r.errors.isNotEmpty()) "\n\n" + getString(R.string.sk_import_errors, r.errors.size, r.errors.take(8).joinToString("\n")) else ""
+            val msg = resources.getQuantityString(R.plurals.sk_imported, r.imported.size, r.imported.size) + if (r.errors.isNotEmpty()) "\n\n" + getString(R.string.sk_import_errors, r.errors.size, r.errors.take(8).joinToString("\n")) else ""
             AlertDialog.Builder(this@SkillsActivity).setTitle(R.string.sk_import).setMessage(msg).setPositiveButton(R.string.ok, null).show()
         }
     }

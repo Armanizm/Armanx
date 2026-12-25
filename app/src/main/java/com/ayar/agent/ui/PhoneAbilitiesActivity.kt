@@ -66,7 +66,7 @@ class PhoneAbilitiesActivity : BaseActivity() {
         val granted = PhoneAccess.granted(this)
         val choices = ps.choices()
         val ready = Ability.entries.count { PhoneGate.status(it, choices, granted) == PhoneGate.Status.READY }
-        body.addView(textView(if (ready == 0) getString(R.string.ph_none_on) else getString(R.string.ph_ready_count, ready), 13.5f, R.color.text).medium(),
+        body.addView(textView(if (ready == 0) getString(R.string.ph_none_on) else resources.getQuantityString(R.plurals.ph_ready_count, ready, ready), 13.5f, R.color.text).medium(),
             matchWrap().apply { topMargin = dp(10) })
 
         for (a in PhoneBridge.pending.values.sortedBy { it.id }) body.addView(askCard(a), matchWrap().apply { topMargin = dp(12) })
@@ -122,7 +122,7 @@ class PhoneAbilitiesActivity : BaseActivity() {
         when (a) {
             Ability.NOTIF_READ -> if (on) {
                 add(GoalUi.pill(this, R.drawable.ic_l_inbox, getString(R.string.ph_notif_apps)) { pickNotifApps() })
-                c.addView(hint(if (choices.notifApps.isEmpty()) getString(R.string.ph_notif_apps_none) else getString(R.string.ph_notif_apps_n, choices.notifApps.size)),
+                c.addView(hint(if (choices.notifApps.isEmpty()) getString(R.string.ph_notif_apps_none) else resources.getQuantityString(R.plurals.ph_notif_apps_n, choices.notifApps.size, choices.notifApps.size)),
                     matchWrap().apply { topMargin = dp(6) })
             }
             Ability.DEVICE -> if (on) {

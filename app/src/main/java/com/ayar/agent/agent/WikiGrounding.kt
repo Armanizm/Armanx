@@ -107,8 +107,52 @@ object WikiGrounding {
      */
     fun score(question: String, query: String, hit: Hit): Double {
         val text = hit.title + " " + hit.title + " " + hit.snippet
-        return if (sameScript(question, text)) overlap(question, text)
-        else overlap(query, text) * 0.9
+        return if (sameScript(question, text)) overlap(question, text) else crossScore(question, query, text)
+    }
+
+    /**
+     * 3.5.3: small Persian → English map for common question words, so a Persian question can be compared with an
+     * English article. Keys are stems as [stem] makes them (first 5 letters of a longer Persian word).
+     */
+    val FA_EN: Map<String, List<String>> = mapOf(
+        "زنبور" to listOf("bee"), "گرده" to listOf("pollen", "pollination"), "گرده‌افشانی" to listOf("pollination"),
+        "افشان" to listOf("pollination"), "گیاه" to listOf("plant"), "گیاهان" to listOf("plant"), "گل" to listOf("flower"),
+        "پرنده" to listOf("bird"), "کیوی" to listOf("kiwi"), "حیوان" to listOf("animal"), "حشره" to listOf("insect"),
+        "آب" to listOf("water"), "خورش" to listOf("sun"), "ماه" to listOf("moon"), "زمین" to listOf("earth"),
+        "ستاره" to listOf("star"), "سیاره" to listOf("planet"), "بیمار" to listOf("disease"), "ویروس" to listOf("virus"),
+        "دارو" to listOf("drug", "medicine"), "قلب" to listOf("heart"), "مغز" to listOf("brain"), "خون" to listOf("blood"),
+        "تاریخ" to listOf("history"), "جنگ" to listOf("war"), "شهر" to listOf("city"), "کشور" to listOf("country"),
+        "زبان" to listOf("language"), "رایان" to listOf("computer"), "برنام" to listOf("program", "software"),
+        "اقتص" to listOf("economy"), "انرژ" to listOf("energy"), "برق" to listOf("electricity"), "نور" to listOf("light"),
+        "آتشف" to listOf("volcano"), "زلزل" to listOf("earthquake"), "اقلی" to listOf("climate"), "دریا" to listOf("sea"),
+        "اقیان" to listOf("ocean"), "کوه" to listOf("mountain"), "رود" to listOf("river"), "جنگل" to listOf("forest"),
+        "عسل" to listOf("honey"), "ایران" to listOf("iran"), "تهران" to listOf("tehran"), "فیزی" to listOf("physics"),
+        "شیمی" to listOf("chemistry"), "ریاض" to listOf("mathematics"), "نجوم" to listOf("astronomy"),
+    )
+
+    /** English terms (stemmed) for a text: its own Latin key words plus the [FA_EN] translations of its Persian ones. */
+    fun englishTerms(text: String): Set<String> = keywords(text).flatMap { w ->
+        if (latin(w) > 0) listOf(stem(w)) else (FA_EN[w] ?: FA_EN[stem(w)] ?: emptyList()).map(::stem)
+    }.toSet()
+
+    private fun shares(term: String, t: Set<String>) = term in t || t.any { it.startsWith(term) || term.startsWith(it) && it.length >= 4 }
+
+    /**
+     * 3.5.3: a Persian question against an English article (or the other way round). The model's English query plus
+     * the mapped Persian words decide, and the title or excerpt must share at least one significant term:
+     *  - with a known translation of the question's own words, the article must contain one of them (a query that
+     *    drifted to an earlier topic — "kiwi" for a bee question — no longer passes);
+     *  - otherwise the query terms decide as before (overlap × 0.9), still with at least one shared term.
+     */
+    fun crossScore(question: String, query: String, text: String): Double {
+        val t = keywords(text).map(::stem).toSet()
+        val fromQuestion = englishTerms(question).filter { latin(it) > 0 }
+        val fromQuery = englishTerms(query)
+        val all = (fromQuery + fromQuestion).toSet()
+        if (all.isEmpty() || all.none { shares(it, t) }) return 0.0
+        if (fromQuestion.isNotEmpty() && fromQuestion.none { shares(it, t) }) return 0.0
+        val shared = all.count { shares(it, t) }.toDouble() / all.size
+        return maxOf(overlap(query, text) * 0.9, shared)
     }
 
     fun relevant(question: String, query: String, hit: Hit) = score(question, query, hit) >= MIN_SCORE

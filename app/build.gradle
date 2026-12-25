@@ -24,8 +24,8 @@ android {
         applicationId 'com.ayar.agent'
         minSdk 26
         targetSdk 36
-        versionCode 26
-        versionName '3.5.2'
+        versionCode 27
+        versionName '3.5.3'
         resourceConfigurations += ['fa', 'en']
     }
 
@@ -81,7 +81,7 @@ android {
                     systemProperty 'robolectric.dependency.proxy.host', hp[0]
                     systemProperty 'robolectric.dependency.proxy.port', hp.length > 1 ? hp[1] : '3128'
                 }
-                systemProperty 'screens.out', rootProject.file('../out/' + (project.findProperty('screensDir') ?: 'shots-3.5.2')).absolutePath
+                systemProperty 'screens.out', rootProject.file('../out/' + (project.findProperty('screensDir') ?: 'shots-3.5.3')).absolutePath
                 // 2.3.1: simulate a 28dp status bar + 48dp 3-button navigation bar (edge-to-edge insets)
                 systemProperty 'screens.insets', '1'
                 maxHeapSize = '2g'

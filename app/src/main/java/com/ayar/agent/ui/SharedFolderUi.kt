@@ -102,7 +102,7 @@ object SharedFolderUi {
         val msg = StringBuilder(a.getString(R.string.shared_moved_body, displayRoot()))
         msg.append("\n\n").append(layoutText(a))
         if (report != null) {
-            if (report.files > 0) msg.append("\n\n").append(a.getString(R.string.shared_moved_files, report.files))
+            if (report.files > 0) msg.append("\n\n").append(a.resources.getQuantityString(R.plurals.shared_moved_files, report.files, report.files))
             if (report.kept.isNotEmpty()) msg.append("\n\n").append(a.getString(R.string.shared_moved_kept, report.kept.joinToString("\n")))
         }
         val allowed = rt.sharedFolderAllowed()

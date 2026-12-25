@@ -45,7 +45,7 @@ object Notifier {
         return NotificationCompat.Builder(ctx, CH_RUN)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle(ctx.getString(R.string.notif_running_title))
-            .setContentText(ctx.getString(R.string.notif_running_text, count))
+            .setContentText(ctx.resources.getQuantityString(R.plurals.notif_running_text, count, count))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openChat(ctx, App.hub.busySessions.firstOrNull(), 1))
@@ -66,9 +66,9 @@ object Notifier {
         })
         if (server.llm.installing) lines += ctx.getString(R.string.llm_notif_download)
         else if (server.llm.isRunning) lines += ctx.getString(R.string.llm_notif_running)
-        if (busy > 0) lines += ctx.getString(R.string.notif_running_text, busy)
+        if (busy > 0) lines += ctx.resources.getQuantityString(R.plurals.notif_running_text, busy, busy)
         com.ayar.agent.auto.AutomationRunner.currentName?.let { lines += ctx.getString(R.string.auto_notif_running, it) }
-        com.ayar.agent.term.TermManager.liveCount().takeIf { it > 0 }?.let { lines += ctx.getString(R.string.term_notif, it) } // 2.4
+        com.ayar.agent.term.TermManager.liveCount().takeIf { it > 0 }?.let { lines += ctx.resources.getQuantityString(R.plurals.term_notif, it, it) } // 2.4
         val agentRun = com.ayar.agent.agent.AgentRunner.current?.takeIf { com.ayar.agent.agent.AgentRunner.active } // 3.0
         val goalRun = agentRun?.goalId // 3.2: a background goal session
         val goalLive = com.ayar.agent.goals.GoalRunner.live

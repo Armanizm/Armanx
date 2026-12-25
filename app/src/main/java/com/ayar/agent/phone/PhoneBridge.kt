@@ -159,7 +159,7 @@ object PhoneBridge {
 
     fun stop() {
         server?.let { runCatching { it.close() } }
-        server = null; acceptJob?.cancel(); acceptJob = null
+        server = null; acceptJob?.cancel(); acceptJob = null; guard.reset()
         pending.values.forEach { it.reply.complete(false) }
     }
 
@@ -193,14 +193,18 @@ object PhoneBridge {
         sock.getOutputStream().apply { write(BridgeProtocol.response(status, out)); flush() }
     }
 
+    /** 3.5.3: untrusted bridge answers (notifications, screen, clipboard, web) switch later calls to «همیشه بپرس». */
+    val guard = com.ayar.agent.agent.BridgeGuard()
+
     private suspend fun call(ctx: Context, call: ToolCall): ToolResult {
         PhoneArgs.validate(call)?.let { return ToolResult(false, it) }
         val risk = Approval.classify(call, { false }, { false })
-        val level = ApprovalLevel.from(App.hub.settings.agentApproval)
+        val level = guard.level(ApprovalLevel.from(App.hub.settings.agentApproval))
         if (Approval.needsApproval(level, risk, PhoneTools.get(call.name)?.spec?.readOnly == true)) {
             if (!ask(ctx, call, risk)) return ToolResult(false, "Denied by the user (or no answer within 3 minutes). Do not retry this.")
         }
-        return PhoneExec(ctx, online = true).run(call)
+        val res = PhoneExec(ctx, online = true).run(call)
+        return ToolResult(res.ok, guard.after(call.name, res.ok, res.output))
     }
 
     private suspend fun ask(ctx: Context, call: ToolCall, risk: com.ayar.agent.agent.Risk): Boolean {

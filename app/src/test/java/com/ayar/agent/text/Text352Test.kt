@@ -30,7 +30,7 @@ class Text352Test {
     @Test fun commands_keep_their_arguments_even_persian_quoted_ones() {
         val tts = "piper با صدای فارسی (gyro)؛ دستور armanx-tts \"متن\" out.wav"
         val out = Bidi.ltrInline(tts)
-        assertTrue(out, out.contains("${L}armanx-tts\u00A0\"متن\"\u00A0out.wav$P")) // no line break inside a command
+        assertTrue(out, out.contains("\n\u200E${L}armanx-tts\u00A0\"متن\"\u00A0out.wav$P")) // no line break inside a command; 3.5.3: a Persian argument puts the command on its own LTR line
         assertTrue("a Persian paragraph that starts with a Latin word still lays out RTL", out.startsWith("\u200F"))
         val ocr = Bidi.ltrInline("tesseract با فارسی و انگلیسی؛ دستور armanx-ocr برای عکس و PDF اسکن‌شده.")
         assertTrue(ocr, ocr.contains("${L}armanx-ocr$P برای"))

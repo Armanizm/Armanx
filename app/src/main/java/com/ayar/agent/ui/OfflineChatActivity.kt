@@ -576,7 +576,7 @@ class OfflineChatActivity : BaseActivity() {
                 added++
             }
             renderChips()
-            Toast.makeText(this, if (added > 0) getString(R.string.ochat_ocr_added, added) else getString(R.string.ochat_ocr_empty), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, if (added > 0) resources.getQuantityString(R.plurals.ochat_ocr_added, added, added) else getString(R.string.ochat_ocr_empty), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -1034,7 +1034,7 @@ class OfflineChatActivity : BaseActivity() {
             prev?.join()
             val problems = ArrayList<String>()
             for (src in sources) {
-                if (pending.size >= OfflineFiles.MAX_FILES) { problems += getString(R.string.ochat_too_many, OfflineFiles.MAX_FILES); break }
+                if (pending.size >= OfflineFiles.MAX_FILES) { problems += resources.getQuantityString(R.plurals.ochat_too_many, OfflineFiles.MAX_FILES, OfflineFiles.MAX_FILES); break }
                 val r = try { withContext(Dispatchers.IO) { readOne(src) } } catch (e: CancellationException) { throw e } catch (e: Exception) {
                     Result.failure<OfflineAttachment>(e)
                 }

@@ -65,7 +65,6 @@
     <string name="running_badge">در حال کار</string>
 
     <!-- chat -->
-    <string name="message_hint">ایده یا کارتان را بنویسید…</string>
     <string name="send">ارسال</string>
     <string name="stop">توقف</string>
     <string name="agent">حالت</string>
@@ -99,7 +98,10 @@
 
     <!-- notifications -->
     <string name="notif_running_title">Armanx در حال کار است</string>
-    <string name="notif_running_text">%1$d جلسه در حال اجرا</string>
+    <plurals name="notif_running_text">
+        <item quantity="one">%1$d جلسه در حال اجرا</item>
+        <item quantity="other">%1$d جلسه در حال اجرا</item>
+    </plurals>
     <string name="notif_done_title">کار تمام شد ✓</string>
     <string name="notif_done_text">پاسخ عامل آماده است. برای دیدن بزنید.</string>
     <string name="notif_error_title">کار با خطا متوقف شد</string>
@@ -185,7 +187,10 @@
     <string name="no_file_picker">انتخابگر فایل روی این گوشی پیدا نشد.</string>
     <string name="attach_failed">خواندن «%1$s» ممکن نشد.</string>
     <string name="attach_too_big">«%1$s» بزرگ‌تر از %2$s است و پیوست نشد.</string>
-    <string name="attach_too_many">حداکثر %1$d فایل در هر پیام.</string>
+    <plurals name="attach_too_many">
+        <item quantity="one">حداکثر %1$d فایل در هر پیام.</item>
+        <item quantity="other">حداکثر %1$d فایل در هر پیام.</item>
+    </plurals>
     <string name="attach_total_too_big">مجموع پیوست‌ها نباید از %1$s بیشتر شود.</string>
     <string name="voice_input">گفتار به نوشتار</string>
     <string name="voice_prompt_fa">به فارسی صحبت کنید…</string>
@@ -240,7 +245,10 @@
     <string name="inst_keep_open">این کار یک بار انجام می‌شود و چند دقیقه طول می‌کشد. اگر قطع شد، از همان‌جا ادامه می‌دهد.</string>
     <string name="inst_step_of">مرحلهٔ %1$d از %2$d: %3$s</string>
     <string name="inst_bytes">%1$s از %2$s</string>
-    <string name="inst_files">%1$d فایل باز شد</string>
+    <plurals name="inst_files">
+        <item quantity="one">%1$d فایل باز شد</item>
+        <item quantity="other">%1$d فایل باز شد</item>
+    </plurals>
     <string name="inst_starting_server">در حال روشن کردن سرور OpenCode…</string>
     <string name="inst_notif">در حال نصب محیط لینوکس…</string>
     <string name="step_check">بررسی گوشی و فضای خالی</string>
@@ -384,13 +392,22 @@
     <string name="sch_every">هر</string>
     <string name="sch_minutes">دقیقه</string>
     <string name="sch_hours">ساعت</string>
-    <string name="sch_min_interval">کمترین فاصله %1$d دقیقه است.</string>
+    <plurals name="sch_min_interval">
+        <item quantity="one">کمترین فاصله %1$d دقیقه است.</item>
+        <item quantity="other">کمترین فاصله %1$d دقیقه است.</item>
+    </plurals>
     <string name="sch_pick_day">حداقل یک روز را انتخاب کنید.</string>
     <string name="sch_in_past">این زمان گذشته است.</string>
     <string name="sch_once_at">یک بار: %1$s</string>
     <string name="sch_daily_at">هر روز ساعت %1$s</string>
-    <string name="sch_every_minutes">هر %1$d دقیقه</string>
-    <string name="sch_every_hours">هر %1$d ساعت</string>
+    <plurals name="sch_every_minutes">
+        <item quantity="one">هر %1$d دقیقه</item>
+        <item quantity="other">هر %1$d دقیقه</item>
+    </plurals>
+    <plurals name="sch_every_hours">
+        <item quantity="one">هر %1$d ساعت</item>
+        <item quantity="other">هر %1$d ساعت</item>
+    </plurals>
     <string name="sch_weekly_at">%1$s ساعت %2$s</string>
     <string-array name="week_days">
         <item>شنبه</item>
@@ -413,7 +430,6 @@
 
     <!-- Armanx 2.1: chat -->
     <string name="typing_desc">Armanx در حال نوشتن است</string>
-    <string name="jump_latest">رفتن به آخرین پیام</string>
     <string name="empty_greeting">سلام! امروز چی بسازیم؟</string>
     <string name="empty_sub">ایده‌ات را بنویس؛ Armanx کد می‌نویسد، دستور اجرا می‌کند و نتیجه را نشان می‌دهد.</string>
     <string-array name="chat_suggestions">
@@ -500,7 +516,6 @@
     <string name="llm_chat_open">گفتگوی آفلاین</string>
     <string name="llm_chat_intro">گفتگو با مدل روی خود گوشی؛ بدون اینترنت و بدون سرور.\n\n• با ＋ عکس، فایل متنی، کد، PDF یا زیپ پیوست کنید.\n• تراشهٔ مدل در جعبهٔ نوشتن مدل را عوض می‌کند؛ هنگام بارگذاری مدل همان‌جا «در حال بارگذاری…» می‌آید.\n• گفتگوها ذخیره می‌شوند (⋮ › گفتگو: گفتگوهای ذخیره‌شده، گفتگوی تازه، نقش).\n• حالت عامل، حافظه و فکر کردن هم در ⋮ هستند.\n• برای کپی، جواب دوباره یا ویرایش، روی پیام نگه دارید.</string>
     <string name="llm_chat_need_model">اول یک مدل آفلاین دانلود کنید.</string>
-    <string name="llm_chat_state_on">روشن: %1$s</string>
     <string name="llm_chat_state_off">%1$s، با اولین پیام روشن می‌شود</string>
     <string name="llm_starting">در حال روشن کردن %1$s… (چند ثانیه تا یک دقیقه)</string>
     <string name="llm_speed">سرعت: %1$d توکن در ثانیه (خواندن %2$d)</string>
@@ -576,7 +591,6 @@
     <string name="onb_go_chat">رفتن به گفتگو</string>
     <string name="pref_general">عمومی</string>
     <string name="pref_language">زبان برنامه</string>
-    <string name="pref_connection">محل اجرای عامل</string>
     <string name="pref_downloads">منبع دانلود و پراکسی</string>
     <string name="pref_storage">فضای ذخیره</string>
     <string name="tc_intro_simple">با نصب این ابزارها، عامل می‌تواند روی همین گوشی اپ اندروید (APK) بسازد. یک بار نصب می‌شود و حدود ۱ گیگابایت جا می‌گیرد.</string>
@@ -596,7 +610,10 @@
     <string name="shared_open_failed">برنامهٔ مدیریت فایل باز نشد. مسیر کپی شد: %1$s</string>
     <string name="shared_moved_title">پوشهٔ آرمانکس جابه‌جا شد</string>
     <string name="shared_moved_body">از این نسخه پوشهٔ مشترک آرمانکس در پوشهٔ دانلودهای گوشی است و با هر برنامهٔ مدیریت فایل پیدا می‌شود:\n%1$s</string>
-    <string name="shared_moved_files">%1$d فایل از پوشهٔ قبلی (/sdcard/Armanx یا /sdcard/Ayar) به اینجا منتقل و بررسی شد.</string>
+    <plurals name="shared_moved_files">
+        <item quantity="one">%1$d فایل از پوشهٔ قبلی (/sdcard/Armanx یا /sdcard/Ayar) به اینجا منتقل و بررسی شد.</item>
+        <item quantity="other">%1$d فایل از پوشهٔ قبلی (/sdcard/Armanx یا /sdcard/Ayar) به اینجا منتقل و بررسی شد.</item>
+    </plurals>
     <string name="shared_moved_kept">این پوشه‌ها کامل منتقل نشدند و دست‌نخورده ماندند (چیزی پاک نشد):\n%1$s</string>
     <string name="shared_need_access">برای ساخته شدن پوشه و انتقال فایل‌های قبلی، اجازهٔ «دسترسی به همهٔ فایل‌ها» لازم است.</string>
     <string name="close">بستن</string>
@@ -613,7 +630,10 @@
     <string name="term_font_bigger">متن بزرگ‌تر</string>
     <string name="term_font_smaller">متن کوچک‌تر</string>
     <string name="term_compat_keyboard">حالت سازگار صفحه‌کلید</string>
-    <string name="term_notif">%1$d ترمینال باز</string>
+    <plurals name="term_notif">
+        <item quantity="one">%1$d ترمینال باز</item>
+        <item quantity="other">%1$d ترمینال باز</item>
+    </plurals>
     <string name="term_tabs_mark">%1$d باز</string>
     <string name="files_title">فایل‌ها</string>
     <string name="tools_files_sub">کل حافظهٔ گوشی، پوشهٔ آرمانکس و پروژه‌های لینوکس؛ کپی، جابه‌جایی، zip</string>
@@ -677,7 +697,10 @@
     <string name="ed_replace_with">جایگزین با</string>
     <string name="ed_replace">جایگزینی</string>
     <string name="ed_replace_all">همه</string>
-    <string name="ed_replaced_n">%1$d مورد جایگزین شد.</string>
+    <plurals name="ed_replaced_n">
+        <item quantity="one">%1$d مورد جایگزین شد.</item>
+        <item quantity="other">%1$d مورد جایگزین شد.</item>
+    </plurals>
     <string name="ed_match_case">حروف بزرگ و کوچک</string>
     <string name="ed_regex">عبارت باقاعده</string>
     <string name="ed_bad_regex">عبارت باقاعده درست نیست.</string>
@@ -699,14 +722,20 @@
     <string name="review_no_snapshot">این پروژه git ندارد و هنوز نسخهٔ مرجعی از آن گرفته نشده است. آرمانکس پیش از اولین پیام به عامل در هر پروژه یکی می‌گیرد؛ می‌توانید همین الان هم بگیرید.</string>
     <string name="review_take_snapshot">گرفتن نسخهٔ مرجع</string>
     <string name="review_none">تغییری برای بازبینی نیست.</string>
-    <string name="review_count">%1$d فایل تغییر کرده است.</string>
+    <plurals name="review_count">
+        <item quantity="one">%1$d فایل تغییر کرده است.</item>
+        <item quantity="other">%1$d فایل تغییر کرده است.</item>
+    </plurals>
     <string name="review_accept">پذیرفتن</string>
     <string name="review_revert">برگرداندن</string>
     <string name="review_accept_all">پذیرفتن همه</string>
     <string name="review_revert_all">برگرداندن همه</string>
     <string name="review_revert_confirm">این فایل به نسخهٔ قبل از تغییر برمی‌گردد و تغییرهای تازه از بین می‌روند.</string>
     <string name="review_revert_new_confirm">این فایل تازه ساخته شده است؛ برگرداندن یعنی پاک کردن آن.</string>
-    <string name="review_revert_all_confirm">%1$d فایل به نسخهٔ قبل برمی‌گردند (فایل‌های تازه پاک می‌شوند).</string>
+    <plurals name="review_revert_all_confirm">
+        <item quantity="one">%1$d فایل به نسخهٔ قبل برمی‌گردند (فایل‌های تازه پاک می‌شوند).</item>
+        <item quantity="other">%1$d فایل به نسخهٔ قبل برمی‌گردند (فایل‌های تازه پاک می‌شوند).</item>
+    </plurals>
     <string name="review_all_accepted">همهٔ تغییرها پذیرفته شد.</string>
     <string name="review_action_failed">انجام نشد.</string>
     <string name="review_failed">بازبینی ممکن نشد:\n%1$s</string>
@@ -786,7 +815,6 @@
     <string name="ochat_attach">پیوست فایل</string>
     <string name="ochat_attach_phone">از حافظهٔ گوشی (انتخابگر اندروید)</string>
     <string name="ochat_attach_armanx">از فایل‌های آرمانکس</string>
-    <string name="ochat_persona_on">نقش فعال</string>
     <string name="ochat_select">انتخاب بخشی از متن</string>
     <string name="ochat_regenerate">جواب دوباره</string>
     <string name="ochat_edit_resend">ویرایش و ارسال دوباره</string>
@@ -808,9 +836,11 @@
     <string name="ochat_persona_hint">مثلاً: فقط کاتلین، جواب‌ها کوتاه</string>
     <string name="ochat_persona_clear">پاک کردن نقش</string>
     <string name="ochat_reading">در حال خواندن فایل…</string>
-    <string name="ochat_too_many">حداکثر %1$d فایل در هر پیام.</string>
+    <plurals name="ochat_too_many">
+        <item quantity="one">حداکثر %1$d فایل در هر پیام.</item>
+        <item quantity="other">حداکثر %1$d فایل در هر پیام.</item>
+    </plurals>
     <string name="ochat_read_failed">فایل خوانده نشد: %1$s</string>
-    <string name="ochat_image_later">«%1$s» عکس است. مدل فعلی (Qwen3 4B) فقط متن می‌فهمد؛ فرستادن عکس به یک مدل بینایی نیاز دارد که در نسخه‌های بعد اضافه می‌شود.</string>
     <string name="ochat_unsupported">«%1$s» متن یا PDF نیست و مدل آفلاین نمی‌تواند آن را بخواند. فایل‌های متنی، کد و PDF پشتیبانی می‌شوند.</string>
     <string name="ochat_pdf_too_big">«%1$s» برای خواندن روی گوشی خیلی بزرگ است (بیش از ۲۵ مگابایت).</string>
     <string name="ochat_pdf_encrypted">«%1$s» رمزدار است و متنش خوانده نمی‌شود.</string>
@@ -892,7 +922,10 @@
     <string name="ochat_switch_to">رفتن به %1$s</string>
     <string name="ochat_get_model">دانلود %1$s</string>
     <string name="ochat_ocr_running">در حال خواندن متن عکس…</string>
-    <string name="ochat_ocr_added">متن %1$d عکس به‌صورت فایل متنی پیوست شد.</string>
+    <plurals name="ochat_ocr_added">
+        <item quantity="one">متن %1$d عکس به‌صورت فایل متنی پیوست شد.</item>
+        <item quantity="other">متن %1$d عکس به‌صورت فایل متنی پیوست شد.</item>
+    </plurals>
     <string name="ochat_ocr_empty">متنی در عکس پیدا نشد.</string>
     <string name="ochat_mic_denied">بدون اجازهٔ میکروفون، ورودی صوتی اندروید به کار می‌رود.</string>
     <string name="ochat_mic_failed">میکروفون باز نشد.</string>
@@ -902,7 +935,6 @@
     <string name="ochat_stt_empty">چیزی از صدا شنیده نشد.</string>
     <string name="ochat_voice_unavailable">ورودی صوتی اندروید روی این گوشی نیست. برای تبدیل صدا به متن روی خود گوشی، «گفتار به متن» را از «جعبه‌ابزار عامل» نصب کنید.</string>
     <string name="ochat_thinking">حالت فکر کردن (کندتر، دقیق‌تر)</string>
-    <string name="ochat_thinking_on">فکر کردن روشن</string>
     <string name="ochat_thinking_on_toast">فکر کردن روشن شد: مدل پیش از جواب فکر می‌کند؛ جواب دیرتر می‌آید.</string>
     <string name="ochat_thinking_off_toast">فکر کردن خاموش شد: جواب‌های کوتاه و سریع.</string>
     <string name="ochat_thinking_progress">💭 در حال فکر کردن… (%1$d نویسه، %2$d ثانیه)</string>
@@ -1028,21 +1060,26 @@
     <string name="mem_index_sub">مسیر یک فایل یا پوشه در لینوکس (مثلاً /root/armanx/Docs). متن، کد، PDF (با ابزار اسناد) و docx فهرست می‌شوند تا در جستجو پیدا شوند.</string>
     <string name="mem_index_go">فهرست کن</string>
     <string name="mem_indexing">در حال فهرست کردن… ممکن است چند دقیقه طول بکشد.</string>
-    <string name="mem_indexed">%1$d فایل فهرست شد.</string>
+    <plurals name="mem_indexed">
+        <item quantity="one">%1$d فایل فهرست شد.</item>
+        <item quantity="other">%1$d فایل فهرست شد.</item>
+    </plurals>
     <string name="mem_backup">پشتیبان</string>
     <string name="mem_export">خروجی (zip)</string>
     <string name="mem_import">ورودی (zip یا json)</string>
     <string name="mem_import_q">با حافظهٔ فعلی ادغام شود یا جای آن را بگیرد؟</string>
     <string name="mem_import_merge">ادغام</string>
     <string name="mem_import_replace">جایگزینی</string>
-    <string name="mem_imported">%1$d مورد تازه وارد شد، %2$d تکراری بود.</string>
+    <plurals name="mem_imported">
+        <item quantity="one">%1$d مورد تازه وارد شد، %2$d تکراری بود.</item>
+        <item quantity="other">%1$d مورد تازه وارد شد، %2$d تکراری بود.</item>
+    </plurals>
     <string name="mem_exported">پشتیبان حافظه ذخیره شد.</string>
     <string name="mem_clear">پاک کردن همهٔ حافظه</string>
     <string name="mem_clear_q">همهٔ یادداشت‌ها، خلاصه‌ها و فایل‌های فهرست‌شده پاک می‌شوند (نمایه می‌ماند). اول خروجی بگیرید.</string>
     <string name="mem_clear_yes">پاک کن</string>
     <string name="mem_clear_q2">مطمئنید؟ برگشت‌پذیر نیست.</string>
     <string name="mem_private">گفتگوی خصوصی</string>
-    <string name="mem_private_on">🔒 خصوصی</string>
     <string name="mem_private_on_toast">گفتگوی خصوصی: از این گفتگو چیزی در حافظه ذخیره نمی‌شود.</string>
     <string name="mem_private_off_toast">گفتگوی عادی: نکته‌های ماندگار در حافظه ذخیره می‌شوند.</string>
     <string name="mem_recalling">در حال یادآوری…</string>
@@ -1050,7 +1087,6 @@
 
     <!-- 3.0 offline agent -->
     <string name="agent_mode">حالت عامل</string>
-    <string name="agent_mode_on">🤖 عامل</string>
     <string name="agent_mode_on_toast">حالت عامل روشن شد: مدل آفلاین با ابزارها (ترمینال، فایل‌ها، ویکی، حافظه…) کار را مرحله‌به‌مرحله انجام می‌دهد.</string>
     <string name="agent_mode_off_toast">حالت عامل خاموش شد: گفتگوی معمولی.</string>
     <string name="agent_settings">تنظیمات عامل</string>
@@ -1073,8 +1109,14 @@
     <string name="agent_phase_memory">🤖 خواندن حافظه…</string>
     <string name="agent_waiting">🤖 منتظر اجازهٔ شما</string>
     <string name="agent_running">🤖 مرحلهٔ %1$d از %2$d، %3$d ث</string>
-    <string name="agent_finished">✅ انجام شد، %1$d مرحله، %2$d ث</string>
-    <string name="agent_ended">⚠️ پایان، %1$d مرحله، %2$d ث</string>
+    <plurals name="agent_finished">
+        <item quantity="one">✅ انجام شد، %1$d مرحله، %2$d ث</item>
+        <item quantity="other">✅ انجام شد، %1$d مرحله، %2$d ث</item>
+    </plurals>
+    <plurals name="agent_ended">
+        <item quantity="one">⚠️ پایان، %1$d مرحله، %2$d ث</item>
+        <item quantity="other">⚠️ پایان، %1$d مرحله، %2$d ث</item>
+    </plurals>
     <string name="agent_done">کار تمام شد.</string>
     <string name="agent_stopped">عامل متوقف شد.</string>
     <string name="agent_max_steps">به سقف مرحله‌ها رسید؛ کار شاید کامل نباشد. سقف را در «تنظیمات عامل» بیشتر کنید یا ادامه را بخواهید.</string>
@@ -1240,7 +1282,10 @@
     <string name="goal_res_none">هنوز نتیجه‌ای نیست. وقتی یک دور کامل شود، خلاصه و فایل‌ها اینجا می‌آیند.</string>
     <string name="goal_res_minutes">%1$d دقیقه</string>
     <string name="goal_res_logs">گزارش‌ها</string>
-    <string name="goal_res_sessions">%1$d جلسه‏</string>
+    <plurals name="goal_res_sessions">
+        <item quantity="one">%1$d جلسه‏</item>
+        <item quantity="other">%1$d جلسه‏</item>
+    </plurals>
     <string name="goal_res_open">باز کردن</string>
     <string name="goal_res_share">اشتراک</string>
     <string name="goal_res_missing">این فایل دیگر نیست.</string>
@@ -1274,11 +1319,13 @@
     <string name="ph_always_asks">همیشه اجازه می‌خواهد</string>
     <string name="ph_grant">اجازه دادن</string>
     <string name="ph_tools_line">ابزارها: %1$s</string>
-    <string name="ph_ready_count">%1$d توانایی روشن و آماده</string>
+    <plurals name="ph_ready_count">
+        <item quantity="one">%1$d توانایی روشن و آماده</item>
+        <item quantity="other">%1$d توانایی روشن و آماده</item>
+    </plurals>
     <string name="ph_none_on">هنوز هیچ توانایی‌ای روشن نیست.</string>
     <string name="ph_open_from_agent">توانایی‌ها</string>
     <string name="ph_perm_denied">اندروید اجازه را نداد. می‌توانید از تنظیمات برنامه آن را بدهید.</string>
-    <string name="ph_brightness_perm">تنظیم روشنایی صفحه: اجازهٔ «تغییر تنظیمات سیستم»</string>
     <string name="ph_brightness_on">روشنایی صفحه هم قابل تنظیم است</string>
     <string name="ph_a_notify">اعلان دادن</string>
     <string name="ph_a_notify_d">عامل می‌تواند برایتان اعلان بفرستد؛ مثلاً وقتی کاری در پس‌زمینه تمام شد.</string>
@@ -1305,7 +1352,10 @@
     <string name="ph_a_screen">کنترل صفحه</string>
     <string name="ph_a_screen_d">متن صفحه را می‌خواند و به درخواست شما ضربه می‌زند، اسکرول می‌کند، تایپ می‌کند یا برمی‌گردد. هر کار جدا اجازه می‌خواهد. برنامه‌های بانکی، پرداخت، رمزها و خود آرمانکس مسدودند.</string>
     <string name="ph_notif_apps">انتخاب برنامه‌ها</string>
-    <string name="ph_notif_apps_n">%1$d برنامه انتخاب شده</string>
+    <plurals name="ph_notif_apps_n">
+        <item quantity="one">%1$d برنامه انتخاب شده</item>
+        <item quantity="other">%1$d برنامه انتخاب شده</item>
+    </plurals>
     <string name="ph_notif_apps_none">هنوز برنامه‌ای انتخاب نشده؛ تا انتخاب نکنید چیزی خوانده نمی‌شود.</string>
     <string name="ph_excluded">برنامه‌های مستثنا</string>
     <string name="ph_excluded_hint">بانک‌ها، پرداخت، کیف پول، رمزها، احرازکننده‌ها، صفحه‌های اجازهٔ اندروید و آرمانکس همیشه مسدودند. برنامه‌های دیگری هم می‌توانید اضافه کنید.</string>
@@ -1339,7 +1389,6 @@
     <string name="ph_ask_title">مدل آنلاین می‌خواهد از گوشی استفاده کند</string>
     <string name="ph_ask_allow">اجازه</string>
     <string name="ph_ask_deny">رد</string>
-    <string name="ph_bridge_pending">درخواست مدل آنلاین در انتظار اجازه</string>
     <string name="ph_d_notify">نشان دادن اعلان «%1$s»</string>
     <string name="ph_d_read_notifs">خواندن اعلان‌های تازه</string>
     <string name="ph_d_alarm">گذاشتن زنگ ساعت %1$s</string>
@@ -1399,7 +1448,6 @@
     <string name="st_busy">عامل یا هدفی در حال اجراست؛ بعد از پایانش آزمایش کنید.</string>
     <string name="st_stress">آزمون فشار گفتگو (۱۰ ثانیه)…</string>
     <string name="st_details">جزئیات</string>
-    <string name="st_last">آخرین آزمایش: %1$s</string>
     <string name="sk_title">مهارت‌ها</string>
     <string name="sk_sub">روش‌هایی که عامل یاد گرفته و دوباره به کار می‌برد</string>
     <string name="sk_intro">مهارت یک روش کار ذخیره‌شده است: نام، توضیح، کی به کار بیاید، مراحل و اسکریپت‌های اختیاری. در شروع هر اجرا فقط نام و توضیح مهارت‌های مرتبط به مدل داده می‌شود و مدل در صورت نیاز مراحل را می‌خواند. ذخیره و تغییر مهارت همیشه اجازهٔ شما را می‌خواهد.</string>
@@ -1432,9 +1480,15 @@
     <string name="sk_review_title">بازبینی مهارت واردشده</string>
     <string name="sk_review_hint">این مهارت از بیرون آمده است. همهٔ مراحل و اسکریپت‌ها را بخوانید و فقط اگر مطمئنید روشنش کنید.</string>
     <string name="sk_review_ok">خواندم، روشن شود</string>
-    <string name="sk_imported">%1$d مهارت وارد شد؛ تا بازبینی خاموش می‌ماند.</string>
+    <plurals name="sk_imported">
+        <item quantity="one">%1$d مهارت وارد شد؛ تا بازبینی خاموش می‌ماند.</item>
+        <item quantity="other">%1$d مهارت وارد شد؛ تا بازبینی خاموش می‌ماند.</item>
+    </plurals>
     <string name="sk_import_errors">%1$d مورد وارد نشد:\n%2$s</string>
-    <string name="sk_exported">%1$d مهارت در %2$s ذخیره شد.</string>
+    <plurals name="sk_exported">
+        <item quantity="one">%1$d مهارت در %2$s ذخیره شد.</item>
+        <item quantity="other">%1$d مهارت در %2$s ذخیره شد.</item>
+    </plurals>
     <string name="sk_f_name">نام (انگلیسی، مثل sort-downloads)</string>
     <string name="sk_f_title">عنوان</string>
     <string name="sk_f_desc">توضیح (چه می‌کند)</string>
@@ -1472,7 +1526,6 @@
     <string name="st_status_running">در حال اجرا</string>
     <string name="st_status_pending">در انتظار</string>
     <string name="zp_chip">زیپ، %1$s فایل</string>
-    <string name="zp_reading">در حال خواندن زیپ…</string>
     <string name="zp_too_big">«%1$s» بزرگ‌تر از %2$d مگابایت است؛ زیپ‌های بزرگ‌تر پیوست نمی‌شوند.</string>
     <string name="zp_summary_title">📦 %1$s</string>
     <string name="zp_open_project">باز کردن به‌عنوان پروژه</string>
@@ -1500,7 +1553,6 @@
     <string name="pj_pick_title">کدام پروژه؟</string>
     <string name="pj_none">هنوز پروژه‌ای نیست. یک زیپ سورس را با ＋ پیوست کنید و «باز کردن به‌عنوان پروژه» را بزنید.</string>
     <string name="pj_diff_title">تغییر کد</string>
-    <string name="pj_diff_stats">+%1$d  −%2$d، %3$s</string>
     <string name="pj_diff_chip">قابل بازگرداندن</string>
     <string name="pj_diff_error">این تغییر اعمال نمی‌شود: %1$s</string>
     <string name="h_title">گفتگوها</string>
@@ -1544,7 +1596,6 @@
     <string name="h_delete_q">«%1$s» حذف شود؟</string>
     <string name="h_goal_open">باز کردن اهداف</string>
     <string name="h_settings">تنظیمات</string>
-    <string name="h_filter_desc">فیلتر: %1$s</string>
     <string name="set_models">مدل‌ها</string>
     <string name="set_models_sub">مدل آفلاین، اتصال آنلاین، گفتار</string>
     <string name="set_agent">عامل و تأییدها</string>
@@ -1564,17 +1615,13 @@
     <string name="set_offline_agent_sub">حالت تأیید، تعداد گام و مهلت هر گام</string>
     <string name="set_online_agent">عامل آنلاین</string>
     <string name="set_linux">لینوکس داخلی</string>
-    <string name="set_storage">فضا و باتری</string>
-    <string name="set_pages">صفحه‌ها</string>
     <string name="set_about_text">آرمانکس — یک ذهن با حافظهٔ مشترک و یک رایانهٔ کوچک (لینوکس) روی خود گوشی؛ مدل آفلاین یا آنلاین را هر وقت خواستید عوض کنید.</string>
     <string name="set_whatsnew">تازه‌های نسخهٔ ۳.۵.۲</string>
     <string name="set_whatsnew_text">گفتگوی آفلاین خلوت‌تر (راهنما در ⋮، بارگذاری مدل فقط در تراشهٔ مدل)، «منابع» ویکی‌پدیا زیر جواب‌ها و اعلام صریح وقتی ویکی‌پدیا چیزی نداشت، کلیدهای روشن/خاموش واضح، دستورها و آدرس‌ها درست در متن فارسی، محافظ در برابر متن نامطمئن، apt با https و صفحهٔ مجوزها.</string>
     <string name="set_credits">ظاهر ۳.۵ با الهام از opencode-mobile-next (مجوز MIT)؛ فقط ایده گرفته شد و کد از خود آرمانکس است. آیکون‌ها: Lucide (ISC).</string>
     <string name="tl_jump">پرش به آخرین</string>
     <string name="tl_toggle">باز و بسته کردن مراحل</string>
-    <string name="tl_working">در حال کار…</string>
     <string name="cp_hint">از آرمانکس بپرس…</string>
-    <string name="cp_attach">پیوست</string>
     <string name="cp_mode_title">حالت تأیید</string>
     <string name="cp_mode_desc">حالت تأیید: %1$s</string>
     <string name="cp_mode_ask">همیشه بپرس</string>
@@ -1589,9 +1636,7 @@
     <string name="mn_memory">حافظه و حریم خصوصی</string>
     <string name="mn_model">مدل و پاسخ</string>
     <string name="mn_pages">صفحه‌های دیگر</string>
-    <string name="mn_project">پروژه و فایل‌ها</string>
     <string name="mn_session">این گفتگو</string>
-    <string name="st_home">ظاهر تازه (صفحهٔ اصلی)</string>
     <!-- 3.5.1 -->
     <string name="new_chat_title">گفتگوی تازه</string>
     <string name="model_free_tag">رایگان</string>
@@ -1613,6 +1658,8 @@
     <string name="guard_src_screen">صفحهٔ برنامهٔ دیگر</string>
     <string name="guard_src_clip">کلیپ‌بورد</string>
     <string name="guard_src_file">فایل دانلودی یا فایل گوشی</string>
+    <string name="guard_src_attach">فایلی که به گفتگو پیوست شده</string>
+    <string name="guard_src_bridge">داده‌ای که از armanx-phone برگشته</string>
     <string name="guard_src_image">متن داخل عکس</string>
     <string name="lic_title">مجوزها و اعلان‌ها</string>
     <string name="lic_sub">کد دیگران در برنامه، مدل‌ها و داده‌ها</string>
@@ -1621,4 +1668,6 @@
     <string name="lic_models">مدل‌ها و داده‌ها (فقط با درخواست شما دانلود می‌شوند)</string>
     <string name="lic_source">کد منبع:</string>
     <string name="lic_gpl_note">proot (GPL-2.0) و talloc (LGPL-3.0) بدون تغییر و همان‌طور که Termux ساخته در برنامه هستند؛ کد منبع همین نسخه‌ها در پیوندهای بالاست. متن کامل در assets/licenses داخل APK.</string>
+    <string name="te_date_btn">📅 %1$s</string>
+    <string name="te_time_btn">🕘 %1$s</string>
 </resources>

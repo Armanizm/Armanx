@@ -197,7 +197,7 @@ class EditorActivity : BaseActivity() {
         val (out, n) = FindReplace.replaceAll(editor.text.toString(), q, replaceField.text.toString(), opts())
         if (n == 0) { Toast.makeText(this, R.string.ed_not_found, Toast.LENGTH_SHORT).show(); return }
         editor.replaceRange(0, editor.text?.length ?: 0, out)
-        Toast.makeText(this, getString(R.string.ed_replaced_n, n), Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, resources.getQuantityString(R.plurals.ed_replaced_n, n, n), Toast.LENGTH_SHORT).show()
     }
 
     private fun goToLine() {

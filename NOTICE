@@ -8,6 +8,8 @@ This product includes or downloads third-party software and data under their own
 licenses, including:
   - proot (GPL-2.0)            https://github.com/termux/proot
   - talloc (LGPL-3.0)          https://www.samba.org/ftp/talloc/
+  - libandroid-shmem (BSD-3-Clause, (c) 2013 Sergii Pylypenko, (c) 2017 Fredrik Fornwall)
+                               https://github.com/termux/libandroid-shmem
   - Termux terminal libraries (Apache-2.0) https://github.com/termux/termux-app
   - llama.cpp (MIT)            https://github.com/ggml-org/llama.cpp
   - OpenCode (MIT)             https://github.com/sst/opencode

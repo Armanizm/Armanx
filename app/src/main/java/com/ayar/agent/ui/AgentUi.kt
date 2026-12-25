@@ -92,6 +92,8 @@ class AgentPanel(private val a: Activity) {
         com.ayar.agent.agent.InjectionGuard.Source.CLIPBOARD -> R.string.guard_src_clip
         com.ayar.agent.agent.InjectionGuard.Source.FILE -> R.string.guard_src_file
         com.ayar.agent.agent.InjectionGuard.Source.IMAGE_TEXT -> R.string.guard_src_image
+        com.ayar.agent.agent.InjectionGuard.Source.ATTACHMENT -> R.string.guard_src_attach
+        com.ayar.agent.agent.InjectionGuard.Source.PHONE_BRIDGE -> R.string.guard_src_bridge
     }
 
     private fun storageCard(): View {
@@ -122,9 +124,9 @@ class AgentPanel(private val a: Activity) {
                 run.pending != null -> a.getString(R.string.agent_waiting)
                 else -> a.getString(R.string.agent_running, run.steps.size.coerceAtLeast(1), max, secs)
             }
-            AgentRunner.State.DONE -> a.getString(R.string.agent_finished, run.steps.size, secs)
+            AgentRunner.State.DONE -> a.resources.getQuantityString(R.plurals.agent_finished, run.steps.size, run.steps.size, secs)
             AgentRunner.State.STOPPED -> a.getString(R.string.agent_stopped)
-            AgentRunner.State.FAILED -> a.getString(R.string.agent_ended, run.steps.size, secs)
+            AgentRunner.State.FAILED -> a.resources.getQuantityString(R.plurals.agent_ended, run.steps.size, run.steps.size, secs)
         }
     }
 

@@ -104,6 +104,13 @@ object Bidi {
     private fun wrapRuns(s: String): String {
         val out = StringBuilder(s.length + 16)
         var last = 0
+        var pendingBreak = false // 3.5.3: a command block ended; the rest of the text starts a new paragraph
+        fun text(t: String) {
+            if (!pendingBreak) { out.append(t); return }
+            val rest = t.trimStart(' ', '\t')
+            if (rest.isEmpty()) return
+            out.append('\n').append(rest); pendingBreak = false
+        }
         for (m in ALL.findAll(s)) {
             val r = m.range
             // skip what is already inside an isolate
@@ -113,12 +120,29 @@ object Bidi {
             // sentence punctuation after a name stays outside (in RTL it belongs at the sentence's end, on the left)
             val core = m.value.trimEnd('.', ',', ':', ';', '!', '?').ifEmpty { m.value }
             val tail = m.value.substring(core.length)
-            val v = if (CMD_START.containsMatchIn(core)) core.replace(' ', '\u00A0') else core
-            out.append(s, last, r.first).append(ltr(v)).append(tail)
+            val isCmd = CMD_START.containsMatchIn(core)
+            val v = if (isCmd) core.replace(' ', '\u00A0') else core
+            text(s.substring(last, r.first))
+            if (isCmd && RTL_ARG.containsMatchIn(core)) {
+                // 3.5.3: a command with a quoted Persian argument (`armanx-wiki "پرسش"`) goes on its own left-to-right
+                // line (LRM first, so the first-strong paragraph is LTR). Inside an RTL paragraph Android drew the
+                // argument before the command name, isolates or not (checked with Robolectric renders).
+                while (out.isNotEmpty() && (out.last() == ' ' || out.last() == '\t')) out.setLength(out.length - 1)
+                if (out.isNotEmpty() && out.last() != '\n') out.append('\n')
+                out.append('\u200E').append(ltr(v)).append(tail)
+                pendingBreak = true
+            } else out.append(ltr(v)).append(tail)
             last = r.last + 1
         }
-        return out.append(s, last, s.length).toString()
+        text(s.substring(last))
+        return out.toString()
     }
+
+    /** 3.5.3: a quoted argument with Persian inside a command (`armanx-wiki "پرسش"`). */
+    private val RTL_ARG = Regex("\"[^\"\\n]*[$PERSIAN][^\"\\n]*\"|'[^'\\n]*[$PERSIAN][^'\\n]*'")
+
+    /** 3.5.3: true when [cmd] has a quoted Persian argument (such a command is shown on its own LTR line). */
+    fun hasRtlArg(cmd: String): Boolean = RTL_ARG.containsMatchIn(cmd)
 
     private val FA_DIGITS = charArrayOf('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹')
 

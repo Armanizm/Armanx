@@ -91,7 +91,7 @@ object GoalUi {
         is GoalSchedule.At -> when (val x = s.s) {
             is Schedule.Once -> ctx.getString(R.string.sch_once_at, time(ctx, x.at.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()))
             is Schedule.Daily -> ctx.getString(R.string.sch_daily_at, x.time.toString())
-            is Schedule.Interval -> if (x.minutes % 60 == 0) ctx.getString(R.string.sch_every_hours, x.minutes / 60) else ctx.getString(R.string.sch_every_minutes, x.minutes)
+            is Schedule.Interval -> if (x.minutes % 60 == 0) ctx.resources.getQuantityString(R.plurals.sch_every_hours, x.minutes / 60, x.minutes / 60) else ctx.resources.getQuantityString(R.plurals.sch_every_minutes, x.minutes, x.minutes)
             is Schedule.Weekly -> ctx.getString(R.string.sch_weekly_at, x.days.sortedBy { TaskEditActivity.WEEK.indexOf(it) }.joinToString(ctx.getString(R.string.list_sep)) { dayName(ctx, it) }, x.time.toString())
         }
     }
