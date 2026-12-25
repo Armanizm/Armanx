@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vazirmatn v33.003 (SIL OFL 1.1, github.com/rastikerdar/vazirmatn), subset to Persian/Arabic + Latin (3.1: + Medium 500 for titles, same subset); licence in docs/fonts/OFL-Vazirmatn.txt -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:fontStyle="normal" android:fontWeight="400" android:font="@font/vazirmatn_regular" />
+    <font android:fontStyle="normal" android:fontWeight="500" android:font="@font/vazirmatn_medium" />
+    <font android:fontStyle="normal" android:fontWeight="700" android:font="@font/vazirmatn_bold" />
+</font-family>

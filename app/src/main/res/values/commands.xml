@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shell commands shown in the help card: identical in every language. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="TypographyDashes">
+    <string name="help_cmd_serve" translatable="false">opencode serve --port 4096</string>
+    <string name="help_cmd_password" translatable="false">OPENCODE_PASSWORD=mypassword opencode serve --port 4096</string>
+    <string name="help_cmd_pair" translatable="false">opencode pair</string>
+    <string name="help_cmd_stop" translatable="false">pkill -f "opencode serve"</string>
+    <string name="slash_prefix_fmt" translatable="false">"/%1$s "</string>
+</resources>

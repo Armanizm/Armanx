@@ -1,0 +1,1335 @@
+package com.ayar.agent.ui
+
+import android.app.ActionBar
+import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.provider.OpenableColumns
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.widget.ImageView
+import com.ayar.agent.api.FileAttachment
+import com.ayar.agent.chat.Attachments
+import com.ayar.agent.data.VoiceLang
+import com.ayar.agent.text.SpeechText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.Editable
+import android.text.InputType
+import android.text.TextUtils
+import android.text.TextWatcher
+import android.text.format.DateUtils
+import android.view.Gravity
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.Button
+import android.widget.EditText
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.ListPopupWindow
+import android.widget.ProgressBar
+import android.widget.SimpleAdapter
+import android.widget.TextView
+import android.widget.Toast
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.ayar.agent.AgentHub
+import com.ayar.agent.R
+import com.ayar.agent.api.AgentEvent
+import com.ayar.agent.App
+import com.ayar.agent.api.AgentInfo
+import com.ayar.agent.api.ApiException
+import com.ayar.agent.api.CommandInfo
+import com.ayar.agent.api.ContextUsage
+import com.ayar.agent.api.FailureKind
+import com.ayar.agent.chat.OfflineFallback
+import com.ayar.agent.runtime.LocalLlm
+import com.ayar.agent.api.ModelInfo
+import com.ayar.agent.api.PermissionDecision
+import com.ayar.agent.api.PermissionReq
+import com.ayar.agent.api.QuotaInfo
+import com.ayar.agent.api.ServerError
+import com.ayar.agent.chat.ChatState
+import com.ayar.agent.chat.ChatChrome
+import com.ayar.agent.chat.ChatChrome.Entry
+import com.ayar.agent.chat.SlashCommands
+import com.ayar.agent.chat.UsageBar
+import com.ayar.agent.chat.UsageMath
+import com.ayar.agent.text.Bidi
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+/**
+ * One session: streaming chat, usage / quota bar, quick-action chips, slash commands, model sheet,
+ * permissions, abort, compact, undo, new session.
+ */
+class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
+    private lateinit var sessionId: String
+    private lateinit var state: ChatState
+    private lateinit var adapter: ChatAdapter
+    private lateinit var list: RecyclerView
+    private lateinit var input: EditText
+    private lateinit var sendBtn: ImageView
+    // 2.1: messenger look
+    private lateinit var jumpFab: View // 3.5: «پرش به آخرین ↓» pill
+    private var shield: Composer35.Shield? = null
+    private lateinit var emptyState: View
+    private lateinit var aurora: View
+    /** 2.3: when the current run started (0 = not seen from its start), for the "long task finished" celebration. */
+    private var busySince = 0L
+    private var sendMode = -1
+    private lateinit var statusLine: TextView
+
+    // usage bar
+    private lateinit var usageBox: LinearLayout
+    private lateinit var usageProgress: ProgressBar
+    private lateinit var usageLabel: TextView
+    private lateinit var usageActions: LinearLayout
+    private lateinit var linkLine: TextView
+    private lateinit var unreachable: UnreachableCard
+    private lateinit var snack: Snack
+
+    // attachments & voice (1.3)
+    private lateinit var attachStrip: LinearLayout
+    private lateinit var attachScroll: HorizontalScrollView
+    private lateinit var micBtn: ImageView
+    private val attachments = ArrayList<PendingFile>()
+    private class PendingFile(val file: FileAttachment, val thumb: Bitmap?)
+
+    // toolbar (3.1: title + model chip; new chat, stop and «بیشتر…» moved from the bottom chip row into ⋮)
+    private var header: ChatHeader? = null
+    private var menuBusy: Boolean? = null
+
+    private var models: List<ModelInfo> = emptyList()
+    private var agents: List<AgentInfo> = emptyList()
+    private var serverCommands: List<CommandInfo> = emptyList()
+    private var quota: QuotaInfo? = null
+    private var serverContext: ContextUsage? = null
+    private var popup: ListPopupWindow? = null
+
+    private val ui = Handler(Looper.getMainLooper())
+    private var flushPosted = false
+    private var stoppedOnce = false
+    private var historyLoaded = false
+
+    private val onEvent: (AgentEvent) -> Unit = { ev -> handle(ev) }
+    private val onLink: (AgentHub.Link) -> Unit = { l -> showLink(l); unreachable.onLink(l) }
+    private var lastLink: AgentHub.Link? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val id = intent.getStringExtra(EXTRA_SESSION)
+        if (id == null) { finish(); return }
+        useDirectoryOf(intent)
+        setupActionBar()
+        build()
+        openSession(id, intent.getStringExtra(EXTRA_TITLE))
+        intent.getStringExtra(EXTRA_DRAFT)?.let { intent.removeExtra(EXTRA_DRAFT); useSuggestion(it) } // 2.4: «از عامل بپرس» in the file manager
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val id = intent.getStringExtra(EXTRA_SESSION) ?: return
+        useDirectoryOf(intent)
+        if (id != sessionId) openSession(id, intent.getStringExtra(EXTRA_TITLE))
+    }
+
+    /** 2.0: a chat opened from an automation lives in that task's project; OpenCode 1 scopes sessions per folder. */
+    private fun useDirectoryOf(i: Intent) {
+        val dir = i.getStringExtra(EXTRA_DIRECTORY) ?: return
+        if (dir != hub.settings.activeDirectory) {
+            hub.settings.activeDirectory = dir
+            hub.disconnect()
+        }
+    }
+
+    // ---------------------------------------------------------------- layout
+
+    /** 3.1: title + model chip (✦ model ▾) in the header; the chip opens the model sheet. */
+    private fun setupActionBar() {
+        header = ChatHeader(this) { openModelSheet() }.also { it.install(); it.setSubtitle(projectLabel(hub.settings.activeDirectory)) }
+    }
+
+    override fun onTitleChanged(title: CharSequence?, color: Int) {
+        super.onTitleChanged(title, color)
+        header?.setTitle(title)
+    }
+
+    private fun build() {
+        val root = vertical(this)
+
+        // ---- usage / quota (3.5.1): a thin line + small caption inside the header card, shown only when there is
+        // something to say (no opaque full-width band). Quota errors / «فشرده‌سازی» actions get a card under the header.
+        usageBox = vertical(this).apply {
+            tag = "usage-line"
+            isClickable = true; isFocusable = true
+            setOnClickListener { showUsageDetails() }
+        }
+        val barRow = horizontal(this)
+        usageProgress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; isIndeterminate = false }
+        usageLabel = textView("", 11.5f, R.color.muted).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; includeFontPadding = false; maxWidth = dp(150) }
+        barRow.addView(usageProgress, LinearLayout.LayoutParams(dp(40), dp(3)).apply { marginEnd = dp(6) })
+        barRow.addView(usageLabel, LinearLayout.LayoutParams(-2, -2))
+        usageBox.addView(barRow, matchWrap())
+        header?.usageSlot?.addView(usageBox, matchWrap()) ?: root.addView(usageBox, matchWrap())
+        usageActions = horizontal(this).apply {
+            visibility = View.GONE; tag = "usage-actions"
+            setPadding(dp(12), dp(6), dp(8), dp(6))
+            background = surfaceCard(Tok.R_M)
+        }
+        root.addView(usageActions, matchWrap().apply { setMargins(dp(Tok.GAP_L), dp(4), dp(Tok.GAP_L), dp(4)) })
+
+        // 3.5.1: «در حال اتصال…» is a small centred pill on the canvas, not a full-width opaque band
+        linkLine = textView("", 12.5f, R.color.tag_amber).apply {
+            setPadding(dp(14), dp(5), dp(14), dp(5)); visibility = View.GONE; tag = "link-pill"
+            background = rounded(color(R.color.warn_bg), Tok.PILL, outline())
+            textAlignment = View.TEXT_ALIGNMENT_CENTER; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+        }
+        root.addView(linkLine, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(4); bottomMargin = dp(4) })
+        unreachable = UnreachableCard(this, hub)
+        root.addView(unreachable.view, matchWrap().apply { setMargins(dp(10), dp(6), dp(10), dp(2)) })
+
+        list = RecyclerView(this).apply {
+            // 3.4: SafeLinearLayoutManager — a RecyclerView consistency error becomes a non-fatal report + list reset
+            layoutManager = SafeLinearLayoutManager(this@ChatActivity).apply { stackFromEnd = true; onRecovered = { list.resetAfterLayoutError(); scrollToEnd() } }
+            // inserts/removals fade (typing dots → answer, live card → summary); changes never animate, so streaming
+            // text does not flicker. New rows get their own fade + slide in the adapter.
+            itemAnimator = androidx.recyclerview.widget.DefaultItemAnimator().apply {
+                supportsChangeAnimations = false; addDuration = 0; removeDuration = 160; moveDuration = 180
+            }
+            clipToPadding = false
+            setPadding(0, dp(4), 0, dp(8))
+            addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = updateJumpFab()
+            })
+        }
+        val listFrame = android.widget.FrameLayout(this)
+        // 2.3: soft aurora behind the empty chat only (stops drawing while hidden)
+        aurora = AuroraView(this).apply { visibility = View.GONE }
+        listFrame.addView(aurora, android.widget.FrameLayout.LayoutParams(-1, -1))
+        listFrame.addView(list, android.widget.FrameLayout.LayoutParams(-1, -1))
+        emptyState = buildEmptyState()
+        listFrame.addView(emptyState, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        jumpFab = jumpPill { smoothToEnd() }.apply { visibility = View.GONE }
+        listFrame.addView(jumpFab, android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply {
+            setMargins(dp(16), dp(16), dp(16), dp(12))
+        })
+        root.addView(listFrame, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        statusLine = textView("", 12f, R.color.muted).apply { setPadding(dp(16), dp(2), dp(16), dp(2)); visibility = View.GONE }
+        root.addView(statusLine, matchWrap())
+
+        snack = Snack(this)
+        root.addView(snack.view, matchWrap().apply { setMargins(dp(10), dp(2), dp(10), dp(4)) })
+
+        // 3.1: no chip row any more (the user asked for it): model is the header chip, «گفتگوی تازه», «توقف» and
+        // «بیشتر…» are in the top ⋮ menu, so the bottom of the chat is only the composer.
+
+        // ---- attachments waiting to be sent ----
+        attachStrip = horizontal(this).apply { setPadding(dp(8), dp(4), dp(8), dp(2)) }
+        attachScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(attachStrip); visibility = View.GONE }
+        root.addView(attachScroll, matchWrap())
+
+        // ---- composer (3.5: one rounded card — text on top; ＋, approval shield, model chip ▾, mic, send under it) ----
+        val inputRow = vertical(this).apply { setPadding(dp(10), dp(4), dp(10), dp(10)) }
+        input = EditText(this).apply {
+            background = null
+            setHintTextColor(color(R.color.muted))
+            setTextColor(color(R.color.text))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            maxLines = 6
+            minHeight = dp(44)
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, hub.settings.fontSize.sp(16f))
+            textDirection = View.TEXT_DIRECTION_FIRST_STRONG
+            textAlignment = View.TEXT_ALIGNMENT_TEXT_START
+            imeOptions = EditorInfo.IME_ACTION_NONE
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+                override fun afterTextChanged(s: Editable?) {
+                    updateSlashPopup(s?.toString() ?: "")
+                    if (::sendBtn.isInitialized) refreshSendButton()
+                }
+            })
+        }
+        sendBtn = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER
+            imageTintList = ColorStateList.valueOf(Color.WHITE)
+            isClickable = true; isFocusable = true
+            stateListAnimator = null
+            glow(R.color.grad_mid, 3)
+            setOnClickListener { onSendOrStop() }
+        }
+        val attachBtn = iconButton(R.drawable.ic_l_plus, getString(R.string.attach)) { pickFiles() }
+        micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { startVoice() }
+        micBtn.setOnLongClickListener { chooseVoiceLanguage(); true }
+        val sh = Composer35.Shield(this, online = true).also { shield = it }
+        val modelChip = header?.chip ?: View(this)
+        inputRow.addView(Composer35.card(this, input, attachBtn, sh.view, modelChip, micBtn, sendBtn), matchWrap())
+        root.addView(inputRow, matchWrap())
+        setContentView(root)
+    }
+
+    /** Greeting + tappable suggestions shown while a chat has no messages yet. */
+    private fun buildEmptyState(): View {
+        val box = vertical(this).apply { gravity = Gravity.CENTER_HORIZONTAL; visibility = View.GONE; setPadding(dp(Tok.GAP_L), dp(24), dp(Tok.GAP_L), dp(Tok.GAP_L)) }
+        // 2.3: a cheerful illustration instead of the bare logo; suggestions become frosted pills over the aurora
+        box.addView(illustration(R.drawable.ill_chat_empty, 140), illustrationParams(this, 140))
+        box.addView(textView(getString(R.string.empty_greeting), 21f, bold = true).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER },
+            matchWrap().apply { topMargin = dp(Tok.GAP_L) })
+        box.addView(textView(getString(R.string.empty_sub), 14f, R.color.muted).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER },
+            matchWrap().apply { topMargin = dp(Tok.GAP); bottomMargin = dp(Tok.GAP) })
+        // 3.5.1: the suggestions are a 2×2 grid of equal cards (icon + text) on the 8dp grid instead of uneven pills
+        val icons = intArrayOf(R.drawable.ic_l_smartphone, R.drawable.ic_l_book_open_check, R.drawable.ic_l_alarm_clock, R.drawable.ic_l_flask_conical)
+        val items = resources.getStringArray(R.array.chat_suggestions)
+        val grid = vertical(this).apply { tag = "suggestions" }
+        for (r in 0 until (items.size + 1) / 2) {
+            val row = horizontal(this).apply { gravity = Gravity.TOP; isBaselineAligned = false }
+            for (c in 0..1) {
+                val i = r * 2 + c
+                if (i >= items.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f)); continue }
+                val s = items[i]
+                val cardV = vertical(this).apply {
+                    tag = "suggestion"
+                    setPadding(dp(Tok.PAD), dp(14), dp(Tok.PAD), dp(14))
+                    minimumHeight = dp(96)
+                    background = android.graphics.drawable.RippleDrawable(
+                        android.content.res.ColorStateList.valueOf(color(R.color.accent_soft)), surfaceCard(Tok.R_M), null)
+                    isClickable = true; isFocusable = true
+                    contentDescription = s
+                    setOnClickListener { useSuggestion(s) }
+                    pressable()
+                    addView(lucide(icons[i % icons.size], 20, color(R.color.accent)), LinearLayout.LayoutParams(dp(20), dp(20)))
+                    addView(textView(s, 14f).apply { maxLines = 3; ellipsize = TextUtils.TruncateAt.END },
+                        matchWrap().apply { topMargin = dp(Tok.GAP) })
+                }
+                row.addView(cardV, LinearLayout.LayoutParams(0, -1, 1f).apply {
+                    if (c == 0) marginEnd = dp(Tok.GAP / 2) else marginStart = dp(Tok.GAP / 2)
+                })
+            }
+            grid.addView(row, matchWrap().apply { topMargin = dp(Tok.GAP) })
+        }
+        box.addView(grid, matchWrap().apply { topMargin = dp(Tok.GAP) })
+        return box
+    }
+
+    private fun useSuggestion(s: String) {
+        input.setText(s)
+        input.setSelection(input.text.length)
+        input.requestFocus()
+        (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)?.showSoftInput(input, 0)
+    }
+
+    private fun updateEmptyState() {
+        if (!::emptyState.isInitialized) return
+        val show = historyLoaded && state.items.isEmpty() && !state.busy
+        if (show == (emptyState.visibility == View.VISIBLE)) return
+        if (show) {
+            emptyState.alpha = 0f; emptyState.visibility = View.VISIBLE
+            emptyState.animate().alpha(1f).setDuration(if (Motion.enabled()) 220 else 0).start()
+            aurora.alpha = 0f; aurora.visibility = View.VISIBLE
+            aurora.animate().alpha(1f).setDuration(if (Motion.enabled()) 600 else 0).start()
+        } else { emptyState.visibility = View.GONE; aurora.visibility = View.GONE }
+    }
+
+    private fun atBottom(): Boolean = !list.canScrollVertically(1)
+
+    private fun updateJumpFab() {
+        if (!::jumpFab.isInitialized) return
+        val show = adapter.rowCount > 0 && !atBottom()
+        if (show == (jumpFab.visibility == View.VISIBLE)) return
+        if (show) Motion.fadeIn(jumpFab) else Motion.fadeOut(jumpFab)
+    }
+
+    private fun smoothToEnd() {
+        if (adapter.rowCount == 0) return
+        val last = adapter.rowCount - 1
+        val lm = list.layoutManager as LinearLayoutManager
+        // far away: jump close first so the smooth scroll stays short
+        if (last - lm.findLastVisibleItemPosition() > 12) list.scrollToPosition(last - 6)
+        if (Motion.enabled()) list.smoothScrollToPosition(last) else list.scrollToPosition(last)
+    }
+
+    // ---------------------------------------------------------------- session lifecycle
+
+    private fun openSession(id: String, title: String?) {
+        sessionId = id
+        intent.putExtra(EXTRA_SESSION, id).putExtra(EXTRA_TITLE, title) // so a theme/font rebuild reopens this chat
+        state = ChatState(id)
+        adapter = ChatAdapter(state, this, hub.settings.fontSize.scale)
+        list.adapter = adapter
+        serverContext = null
+        historyLoaded = false
+        this.title = title.orEmpty() // 3.5.1: ChatHeader shows placeholders («New session - <ISO>») as «گفتگوی تازه» / first words
+        hub.settings.lastSessionId = id
+        hub.settings.lastSessionTitle = title
+        if (hub.visibleSession != null) hub.visibleSession = id
+        refreshControls()
+        loadHistory()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        shield?.refresh() // 3.5
+        hub.visibleSession = sessionId
+        hub.addListener(onEvent)
+        hub.addLinkListener(onLink)
+        showLink(hub.link)
+        unreachable.start()
+        if (hub.api == null && (hub.settings.autoConnect || stoppedOnce)) hub.autoConnect()
+        if (stoppedOnce) loadHistory() // events may have been missed while hidden
+        loadPickers()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        hub.removeListener(onEvent)
+        hub.removeLinkListener(onLink)
+        popup?.dismiss()
+        unreachable.stop()
+        stoppedOnce = true
+        if (hub.visibleSession == sessionId) hub.visibleSession = null
+    }
+
+    private fun showLink(l: AgentHub.Link) {
+        val prev = lastLink
+        lastLink = l
+        when (l) {
+            AgentHub.Link.CONNECTED -> {
+                linkLine.visibility = View.GONE
+                // back after a drop: catch up on everything missed
+                if (prev != null && prev != AgentHub.Link.CONNECTED) { loadHistory(); loadPickers() }
+            }
+            AgentHub.Link.CONNECTING -> {
+                linkLine.visibility = View.VISIBLE; linkLine.text = getString(R.string.link_connecting)
+            }
+            AgentHub.Link.RECONNECTING -> {
+                linkLine.visibility = View.VISIBLE; linkLine.text = getString(R.string.link_reconnecting)
+            }
+            AgentHub.Link.DISCONNECTED -> {
+                linkLine.visibility = View.VISIBLE; linkLine.text = getString(R.string.link_disconnected)
+            }
+        }
+    }
+
+    /** Network trouble is shown in the status line and retried automatically; everything else is a dialog. */
+    private fun handleFailure(e: Exception) {
+        if (e is ApiException && e.kind == FailureKind.UNREACHABLE) {
+            hub.autoConnect()
+            linkLine.visibility = View.VISIBLE; linkLine.text = getString(R.string.link_reconnecting)
+        } else showError(e)
+    }
+
+    private fun loadHistory() {
+        val sid = sessionId
+        hub.scope.launch {
+            try {
+                val history = hub.ensure().messages(sid)
+                if (sid != sessionId) return@launch
+                state.loadHistory(history)
+                if (sid in hub.busySessions) state.setBusy(true)
+                hub.pendingPermissions.values.filter { it.sessionId == sid }.forEach { state.apply(AgentEvent.PermissionAsked(it)) }
+                historyLoaded = true
+                adapter.refresh()
+                adapter.markAllSeen()
+                updateEmptyState()
+                scrollToEnd()
+                refreshControls()
+                refreshUsage()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (e is ApiException && e.kind == FailureKind.NOT_FOUND && !historyLoaded) {
+                    // the remembered session was deleted on the server
+                    if (hub.settings.lastSessionId == sid) hub.settings.lastSessionId = null
+                    finish(); return@launch
+                }
+                handleFailure(e)
+            }
+        }
+    }
+
+    private fun loadPickers() {
+        hub.scope.launch {
+            try {
+                val api = hub.ensure()
+                models = try { api.models() } catch (e: CancellationException) { throw e } catch (_: Exception) { models }
+                agents = try { api.agents() } catch (e: CancellationException) { throw e } catch (_: Exception) { agents }
+                serverCommands = try { api.commands() } catch (e: CancellationException) { throw e } catch (_: Exception) { serverCommands }
+                refreshControls()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /** Real quota (when the server reports it) and the server-measured context window (v2). */
+    private fun refreshUsage() {
+        val sid = sessionId
+        hub.scope.launch {
+            try {
+                val api = hub.ensure()
+                val q = try { api.usageLimits() } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+                val c = try { api.contextUsage(sid) } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+                if (sid != sessionId) return@launch
+                quota = q; serverContext = c
+                renderUsage()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                renderUsage()
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- controls
+
+    private fun selectedModel(): ModelInfo? = hub.settings.modelKey?.let { k -> models.firstOrNull { it.key == k } }
+    /** 2.6.1: «پیش‌فرض» (no model picked) goes to the online default, never silently to the on-phone model. */
+    private suspend fun sendModel(api: com.ayar.agent.api.OpenCodeApi): ModelInfo? = selectedModel() ?: api.onlineDefault()
+    private fun selectedAgent(): AgentInfo? = hub.settings.agentId?.let { k -> agents.firstOrNull { it.id == k } }
+
+    /** Model the conversation actually uses: last reply's model, else the chosen one. */
+    private fun activeModel(): ModelInfo? {
+        val p = state.lastProviderId
+        val m = state.lastModelId
+        val fromUsage = if (p != null && m != null) models.firstOrNull { it.providerId == p && it.modelId == m } else null
+        return selectedModel() ?: fromUsage
+    }
+
+
+    private fun refreshControls() {
+        if (!::state.isInitialized) return
+        val m = selectedModel()
+        header?.setModel(m?.name ?: getString(R.string.default_model), free = m?.free == true)
+        header?.setFirstMessage(state.items.firstOrNull { it is com.ayar.agent.chat.ChatItem.User }?.let { (it as com.ayar.agent.chat.ChatItem.User).text })
+        val busy = state.busy
+        if (menuBusy != busy) { menuBusy = busy; invalidateOptionsMenu() } // «توقف» in ⋮ only while working
+        refreshSendButton()
+        val retry = state.retryMessage
+        statusLine.visibility = if (busy && retry != null) View.VISIBLE else View.GONE // the typing dots / live card show plain "working"
+        statusLine.text = if (retry != null) getString(R.string.retrying, retry) else getString(R.string.working)
+        renderUsage()
+    }
+
+    /** Big round button: ■ stops while the agent works (empty composer), ➤ sends (also queues while busy). */
+    private fun refreshSendButton() {
+        if (!::state.isInitialized) return
+        val empty = input.text.isNullOrBlank() && attachments.isEmpty()
+        val stop = state.busy && empty
+        // 0 = idle (nothing to send), 1 = send, 2 = stop
+        val mode = if (stop) 2 else if (empty) 0 else 1
+        // the mic inside the pill steps aside once there is text (send takes over)
+        if (::micBtn.isInitialized) micBtn.visibility = if (input.text.isNullOrBlank()) View.VISIBLE else View.GONE
+        if (mode == sendMode) return
+        val first = sendMode == -1
+        sendMode = mode
+        val apply = {
+            sendBtn.setImageResource(if (stop) R.drawable.ic_l_square else R.drawable.ic_l_arrow_up)
+            sendBtn.contentDescription = getString(if (stop) R.string.stop else R.string.send)
+            // 2.3: gradient send button; stop stays plainly red. 3.1: line icons + ripple
+            val fill = if (stop) rounded(color(R.color.stop_bg), 999) else gradientOval()
+            sendBtn.background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), fill, null)
+            sendBtn.alpha = if (mode == 0) 0.55f else 1f
+        }
+        if (first || !Motion.enabled()) { apply(); return }
+        sendBtn.animate().cancel()
+        sendBtn.animate().scaleX(0.6f).scaleY(0.6f).rotation(if (mode == 2) -45f else 0f).setDuration(90).withEndAction {
+            apply()
+            sendBtn.rotation = 0f
+            sendBtn.animate().scaleX(1f).scaleY(1f).setDuration(160).setInterpolator(android.view.animation.OvershootInterpolator(2.2f)).start()
+        }.start()
+    }
+
+    private fun usageState(): UsageBar.State {
+        val limit = activeModel()?.contextLimit ?: 0L
+        return UsageBar.compute(quota, serverContext, state.lastContextTokens, limit, state.totals(), state.totalCost(),
+            state.quotaError, state.contextOverflow)
+    }
+
+    private fun renderUsage() {
+        if (!::state.isInitialized) return
+        val s = usageState()
+        val parts = ArrayList<String>()
+        val ctxText = s.contextPercent?.let { getString(R.string.ctx_fill, it) }
+        when (s.kind) {
+            UsageBar.Kind.QUOTA_ERROR -> {
+                parts.add("⛔ " + getString(R.string.quota_out))
+                s.error?.message?.let { parts.add(it) }
+                s.error?.retryAfterMs?.takeIf { it > 0 }?.let { parts.add(getString(R.string.retry_after, ((it + 999) / 1000).toInt())) }
+            }
+            UsageBar.Kind.QUOTA -> {
+                parts.add(getString(R.string.quota_used, s.percent ?: 0))
+                s.quota?.resetsAt?.takeIf { it > System.currentTimeMillis() }?.let {
+                    parts.add(getString(R.string.quota_resets, DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)))
+                }
+                ctxText?.let { parts.add(it) }
+            }
+            UsageBar.Kind.CONTEXT -> {
+                // 3.5.1: compact caption for the header line («۱۲٪ پر · 24K/200K»); the full wording is in the details dialog
+                parts.add(s.contextPercent?.let { getString(R.string.ctx_short, it) } ?: getString(R.string.ctx_unknown))
+                if (s.contextLimit > 0) parts.add(Bidi.ltr(UsageMath.formatTokens(s.contextUsed) + "/" + UsageMath.formatTokens(s.contextLimit)))
+            }
+            UsageBar.Kind.HIDDEN -> parts.add(getString(R.string.ctx_unknown))
+        }
+        // 3.5.1: session totals and cost stay in the details dialog (tap the line); the header caption is one short line
+        usageLabel.setLabel(parts.joinToString(" · "))
+
+        val pct = s.percent
+        usageProgress.visibility = if (pct == null) View.GONE else View.VISIBLE
+        usageProgress.progress = pct ?: 0
+        val barColor = when {
+            s.kind == UsageBar.Kind.QUOTA_ERROR -> color(R.color.error_text)
+            (pct ?: 0) > UsageBar.COMPACT_THRESHOLD -> color(R.color.error_text)
+            (pct ?: 0) > 60 -> 0xFFF29900.toInt()
+            else -> color(R.color.accent)
+        }
+        usageProgress.progressTintList = ColorStateList.valueOf(barColor)
+        val err = s.kind == UsageBar.Kind.QUOTA_ERROR
+        // 3.5.1: nothing at 0 % (a fresh chat); the line lives in the header card, so no background of its own
+        val quiet = s.kind == UsageBar.Kind.HIDDEN || (s.kind == UsageBar.Kind.CONTEXT && (pct ?: 0) == 0 && s.totalTokens == 0L && !s.suggestCompact)
+        header?.usageSlot?.visibility = if (quiet) View.GONE else View.VISIBLE
+        usageActions.background = surfaceCard(Tok.R_M).also { if (err) it.setColor(color(R.color.error_bg)) }
+        usageLabel.setTextColor(color(if (err) R.color.error_text else if (s.suggestCompact) R.color.text else R.color.muted))
+
+        usageActions.removeAllViews()
+        if (err) {
+            usageActions.addView(smallButton(getString(R.string.switch_model)) { openModelSheet() })
+            usageActions.addView(smallButton(getString(R.string.new_session)) { onNewSession() })
+        } else if (s.suggestCompact) {
+            usageActions.addView(textView(getString(R.string.ctx_high_hint), 12f, R.color.error_text).apply { maxLines = 2 }, LinearLayout.LayoutParams(0, -2, 1f))
+            usageActions.addView(smallButton(getString(R.string.new_session)) { onNewSession() })
+            usageActions.addView(smallButton(getString(R.string.compact)) { onCompact() })
+        }
+        usageActions.visibility = if (usageActions.childCount > 0) View.VISIBLE else View.GONE
+    }
+
+    private fun showUsageDetails() {
+        val s = usageState()
+        val lines = ArrayList<String>()
+        val q = quota
+        if (q != null) {
+            lines.add(getString(R.string.usage_source_real))
+            q.meters.forEach { m ->
+                val name = when {
+                    m.id == "rolling" -> getString(R.string.meter_rolling)
+                    m.id == "weekly" -> getString(R.string.meter_weekly)
+                    m.id == "monthly" -> getString(R.string.meter_monthly)
+                    else -> getString(R.string.meter_budget)
+                }
+                lines.add("• " + getString(R.string.quota_meter_line, name, m.usedPercent.toInt()))
+            }
+        } else lines.add(getString(R.string.usage_source_ctx))
+        lines.add("")
+        lines.add(s.contextPercent?.let { getString(R.string.ctx_fill, it) } ?: getString(R.string.ctx_unknown))
+        if (s.contextLimit > 0) lines.add(Bidi.ltr(UsageMath.formatTokens(s.contextUsed) + " / " + UsageMath.formatTokens(s.contextLimit)))
+        lines.add(getString(if (serverContext != null) R.string.usage_ctx_server else R.string.usage_ctx_estimate))
+        val t = state.totals()
+        if (s.totalTokens > 0) {
+            lines.add("")
+            lines.add(getString(R.string.session_total, Bidi.ltr(UsageMath.formatTokens(s.totalTokens))))
+            lines.add(Bidi.ltr("in " + UsageMath.formatTokens(t.input) + " · out " + UsageMath.formatTokens(t.output) +
+                " · cache " + UsageMath.formatTokens(t.cacheRead + t.cacheWrite)))
+        }
+        UsageMath.formatCost(s.cost).takeIf { it.isNotEmpty() }?.let { lines.add(getString(R.string.cost_label, Bidi.ltr(it))) }
+        s.error?.let { lines.add(""); lines.add(getString(R.string.err_server_said, it.message)) }
+        val b = AlertDialog.Builder(this).setTitle(R.string.usage_details_title).setMessage(lines.joinToString("\n"))
+            .setPositiveButton(R.string.ok, null)
+        if (s.suggestCompact || s.kind == UsageBar.Kind.QUOTA_ERROR) b.setNeutralButton(R.string.new_session) { _, _ -> onNewSession() }
+        b.show()
+    }
+
+    // ---------------------------------------------------------------- events
+
+    private fun handle(ev: AgentEvent) {
+        if (ev.sessionId != null && ev.sessionId != sessionId) return
+        if (ev is AgentEvent.Renamed) { title = ev.title; hub.settings.lastSessionTitle = ev.title; return }
+        if (ev is AgentEvent.HistoryChanged) { loadHistory(); return }
+        val wasBusy = state.busy
+        val atEnd = atBottom()
+        when (val ch = state.apply(ev)) {
+            // follow new rows only while the user is reading the end; otherwise the ↓ button appears
+            is ChatState.Change.Inserted -> { adapter.refresh(); if (atEnd) scrollToEnd() else updateJumpFab() }
+            is ChatState.Change.Updated -> scheduleFlush()
+            ChatState.Change.Reset -> adapter.refresh()
+            ChatState.Change.None -> if (wasBusy != state.busy) { adapter.refresh(); if (atEnd) scrollToEnd() }
+        }
+        if (!wasBusy && state.busy && busySince == 0L) busySince = android.os.SystemClock.elapsedRealtime()
+        when (ev) {
+            is AgentEvent.Usage -> { serverContext = null; renderUsage() }
+            is AgentEvent.Idle -> {
+                refreshControls(); refreshUsage()
+                if (wasBusy && !ev.interrupted) {
+                    val ran = if (busySince > 0) android.os.SystemClock.elapsedRealtime() - busySince else 0L
+                    // 2.3: a long job that finished gets a small celebration; short replies just the haptic tick
+                    if (com.ayar.agent.data.Look.celebrateRun(ran, ev.interrupted)) Celebrate.burst(this, getString(R.string.celebrate_task))
+                    else Motion.haptic(list, done = true)
+                }
+                busySince = 0L
+            }
+            is AgentEvent.Failed -> { refreshControls(); maybeFallback(ev.error) }
+            is AgentEvent.Busy, is AgentEvent.Retry -> refreshControls()
+            else -> Unit
+        }
+        updateEmptyState()
+    }
+
+    /** Streaming deltas arrive many times a second; batch row refreshes to ~12 fps. */
+    private fun scheduleFlush() {
+        if (flushPosted) return
+        flushPosted = true
+        ui.postDelayed({
+            flushPosted = false
+            val atEnd = atBottom()
+            adapter.refresh()
+            if (atEnd) scrollToEnd() else updateJumpFab()
+        }, 80)
+    }
+
+    private fun scrollToEnd() {
+        if (adapter.rowCount > 0) list.post {
+            if (adapter.rowCount > 0) list.scrollToPosition(adapter.rowCount - 1)
+            updateJumpFab()
+        }
+    }
+
+    // ---------------------------------------------------------------- composer & slash commands
+
+    private fun updateSlashPopup(text: String) {
+        val sugg = SlashCommands.suggestions(text, serverCommands)
+        if (sugg.isEmpty()) { popup?.dismiss(); return }
+        val data = sugg.map { s ->
+            mapOf("t" to "/" + s.name, "d" to (s.builtin?.let { builtinDescription(it) } ?: s.description ?: getString(R.string.server_command)))
+        }
+        val p = popup ?: ListPopupWindow(this).also { popup = it }
+        p.anchorView = input
+        p.width = resources.displayMetrics.widthPixels - dp(16)
+        p.height = if (sugg.size > 5) dp(260) else ListPopupWindow.WRAP_CONTENT
+        p.isModal = false
+        p.inputMethodMode = ListPopupWindow.INPUT_METHOD_NEEDED
+        p.setAdapter(SimpleAdapter(this, data, android.R.layout.simple_list_item_2, arrayOf("t", "d"), intArrayOf(android.R.id.text1, android.R.id.text2)))
+        p.setOnItemClickListener { _, _, pos, _ ->
+            p.dismiss()
+            val s = sugg[pos]
+            val b = s.builtin
+            if (b != null) {
+                input.setText("")
+                runBuiltin(b, "")
+            } else {
+                input.setText(getString(R.string.slash_prefix_fmt, s.name))
+                input.setSelection(input.text.length)
+            }
+        }
+        if (!p.isShowing) p.show()
+    }
+
+    private fun builtinDescription(b: SlashCommands.Builtin): String = getString(when (b) {
+        SlashCommands.Builtin.NEW -> R.string.cmd_new
+        SlashCommands.Builtin.MODELS -> R.string.cmd_models
+        SlashCommands.Builtin.AGENT -> R.string.cmd_agent
+        SlashCommands.Builtin.COMPACT -> R.string.cmd_compact
+        SlashCommands.Builtin.UNDO -> R.string.cmd_undo
+        SlashCommands.Builtin.FILES -> R.string.cmd_files
+        SlashCommands.Builtin.HELP -> R.string.cmd_help
+    })
+
+    private fun onSendOrStop() {
+        val text = input.text.toString().trim()
+        if (state.busy && text.isEmpty() && attachments.isEmpty()) { abort(); return }
+        if (text.isEmpty() && attachments.isEmpty()) return
+        if (attachments.isNotEmpty()) {
+            val files = attachments.map { it.file }
+            val kept = ArrayList(attachments)
+            input.setText("")
+            attachments.clear(); renderAttachments()
+            sendWith(Attachments.shownText(text, files), onFail = {
+                // nothing was sent: give the files back so the user can retry
+                if (attachments.isEmpty()) { attachments.addAll(kept); renderAttachments() }
+            }) { api -> api.prompt(sessionId, text, sendModel(api), agentFor(selectedModel()), files) }
+            return
+        }
+        when (val cmd = SlashCommands.parse(text, serverCommands.map { it.name })) {
+            is SlashCommands.Parsed.Local -> { input.setText(""); runBuiltin(cmd.cmd, cmd.args); return }
+            is SlashCommands.Parsed.Server -> { input.setText(""); runServerCommand(cmd.name, cmd.args, text); return }
+            is SlashCommands.Parsed.Unknown -> {
+                Toast.makeText(this, getString(R.string.unknown_command, cmd.name), Toast.LENGTH_SHORT).show()
+                return
+            }
+            null -> Unit
+        }
+        input.setText("")
+        sendWith(text) { api -> api.prompt(sessionId, text, sendModel(api), agentFor(selectedModel())) }
+    }
+
+    /** Shows the user's line, marks busy and runs [call]; failures become an error card (quota → red bar). */
+    private fun sendWith(
+        shown: String,
+        onFail: () -> Unit = {},
+        echo: Boolean = true,
+        model: ModelInfo? = selectedModel(),
+        call: suspend (com.ayar.agent.api.OpenCodeApi) -> Unit,
+    ) {
+        if (echo) state.addLocalUser(shown)
+        adapter.refresh()
+        updateEmptyState()
+        Motion.haptic(sendBtn, done = false)
+        scrollToEnd()
+        hub.markBusy(sessionId)
+        if (busySince == 0L) busySince = android.os.SystemClock.elapsedRealtime()
+        refreshControls()
+        val sid = sessionId
+        hub.scope.launch {
+            try {
+                if (!ensureLocalRunning(model)) {
+                    state.setBusy(false); hub.busySessions.remove(sid); onFail(); refreshControls(); return@launch
+                }
+                // 2.4: a project without git gets a snapshot before the agent's first change (for «بازبینی تغییرها»)
+                if (hub.settings.mode == com.ayar.agent.data.ServerMode.BUILTIN) com.ayar.agent.files.ReviewStore.autoSnapshot(hub.settings.activeDirectory)
+                call(hub.ensure())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (sid != sessionId) return@launch
+                onFail()
+                state.setBusy(false)
+                hub.busySessions.remove(sid)
+                val err = (e as? ApiException)?.let {
+                    if (it.kind == FailureKind.QUOTA || it.kind == FailureKind.SERVER) ServerError(it.kind.name, it.serverMessage ?: describe(it), it.httpStatus) else null
+                }
+                if (err != null) {
+                    state.apply(AgentEvent.Failed(sid, err)); adapter.refresh(); scrollToEnd()
+                    maybeFallback(err)
+                } else handleFailure(e)
+                refreshControls()
+            }
+        }
+    }
+
+    private fun runServerCommand(name: String, args: String, shown: String) {
+        sendWith(shown) { api -> api.runCommand(sessionId, name, args, sendModel(api), agentFor(selectedModel())) }
+    }
+
+    private fun runBuiltin(b: SlashCommands.Builtin, args: String) {
+        when (b) {
+            SlashCommands.Builtin.NEW -> onNewSession()
+            SlashCommands.Builtin.MODELS -> openModelSheet(args)
+            SlashCommands.Builtin.AGENT -> {
+                val a = agents.firstOrNull { it.id.equals(args, true) || it.name.equals(args, true) }
+                if (a != null) { hub.settings.agentId = a.id; refreshControls() } else pickAgent()
+            }
+            SlashCommands.Builtin.COMPACT -> onCompact()
+            SlashCommands.Builtin.UNDO -> confirmUndo()
+            SlashCommands.Builtin.FILES -> openFiles()
+            SlashCommands.Builtin.HELP -> showHelp()
+        }
+    }
+
+    /** «بیشتر»: the less frequent chat actions as one plain list. */
+    private fun showMoreActions() {
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        if (agents.isNotEmpty()) items += (getString(R.string.agent_label) + ": " + (selectedAgent()?.name ?: getString(R.string.default_agent))) to { pickAgent() }
+        items += getString(R.string.undo) to { confirmUndo() }
+        items += getString(R.string.compact) to { onCompact() }
+        items += getString(R.string.files) to { openFiles() }
+        items += getString(R.string.copy_answer) to { copyLastAnswer() }
+        items += getString(R.string.share) to { shareLastAnswer() }
+        items += getString(R.string.commands) to { input.setText("/"); input.setSelection(1); input.requestFocus() }
+        items += getString(R.string.help_commands_title) to { showHelp() }
+        items += getString(R.string.refresh) to { loadHistory(); loadPickers() }
+        if (App.server.llm.anyReady()) items += getString(R.string.llm_chat_title) to { startActivity(Intent(this, OfflineChatActivity::class.java)) }
+        android.app.AlertDialog.Builder(this)
+            .setItems(items.map { it.first }.toTypedArray()) { _, i -> items[i].second() }
+            .show()
+    }
+
+    // ---------------------------------------------------------------- 2.2 offline model
+
+    private fun isLocal(m: ModelInfo?): Boolean = LocalLlm.isLocalProvider(m?.providerId)
+
+    /** The offline agent (short prompt, few tools) when the setting is on and the model is the on-phone one. */
+    private fun agentFor(m: ModelInfo?): AgentInfo? {
+        if (!isLocal(m)) return selectedAgent()
+        // 2.4.1: the Coder models cannot run tools (they print the tool JSON as text and loop): chat-only agent, always
+        val lm = LocalLlm.model(m?.modelId)
+        if (lm != null && lm.chatOnly) return AgentInfo(LocalLlm.CHAT_AGENT_ID, "offline-chat", null)
+        return if (hub.settings.offlineShortPrompt) AgentInfo(LocalLlm.AGENT_ID, "offline", null) else selectedAgent()
+    }
+
+    private var chatOnlyNoticeShown = false
+
+    private fun offlineModelInfo(): ModelInfo {
+        // 2.4.1: the fallback resends a real (often file) task, so an installed tool-capable model wins over a chat-only pick
+        val lm = App.server.llm.let { l ->
+            val inst = l.installedModels()
+            inst.firstOrNull { it.id == l.selected().id && it.agentTools } ?: inst.firstOrNull { it.agentTools }
+                ?: inst.firstOrNull { it.id == l.selected().id } ?: inst.first()
+        }
+        return models.firstOrNull { it.key == LocalLlm.modelKey(lm) }
+            ?: ModelInfo(LocalLlm.PROVIDER_ID, lm.id, lm.title, LocalLlm.PROVIDER_NAME, free = true, contextLimit = App.server.llm.ctx().toLong())
+    }
+
+    /** Starts the on-phone model before a message goes to it (loading takes a few seconds to a minute). */
+    private suspend fun ensureLocalRunning(m: ModelInfo?): Boolean {
+        if (!isLocal(m)) return true
+        val llm = App.server.llm
+        LocalLlm.MODELS.firstOrNull { it.id == m?.modelId }?.let { if (llm.modelInstalled(it)) hub.settings.offlineModel = it.id }
+        LocalLlm.model(m?.modelId)?.takeIf { it.chatOnly && !chatOnlyNoticeShown }?.let {
+            chatOnlyNoticeShown = true
+            state.addNotice(getString(R.string.llm_chat_only_notice, it.title, LocalLlm.DEFAULT_MODEL.title)); adapter.refresh(); scrollToEnd()
+        }
+        if (llm.status == com.ayar.agent.runtime.ServerStatus.RUNNING && llm.runningModel?.id == llm.selected().id) { llm.touch(); return true }
+        state.addNotice(getString(R.string.llm_starting, llm.selected().title)); adapter.refresh(); scrollToEnd()
+        // 2.4.1: start the model that was picked (ensureRunning() kept a different model that happened to be running)
+        val ok = llm.start(llm.selected().takeIf { llm.modelInstalled(it) } ?: llm.installedModels().firstOrNull() ?: llm.selected())
+        if (!ok) { state.addNotice(describeLlmStart(llm.startError)); adapter.refresh(); scrollToEnd() }
+        return ok
+    }
+
+    private var fallbackTriedFor: String? = null
+
+    /** An online model failed (quota / network): resend the same message to the offline model, once, with a notice. */
+    private fun maybeFallback(err: ServerError) {
+        val llm = App.server.llm
+        val text = state.lastUserText()
+        val reason = OfflineFallback.decide(
+            hub.settings.offlineFallback, hub.settings.mode == com.ayar.agent.data.ServerMode.BUILTIN && llm.anyReady(),
+            selectedModel()?.providerId ?: state.lastProviderId, err, fallbackTriedFor == text, text,
+        ) ?: return
+        fallbackTriedFor = text
+        state.addNotice(getString(if (reason == OfflineFallback.Reason.QUOTA) R.string.fallback_quota else R.string.fallback_network))
+        adapter.refresh(); scrollToEnd()
+        val m = offlineModelInfo()
+        sendWith(text!!, echo = false, model = m) { api -> api.prompt(sessionId, text, m, agentFor(m)) }
+    }
+
+    private fun showHelp() {
+        val sb = StringBuilder()
+        SlashCommands.Builtin.entries.forEach { sb.append('/').append(it.word).append(" — ").append(builtinDescription(it)).append('\n') }
+        if (serverCommands.isNotEmpty()) {
+            sb.append('\n').append(getString(R.string.server_commands)).append(":\n")
+            serverCommands.forEach { c -> sb.append('/').append(c.name).append(c.description?.let { " — $it" } ?: "").append('\n') }
+        }
+        sb.append('\n').append(getString(R.string.help_long_press))
+        AlertDialog.Builder(this).setTitle(R.string.help_commands_title).setMessage(sb.toString().trim())
+            .setPositiveButton(R.string.ok, null).show()
+    }
+
+    // ---------------------------------------------------------------- actions
+
+    private fun abort() {
+        val sid = sessionId
+        hub.scope.launch {
+            try { hub.ensure().abort(sid) } catch (e: CancellationException) { throw e } catch (e: Exception) { handleFailure(e) }
+        }
+    }
+
+    override fun onNewSession() {
+        hub.scope.launch {
+            try {
+                val s = hub.ensure().createSession(hub.settings.activeDirectory.ifBlank { null })
+                openSession(s.id, s.title)
+                state.addNotice(getString(R.string.new_session_done))
+                adapter.refresh()
+                hub.visibleSession = s.id
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                handleFailure(e)
+            }
+        }
+    }
+
+    override fun onSwitchModel() = openModelSheet()
+
+    override fun onCompact() {
+        val m = activeModel()
+        val provider = m?.providerId ?: state.lastProviderId
+        val modelId = m?.modelId ?: state.lastModelId
+        val sid = sessionId
+        state.addNotice(getString(R.string.compacting)); adapter.refresh(); scrollToEnd()
+        hub.scope.launch {
+            try {
+                hub.ensure().compact(sid, provider, modelId)
+                if (sid != sessionId) return@launch
+                Toast.makeText(this@ChatActivity, R.string.compact_done, Toast.LENGTH_SHORT).show()
+                loadHistory()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ApiException) {
+                if (e.kind == FailureKind.BAD_RESPONSE && e.serverMessage == "no model") {
+                    Toast.makeText(this@ChatActivity, R.string.compact_need_model, Toast.LENGTH_LONG).show()
+                    openModelSheet()
+                } else handleFailure(e)
+            } catch (e: Exception) {
+                handleFailure(e)
+            }
+        }
+    }
+
+    private fun confirmUndo() {
+        AlertDialog.Builder(this).setTitle(R.string.undo).setMessage(R.string.undo_confirm)
+            .setPositiveButton(R.string.undo) { _, _ -> undo() }
+            .setNegativeButton(R.string.cancel, null).show()
+    }
+
+    private fun undo() {
+        val sid = sessionId
+        hub.scope.launch {
+            try {
+                val api = hub.ensure()
+                val history = api.messages(sid)
+                val target = ChatState.lastUserMessageId(history)
+                if (target == null) {
+                    Toast.makeText(this@ChatActivity, R.string.undo_nothing, Toast.LENGTH_SHORT).show(); return@launch
+                }
+                if (sid in hub.busySessions) try { api.abort(sid) } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+                api.revert(sid, target)
+                if (sid != sessionId) return@launch
+                // put the reverted message back in the composer, like the OpenCode TUI
+                val text = history.firstOrNull { it is com.ayar.agent.api.HistoryItem.User && it.id == target }
+                    ?.let { (it as com.ayar.agent.api.HistoryItem.User).text } ?: ""
+                if (input.text.isEmpty() && text.isNotEmpty()) { input.setText(text); input.setSelection(input.text.length) }
+                snack.show(getString(R.string.undo_done), getString(R.string.redo), 12_000L) { redo(sid, text) }
+                loadHistory()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                handleFailure(e)
+            }
+        }
+    }
+
+    /** Redo after undo: v1 `unrevert`, v2 clears the staged revert. */
+    private fun redo(sid: String, restoredText: String) {
+        hub.scope.launch {
+            try {
+                hub.ensure().unrevert(sid)
+                if (sid != sessionId) return@launch
+                if (restoredText.isNotEmpty() && input.text.toString() == restoredText) input.setText("")
+                Toast.makeText(this@ChatActivity, R.string.redo_done, Toast.LENGTH_SHORT).show()
+                loadHistory()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                handleFailure(e)
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- attachments (1.3)
+
+    private fun pickFiles() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        try {
+            startActivityForResult(i, REQ_ATTACH)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.no_file_picker, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun addUris(uris: List<Uri>) {
+        hub.scope.launch {
+            for (uri in uris) {
+                val (name, size, mime) = withContext(Dispatchers.IO) { describeUri(uri) }
+                val reject = Attachments.check(attachments.map { it.file }, size ?: 0L)
+                if (reject != null) { attachmentRejected(name, reject); continue }
+                try {
+                    val pf = withContext(Dispatchers.IO) {
+                        val bytes = contentResolver.openInputStream(uri)?.use { readLimited(it) } ?: throw java.io.IOException("open")
+                        val f = Attachments.create(name, mime, bytes)
+                        PendingFile(f, if (Attachments.isImage(f.mime)) thumbnail(bytes) else null)
+                    }
+                    val again = Attachments.check(attachments.map { it.file }, pf.file.size)
+                    if (again != null) { attachmentRejected(name, again); continue }
+                    attachments.add(pf)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: TooBig) {
+                    attachmentRejected(name, Attachments.Reject.TOO_BIG)
+                } catch (e: Exception) {
+                    Toast.makeText(this@ChatActivity, getString(R.string.attach_failed, name), Toast.LENGTH_LONG).show()
+                }
+            }
+            renderAttachments()
+        }
+    }
+
+    private class TooBig : java.io.IOException("too big")
+
+    private fun readLimited(ins: java.io.InputStream): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(64 * 1024)
+        while (true) {
+            val n = ins.read(buf)
+            if (n < 0) break
+            out.write(buf, 0, n)
+            if (out.size() > Attachments.MAX_FILE_BYTES) throw TooBig()
+        }
+        return out.toByteArray()
+    }
+
+    private fun describeUri(uri: Uri): Triple<String, Long?, String?> {
+        var name = uri.lastPathSegment?.substringAfterLast('/') ?: "file"
+        var size: Long? = null
+        try {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    c.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let { i -> c.getString(i)?.let { name = it } }
+                    c.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 && !c.isNull(it) }?.let { i -> size = c.getLong(i) }
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return Triple(name, size, contentResolver.getType(uri))
+    }
+
+    private fun thumbnail(bytes: ByteArray): Bitmap? = try {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+        var sample = 1
+        val target = dp(56)
+        while (o.outWidth / (sample * 2) >= target && o.outHeight / (sample * 2) >= target) sample *= 2
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun attachmentRejected(name: String, r: Attachments.Reject) {
+        val msg = when (r) {
+            Attachments.Reject.TOO_BIG -> getString(R.string.attach_too_big, name, Attachments.formatSize(Attachments.MAX_FILE_BYTES))
+            Attachments.Reject.TOO_MANY -> getString(R.string.attach_too_many, Attachments.MAX_FILES)
+            Attachments.Reject.TOTAL_TOO_BIG -> getString(R.string.attach_total_too_big, Attachments.formatSize(Attachments.MAX_TOTAL_BYTES))
+        }
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+    }
+
+    /** Thumbnail / file chips above the composer, each with ✕ to remove it before sending. */
+    private fun renderAttachments() {
+        attachStrip.removeAllViews()
+        for (pf in attachments) {
+            val chip = horizontal(this).apply {
+                background = rounded(color(R.color.surface), 12, color(R.color.border))
+                setPadding(dp(4), dp(4), dp(4), dp(4))
+            }
+            if (pf.thumb != null) {
+                chip.addView(ImageView(this).apply {
+                    setImageBitmap(pf.thumb); scaleType = ImageView.ScaleType.CENTER_CROP
+                    contentDescription = pf.file.name
+                    clipToOutline = true
+                    background = rounded(color(R.color.code_bg), 8)
+                }, LinearLayout.LayoutParams(dp(48), dp(48)))
+            } else {
+                chip.addView(textView("📄", 22f), wrapWrap())
+            }
+            val info = vertical(this).apply { setPadding(dp(6), 0, dp(2), 0) }
+            info.addView(textView(Bidi.ltr(pf.file.name), 12.5f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE; maxWidth = dp(140) })
+            info.addView(textView(Bidi.ltr(Attachments.formatSize(pf.file.size)), 11f, R.color.muted))
+            chip.addView(info, wrapWrap())
+            chip.addView(textView("✕", 15f, R.color.muted).apply {
+                setPadding(dp(8), dp(4), dp(6), dp(4))
+                contentDescription = getString(R.string.remove)
+                isClickable = true
+                setOnClickListener { attachments.remove(pf); renderAttachments() }
+            }, wrapWrap())
+            attachStrip.addView(chip, wrapWrap().apply { marginEnd = dp(6) })
+        }
+        attachScroll.visibility = if (attachments.isEmpty()) View.GONE else View.VISIBLE
+        refreshSendButton()
+    }
+
+    // ---------------------------------------------------------------- voice input (1.3)
+
+    private fun startVoice() {
+        val lang = hub.settings.voiceLang
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang.tag)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang.tag)
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, getString(if (lang == VoiceLang.FA) R.string.voice_prompt_fa else R.string.voice_prompt_en))
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        val available = i.resolveActivity(packageManager) != null || SpeechRecognizer.isRecognitionAvailable(this)
+        if (!available) { noRecognizer(); return }
+        try {
+            startActivityForResult(i, REQ_VOICE)
+        } catch (_: ActivityNotFoundException) {
+            noRecognizer()
+        } catch (_: SecurityException) {
+            noRecognizer()
+        }
+    }
+
+    private fun noRecognizer() {
+        AlertDialog.Builder(this).setTitle(R.string.voice_input).setMessage(R.string.voice_unavailable)
+            .setPositiveButton(R.string.ok, null).show()
+    }
+
+    private fun chooseVoiceLanguage() {
+        val next = hub.settings.voiceLang.other()
+        hub.settings.voiceLang = next
+        Toast.makeText(this, getString(R.string.voice_lang_now, getString(if (next == VoiceLang.FA) R.string.lang_fa else R.string.lang_en)), Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode != RESULT_OK || data == null) return
+        when (requestCode) {
+            REQ_VOICE -> {
+                val spoken = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return
+                val r = SpeechText.insert(input.text.toString(), input.selectionStart, input.selectionEnd, spoken)
+                input.setText(r.text)
+                input.setSelection(r.cursor.coerceIn(0, input.text.length))
+                input.requestFocus()
+            }
+            REQ_ATTACH -> {
+                val uris = ArrayList<Uri>()
+                data.clipData?.let { c -> for (k in 0 until c.itemCount) c.getItemAt(k).uri?.let { uris.add(it) } }
+                if (uris.isEmpty()) data.data?.let { uris.add(it) }
+                if (uris.isNotEmpty()) addUris(uris)
+            }
+        }
+    }
+
+    private fun openFiles() {
+        startActivity(Intent(this, DiffActivity::class.java).putExtra(EXTRA_SESSION, sessionId))
+    }
+
+    override fun onCopyText(text: CharSequence) = copyToClipboard(text)
+
+    // 3.4: the text-selection toolbar (HyperOS floating action mode) is closed before the list changes under it
+    private var actionMode: android.view.ActionMode? = null
+    override fun onActionModeStarted(mode: android.view.ActionMode?) { super.onActionModeStarted(mode); actionMode = mode }
+    override fun onActionModeFinished(mode: android.view.ActionMode?) { super.onActionModeFinished(mode); if (actionMode === mode) actionMode = null }
+    override fun onBeforeListUpdate() { runCatching { actionMode?.finish() }; actionMode = null }
+
+    private fun copyLastAnswer() {
+        val a = state.lastAnswer()
+        if (a == null) Toast.makeText(this, R.string.no_answer, Toast.LENGTH_SHORT).show() else copyToClipboard(a)
+    }
+
+    private fun shareLastAnswer() {
+        val a = state.lastAnswer()
+        if (a == null) { Toast.makeText(this, R.string.no_answer, Toast.LENGTH_SHORT).show(); return }
+        // 3.0.1: an Intent over ~1 MB crashed with TransactionTooLargeException; share at most 200 000 chars as text
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, if (a.length > 200_000) a.take(200_000) + "\n…" else a)
+        runCatching { startActivity(Intent.createChooser(send, getString(R.string.share))) }
+            .onFailure { Toast.makeText(this, it.message ?: "error", Toast.LENGTH_LONG).show() }
+    }
+
+    override fun onPermission(req: PermissionReq, decision: PermissionDecision) {
+        val ch = state.answerPermission(req.id, decision)
+        if (ch is ChatState.Change.Updated) adapter.refresh()
+        hub.reply(req, decision) { e -> showError(e) }
+    }
+
+    private fun openModelSheet(query: String = "") {
+        if (models.isEmpty()) {
+            Toast.makeText(this, R.string.loading, Toast.LENGTH_SHORT).show()
+            loadPickers(); return
+        }
+        ModelSheet(this, hub.settings, models, hub.settings.modelKey, query) { m ->
+            hub.settings.modelKey = m?.key
+            state.clearQuotaError()
+            refreshControls()
+        }.show()
+    }
+
+    private fun pickAgent() {
+        if (agents.isEmpty()) { loadPickers(); return }
+        val labels = ArrayList<CharSequence>()
+        labels.add(getString(R.string.default_agent))
+        agents.forEach { a -> labels.add(a.name + (a.description?.let { "\n" + it.take(90) } ?: "")) }
+        val cur = hub.settings.agentId?.let { id -> agents.indexOfFirst { it.id == id } + 1 } ?: 0
+        AlertDialog.Builder(this).setTitle(R.string.agent)
+            .setSingleChoiceItems(labels.toTypedArray(), cur) { d, w ->
+                hub.settings.agentId = if (w == 0) null else agents[w - 1].id
+                refreshControls()
+                d.dismiss()
+            }.show()
+    }
+
+    private fun rename() {
+        val e = EditText(this).apply { setText(title); setSingleLine(); textDirection = View.TEXT_DIRECTION_FIRST_STRONG }
+        AlertDialog.Builder(this).setTitle(R.string.rename).setView(vertical(this, 16).apply { addView(e, matchWrap()) })
+            .setPositiveButton(R.string.ok) { _, _ ->
+                val t = e.text.toString().trim()
+                if (t.isNotEmpty()) hub.scope.launch {
+                    try { hub.ensure().renameSession(sessionId, t); title = t } catch (ex: CancellationException) { throw ex } catch (ex: Exception) { showError(ex) }
+                }
+            }.setNegativeButton(R.string.cancel, null).show()
+    }
+
+    /** 3.5: the ⋮ menu as categories (same entries and handlers as 3.1). */
+    override fun menuBranches() = listOf(
+        Branch(R.string.mn_session, R.drawable.ic_l_message_square, listOf(Entry.NEW_CHAT, Entry.STOP, Entry.RENAME).map { MENU_BASE + it.ordinal }),
+        Branch(R.string.mn_model, R.drawable.ic_l_cpu, listOf(MENU_BASE + Entry.MODEL.ordinal)),
+        Branch(R.string.mn_agent, R.drawable.ic_l_sparkles, listOf(MENU_BASE + Entry.MORE.ordinal)),
+        Branch(R.string.mn_pages, R.drawable.ic_l_layers, listOf(Entry.SESSIONS, Entry.SETTINGS).map { MENU_BASE + it.ordinal }),
+    )
+
+    /**
+     * 3.1 ⋮ menu (ChatChrome.onlineMenu): model and «گفتگوی تازه» first, «توقف» while working, «بیشتر…» (the old
+     * bottom «⋯ بیشتر» list), then rename / chats / settings as in 3.0.1.
+     */
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        for ((i, e) in Entry.entries.withIndex()) {
+            val title = when (e) {
+                Entry.MODEL -> getString(R.string.switch_model)
+                Entry.NEW_CHAT -> getString(R.string.new_session)
+                Entry.STOP -> getString(R.string.stop)
+                Entry.MORE -> getString(R.string.menu_more)
+                Entry.RENAME -> getString(R.string.rename)
+                Entry.SESSIONS -> getString(R.string.sessions)
+                Entry.SETTINGS -> getString(R.string.app_settings)
+            }
+            menu.add(0, MENU_BASE + e.ordinal, i, title)
+        }
+        return true
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        val busy = ::state.isInitialized && state.busy
+        val shown = ChatChrome.onlineMenu(busy).toSet()
+        for (e in Entry.entries) menu.findItem(MENU_BASE + e.ordinal)?.isVisible = e in shown
+        menu.findItem(MENU_BASE + Entry.MODEL.ordinal)?.title =
+            getString(R.string.menu_model, selectedModel()?.name ?: getString(R.string.default_model))
+        return super.onPrepareOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        val e = Entry.entries.getOrNull(item.itemId - MENU_BASE) ?: return super.onOptionsItemSelected(item)
+        when (e) {
+            Entry.MODEL -> openModelSheet()
+            Entry.NEW_CHAT -> onNewSession()
+            Entry.STOP -> abort()
+            Entry.MORE -> showMoreActions()
+            Entry.RENAME -> rename()
+            Entry.SETTINGS -> startActivity(Intent(this, SettingsActivity::class.java))
+            Entry.SESSIONS -> {
+                startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)); finish() // 3.5 Home
+            }
+        }
+        return true
+    }
+
+    companion object {
+        const val EXTRA_SESSION = "session"
+        const val EXTRA_TITLE = "title"
+        const val EXTRA_DIRECTORY = "directory"
+        const val EXTRA_DRAFT = "draft"
+        private const val MENU_BASE = 100
+        private const val REQ_ATTACH = 41
+        private const val REQ_VOICE = 42
+    }
+}

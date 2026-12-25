@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2.3: shared base (values-night holds the dark one); AppTheme adds the splash screen on Android 12+ (values-v31).
+         3.1: Hark-like look: frosted header (title + line icons in the text colour) over the soft gradient canvas painted by
+         Brand.decorate(), rounded dialogs and menus, Lucide ⋮ and back icons, gentle fade/slide between screens. -->
+    <style name="AppTheme.Base" parent="android:Theme.Material.Light">
+        <item name="android:colorPrimary">@color/grad_start</item>
+        <item name="android:colorPrimaryDark">@color/bg_top</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorControlActivated">@color/accent</item>
+        <item name="android:colorControlNormal">@color/icon</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:actionBarStyle">@style/AppBar</item>
+        <item name="android:actionOverflowButtonStyle">@style/OverflowButton</item>
+        <item name="android:homeAsUpIndicator">@drawable/ic_l_arrow_left</item>
+        <item name="android:alertDialogTheme">@style/AppDialog</item>
+        <item name="android:popupMenuStyle">@style/AppPopupMenu</item>
+        <item name="android:listPopupWindowStyle">@style/AppListPopup</item>
+        <item name="android:windowAnimationStyle">@style/ScreenAnimation</item>
+    </style>
+    <style name="AppTheme" parent="AppTheme.Base" />
+    <!-- 3.5.1: chats get a 64dp header so the header card's two lines (title; project · model · context) never clip -->
+    <style name="AppTheme.Chat">
+        <item name="android:actionBarSize">64dp</item>
+    </style>
+    <style name="AppBar" parent="android:Widget.Material.Light.ActionBar.Solid">
+        <item name="android:background">@color/header_bg</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:titleTextStyle">@style/AppBarTitle</item>
+        <item name="android:subtitleTextStyle">@style/AppBarSubtitle</item>
+    </style>
+    <style name="AppBarTitle" parent="android:TextAppearance.Material.Widget.ActionBar.Title">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppBarSubtitle" parent="android:TextAppearance.Material.Widget.ActionBar.Subtitle">
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+    </style>
+    <style name="OverflowButton" parent="android:Widget.Material.Light.ActionButton.Overflow">
+        <item name="android:src">@drawable/ic_l_ellipsis_vertical</item>
+        <item name="android:contentDescription">@string/more_options</item>
+    </style>
+    <style name="AppDialog" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorControlActivated">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+    </style>
+    <style name="AppPopupMenu" parent="android:Widget.Material.Light.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup</item>
+        <item name="android:popupElevation">8dp</item>
+    </style>
+    <style name="AppListPopup" parent="android:Widget.Material.Light.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/bg_popup</item>
+        <item name="android:popupElevation">8dp</item>
+    </style>
+    <!-- 3.1: screens fade in with a short upward glide (direction-neutral, so it reads the same in RTL) -->
+    <style name="ScreenAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_close_exit</item>
+    </style>
+    <!-- Material You accent; real values only on Android 12+ (values-v31) -->
+    <style name="DynamicAccent" />
+    <style name="SheetAnimation">
+        <item name="android:windowEnterAnimation">@anim/sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/sheet_out</item>
+    </style>
+</resources>

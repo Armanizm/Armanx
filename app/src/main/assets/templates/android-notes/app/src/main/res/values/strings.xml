@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">{{APP_NAME}}</string>
+    <string name="empty">هنوز یادداشتی نیست.\nبا دکمهٔ + اولین کار یا یادداشت را بنویسید.</string>
+    <string name="add">افزودن</string>
+    <string name="new_note">یادداشت تازه</string>
+    <string name="edit_note">ویرایش یادداشت</string>
+    <string name="note_hint">چه کاری باید انجام شود؟</string>
+    <string name="save">ذخیره</string>
+    <string name="cancel">انصراف</string>
+    <string name="delete">حذف</string>
+    <string name="delete_q">این یادداشت حذف شود؟</string>
+    <string name="done_label">انجام شد</string>
+    <string name="count">%1$s کار، %2$s انجام‌شده</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3.5.1 notification icon: the launcher glyph (bubble outline, </>, sparkle) white on transparent, cropped to 24dp -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="56" android:viewportHeight="56">
+    <group android:translateX="-26" android:translateY="-24">
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineJoin="round" android:pathData="M44,38h20a11,11 0,0 1,11 11v10a11,11 0,0 1,-11 11h-14l-8,7v-7h-2a11,11 0,0 1,-11 -11v-10a11,11 0,0 1,11 -11z" />
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M47,47.5L40,54L47,60.5M61,47.5L68,54L61,60.5M56.5,45.5L51.5,62.5" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M74,26Q74.9,31.1 80,32Q74.9,32.9 74,38Q73.1,32.9 68,32Q73.1,31.1 74,26Z" />
+    </group>
+</vector>

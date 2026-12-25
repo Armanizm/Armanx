@@ -1,0 +1,143 @@
+package com.ayar.agent.skills
+
+/** 3.4: the five starter skills (added once; the user may edit or delete them). */
+object SkillStarters {
+    val SORT_DOWNLOADS = Skill(
+        name = "sort-downloads",
+        title = "مرتب‌سازی Download",
+        description = "فایل‌های پوشهٔ Download گوشی را بر اساس نوع در پوشه‌های جدا (عکس، ویدیو، سند، صدا، فشرده، APK) مرتب می‌کند؛ اول برنامه را نشان می‌دهد.",
+        trigger = "مرتب کردن دانلود download پوشه شلوغ فایل‌ها دسته‌بندی organize sort downloads",
+        steps = """1. با `list_dir` پوشهٔ `/sdcard/Download` را ببین (فقط سطح اول؛ پوشهٔ `Armanx` و پوشه‌های موجود را دست نزن).
+2. اول بدون جابه‌جایی برنامه بساز: `python3 ~/.armanx/skills/sort-downloads/scripts/plan.py` (فقط خواندن؛ نشان می‌دهد هر فایل به کدام پوشه می‌رود).
+3. برنامه را کوتاه به کاربر بگو (چند فایل به هر پوشه).
+4. اگر کاربر خواسته بود همین حالا مرتب شود: `python3 ~/.armanx/skills/sort-downloads/scripts/organize.py --apply` (جابه‌جایی است، پس اجازه می‌خواهد).
+5. با `list_dir` نتیجه را بررسی کن و در پایان بگو چند فایل به کجا رفت. هیچ فایلی را پاک نکن.""",
+        scripts = mapOf("plan.py" to """#!/usr/bin/env python3
+# Armanx starter skill: read-only plan for sorting /sdcard/Download by file type (moves nothing).
+import os, sys
+SRC = sys.argv[sys.argv.index('--dir') + 1] if '--dir' in sys.argv else '/sdcard/Download'
+GROUPS = {
+    'Images': {'jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'bmp'},
+    'Videos': {'mp4', 'mkv', 'mov', 'avi', 'webm', '3gp'},
+    'Documents': {'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'md', 'csv', 'epub'},
+    'Music': {'mp3', 'm4a', 'ogg', 'wav', 'flac', 'opus', 'aac'},
+    'Archives': {'zip', 'rar', '7z', 'tar', 'gz', 'xz'},
+    'APKs': {'apk', 'apks', 'xapk'},
+}
+counts = {}
+for f in sorted(os.listdir(SRC)):
+    if f.startswith('.') or not os.path.isfile(os.path.join(SRC, f)):
+        continue
+    ext = f.rsplit('.', 1)[-1].lower() if '.' in f else ''
+    for g, exts in GROUPS.items():
+        if ext in exts:
+            counts.setdefault(g, []).append(f)
+            break
+for g, files in counts.items():
+    print('%s/ <- %d file(s): %s' % (g, len(files), ', '.join(files[:5]) + (' ...' if len(files) > 5 else '')))
+print('nothing to sort' if not counts else 'plan only, nothing moved')
+""", "organize.py" to """#!/usr/bin/env python3
+# Armanx starter skill: sort /sdcard/Download by file type. Dry run by default; --apply moves files (never deletes).
+import os, shutil, sys
+SRC = sys.argv[sys.argv.index('--dir') + 1] if '--dir' in sys.argv else '/sdcard/Download'
+APPLY = '--apply' in sys.argv
+GROUPS = {
+    'Images': {'jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'bmp'},
+    'Videos': {'mp4', 'mkv', 'mov', 'avi', 'webm', '3gp'},
+    'Documents': {'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'md', 'csv', 'epub'},
+    'Music': {'mp3', 'm4a', 'ogg', 'wav', 'flac', 'opus', 'aac'},
+    'Archives': {'zip', 'rar', '7z', 'tar', 'gz', 'xz'},
+    'APKs': {'apk', 'apks', 'xapk'},
+}
+def group(name):
+    ext = name.rsplit('.', 1)[-1].lower() if '.' in name else ''
+    for g, exts in GROUPS.items():
+        if ext in exts:
+            return g
+    return None
+plan = {}
+for f in sorted(os.listdir(SRC)):
+    p = os.path.join(SRC, f)
+    if not os.path.isfile(p) or f.startswith('.'):
+        continue
+    g = group(f)
+    if g:
+        plan.setdefault(g, []).append(f)
+for g, files in plan.items():
+    print('%s: %d file(s)' % (g, len(files)))
+    for f in files:
+        dest_dir = os.path.join(SRC, g)
+        dest = os.path.join(dest_dir, f)
+        if APPLY:
+            os.makedirs(dest_dir, exist_ok=True)
+            if os.path.exists(dest):
+                base, dot, ext = f.rpartition('.')
+                dest = os.path.join(dest_dir, '%s-1.%s' % (base, ext) if dot else f + '-1')
+            shutil.move(os.path.join(SRC, f), dest)
+if not plan:
+    print('nothing to sort')
+print('moved' if APPLY else 'dry run (add --apply to move)')
+"""),
+    )
+
+    val PDF_SUMMARY = Skill(
+        name = "pdf-summary",
+        title = "خلاصهٔ فایل PDF",
+        description = "متن یک فایل PDF را بیرون می‌کشد (برای PDF اسکن‌شده با OCR) و خلاصهٔ فارسی کوتاهی با نکته‌های اصلی می‌نویسد و ذخیره می‌کند.",
+        trigger = "خلاصه pdf پی‌دی‌اف سند مقاله کتاب summarize summary",
+        steps = """1. مسیر PDF را از کاربر بگیر یا با `search_files` (mode=name، پوشهٔ `/sdcard/Download`) پیدا کن.
+2. متن را بگیر: `pdftotext -layout "<pdf>" - | head -c 20000` با `run_shell`. اگر `pdftotext` نبود، `read_file` روی PDF را امتحان نکن؛ بگو بستهٔ «اسناد» جعبه‌ابزار لازم است.
+3. اگر متن تقریباً خالی بود (PDF اسکن‌شده)، ابزار `ocr` را روی همان فایل اجرا کن.
+4. اگر متن بلند است، بخش‌به‌بخش بخوان (حداکثر حدود ۲۰ هزار نویسه) و برای هر بخش چند نکته یادداشت کن.
+5. خلاصه: یک بند کوتاه + ۵ تا ۸ نکتهٔ مهم، به فارسی؛ عددها و نام‌ها را دقیق از متن بیاور.
+6. خلاصه را با `write_file` در `summary-<نام فایل>.md` (در پوشهٔ کار) ذخیره کن و مسیرش را بگو.""",
+    )
+
+    val PHONE_STATUS = Skill(
+        name = "phone-status-report",
+        title = "گزارش وضعیت گوشی",
+        description = "گزارش کوتاهی از باتری، فضای ذخیره‌سازی، حافظهٔ لینوکس و بزرگ‌ترین پوشه‌های گوشی می‌سازد (فقط خواندن؛ چیزی تغییر نمی‌کند).",
+        trigger = "وضعیت گوشی باتری فضا حافظه پر شده گزارش phone status storage battery",
+        steps = """1. اگر ابزار `device_status` هست، آن را صدا بزن (باتری، شارژ، فضا، شبکه).
+2. با `run_shell` اسکریپت را اجرا کن: `bash ~/.armanx/skills/phone-status-report/scripts/status.sh` (فقط خواندن است).
+3. گزارش فارسی بنویس: باتری، فضای آزاد گوشی، پنج پوشهٔ بزرگ در `/sdcard`، فضای لینوکس، و یک پیشنهاد کوتاه اگر فضا کم است (چیزی را پاک نکن).
+4. گزارش را با `write_file` در `phone-status.md` (در پوشهٔ کار) ذخیره کن و مسیرش را بگو.""",
+        scripts = mapOf("status.sh" to """#!/bin/sh
+# Armanx starter skill: read-only phone/Linux status (no changes).
+echo "== date"; date
+echo "== phone storage"; df -h /sdcard 2>/dev/null | tail -1
+echo "== largest folders in /sdcard (MB)"; du -sm /sdcard/* 2>/dev/null | sort -rn | head -5
+echo "== Linux disk"; df -h / | tail -1
+echo "== memory (MB)"; free -m 2>/dev/null | head -2
+echo "== uptime"; uptime 2>/dev/null
+"""),
+    )
+
+    val ANALYZE_SOURCE = Skill(
+        name = "analyze-source-project",
+        title = "تحلیل سورس پروژه",
+        description = "سورس یک برنامه (پروژهٔ باز‌شده از زیپ) را بررسی می‌کند: ساختار، زبان‌ها، فایل‌های ساخت، نقطه‌های شروع و بخش‌های اصلی، و گزارش فارسی کوتاهی می‌نویسد؛ چیزی را تغییر نمی‌دهد.",
+        trigger = "تحلیل سورس کد پروژه برنامه ساختار معماری بررسی کد zip زیپ analyze source code project structure architecture review",
+        steps = """1. فهرست پروژه در پیام سیستم است (PROJECT …)؛ اول همان را بخوان: زبان‌ها، فایل‌های ساخت، نقطه‌های شروع، پوشه‌ها.
+2. README و فایل‌های ساخت (build.gradle / package.json / pyproject.toml …) را با `read_file` بخوان (فقط بخش‌های لازم، با offset).
+3. با `search_code` و `symbols=true` کلاس‌ها و تابع‌های اصلی را پیدا کن؛ برای هر بخش مهم فقط چند خط اطرافش را با `read_file` (offset و end_line) بخوان، نه کل فایل.
+4. گزارش فارسی: این برنامه چه می‌کند، ساختار پوشه‌ها، جریان اصلی (از نقطهٔ شروع تا صفحه‌ها/سرویس‌ها)، وابستگی‌ها، و ۳ تا ۵ مشکل یا پیشنهاد مشخص با نام فایل و شمارهٔ خط.
+5. گزارش را با `write_file` در `.armanx/analysis.md` داخل پروژه ذخیره کن (فقط اگر کاربر گزارش فایل خواسته) و در پایان خلاصه را بگو. هیچ فایل کدی را تغییر نده.""",
+    )
+
+    val APPLY_CODE_CHANGE = Skill(
+        name = "apply-code-change",
+        title = "اعمال تغییر در کد",
+        description = "یک تغییر مشخص در سورس پروژه (رفع باگ، افزودن قابلیت، تغییر متن) را با ویرایش‌های کوچک edit_file انجام می‌دهد، هر گام قابل بازگرداندن است و در پایان تغییرها را توضیح می‌دهد.",
+        trigger = "تغییر کد اصلاح باگ رفع خطا اضافه کردن قابلیت ویرایش سورس refactor fix bug change code edit feature",
+        steps = """1. خواستهٔ کاربر را در یک جمله بازگو کن و فایل‌های مربوط را با `search_code` پیدا کن (متن خطا، نام کلاس/تابع، متن روی صفحه).
+2. پیش از هر تغییر، بخش مربوط را با `read_file` (offset و end_line) بخوان تا متن دقیق را ببینی.
+3. تغییر را با `edit_file` بده: `find` = متن دقیق فعلی (بدون شمارهٔ خط، یکتا، چند خط اطراف برای یکتا شدن)، `replace` = متن تازه. برای چند تغییر نزدیک هم می‌شود `patch` (diff یکپارچه) داد. هر بار یک تغییر کوچک.
+4. اگر `edit_file` خطا داد (پیدا نشد / چندبار پیدا شد)، دوباره بخوان و متن را دقیق‌تر کن؛ هرگز کل فایل را با `write_file` بازنویسی نکن.
+5. بعد از تغییرها با `search_code` بررسی کن جای دیگری هم نیاز به تغییر دارد (نام‌های تغییرکرده، importها).
+6. فقط اگر کاربر خواسته: ساخت یا آزمون با `run_shell` (مثلاً `./gradlew assembleDebug` یا `pytest -q`) و خلاصهٔ خطاها.
+7. پایان: به فارسی بگو کدام فایل‌ها و چرا تغییر کرد، و یادآوری کن که «بازگرداندن» هر گام را برمی‌گرداند و «خروجی زیپ» پروژهٔ تغییرکرده را با پچ می‌سازد.""",
+    )
+
+    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE)
+}

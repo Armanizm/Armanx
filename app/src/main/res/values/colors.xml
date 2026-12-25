@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2.3 brand palette: indigo → violet → cyan on a soft lavender-white canvas (light) -->
+    <color name="bg">#F6F5FB</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text">#161A33</color>
+    <color name="muted">#585F80</color>
+    <color name="accent">#4F46E5</color>
+    <color name="user_bubble">#ECE9FE</color>
+    <color name="code_bg">#EEF0F8</color>
+    <color name="code_text">#161A33</color>
+    <color name="border">@color/outline</color>
+    <color name="error_bg">#FDECEC</color>
+    <color name="error_text">#B42318</color>
+    <color name="warn_bg">#FFF5DD</color>
+    <color name="diff_add">#E3F6EA</color>
+    <color name="diff_del">#FCE8E6</color>
+    <color name="diff_hunk">#ECEAFD</color>
+    <color name="snack_bg">#232845</color>
+    <color name="snack_text">#FFFFFF</color>
+    <color name="snack_action">#B8C2FF</color>
+    <color name="bubble_user">#E9E5FF</color>
+    <color name="bubble_user_text">#1E1B4B</color>
+    <color name="bubble_agent">#EBFFFFFF</color>
+    <color name="bubble_agent_border">@color/outline</color>
+    <color name="avatar_bg">#4F46E5</color>
+    <color name="accent_soft">#264F46E5</color>
+    <!-- gradient stops (white text must stay readable on each: see BrandPaletteTest) -->
+    <color name="grad_start">#4F46E5</color>
+    <color name="grad_mid">#7C3AED</color>
+    <color name="grad_end">#0E7490</color>
+    <!-- decorative only (no text on top): aurora blobs, rings, confetti -->
+    <color name="aurora_1">#8B5CF6</color>
+    <color name="aurora_2">#22D3EE</color>
+    <color name="aurora_3">#F472B6</color>
+    <color name="glass">#D9FFFFFF</color>
+    <color name="glass_stroke">@color/outline</color>
+    <color name="ring_track">#E3E5F1</color>
+    <color name="shimmer_base">#E9EBF5</color>
+    <color name="shimmer_shine">#F8F9FD</color>
+    <color name="splash_bg">#F6F5FB</color>
+    <!-- 3.1 (Hark-like): soft gradient canvas, frosted header, pill tabs, line icons -->
+    <color name="bg_top">#EEEBFD</color>
+    <color name="bg_bottom">#FBF3F0</color>
+    <color name="bg_glow">#33C4B5FD</color>
+    <color name="header_bg">#F2EEEBFD</color>
+    <color name="icon">#2B2F4A</color>
+    <color name="pill_on_bg">#1C1F36</color>
+    <color name="pill_on_text">#FFFFFF</color>
+    <color name="composer_bg">#FFFFFF</color>
+    <color name="composer_stroke">@color/outline</color>
+    <color name="stop_bg">#B42318</color>
+    <color name="fab_bg">#F2FFFFFF</color>
+    <!-- 3.2 goal status chips -->
+    <color name="goal_pending_bg">#EEF0F6</color>
+    <color name="goal_pending_text">#475467</color>
+    <color name="goal_running_bg">#E7E5FF</color>
+    <color name="goal_running_text">#4B3FC7</color>
+    <color name="goal_approval_bg">#FFF1D6</color>
+    <color name="goal_approval_text">#8A5300</color>
+    <color name="goal_paused_bg">#ECEFF3</color>
+    <color name="goal_paused_text">#344054</color>
+    <color name="goal_done_bg">#DCF5E7</color>
+    <color name="goal_done_text">#116B3A</color>
+    <color name="goal_failed_bg">#FDE4E2</color>
+    <color name="goal_failed_text">#B42318</color>
+    <!-- 3.5 Home / timeline -->
+    <color name="tag_amber">#A15C00</color>
+    <color name="tag_green">#137A3F</color>
+    <color name="home_card">#F2FFFFFF</color>
+    <color name="divider">#E9E7F3</color>
+    <color name="timeline_line">#CFCBE3</color>
+    <color name="chip_bg">#F0EEFA</color>
+    <color name="proj_0">#E5674F</color>
+    <color name="proj_1">#3E8ED0</color>
+    <color name="proj_2">#2E9E6A</color>
+    <color name="proj_3">#9B59D0</color>
+    <color name="proj_4">#D69A1E</color>
+    <color name="proj_5">#D04F8E</color>
+    <color name="proj_6">#1F9AA8</color>
+    <color name="proj_7">#6C7A93</color>
+    <!-- 3.5.1 design tokens: the one hairline colour for every card, pill and field (see ui/Tokens.kt) -->
+    <color name="outline">#E4E1F0</color>
+</resources>

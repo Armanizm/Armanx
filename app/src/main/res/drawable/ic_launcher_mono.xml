@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- themed icon (Android 13+): the bubble outline with </> and the sparkle, one colour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.4" android:strokeLineJoin="round"
+        android:pathData="M44,38h20a11,11 0,0 1,11 11v10a11,11 0,0 1,-11 11h-14l-8,7v-7h-2a11,11 0,0 1,-11 -11v-10a11,11 0,0 1,11 -11z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M47,47.5L40,54L47,60.5M61,47.5L68,54L61,60.5M56.5,45.5L51.5,62.5" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M74,26Q74.9,31.1 80,32Q74.9,32.9 74,38Q73.1,32.9 68,32Q73.1,31.1 74,26Z" />
+</vector>

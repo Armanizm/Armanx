@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">{{APP_NAME}}</string>
+    <string name="tab_home">خانه</string>
+    <string name="tab_list">فهرست</string>
+    <string name="tab_about">درباره</string>
+    <string name="home_title">خوش آمدید!</string>
+    <string name="home_body">این اپ سه صفحه دارد. با نوار پایین بین «خانه»، «فهرست» و «درباره» جابه‌جا شوید.</string>
+    <string name="home_go_list">برو به فهرست</string>
+    <string name="search_hint">جستجو در فهرست…</string>
+    <string name="list_empty">چیزی پیدا نشد.</string>
+    <string name="about_title">دربارهٔ {{APP_NAME}}</string>
+    <string name="about_body">ساخته‌شده با قالب آمادهٔ آرمانکس: Kotlin، نماهای اندروید و Fragment، فارسی و راست‌به‌چپ.</string>
+    <string name="about_version">نسخه %1$s</string>
+    <string-array name="sample_items">
+        <item>تهران</item>
+        <item>اصفهان</item>
+        <item>شیراز</item>
+        <item>تبریز</item>
+        <item>مشهد</item>
+        <item>یزد</item>
+        <item>کرمان</item>
+        <item>رشت</item>
+        <item>همدان</item>
+        <item>کاشان</item>
+    </string-array>
+</resources>

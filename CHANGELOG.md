@@ -1,0 +1,58 @@
+# تاریخچهٔ نسخه‌ها / Changelog
+
+همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
+پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
+
+## 3.5.1 — versionCode 25 — 2026-12-25 — «لایه‌ها و کادرها»
+- جعبهٔ نوشتن: دکمهٔ ارسال دیگر بریده نمی‌شود (تراشهٔ مدل در جای وزن‌دار، کوتاه‌شدن با «…»).
+- تراشهٔ مدل با نام کوتاه و برچسب «رایگان»؛ عنوان‌های دوستانه به‌جای «New session - …»؛ سرصفحهٔ کارتی با نوار باریک پر شدن حافظهٔ گفتگو.
+- هر دو زبان (فارسی/انگلیسی) کامل، هم‌گام با زبان «برای هر برنامه» اندروید ۱۳+؛ حالت خالی گفتگو با شبکهٔ ۲×۲.
+- نشانه‌های طراحی (`ui/Tokens.kt`): لایه‌ها، شعاع‌ها، خط دور یکسان، شبکهٔ ۸dp؛ آیکون سیاه‌وسفید.
+- ساخت: بدون `keystore.properties` نسخهٔ release با کلید debug (یا با `-PunsignedRelease` بدون امضا) ساخته می‌شود.
+- آزمون‌ها: 759 tests (756 pass, 0 failed, 3 skipped).
+- EN: layout/visual polish (composer, model chip, titles, header card, full fa/en, design tokens, monochrome icon); graceful signing fallback.
+
+## 3.5 — versionCode 24 — 2026-12-25
+- صفحهٔ اصلی «گفتگوها» (فیلترها، «همین حالا» با اجازه/رد درجا، «اخیر»)، خط زمانی تاشوی مراحل + «پرش به آخرین»، جعبهٔ نوشتن تازه، تنظیمات و منوهای شاخه‌ای.
+- رفع‌ها از خودآزمایی ۳.۴: توکن‌سازی `armanx-mem` و جست‌وجوی جایگزین، به‌روزرسانی خودکار اسکریپت، توقف llama-server با PID، نگه‌داشتن آخرین نقطهٔ بازگشت هدف. 745 آزمون (742 سبز، 3 رد‌شده).
+- EN: new Home, step timeline, composer card, branched settings; self-test fixes.
+
+## 3.4 — versionCode 23 — 2026-12-25
+- رفع ریشه‌ای کرش RecyclerView در فهرست گفتگو؛ «خودآزمایی» (۲۷ بررسی)؛ «مهارت‌ها»؛ پیوست زیپ و «حالت پروژهٔ سورس» (جست‌وجوی کد، ویرایش با diff، بازگردانی). 725 آزمون (722 سبز، 3 رد‌شده).
+- EN: chat-list crash fix, self-test, skills, zip attachments and project mode.
+
+## 3.3 — versionCode 22 — 2026-12-23
+- «توانایی‌های گوشی» برای ایجنت آفلاین و اهداف: ۱۲ توانایی اختیاری (همه پیش‌فرض خاموش)، ۳۲ ابزار؛ پیامک/تماس فقط با باز کردن برنامهٔ سیستم؛ «کنترل صفحه» با هشدار. 678 آزمون (675 سبز، 3 رد‌شده).
+- EN: opt-in phone abilities (notifications, alarms, calendar, contacts, clipboard, media, location, accessibility).
+
+## 3.2 — versionCode 21 — 2026-12-23
+- «اهداف»: کارهای پس‌زمینه با بودجه، زمان‌بندی، شرط‌ها، نقطهٔ بازگشت و صندوق «نتایج». 592 آزمون (589 سبز، 3 رد‌شده).
+- EN: background goals (WorkManager, budgets, schedules, conditions, checkpoints).
+
+## 3.1 — versionCode 20 — 2026-12-23
+- ظاهر تازه: روشن/تیره مثل گوشی، بوم گرادیان، سرصفحهٔ شیشه‌ای، منوی ⋮ به‌جای ردیف تراشه‌های پایین، آیکون‌های Lucide، قلم Vazirmatn Medium. 529 آزمون (527 سبز، 2 رد‌شده).
+- EN: visual redesign, light/dark, Lucide icons.
+
+## 3.0.1 — versionCode 19 — 2026-12-23
+- پایداری: رفع کرش «Called attach on a child which is not detached»، دسترسی ایجنت به حافظهٔ گوشی/دانلودها، «گزارش خطاها». 517 آزمون (515 سبز، 2 رد‌شده).
+- EN: stability release, storage access for the agent, local crash reporter.
+
+## 3.0 — versionCode 18 — 2026-12-23
+- «حالت ایجنت» آفلاین: حلقهٔ برنامه→ابزار→مشاهده با llama-server، حالت‌های اجازه، کارت مراحل، سرویس پیش‌زمینه، گزارش اجرا.
+- EN: offline agent mode with tool calls and approvals.
+
+## 2.9 — versionCode 17 — 2026-12-22
+- حافظهٔ بلندمدت مشترک برای همهٔ مدل‌ها (`armanx-mem`، SQLite FTS5، بردارهای اختیاری EmbeddingGemma)، صفحهٔ «حافظه»، گفتگوی خصوصی؛ ویکی‌پدیای انگلیسی در کنار فارسی.
+- EN: shared long-term memory, English Wikipedia ZIMs.
+
+## 2.8 — versionCode 16 — 2026-12-22
+- llama.cpp b13605، Qwen3.5-4B پیش‌فرض با بینایی، Gemma 4 E4B اختیاری، عکس و پیام صوتی در گفتگوی آفلاین، «جعبه‌ابزار ایجنت» یک‌لمسی. 420 آزمون.
+- EN: newer llama.cpp, vision model, pictures/voice in offline chat, agent toolkit.
+
+## 2.7 — versionCode 15 — 2026-12-22
+- پیوست متن/کد/PDF در گفتگوی آفلاین، گفتگوهای ذخیره‌شده، بازتولید/ویرایش، شخصیت؛ مدیر فایل با کل حافظهٔ گوشی و SD، انتخاب چندتایی، کپی/انتقال با پیشرفت، زیپ.
+- EN: offline chat attachments, whole-phone file manager.
+
+## 2.6.1 — versionCode 14
+- بررسی کندی مدل آنلاین: «پیش‌فرض» پس از نصب مدل آفلاین روی مدل گوشی اجرا می‌شد؛ حالا مدل پیش‌فرض آنلاین سرور انتخاب می‌شود (`docs/perf-2.6.1.md`)؛ «پروژه‌های من».
+- EN: fixed the default model silently running on the offline model; "My projects".

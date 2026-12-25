@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#4f46e5">
+  <title>{{APP_NAME}}</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>{{APP_NAME}}</h1>
+    <div class="scores">
+      <span>امتیاز: <output id="score">۰</output></span>
+      <span>بهترین: <output id="best">۰</output></span>
+    </div>
+  </header>
+  <main>
+    <div class="board-wrap">
+      <canvas id="board" aria-label="صفحهٔ بازی مار"></canvas>
+      <div id="overlay" class="overlay">
+        <p id="message">برای شروع، دکمه را بزنید یا انگشت را روی صفحه بکشید.</p>
+        <button id="start" type="button">شروع بازی</button>
+      </div>
+    </div>
+    <!-- physical directions: the pad stays left-to-right even on an RTL page -->
+    <div class="pad" dir="ltr">
+      <button type="button" data-dir="up" class="up" aria-label="بالا">▲</button>
+      <button type="button" data-dir="left" class="left" aria-label="چپ">◀</button>
+      <button type="button" id="pause" class="mid" aria-label="توقف">⏸</button>
+      <button type="button" data-dir="right" class="right" aria-label="راست">▶</button>
+      <button type="button" data-dir="down" class="down" aria-label="پایین">▼</button>
+    </div>
+  </main>
+  <footer>ساخته‌شده با قالب آمادهٔ آرمانکس</footer>
+  <script src="game.js"></script>
+</body>
+</html>

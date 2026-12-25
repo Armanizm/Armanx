@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 3.1 dark twin of values/themes.xml; AppTheme adds the splash screen on Android 12+ (values-v31).
+         3.1: Hark-like look: frosted header (title + line icons in the text colour) over the soft gradient canvas painted by
+         Brand.decorate(), rounded dialogs and menus, Lucide ⋮ and back icons, gentle fade/slide between screens. -->
+    <style name="AppTheme.Base" parent="android:Theme.Material">
+        <item name="android:colorPrimary">@color/grad_start</item>
+        <item name="android:colorPrimaryDark">@color/bg_top</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorControlActivated">@color/accent</item>
+        <item name="android:colorControlNormal">@color/icon</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:actionBarStyle">@style/AppBar</item>
+        <item name="android:actionOverflowButtonStyle">@style/OverflowButton</item>
+        <item name="android:homeAsUpIndicator">@drawable/ic_l_arrow_left</item>
+        <item name="android:alertDialogTheme">@style/AppDialog</item>
+        <item name="android:popupMenuStyle">@style/AppPopupMenu</item>
+        <item name="android:listPopupWindowStyle">@style/AppListPopup</item>
+        <item name="android:windowAnimationStyle">@style/ScreenAnimation</item>
+    </style>
+        <style name="AppBar" parent="android:Widget.Material.ActionBar.Solid">
+        <item name="android:background">@color/header_bg</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:titleTextStyle">@style/AppBarTitle</item>
+        <item name="android:subtitleTextStyle">@style/AppBarSubtitle</item>
+    </style>
+    <style name="AppBarTitle" parent="android:TextAppearance.Material.Widget.ActionBar.Title">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppBarSubtitle" parent="android:TextAppearance.Material.Widget.ActionBar.Subtitle">
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+    </style>
+    <style name="OverflowButton" parent="android:Widget.Material.ActionButton.Overflow">
+        <item name="android:src">@drawable/ic_l_ellipsis_vertical</item>
+        <item name="android:contentDescription">@string/more_options</item>
+    </style>
+    <style name="AppDialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorControlActivated">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:fontFamily">@font/vazirmatn</item>
+    </style>
+    <style name="AppPopupMenu" parent="android:Widget.Material.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup</item>
+        <item name="android:popupElevation">8dp</item>
+    </style>
+    <style name="AppListPopup" parent="android:Widget.Material.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/bg_popup</item>
+        <item name="android:popupElevation">8dp</item>
+    </style>
+</resources>

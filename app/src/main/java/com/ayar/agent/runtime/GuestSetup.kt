@@ -1,0 +1,151 @@
+package com.ayar.agent.runtime
+
+import org.json.JSONObject
+
+/** Text of the files Ayar writes into the Linux system, and the shell commands it runs there. Pure; unit-tested. */
+object GuestSetup {
+    const val PROJECTS = "/root/projects"
+    const val OPENCODE_DIR = "/usr/local/lib/opencode"
+    const val OPENCODE_BIN = "/usr/local/lib/opencode/bin/opencode"
+    const val READY_MARKER = ".ayar-ready"
+    const val OPENCODE_VERSION_FILE = "/usr/local/lib/opencode/VERSION"
+    const val CONFIG_PATH = "/root/.config/opencode/opencode.json"
+    const val AGENTS_PATH = "/root/.config/opencode/AGENTS.md"
+
+    /** Phone's DNS servers first (they work behind the operator's filtering / a VPN), then public resolvers. */
+    fun resolvConf(phoneDns: List<String>): String {
+        val all = (phoneDns.map { it.trim().removePrefix("/") }.filter { it.isNotEmpty() && !it.contains('%') } +
+            listOf("8.8.8.8", "1.1.1.1", "9.9.9.9")).distinct().take(3)
+        return all.joinToString("") { "nameserver $it\n" }
+    }
+
+    const val HOSTS = "127.0.0.1 localhost ayar\n::1 localhost ip6-localhost ip6-loopback\n"
+
+    /**
+     * apt under proot: the fake root cannot drop to the `_apt` user, and there is no init system.
+     */
+    const val APT_CONF = "APT::Sandbox::User \"root\";\n" +
+        "Acquire::Retries \"3\";\n" +
+        "APT::Install-Recommends \"false\";\n" +
+        "Dpkg::Use-Pty \"0\";\n"
+
+    /** deb822 sources for Ubuntu 24.04 (noble) with the chosen mirror. */
+    fun aptSources(mirror: String, securityMirror: String): String {
+        val m = mirror.trim().let { if (it.endsWith("/")) it else "$it/" }
+        val s = securityMirror.trim().let { if (it.endsWith("/")) it else "$it/" }
+        return "Types: deb\nURIs: $m\nSuites: noble noble-updates noble-backports\nComponents: main restricted universe multiverse\n" +
+            "Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n\n" +
+            "Types: deb\nURIs: $s\nSuites: noble-security\nComponents: main restricted universe multiverse\n" +
+            "Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n"
+    }
+
+    /**
+     * OpenCode's global config. With [autoApprove] bash/edit/webfetch run without asking (the phone's Linux is the
+     * agent's own sandbox); otherwise they ask, and the app shows the approval card. Auto-update is off: Ayar updates it.
+     */
+    fun opencodeConfig(autoApprove: Boolean, existing: String? = null, local: LocalLlm.ProviderSpec? = null): String {
+        val o = existing?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
+        o.put("\$schema", "https://opencode.ai/config.json")
+        o.put("autoupdate", false)
+        val a = if (autoApprove) "allow" else "ask"
+        val perm = o.optJSONObject("permission") ?: JSONObject()
+        for (k in listOf("bash", "edit", "webfetch")) perm.put(k, a)
+        perm.put("external_directory", if (autoApprove) "allow" else "ask")
+        o.put("permission", perm)
+        // 2.2: the on-phone model as an OpenAI-compatible provider + the short-prompt offline agent (removed when none)
+        LocalLlm.applyToConfig(o, local)
+        return o.toString(2) + "\n"
+    }
+
+    /** Reads back whether the config currently auto-approves bash (for the settings toggle). */
+    fun isAutoApprove(config: String?): Boolean? {
+        if (config == null) return null
+        return try {
+            JSONObject(config).optJSONObject("permission")?.optString("bash")?.let { it == "allow" }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** Global instructions so the agent knows where it runs and how to get tools. */
+    /** Global agent guide; with the APK toolchain installed it gets the Android-build section. */
+    /** 2.8: plus a short section listing the installed Agent Toolkit commands (none installed = no section). */
+    /** 3.3: plus the phone-abilities section for online models (only while «اجازه به مدل آنلاین» is on). */
+    fun agentsMd(withToolchain: Boolean, toolkit: List<String> = emptyList(), phone: String = ""): String =
+        (if (withToolchain) AGENTS_MD + Toolchain.AGENTS_SECTION else AGENTS_MD) + SKILLS_SECTION + Toolkit.agentsSection(toolkit) + phone
+
+    /** 3.4 «مهارت‌ها»: the user's saved procedures, for online models too (`armanx-skill`, written by the app). */
+    const val SKILLS_SECTION = "\n## Armanx skills (the user's saved procedures)\n\n" +
+        "- Before a multi-step task run `armanx-skill list`; if a skill fits, `armanx-skill load <name>` and follow its steps.\n" +
+        "- Skills live in ~/.armanx/skills and are edited only in the Armanx app («مهارت‌ها»); do not change that folder.\n"
+
+    const val AGENTS_MD = """# Environment (written by the Armanx app)
+
+You run inside Ubuntu 24.04 (arm64, glibc) on an Android phone, under proot (no real root, no systemd, no Docker,
+no kernel modules). You are user `root`; `sudo` is not needed.
+
+- Install what you need yourself: `apt-get update && apt-get install -y <pkg>`, `pip install <pkg>`,
+  `npm install -g <pkg>` (install Node first with apt: `apt-get install -y nodejs npm`).
+- Projects live in /root/projects. When the phone's shared folder is on (it usually is), these exist too:
+  - /root/projects/shared = phone `Download/Armanx/Projects` (the user sees it in any file manager). Put projects
+    or files the user wants to open on the phone here. git works there, but file permissions/symlinks are limited.
+  - /root/armanx = phone `Download/Armanx`: `/root/armanx/APKs` for finished APKs, `/root/armanx/Tasks` for reports
+    and outputs of scheduled tasks (one sub-folder per task).
+  Never write to /sdcard directly; use these paths.
+- Long-running servers you start keep running only while the Armanx app keeps the Linux system alive.
+- Storage and CPU are limited: prefer small packages, clean caches (`apt-get clean`) after big installs.
+- Binding ports below 1024 is not possible; use ports above 1024.
+"""
+
+    /** apt commands of the install's "basics" step. */
+    fun aptInstallCommand(packages: List<String> = RuntimeSources.BASE_PACKAGES): String =
+        "set -e; apt-get update; apt-get install -y --no-install-recommends ${packages.joinToString(" ")}; apt-get clean"
+
+    /** Command run by the foreground service: the server binds only to 127.0.0.1. */
+    fun serveCommand(port: Int): List<String> =
+        listOf("/bin/sh", "-c", "cd $PROJECTS && exec $OPENCODE_BIN serve --hostname 127.0.0.1 --port $port")
+
+    fun serveEnv(password: String): Map<String, String> = mapOf(
+        // 1.x reads OPENCODE_SERVER_PASSWORD (Basic auth, user "opencode"); 2.x reads OPENCODE_PASSWORD
+        "OPENCODE_SERVER_PASSWORD" to password,
+        "OPENCODE_PASSWORD" to password,
+        "OPENCODE_DISABLE_AUTOUPDATE" to "1",
+    )
+
+    /** Project folder names: letters (any script), digits, `-`, `_`, `.`; no leading dot; ≤ 64 chars. */
+    fun validProjectName(name: String): Boolean {
+        val n = name.trim()
+        if (n.isEmpty() || n.length > 64 || n.startsWith(".") || n == "shared") return false
+        return n.all { it.isLetterOrDigit() || it == '-' || it == '_' || it == '.' }
+    }
+
+    /** Derives a folder name from a git URL (`https://x/y/repo.git` → `repo`). */
+    fun repoName(url: String): String? {
+        val last = url.trim().trimEnd('/').substringAfterLast('/').substringAfterLast(':').removeSuffix(".git")
+        return last.takeIf { validProjectName(it) }
+    }
+
+    fun validGitUrl(url: String): Boolean {
+        val u = url.trim()
+        return (u.startsWith("https://") || u.startsWith("http://") || u.startsWith("git@") || u.startsWith("ssh://")) &&
+            !u.any { it.isWhitespace() || it == '\'' || it == '"' || it == '`' || it == '$' || it == ';' }
+    }
+
+    /** `mkdir` (and optional `git clone`) for a new project. Arguments are single-quoted; names/urls are validated first. */
+    fun newProjectCommand(name: String, gitUrl: String?): String {
+        require(validProjectName(name)) { "bad name" }
+        val dir = "$PROJECTS/${name.trim()}"
+        return if (gitUrl.isNullOrBlank()) "mkdir -p ${q(dir)} && cd ${q(dir)} && (git init -q 2>/dev/null || true) && echo OK"
+        else {
+            require(validGitUrl(gitUrl)) { "bad url" }
+            "mkdir -p ${q(PROJECTS)} && cd ${q(PROJECTS)} && git clone --progress ${q(gitUrl.trim())} ${q(name.trim())} && echo OK"
+        }
+    }
+
+    fun projectPath(name: String): String = "$PROJECTS/${name.trim()}"
+
+    /** Things "free space" may delete: caches the system rebuilds on demand. Paths are inside the rootfs. */
+    val CACHE_PATHS = listOf("var/cache/apt/archives", "var/lib/apt/lists", "root/.cache", "root/.npm/_cacache", "tmp")
+
+    fun q(s: String): String = "'" + s.replace("'", "'\\''") + "'"
+}

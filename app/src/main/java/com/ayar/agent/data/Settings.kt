@@ -1,0 +1,327 @@
+package com.ayar.agent.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import com.ayar.agent.api.ConnectionConfig
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+
+/**
+ * App settings. The server password / pairing token is encrypted with an AES-256-GCM key that lives in the
+ * Android Keystore (never leaves secure hardware where available); everything else is plain preferences.
+ */
+class Settings(context: Context) {
+    private val prefs: SharedPreferences = context.getSharedPreferences("ayar", Context.MODE_PRIVATE)
+
+    var host: String
+        get() = prefs.getString("host", DEFAULT_HOST) ?: DEFAULT_HOST
+        set(v) = prefs.edit().putString("host", v).apply()
+    var port: Int
+        get() = prefs.getInt("port", DEFAULT_PORT)
+        set(v) = prefs.edit().putInt("port", v).apply()
+    var username: String
+        get() = prefs.getString("user", "opencode") ?: "opencode"
+        set(v) = prefs.edit().putString("user", v).apply()
+    var directory: String
+        get() = prefs.getString("dir", "") ?: ""
+        set(v) = prefs.edit().putString("dir", v).apply()
+    var language: String
+        get() = prefs.getString("lang", "fa") ?: "fa"
+        set(v) = prefs.edit().putString("lang", v).apply()
+    var modelKey: String?
+        get() = prefs.getString("model", null)
+        set(v) = prefs.edit().putString("model", v).apply()
+    var agentId: String?
+        get() = prefs.getString("agent", null)
+        set(v) = prefs.edit().putString("agent", v).apply()
+    val configured: Boolean get() = prefs.getBoolean("configured", false)
+
+    /** Starred models (provider/model keys). */
+    var favoriteModels: Set<String>
+        get() = prefs.getStringSet("fav_models", null)?.toSet() ?: emptySet()
+        set(v) = prefs.edit().putStringSet("fav_models", HashSet(v)).apply()
+    /** Recently chosen models, newest first. */
+    var recentModels: List<String>
+        get() = prefs.getString("recent_models", "")?.split('\n')?.filter { it.isNotBlank() } ?: emptyList()
+        set(v) = prefs.edit().putString("recent_models", v.joinToString("\n")).apply()
+    /** Last opened chat, reopened on launch. */
+    var lastSessionId: String?
+        get() = prefs.getString("last_session", null)
+        set(v) = prefs.edit().putString("last_session", v).apply()
+    var lastSessionTitle: String?
+        get() = prefs.getString("last_session_title", null)
+        set(v) = prefs.edit().putString("last_session_title", v).apply()
+
+    // ---- 1.3: look & behaviour ----
+    var themeMode: ThemeMode
+        get() = ThemeMode.from(prefs.getString("theme", null))
+        set(v) = prefs.edit().putString("theme", v.key).apply()
+    /** 2.3: Material You colours from the wallpaper (Android 12+); off = the Armanx brand palette. */
+    var dynamicColor: Boolean
+        get() = prefs.getBoolean("dynamic_color", false)
+        set(v) = prefs.edit().putBoolean("dynamic_color", v).apply()
+    var fontSize: FontSize
+        get() = FontSize.from(prefs.getString("font_size", null))
+        set(v) = prefs.edit().putString("font_size", v.key).apply()
+    /** "Task done", error and permission alerts (the ongoing "working" notification is required by Android). */
+    var notificationsEnabled: Boolean
+        get() = prefs.getBoolean("notify", true)
+        set(v) = prefs.edit().putBoolean("notify", v).apply()
+    /** Connect to the saved server (and reopen the last chat) when the app opens. */
+    var autoConnect: Boolean
+        get() = prefs.getBoolean("auto_connect", true)
+        set(v) = prefs.edit().putBoolean("auto_connect", v).apply()
+    var voiceLang: VoiceLang
+        get() = VoiceLang.from(prefs.getString("voice_lang", null))
+        set(v) = prefs.edit().putString("voice_lang", v.tag).apply()
+
+    var password: String
+        get() = prefs.getString("pw", null)?.let { decrypt(it) } ?: ""
+        set(v) = prefs.edit().putString("pw", if (v.isEmpty()) null else encrypt(v)).apply()
+
+    fun markConfigured() = prefs.edit().putBoolean("configured", true).apply()
+
+    // ---- 2.0: built-in Linux server ----
+    /** BUILTIN = OpenCode runs inside the app's own Linux; EXTERNAL = the 1.x behaviour (a server you run yourself). */
+    var mode: ServerMode
+        get() = ServerMode.from(prefs.getString("mode", null), configured)
+        set(v) = prefs.edit().putString("mode", v.key).apply()
+    /** Generated once; protects the built-in server from other apps on the phone. Keystore-encrypted like [password]. */
+    var builtinPassword: String
+        get() = prefs.getString("builtin_pw", null)?.let { decrypt(it) } ?: ""
+        set(v) = prefs.edit().putString("builtin_pw", if (v.isEmpty()) null else encrypt(v)).apply()
+    var builtinPort: Int
+        get() = prefs.getInt("builtin_port", DEFAULT_PORT)
+        set(v) = prefs.edit().putInt("builtin_port", v).apply()
+    /** Project folder used for new chats in built-in mode (kept apart from the external server's folder). */
+    var builtinDirectory: String
+        get() = prefs.getString("builtin_dir", "/root/projects") ?: "/root/projects"
+        set(v) = prefs.edit().putString("builtin_dir", v).apply()
+    /** «تأیید خودکار دستورها»: OpenCode config allows bash/edit/webfetch without asking (built-in only). */
+    var autoApprove: Boolean
+        get() = prefs.getBoolean("auto_approve", true)
+        set(v) = prefs.edit().putBoolean("auto_approve", v).apply()
+    var wakeLock: Boolean
+        get() = prefs.getBoolean("wake_lock", false)
+        set(v) = prefs.edit().putBoolean("wake_lock", v).apply()
+    /** Start the built-in server when the app opens. */
+    var autoStartServer: Boolean
+        get() = prefs.getBoolean("auto_start_server", true)
+        set(v) = prefs.edit().putBoolean("auto_start_server", v).apply()
+    var link2symlink: Boolean
+        get() = prefs.getBoolean("l2s", true)
+        set(v) = prefs.edit().putBoolean("l2s", v).apply()
+    /** 2.3.1: on by default (Download/Armanx); still needs Android's "All files" access to be mounted. */
+    var sharedFolder: Boolean
+        get() = prefs.getBoolean("shared_folder", true)
+        set(v) = prefs.edit().putBoolean("shared_folder", v).apply()
+    /** 2.3.1: custom shared-folder path from «پیشرفته» (blank = /sdcard/Download/Armanx). */
+    var sharedRoot: String
+        get() = prefs.getString("shared_root", "") ?: ""
+        set(v) = prefs.edit().putString("shared_root", v.trim()).apply()
+    /** 2.3.1: old /sdcard/Armanx|Ayar contents moved (or nothing to move). */
+    var storageMigrated: Boolean
+        get() = prefs.getBoolean("storage_migrated_231", false)
+        set(v) = prefs.edit().putBoolean("storage_migrated_231", v).apply()
+    /** 2.3.1: one-time notice about the new folder; [storageReport] holds a migration summary still to show. */
+    var storageNoticeShown: Boolean
+        get() = prefs.getBoolean("storage_notice_231", false)
+        set(v) = prefs.edit().putBoolean("storage_notice_231", v).apply()
+    var storageReport: String
+        get() = prefs.getString("storage_report_231", "") ?: ""
+        set(v) = prefs.edit().putString("storage_report_231", v).apply()
+    /** Mirrors (blank = defaults): rootfs base URL or file URL, npm registry, Ubuntu apt mirror, HTTP proxy host:port. */
+    var rootfsMirror: String
+        get() = prefs.getString("m_rootfs", "") ?: ""
+        set(v) = prefs.edit().putString("m_rootfs", v.trim()).apply()
+    var npmRegistry: String
+        get() = prefs.getString("m_npm", "") ?: ""
+        set(v) = prefs.edit().putString("m_npm", v.trim()).apply()
+    var aptMirror: String
+        get() = prefs.getString("m_apt", "") ?: ""
+        set(v) = prefs.edit().putString("m_apt", v.trim()).apply()
+    var httpProxy: String
+        get() = prefs.getString("proxy", "") ?: ""
+        set(v) = prefs.edit().putString("proxy", v.trim()).apply()
+    // ---- 2.1: APK toolchain mirrors (blank = official source); every file stays SHA-256-pinned ----
+    var sdkMirror: String
+        get() = prefs.getString("m_sdk", "") ?: ""
+        set(v) = prefs.edit().putString("m_sdk", v.trim()).apply()
+    var gradleMirror: String
+        get() = prefs.getString("m_gradle", "") ?: ""
+        set(v) = prefs.edit().putString("m_gradle", v.trim()).apply()
+    var githubMirror: String
+        get() = prefs.getString("m_github", "") ?: ""
+        set(v) = prefs.edit().putString("m_github", v.trim()).apply()
+    /** "" = none, "aliyun", or a repository URL used for Google Maven + Maven Central + plugin portal. */
+    var mavenMirror: String
+        get() = prefs.getString("m_maven", "") ?: ""
+        set(v) = prefs.edit().putString("m_maven", v.trim()).apply()
+    /** APK paths already announced with a notification (so each build is announced once). */
+    var announcedApks: Set<String>
+        get() = prefs.getStringSet("apks_seen", null)?.toSet() ?: emptySet()
+        set(v) = prefs.edit().putStringSet("apks_seen", HashSet(v.toList().takeLast(200))).apply()
+    var onboardingDone: Boolean
+        get() = prefs.getBoolean("onboarded", false)
+        set(v) = prefs.edit().putBoolean("onboarded", v).apply()
+    var terminalHistory: List<String>
+        get() = prefs.getString("term_hist", "")?.split('\n')?.filter { it.isNotBlank() } ?: emptyList()
+        set(v) = prefs.edit().putString("term_hist", v.takeLast(50).joinToString("\n")).apply()
+
+    // ---- 2.2: offline model (llama.cpp on the phone) ----
+    /** Chosen catalog model (see LocalLlm.MODELS); nothing saved = the catalog default. */
+    var offlineModel: String
+        get() = prefs.getString("llm_model", null) ?: com.ayar.agent.runtime.LocalLlm.DEFAULT_MODEL.id
+        set(v) = prefs.edit().putString("llm_model", v).apply()
+    /** 2.8: the saved choice only (null = never chosen), for the update-safe selection in LocalLlm.resolveSelected. */
+    val offlineModelSaved: String? get() = prefs.getString("llm_model", null)
+    /** 2.8: thinking mode in the offline chat (models that have one; off = short answers, faster). */
+    /** 2.9: shared memory: use it in the offline chat (profile + relevant memories in the prompt). */
+    var memoryUse: Boolean
+        get() = prefs.getBoolean("mem_use", true)
+        set(v) = prefs.edit().putBoolean("mem_use", v).apply()
+    /** 2.9: shared memory: save chat summaries and new facts automatically (off = only what the user adds). */
+    var memoryAuto: Boolean
+        get() = prefs.getBoolean("mem_auto", true)
+        set(v) = prefs.edit().putBoolean("mem_auto", v).apply()
+    /** 3.0 «حالت ایجنت» in the offline chat. */
+    var agentMode: Boolean
+        get() = prefs.getBoolean("agent_mode", false)
+        set(v) = prefs.edit().putBoolean("agent_mode", v).apply()
+    /** 3.0: approvals: always / sensitive (default) / auto. */
+    var agentApproval: String
+        get() = prefs.getString("agent_approval", "sensitive") ?: "sensitive"
+        set(v) = prefs.edit().putString("agent_approval", v).apply()
+    var agentMaxSteps: Int
+        get() = prefs.getInt("agent_steps", 15)
+        set(v) = prefs.edit().putInt("agent_steps", v).apply()
+    /** 3.0: seconds one model step may take. */
+    var agentStepTimeout: Int
+        get() = prefs.getInt("agent_step_to", 240)
+        set(v) = prefs.edit().putInt("agent_step_to", v).apply()
+    /** 3.0: the agent may fetch web pages (only when the phone is online). Off by default. */
+    var agentNetwork: Boolean
+        get() = prefs.getBoolean("agent_net", false)
+        set(v) = prefs.edit().putBoolean("agent_net", v).apply()
+    var offlineThinking: Boolean
+        get() = prefs.getBoolean("llm_think", false)
+        set(v) = prefs.edit().putBoolean("llm_think", v).apply()
+    /** 2.8: picture detail (image tokens per picture); 0 = the model's default. */
+    var offlineImageTokens: Int
+        get() = prefs.getInt("llm_img_tok", 0)
+        set(v) = prefs.edit().putInt("llm_img_tok", v).apply()
+    /** 2.8: the one-time «Qwen3.5 4B» suggestion on the offline-model screen was closed. */
+    var llmUpgradeHintDone: Boolean
+        get() = prefs.getBoolean("llm_up_hint", false)
+        set(v) = prefs.edit().putBoolean("llm_up_hint", v).apply()
+    /** 2.8: the «delete the old model to free space» hint was closed. */
+    var llmDeleteOldHintDone: Boolean
+        get() = prefs.getBoolean("llm_del_hint", false)
+        set(v) = prefs.edit().putBoolean("llm_del_hint", v).apply()
+    /** CPU threads; 4 = the performance cores of a Dimensity 8300. */
+    var offlineThreads: Int
+        get() = prefs.getInt("llm_threads", com.ayar.agent.runtime.LocalLlm.DEFAULT_THREADS)
+        set(v) = prefs.edit().putInt("llm_threads", v).apply()
+    var offlineContext: Int
+        get() = prefs.getInt("llm_ctx", com.ayar.agent.runtime.LocalLlm.DEFAULT_CTX)
+        set(v) = prefs.edit().putInt("llm_ctx", v).apply()
+    /** Stop the model after this many idle minutes (0 = never). */
+    var offlineIdleMinutes: Int
+        get() = prefs.getInt("llm_idle", com.ayar.agent.runtime.LocalLlm.DEFAULT_IDLE_MIN)
+        set(v) = prefs.edit().putInt("llm_idle", v).apply()
+    var offlinePort: Int
+        get() = prefs.getInt("llm_port", com.ayar.agent.runtime.LocalLlm.DEFAULT_PORT)
+        set(v) = prefs.edit().putInt("llm_port", v).apply()
+    /** When an online model fails with a quota or network error, resend the message to the offline model. */
+    var offlineFallback: Boolean
+        get() = prefs.getBoolean("llm_fallback", false)
+        set(v) = prefs.edit().putBoolean("llm_fallback", v).apply()
+    /** Use the short-prompt agent with the offline model (≈2 700 instead of ≈7 200 prompt tokens). */
+    var offlineShortPrompt: Boolean
+        get() = prefs.getBoolean("llm_short", true)
+        set(v) = prefs.edit().putBoolean("llm_short", v).apply()
+    /** Hugging Face mirror ("" = huggingface.co), e.g. https://hf-mirror.com/ */
+    var hfMirror: String
+        get() = prefs.getString("m_hf", "") ?: ""
+        set(v) = prefs.edit().putString("m_hf", v.trim()).apply()
+    /** Generated once; the local model server only answers requests that carry it. Keystore-encrypted. */
+    var offlineApiKey: String
+        get() = prefs.getString("llm_key", null)?.let { decrypt(it) } ?: ""
+        set(v) = prefs.edit().putString("llm_key", if (v.isEmpty()) null else encrypt(v)).apply()
+
+    fun ensureOfflineApiKey(): String = offlineApiKey.ifEmpty {
+        com.ayar.agent.runtime.Passwords.random().also { offlineApiKey = it }
+    }
+
+    /** Something to connect to: a saved external server, or the built-in one once onboarding finished. */
+    val canConnect: Boolean get() = if (mode == ServerMode.BUILTIN) onboardingDone else configured
+
+    /** Generates the built-in password on first use. */
+    fun ensureBuiltinPassword(): String = builtinPassword.ifEmpty {
+        com.ayar.agent.runtime.Passwords.random().also { builtinPassword = it }
+    }
+
+    fun connection(): ConnectionConfig =
+        if (mode == ServerMode.BUILTIN) builtinConnection()
+        else ConnectionConfig(host, port, password, username, directory.ifBlank { null })
+
+    fun builtinConnection(directory: String? = builtinDirectory): ConnectionConfig =
+        ConnectionConfig("127.0.0.1", builtinPort, ensureBuiltinPassword(), "opencode", directory?.ifBlank { null })
+
+    /** The folder new chats use in the current mode. */
+    var activeDirectory: String
+        get() = if (mode == ServerMode.BUILTIN) builtinDirectory else directory
+        set(v) { if (mode == ServerMode.BUILTIN) builtinDirectory = v else directory = v }
+
+    private fun key(): SecretKey {
+        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (ks.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
+        val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        gen.init(
+            KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build()
+        )
+        return gen.generateKey()
+    }
+
+    private fun encrypt(plain: String): String {
+        val c = Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(Cipher.ENCRYPT_MODE, key())
+        val ct = c.doFinal(plain.toByteArray(Charsets.UTF_8))
+        return Base64.encodeToString(c.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(ct, Base64.NO_WRAP)
+    }
+
+    private fun decrypt(stored: String): String? = try {
+        val (iv, ct) = stored.split(':', limit = 2)
+        val c = Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
+        String(c.doFinal(Base64.decode(ct, Base64.NO_WRAP)), Charsets.UTF_8)
+    } catch (_: Exception) {
+        null // key lost (e.g. backup restored on another device): user re-enters the password
+    }
+
+    companion object {
+        const val DEFAULT_HOST = "127.0.0.1"
+        const val DEFAULT_PORT = 4096
+        private const val ALIAS = "ayar_server_secret"
+    }
+}
+
+enum class ServerMode(val key: String) {
+    BUILTIN("builtin"), EXTERNAL("external");
+
+    companion object {
+        /** No choice saved yet: 1.x users who already connected keep their external server. */
+        fun from(v: String?, configured: Boolean): ServerMode =
+            entries.firstOrNull { it.key == v } ?: if (configured) EXTERNAL else BUILTIN
+    }
+}

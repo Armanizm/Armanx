@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2.3 dark: deep navy, not pure black -->
+    <color name="bg">#0B1020</color>
+    <color name="surface">#151B33</color>
+    <color name="text">#E9ECFA</color>
+    <color name="muted">#A0A7C8</color>
+    <color name="accent">#A5B4FC</color>
+    <color name="user_bubble">#2C2A63</color>
+    <color name="code_bg">#080C1A</color>
+    <color name="code_text">#E9ECFA</color>
+    <color name="border">@color/outline</color>
+    <color name="error_bg">#3A1820</color>
+    <color name="error_text">#FFB4AB</color>
+    <color name="warn_bg">#2E2715</color>
+    <color name="diff_add">#14352A</color>
+    <color name="diff_del">#45202A</color>
+    <color name="diff_hunk">#23285A</color>
+    <color name="snack_bg">#E9ECFA</color>
+    <color name="snack_text">#161A33</color>
+    <color name="snack_action">#4338CA</color>
+    <color name="bubble_user">#2E2B66</color>
+    <color name="bubble_user_text">#F2F0FF</color>
+    <color name="bubble_agent">#D91A2038</color>
+    <color name="bubble_agent_border">@color/outline</color>
+    <color name="avatar_bg">#4F46E5</color>
+    <color name="accent_soft">#33A5B4FC</color>
+    <color name="grad_start">#4338CA</color>
+    <color name="grad_mid">#6D28D9</color>
+    <color name="grad_end">#0E7490</color>
+    <color name="aurora_1">#7C3AED</color>
+    <color name="aurora_2">#0891B2</color>
+    <color name="aurora_3">#DB2777</color>
+    <color name="glass">#B3151B33</color>
+    <color name="glass_stroke">@color/outline</color>
+    <color name="ring_track">#262E50</color>
+    <color name="shimmer_base">#18203D</color>
+    <color name="shimmer_shine">#232B4F</color>
+    <color name="splash_bg">#0B1020</color>
+    <!-- 3.1 (Hark-like): deep navy canvas with a faint indigo glow on top and teal at the bottom -->
+    <color name="bg_top">#161740</color>
+    <color name="bg_bottom">#0A1822</color>
+    <color name="bg_glow">#296D5BF6</color>
+    <color name="header_bg">#F2161740</color>
+    <color name="icon">#DCE0F5</color>
+    <color name="pill_on_bg">#E9ECFA</color>
+    <color name="pill_on_text">#12162A</color>
+    <color name="composer_bg">#171D35</color>
+    <color name="composer_stroke">@color/outline</color>
+    <color name="stop_bg">#C9302C</color>
+    <color name="fab_bg">#F21A2038</color>
+    <!-- 3.2 goal status chips -->
+    <color name="goal_pending_bg">#2A2F3D</color>
+    <color name="goal_pending_text">#C7CEDB</color>
+    <color name="goal_running_bg">#2E2A5A</color>
+    <color name="goal_running_text">#C9C2FF</color>
+    <color name="goal_approval_bg">#3A2E12</color>
+    <color name="goal_approval_text">#FFD38A</color>
+    <color name="goal_paused_bg">#2B303B</color>
+    <color name="goal_paused_text">#D0D5DD</color>
+    <color name="goal_done_bg">#143A27</color>
+    <color name="goal_done_text">#8EE0B3</color>
+    <color name="goal_failed_bg">#3E1C1F</color>
+    <color name="goal_failed_text">#FFB4AB</color>
+    <!-- 3.5 Home / timeline -->
+    <color name="tag_amber">#F2B45A</color>
+    <color name="tag_green">#8FD3A8</color>
+    <color name="home_card">#E61B2140</color>
+    <color name="divider">#2A3152</color>
+    <color name="timeline_line">#3A4370</color>
+    <color name="chip_bg">#232A4A</color>
+    <color name="proj_0">#E5674F</color>
+    <color name="proj_1">#3E8ED0</color>
+    <color name="proj_2">#2E9E6A</color>
+    <color name="proj_3">#9B59D0</color>
+    <color name="proj_4">#D69A1E</color>
+    <color name="proj_5">#D04F8E</color>
+    <color name="proj_6">#1F9AA8</color>
+    <color name="proj_7">#6C7A93</color>
+    <!-- 3.5.1 design tokens: the one hairline colour for every card, pill and field (see ui/Tokens.kt) -->
+    <color name="outline">#2A3256</color>
+</resources>

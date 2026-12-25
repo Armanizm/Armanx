@@ -1,0 +1,254 @@
+package com.ayar.agent.ui
+
+import android.app.AlertDialog
+import android.content.Intent
+import android.os.Bundle
+import android.text.InputType
+import android.view.Gravity
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import com.ayar.agent.App
+import com.ayar.agent.R
+import com.ayar.agent.runtime.Memory
+import com.ayar.agent.runtime.Toolkit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * 2.9 «حافظه»: the shared long-term memory every model uses (offline Qwen/Gemma and online OpenCode models). View,
+ * search, add, edit, pin and delete memories; edit the profile; the auto-remember and use-in-chat switches; export /
+ * import (zip or json) and clear all. Everything goes through `armanx-mem` inside the built-in Linux, so the app and the
+ * agents always see the same store.
+ */
+class MemoryActivity : BaseActivity() {
+    private val tk get() = App.server.toolkit
+    private lateinit var list: LinearLayout
+    private lateinit var statsLine: TextView
+    private lateinit var search: EditText
+    private var items: List<Memory.Item> = emptyList()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        title = getString(R.string.mem_title)
+        val root = vertical(this, 20)
+        setContentView(ScrollView(this).apply { addView(root) })
+        if (!tk.memoryReady()) {
+            root.addView(note(getString(R.string.mem_not_installed)), matchWrap())
+            root.addView(mainAction(getString(R.string.tk_title)) { startActivity(Intent(this, ToolkitActivity::class.java)); finish() }, matchWrap())
+            return
+        }
+        root.addView(textView(getString(R.string.mem_intro), 14.5f), matchWrap())
+        root.addView(hint(getString(R.string.mem_privacy)), matchWrap().apply { topMargin = dp(6) })
+        statsLine = hint("…")
+        root.addView(statsLine, matchWrap().apply { topMargin = dp(6) })
+
+        root.addView(switchRow(getString(R.string.mem_use), getString(R.string.mem_use_sub), hub.settings.memoryUse) { hub.settings.memoryUse = it }, matchWrap())
+        root.addView(switchRow(getString(R.string.mem_auto), getString(R.string.mem_auto_sub), hub.settings.memoryAuto) { hub.settings.memoryAuto = it }, matchWrap())
+
+        val row1 = horizontal(this)
+        row1.addView(smallButton(getString(R.string.mem_profile)) { editProfile() })
+        row1.addView(smallButton(getString(R.string.mem_add)) { editItem(null) })
+        row1.addView(smallButton(getString(R.string.mem_index)) { indexPath() })
+        root.addView(row1, matchWrap().apply { topMargin = dp(6) })
+
+        search = EditText(this).apply {
+            hint = getString(R.string.mem_search_hint); setSingleLine(); imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+            setOnEditorActionListener { _, _, _ -> load(); true }
+        }
+        val sr = horizontal(this)
+        sr.addView(search, LinearLayout.LayoutParams(0, -2, 1f))
+        sr.addView(smallButton(getString(R.string.mem_search)) { load() })
+        root.addView(sr, matchWrap().apply { topMargin = dp(8) })
+        list = vertical(this)
+        root.addView(list, matchWrap())
+
+        root.addView(sectionTitle(getString(R.string.mem_backup)))
+        val row2 = horizontal(this)
+        row2.addView(smallButton(getString(R.string.mem_export)) { exportPick() })
+        row2.addView(smallButton(getString(R.string.mem_import)) { importPick() })
+        root.addView(row2, matchWrap())
+        root.addView(smallButton(getString(R.string.mem_clear)) { clearAll() }.apply { setTextColor(color(R.color.error_text)) }, wrapWrap())
+        load()
+    }
+
+    private fun run(cmd: String, after: (String?) -> Unit) {
+        hub.scope.launch {
+            val out = withContext(Dispatchers.IO) { tk.runTool(cmd) }
+            if (!isFinishing && !isDestroyed) after(out)
+        }
+    }
+
+    private fun load() {
+        if (!::list.isInitialized) return
+        list.removeAllViews()
+        list.addView(hint(getString(R.string.mem_loading)), matchWrap())
+        val q = search.text.toString().trim()
+        run(Memory.listCommand(q.ifBlank { null })) { out ->
+            items = Memory.items(Memory.jsonOf(out)?.optJSONArray("items"))
+            render(out == null)
+        }
+        run(Memory.STATS_COMMAND) { out ->
+            val o = Memory.jsonOf(out) ?: return@run
+            statsLine.text = getString(R.string.mem_stats, o.optInt("items"), o.optInt("summaries"), o.optInt("files"),
+                if (o.optBoolean("vector_search")) getString(R.string.mem_mode_vector, o.optString("embedding_model")) else getString(R.string.mem_mode_keyword))
+        }
+    }
+
+    private fun kindLabel(k: String) = getString(when (k) {
+        "fact" -> R.string.mem_kind_fact; "preference" -> R.string.mem_kind_pref; "project" -> R.string.mem_kind_project
+        "event" -> R.string.mem_kind_event; else -> R.string.mem_kind_note
+    })
+
+    private fun render(failed: Boolean) {
+        list.removeAllViews()
+        if (failed) { list.addView(textView(getString(R.string.mem_failed), 13.5f, R.color.error_text), matchWrap()); return }
+        if (items.isEmpty()) { list.addView(hint(getString(R.string.mem_empty)), matchWrap()); return }
+        for (it in items) {
+            list.addView(listRow(it.text, kindLabel(it.kind) + (if (it.source.isNotBlank()) " · " + it.source else ""), if (it.pinned) "📌" else null) {
+                editItem(it)
+            }, matchWrap())
+        }
+    }
+
+    private fun field(text: String, lines: Int): EditText = EditText(this).apply {
+        setText(text); minLines = lines; gravity = Gravity.TOP or Gravity.START
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+    }
+
+    /** Add (item = null) or edit one memory: text, kind, pin, delete. */
+    private fun editItem(item: Memory.Item?) {
+        val box = vertical(this, 20)
+        val e = field(item?.text.orEmpty(), 3)
+        box.addView(e, matchWrap())
+        var kind = item?.kind ?: "fact"
+        box.addView(choiceRow(getString(R.string.mem_kind), Memory.KINDS.map { kindLabel(it) to it }, kind) { kind = it }, matchWrap())
+        val b = AlertDialog.Builder(this).setTitle(if (item == null) R.string.mem_add else R.string.mem_edit).setView(box)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val t = e.text.toString().trim()
+                if (t.isEmpty()) return@setPositiveButton
+                if (Memory.looksSecret(t)) { Toast.makeText(this, R.string.mem_secret, Toast.LENGTH_LONG).show(); return@setPositiveButton }
+                run(if (item == null) Memory.addCommand(t, kind) else Memory.editCommand(item.id, t, kind)) { out ->
+                    if (Memory.jsonOf(out)?.optBoolean("duplicate") == true) Toast.makeText(this, R.string.mem_duplicate, Toast.LENGTH_SHORT).show()
+                    load()
+                }
+            }.setNegativeButton(R.string.cancel, null)
+        if (item != null) {
+            b.setNeutralButton(R.string.more) { _, _ ->
+                AlertDialog.Builder(this).setItems(arrayOf(getString(if (item.pinned) R.string.mem_unpin else R.string.mem_pin), getString(R.string.delete))) { _, i ->
+                    if (i == 0) run(Memory.pinCommand(item.id, !item.pinned)) { load() }
+                    else AlertDialog.Builder(this).setMessage(R.string.mem_delete_q)
+                        .setPositiveButton(R.string.delete) { _, _ -> run(Memory.forgetCommand(listOf(item.id))) { load() } }
+                        .setNegativeButton(R.string.cancel, null).show()
+                }.show()
+            }
+        }
+        b.show()
+    }
+
+    /** profile.md, edited in place (read straight from the Linux files; the CLI creates it on first use). */
+    private fun editProfile() {
+        val f = tk.guestFile(Memory.PROFILE)
+        val text = runCatching { if (f.isFile) f.readText() else "" }.getOrDefault("")
+        val box = vertical(this, 20)
+        box.addView(hint(getString(R.string.mem_profile_sub)), matchWrap())
+        val e = field(text, 8)
+        box.addView(e, matchWrap())
+        AlertDialog.Builder(this).setTitle(R.string.mem_profile).setView(ScrollView(this).apply { addView(box) })
+            .setPositiveButton(R.string.save) { _, _ ->
+                runCatching { f.parentFile?.mkdirs(); f.writeText(e.text.toString().trimEnd() + "\n") }
+                    .onSuccess { App.server.llm.registerInOpenCode(); Toast.makeText(this, R.string.mem_saved, Toast.LENGTH_SHORT).show() }
+                    .onFailure { Toast.makeText(this, R.string.mem_failed, Toast.LENGTH_LONG).show() }
+            }.setNegativeButton(R.string.cancel, null).show()
+    }
+
+    /** Index a Linux file or folder (text, code, PDF with poppler, docx with pandoc) for search. */
+    private fun indexPath() {
+        val e = EditText(this).apply { setText("/root/armanx/"); setSingleLine(); textDirection = android.view.View.TEXT_DIRECTION_LTR }
+        val box = vertical(this, 20)
+        box.addView(hint(getString(R.string.mem_index_sub)), matchWrap())
+        box.addView(e, matchWrap())
+        AlertDialog.Builder(this).setTitle(R.string.mem_index).setView(box)
+            .setPositiveButton(R.string.mem_index_go) { _, _ ->
+                Toast.makeText(this, R.string.mem_indexing, Toast.LENGTH_LONG).show()
+                run(Memory.indexCommand(e.text.toString().trim())) { out ->
+                    val o = Memory.jsonOf(out)
+                    Toast.makeText(this, if (o == null || o.has("error")) getString(R.string.mem_failed)
+                        else getString(R.string.mem_indexed, o.optJSONArray("indexed")?.length() ?: 0), Toast.LENGTH_LONG).show()
+                    load()
+                }
+            }.setNegativeButton(R.string.cancel, null).show()
+    }
+
+    // ---------------------------------------------------------------- backup
+
+    private fun exportPick() {
+        val name = "armanx-memory-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date()) + ".zip"
+        val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip").putExtra(Intent.EXTRA_TITLE, name)
+        runCatching { @Suppress("DEPRECATION") startActivityForResult(i, REQ_EXPORT) }
+    }
+
+    private fun importPick() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/json", "application/octet-stream"))
+        runCatching { @Suppress("DEPRECATION") startActivityForResult(i, REQ_IMPORT) }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data ?: return
+        if (resultCode != RESULT_OK) return
+        when (requestCode) {
+            REQ_EXPORT -> run(Memory.exportCommand(TMP_ZIP)) { out ->
+                val ok = Memory.jsonOf(out)?.has("path") == true && runCatching {
+                    contentResolver.openOutputStream(uri)?.use { o -> tk.guestFile(TMP_ZIP).inputStream().use { it.copyTo(o) } }
+                }.isSuccess
+                tk.guestFile(TMP_ZIP).delete()
+                Toast.makeText(this, if (ok) R.string.mem_exported else R.string.mem_failed, Toast.LENGTH_LONG).show()
+            }
+            REQ_IMPORT -> {
+                // zip or json is told by the first byte ("PK" / "{"), not by the name (content URIs often have none)
+                val copied = runCatching {
+                    tk.guestFile(TMP_ZIP).apply { parentFile?.mkdirs() }.outputStream().use { o -> contentResolver.openInputStream(uri)?.use { it.copyTo(o) } }
+                }.isSuccess
+                val first = runCatching { tk.guestFile(TMP_ZIP).inputStream().use { it.read() } }.getOrDefault(-1)
+                val tmp = if (first == '{'.code || first == 0xEF) TMP_JSON.also { tk.guestFile(TMP_ZIP).renameTo(tk.guestFile(it)) } else TMP_ZIP
+                if (!copied) { Toast.makeText(this, R.string.mem_failed, Toast.LENGTH_LONG).show(); return }
+                AlertDialog.Builder(this).setTitle(R.string.mem_import).setMessage(R.string.mem_import_q)
+                    .setPositiveButton(R.string.mem_import_merge) { _, _ -> doImport(tmp, false) }
+                    .setNeutralButton(R.string.mem_import_replace) { _, _ -> doImport(tmp, true) }
+                    .setNegativeButton(R.string.cancel) { _, _ -> tk.guestFile(tmp).delete() }.show()
+            }
+        }
+    }
+
+    private fun doImport(tmp: String, replace: Boolean) {
+        run(Memory.importCommand(tmp, replace)) { out ->
+            val o = Memory.jsonOf(out)
+            tk.guestFile(tmp).delete()
+            Toast.makeText(this, if (o == null || o.has("error")) getString(R.string.mem_failed)
+                else getString(R.string.mem_imported, o.optInt("added"), o.optInt("duplicates")), Toast.LENGTH_LONG).show()
+            load()
+        }
+    }
+
+    private fun clearAll() {
+        AlertDialog.Builder(this).setTitle(R.string.mem_clear).setMessage(R.string.mem_clear_q)
+            .setPositiveButton(R.string.mem_clear_yes) { _, _ ->
+                AlertDialog.Builder(this).setMessage(R.string.mem_clear_q2)
+                    .setPositiveButton(R.string.delete) { _, _ -> run(Memory.CLEAR_COMMAND) { load() } }
+                    .setNegativeButton(R.string.cancel, null).show()
+            }.setNegativeButton(R.string.cancel, null).show()
+    }
+
+    companion object {
+        private const val REQ_EXPORT = 41
+        private const val REQ_IMPORT = 42
+        private const val TMP_ZIP = "/tmp/armanx-memory-transfer.zip"
+        private const val TMP_JSON = "/tmp/armanx-memory-transfer.json"
+        @Suppress("unused") private val ITEM = Toolkit.MEMORY
+    }
+}

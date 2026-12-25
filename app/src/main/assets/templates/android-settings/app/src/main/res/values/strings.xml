@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">{{APP_NAME}}</string>
+    <string name="settings">تنظیمات</string>
+    <string name="hello_name">سلام %1$s!</string>
+    <string name="hello_anon">سلام!</string>
+    <string name="body">تم، نام و اندازهٔ متن را از «تنظیمات» عوض کنید. انتخاب‌ها ذخیره می‌شوند و با باز کردن دوبارهٔ اپ هم می‌مانند.</string>
+    <string name="open_settings">باز کردن تنظیمات</string>
+    <string name="cat_look">ظاهر</string>
+    <string name="cat_you">شما</string>
+    <string name="pref_theme">تم</string>
+    <string name="pref_name">نام شما</string>
+    <string name="pref_name_hint">برای خوشامد در صفحهٔ اصلی</string>
+    <string name="pref_text_size">اندازهٔ متن</string>
+    <string-array name="theme_entries">
+        <item>روشن</item>
+        <item>تاریک</item>
+        <item>پیروی از سیستم</item>
+    </string-array>
+    <string-array name="theme_values" translatable="false">
+        <item>light</item>
+        <item>dark</item>
+        <item>system</item>
+    </string-array>
+    <string-array name="size_entries">
+        <item>کوچک</item>
+        <item>متوسط</item>
+        <item>بزرگ</item>
+    </string-array>
+    <string-array name="size_values" translatable="false">
+        <item>14</item>
+        <item>18</item>
+        <item>24</item>
+    </string-array>
+</resources>

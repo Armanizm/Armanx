@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 2.1: APKs are copied here before Android's installer / share sheet gets a content:// URI -->
+    <cache-path name="apks" path="apks/" />
+    <!-- 3.0: exported agent run logs -->
+    <cache-path name="agent" path="agent/" />
+    <!-- 3.0.1: shared crash / status reports -->
+    <cache-path name="crash" path="crash/" />
+    <!-- 2.4 file manager «باز کردن با… / اشتراک»: the shared Download/Armanx folder (or a custom one in shared storage)
+         and the Linux home (/root, projects inside). The provider is not exported: only a URI the user shares is readable. -->
+    <external-path name="shared" path="." />
+    <!-- 2.7: SD cards / USB drives (/storage/XXXX-XXXX) in the file manager's «باز کردن با… / اشتراک» -->
+    <root-path name="volumes" path="storage/" />
+    <files-path name="linux_root" path="linux/rootfs/root/" />
+</paths>

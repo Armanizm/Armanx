@@ -1,0 +1,43 @@
+# Armanx — never commit signing keys, build outputs or model files.
+
+# Signing (kept only in the offline backup, signing/)
+*.jks
+*.keystore
+ayar-release.jks
+keystore.properties
+local.properties
+
+# Build outputs and caches
+build/
+.gradle/
+out/
+*.apk
+*.aab
+*.idsig
+__pycache__/
+*.pyc
+.idea/
+*.iml
+.DS_Store
+
+# Model and data files (downloaded on the phone)
+*.gguf
+*.zim
+
+# Backup layout folders (never in the repo)
+signing/
+apks/
+tools/
+
+# Machine-specific build scripts (hardcoded toolchain/workspace paths; kept in the offline backup)
+/b.sh
+/full_build.sh
+scripts/build_*.sh
+scripts/make_backup.sh
+scripts/setup_toolchain_aarch64.sh
+scripts/strings_v20.py
+
+# OpenCode OpenAPI dumps (fetch from the upstream project when needed)
+docs/*openapi*.json
+docs/*.types.gen.ts
+docs/*types.gen.ts

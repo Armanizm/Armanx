@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 2.8: voice notes in the offline chat (whisper, on the phone; asked only when the 🎤 button is used) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- 2.0: one service type for chats, the built-in server and automations (no 6 h/day cap on Android 15) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- automations: exact alarms (also lets the alarm start the foreground service from the background) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- shared Download/Armanx folder (2.3.1) inside Linux; Android 11+ "All files access", asked for in the app -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+    <!-- 2.1: open Android's installer for APKs the agent built (the user confirms every install) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- 3.3 «توانایی‌های گوشی»: every one is asked for only when the user turns its ability on (all off by default) -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+    <!-- 1.3 voice input: see the system speech recognizer (package visibility, Android 11+) -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <!-- 3.3 phone abilities: open apps by name, the camera, Messages, Phone, Clock, browser, share, TTS -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+        <intent><action android:name="android.intent.action.SENDTO" /><data android:scheme="smsto" /></intent>
+        <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
+        <intent><action android:name="android.intent.action.SET_TIMER" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
+        <intent><action android:name="android.intent.action.SEND" /><data android:mimeType="*/*" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <!-- 3.5 Home «گفتگوها» is the entry; the 2.x session list manages online chats of one folder -->
+        <activity
+            android:name=".ui.HomeActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize|stateHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ui.SessionsActivity" android:exported="false" />
+        <activity android:name=".ui.ConnectActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.ChatActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.Chat"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.DiffActivity" android:exported="false" />
+        <activity android:name=".ui.SettingsActivity" android:exported="false" />
+        <activity android:name=".ui.OnboardingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.RuntimeActivity" android:exported="false" />
+        <!-- 2.4: full PTY terminal; tabs live in TermManager, so rotation/keyboard changes need no restart -->
+        <activity
+            android:name=".ui.TerminalActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" />
+        <activity android:name=".ui.AutomationActivity" android:exported="false" />
+        <activity android:name=".ui.TaskEditActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.ToolchainActivity" android:exported="false" />
+        <activity android:name=".ui.ApkActivity" android:exported="false" android:launchMode="singleTop" />
+        <!-- 2.2 -->
+        <activity android:name=".ui.ToolsActivity" android:exported="false" />
+        <activity android:name=".ui.ProjectsActivity" android:exported="false" /> <!-- 2.6.1 -->
+        <activity android:name=".ui.NewProjectActivity" android:exported="false" android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity android:name=".ui.OfflineModelActivity" android:exported="false" />
+        <activity android:name=".ui.OfflineChatActivity" android:exported="false" android:theme="@style/AppTheme.Chat" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.ToolkitActivity" android:exported="false" /> <!-- 2.8 -->
+        <activity android:name=".ui.MemoryActivity" android:exported="false" /> <!-- 2.9 -->
+        <activity android:name=".ui.CrashReportsActivity" android:exported="false" /> <!-- 3.0.1 -->
+        <!-- 3.2 «اهداف» -->
+        <activity android:name=".ui.GoalsActivity" android:exported="false" android:launchMode="singleTop" />
+        <activity android:name=".ui.GoalEditActivity" android:exported="false" android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity android:name=".ui.GoalResultsActivity" android:exported="false" />
+        <!-- 3.3 «توانایی‌های گوشی» -->
+        <activity android:name=".ui.PhoneAbilitiesActivity" android:exported="false" android:launchMode="singleTop" />
+        <!-- 3.4 «خودآزمایی» and «مهارت‌ها» -->
+        <activity android:name=".ui.SelfTestActivity" android:exported="false" android:launchMode="singleTop" />
+        <activity android:name=".ui.SkillsActivity" android:exported="false" android:launchMode="singleTop" />
+        <activity android:name=".ui.SkillEditActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <!-- 2.4 -->
+        <activity android:name=".ui.FilesActivity" android:exported="false" android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity android:name=".ui.EditorActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.ReviewActivity" android:exported="false" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
+
+        <service
+            android:name=".AgentService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Runs the user's local OpenCode coding-agent server (a Linux process under proot) and scheduled agent tasks the user created, and keeps the live connection to them while the agent works." />
+        </service>
+        <receiver android:name=".auto.AlarmReceiver" android:exported="false" />
+        <receiver android:name=".auto.BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".PermissionReceiver" android:exported="false" />
+        <!-- 3.2 goals: exact alarm at a goal's due time, and «اجازه»/«رد» on its notification (WorkManager adds its own parts) -->
+        <receiver android:name=".goals.GoalAlarmReceiver" android:exported="false" />
+        <receiver android:name=".goals.GoalActionReceiver" android:exported="false" />
+        <!-- 3.3 phone abilities: reminders, online-model approvals, «توقف» of the screen control -->
+        <receiver android:name=".phone.ReminderReceiver" android:exported="false" />
+        <receiver android:name=".phone.PhoneAskReceiver" android:exported="false" />
+        <receiver android:name=".phone.ScreenStopReceiver" android:exported="false" />
+        <receiver android:name=".selftest.SelfTestAlarmReceiver" android:exported="false" /> <!-- 3.4 -->
+        <!-- «خواندن اعلان‌ها» (the user allows it in Android's notification access; off by default) -->
+        <service
+            android:name=".phone.NotifListener"
+            android:exported="true"
+            android:label="@string/ph_a_notif_read"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <!-- «کنترل صفحه» (optional; the user turns it on in Android's accessibility settings after a warning) -->
+        <service
+            android:name=".phone.ScreenControlService"
+            android:exported="true"
+            android:label="@string/ph_screen_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/screen_control" />
+        </service>
+    </application>
+</manifest>

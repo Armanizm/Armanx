@@ -1,0 +1,24 @@
+# own files
+README.md
+app/build.gradle
+app/src/main/AndroidManifest.xml
+app/src/main/java/PKGPATH/MainActivity.kt
+app/src/main/java/PKGPATH/NotesAdapter.kt
+app/src/main/java/PKGPATH/NotesDb.kt
+app/src/main/res/drawable/ic_add.xml
+app/src/main/res/layout/activity_main.xml
+app/src/main/res/layout/dialog_note.xml
+app/src/main/res/layout/item_note.xml
+app/src/main/res/values/strings.xml
+app/src/main/res/values/themes.xml
+# shared with the «android» template
+@android/build-apk.sh
+@android/build.gradle
+@android/gradle.properties
+@android/gradle/wrapper/gradle-wrapper.jar
+@android/gradle/wrapper/gradle-wrapper.properties
+@android/gradlew
+@android/settings.gradle
+@android/app/src/main/res/drawable/ic_launcher_fg.xml
+@android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+@android/app/src/main/res/values/colors.xml
