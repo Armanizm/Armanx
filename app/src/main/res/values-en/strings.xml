@@ -483,7 +483,7 @@ You can use an external server.</string>
     <string name="llm_notif_running">Offline model is on</string>
     <string name="llm_chat_title">Offline chat</string>
     <string name="llm_chat_open">Offline chat</string>
-    <string name="llm_chat_intro">Plain chat with the on-phone model: no internet, no server. Attach text, code or PDF files with 📎. Chats are saved (top menu: saved chats, new chat, persona). Long-press a message to copy, regenerate or edit.</string>
+    <string name="llm_chat_intro">Chat with the model on this phone: no internet, no server.\n\n• Attach pictures, text, code, PDF or zip files with ＋.\n• The model chip in the composer switches the model; while it loads, the chip says “loading…”.\n• Chats are saved (⋮ › Chat: saved chats, new chat, persona).\n• Agent mode, memory and thinking are in ⋮ too.\n• Long-press a message to copy, regenerate or edit it.</string>
     <string name="llm_chat_need_model">Download an offline model first.</string>
     <string name="llm_chat_state_on">On: %1$s</string>
     <string name="llm_chat_state_off">%1$s · starts with your first message</string>
@@ -1210,7 +1210,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="goal_f_battery">Only when the battery is above</string>
     <string name="goal_f_idle">Only while the screen is off</string>
     <string name="goal_f_idle_hint">If the screen turns on, the session stops gently and continues later.</string>
-    <string name="goal_f_guard_hint">Always: below 15% battery without a charger, or when the phone is very hot, the goal waits. One goal runs at a time; the rest queue.</string>
+    <string name="goal_f_guard_hint" formatted="false">Always: below 15% battery without a charger, or when the phone is very hot, the goal waits. One goal runs at a time; the rest queue.</string>
     <string name="goal_f_need_title">Write what should be done.</string>
     <string name="goal_saved">Saved</string>
     <string name="goal_res_title">Results</string>
@@ -1546,8 +1546,8 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="set_storage">Storage &amp; battery</string>
     <string name="set_pages">Screens</string>
     <string name="set_about_text">Armanx: one mind with a shared memory and a small computer (Linux) on the phone itself; switch between the offline and online models whenever you like.</string>
-    <string name="set_whatsnew">What\'s new in 3.5</string>
-    <string name="set_whatsnew_text">The «Conversations» home with «Right now» and «Recent», agent steps as a folding timeline, a new composer, and branched settings and menus.</string>
+    <string name="set_whatsnew">What\'s new in 3.5.2</string>
+    <string name="set_whatsnew_text">A quieter offline chat (help in ⋮, model loading only in the model chip), Wikipedia «Sources» under answers and a clear note when Wikipedia had nothing, clear on/off switches, commands and addresses laid out right in Persian text, a guard against untrusted text, apt over https and a licenses screen.</string>
     <string name="set_credits">The 3.5 look is inspired by opencode-mobile-next (MIT); only ideas were taken, the code is Armanx\'s own. Icons: Lucide (ISC).</string>
     <string name="tl_jump">Jump to latest</string>
     <string name="tl_toggle">Show or hide the steps</string>
@@ -1577,4 +1577,27 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="list_sep">", "</string>
     <string name="offline_provider_label">Offline (on the phone)</string>
     <string name="ctx_short">%1$d%% used</string>
+    <string name="chip_loading">%1$s · loading…</string>
+    <string name="chip_loading_desc">the model is loading</string>
+    <string name="ochat_help">Help</string>
+    <string name="wiki_none_notice">Nothing relevant was found in the offline Wikipedia; this answer comes from the model\'s general knowledge.</string>
+    <string name="wiki_sources">Sources</string>
+    <string name="wiki_open_desc">Open the article %1$s in the offline Wikipedia</string>
+    <string name="wiki_viewer_sub">Offline Wikipedia · %1$s</string>
+    <string name="wiki_viewer_missing">The offline Wikipedia is not installed (Tools › Agent toolkit › Offline knowledge).</string>
+    <string name="wiki_viewer_failed">The article could not be read. Is the built-in Linux running and the Wikipedia file still installed?</string>
+    <string name="guard_note">Untrusted text was read (%1$s): every action in the rest of this run asks first.</string>
+    <string name="guard_src_notifs">notifications</string>
+    <string name="guard_src_web">a web page</string>
+    <string name="guard_src_screen">another app\'s screen</string>
+    <string name="guard_src_clip">the clipboard</string>
+    <string name="guard_src_file">a downloaded or phone file</string>
+    <string name="guard_src_image">text in a picture</string>
+    <string name="lic_title">Licenses &amp; notices</string>
+    <string name="lic_sub">Third-party code, models and data</string>
+    <string name="lic_intro">Armanx uses this software and data. Tap a row for its licence or source.</string>
+    <string name="lic_code">Code in the app</string>
+    <string name="lic_models">Models and data (downloaded only when you ask)</string>
+    <string name="lic_source">Source:</string>
+    <string name="lic_gpl_note">proot (GPL-2.0) and talloc (LGPL-3.0) ship unmodified, as built by Termux; the source of these exact versions is linked above. Full texts in assets/licenses inside the APK.</string>
 </resources>

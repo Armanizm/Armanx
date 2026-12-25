@@ -31,6 +31,17 @@ object InsetMath {
      */
     fun bottomPadding(navBottom: Int, imeBottom: Int, legacyBottom: Int = 0): Int = maxOf(navBottom, imeBottom, legacyBottom, 0)
 
+    /** 3.5.2: extra space under the last item of a scrolling screen, above the navigation bar. */
+    const val LIST_EXTRA_DP = 16
+
+    /** 3.5.2: bottom padding of a scrolling list: the bar (or keyboard) inset + [extraPx] (16dp). */
+    fun listBottomPadding(navBottom: Int, imeBottom: Int, legacyBottom: Int = 0, extraPx: Int = 0): Int =
+        bottomPadding(navBottom, imeBottom, legacyBottom) + maxOf(0, extraPx)
+
+    /** 3.5.2: content views that scroll (they get [listBottomPadding] and clipToPadding=false). */
+    fun isScrollingList(v: android.view.View): Boolean = v is android.widget.ScrollView || v is androidx.recyclerview.widget.RecyclerView ||
+        v is android.widget.AbsListView
+
     /** Side padding in landscape (3-button bar or a cutout on the side). */
     fun sidePadding(nav: Int, cutout: Int): Int = maxOf(nav, cutout, 0)
 

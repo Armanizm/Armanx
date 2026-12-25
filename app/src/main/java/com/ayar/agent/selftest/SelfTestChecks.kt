@@ -307,7 +307,7 @@ object SelfTestChecks {
         if (healthy) Outcome.pass("started in ${ms / 1000} s, healthy · opencode $ver") else Outcome.fail("start ${if (ok) "ok" else "failed"} after ${ms / 1000} s, healthy=$healthy · opencode $ver")
     }
 
-    private fun toolkit() = SelfCheck("toolkit", "جعبه‌ابزار ایجنت (وجود)", "Agent toolkit (presence)", timeoutMs = 10_000) {
+    private fun toolkit() = SelfCheck("toolkit", "جعبه‌ابزار عامل (وجود)", "Agent toolkit (presence)", timeoutMs = 10_000) {
         val items = tk.installedItems().map { it.id }
         val zims = tk.installedZims().map { it.id }
         val embeds = tk.installedEmbeds().map { it.id }
@@ -607,7 +607,7 @@ object SelfTestChecks {
     }
 
     /** The agent loop end to end: «خودکار», but every path must stay inside the self-test folder. */
-    private fun agentRun() = SelfCheck("agent", "اجرای کامل ایجنت (کار بی‌خطر)", "Agent loop end to end (harmless task)", level = TestLevel.FULL, timeoutMs = 600_000,
+    private fun agentRun() = SelfCheck("agent", "اجرای کامل عامل (کار بی‌خطر)", "Agent loop end to end (harmless task)", level = TestLevel.FULL, timeoutMs = 600_000,
         needs = listOf("llm.load", "files")) {
         val m = current()
         val s = App.hub.settings

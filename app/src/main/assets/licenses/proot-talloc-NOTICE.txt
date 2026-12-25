@@ -1,0 +1,18 @@
+Armanx ships these programs unmodified, as built by the Termux project (packages.termux.dev):
+
+PRoot 5.1.107.105 (libproot.so, libproot-loader.so, libproot-loader32.so)
+  License: GNU General Public License v2.0 (GPL-2.0)
+  Source of this exact version: https://github.com/termux/proot/archive/v5.1.107.105.zip
+  Build recipe: https://github.com/termux/termux-packages/tree/master/packages/proot
+
+talloc 2.5.0 (libtalloc.so)
+  License: GNU Lesser General Public License v3.0 or later (LGPL-3.0-or-later)
+  Source: https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz
+  Build recipe: https://github.com/termux/termux-packages/tree/master/packages/libtalloc
+
+libandroid-shmem (libandroid-shmem.so)
+  License: BSD 3-Clause, (c) 2013 Sergii Pylypenko, (c) 2017 Fredrik Fornwall
+  Source: https://github.com/termux/libandroid-shmem
+
+They run as separate programs / libraries loaded by proot; you may replace them with your own builds.
+Full licence texts: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt and https://www.gnu.org/licenses/lgpl-3.0.txt

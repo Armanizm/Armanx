@@ -102,7 +102,7 @@ class OfflineModelActivity : BaseActivity() {
         adv.addView(smallButton("hf-mirror.com") { hf.setText(LocalLlm.HF_MIRROR_PRESET); s.hfMirror = LocalLlm.HF_MIRROR_PRESET }, wrapWrap())
         val gh = urlField(adv, getString(R.string.llm_engine_mirror), "https://ghfast.top/", s.githubMirror) { s.githubMirror = it }
         adv.addView(smallButton("ghfast.top") { gh.setText(com.ayar.agent.runtime.Toolchain.GITHUB_MIRROR_PRESET); s.githubMirror = com.ayar.agent.runtime.Toolchain.GITHUB_MIRROR_PRESET }, wrapWrap())
-        adv.addView(hint(getString(R.string.llm_mirror_hint)))
+        adv.addView(hint(mixed(R.string.llm_mirror_hint)))
         adv.addView(hint(getString(R.string.llm_sources, LocalLlm.LLAMA_TAG)).apply { setPadding(0, dp(8), 0, 0) })
         engineLine = hint("")
         adv.addView(engineLine, matchWrap())
@@ -239,7 +239,7 @@ class OfflineModelActivity : BaseActivity() {
         }
 
         if (err != null && err.kind != InstallErrorKind.CANCELLED) {
-            errorText.text = describeInstall(err) + if (err.kind == InstallErrorKind.NETWORK || err.kind == InstallErrorKind.HTTP) "\n\n" + getString(R.string.llm_try_mirror) else ""
+            errorText.text = describeInstall(err) + if (err.kind == InstallErrorKind.NETWORK || err.kind == InstallErrorKind.HTTP) "\n\n" + mixed(R.string.llm_try_mirror) else ""
             errorText.gone(false)
         }
 

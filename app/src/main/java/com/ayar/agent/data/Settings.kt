@@ -190,7 +190,7 @@ class Settings(context: Context) {
     var memoryAuto: Boolean
         get() = prefs.getBoolean("mem_auto", true)
         set(v) = prefs.edit().putBoolean("mem_auto", v).apply()
-    /** 3.0 «حالت ایجنت» in the offline chat. */
+    /** 3.0 «حالت عامل» in the offline chat. */
     var agentMode: Boolean
         get() = prefs.getBoolean("agent_mode", false)
         set(v) = prefs.edit().putBoolean("agent_mode", v).apply()

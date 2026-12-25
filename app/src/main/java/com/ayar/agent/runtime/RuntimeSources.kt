@@ -88,15 +88,15 @@ object RuntimeSources {
      */
     fun githubUrl(abi: Abi, version: String): String = "$GITHUB_RELEASES/v${version.removePrefix("v")}/${abi.githubAsset}"
 
-    /** Default apt mirror for the Ubuntu architecture (ports for arm64). */
+    /** Default apt mirror for the Ubuntu architecture (ports for arm64). 3.5.2: https (http fallback in [GuestSetup.APT_UPDATE]). */
     fun defaultAptMirror(abi: Abi): String = when (abi) {
-        Abi.ARM64 -> "http://ports.ubuntu.com/ubuntu-ports/"
-        Abi.X86_64 -> "http://archive.ubuntu.com/ubuntu/"
+        Abi.ARM64 -> "https://ports.ubuntu.com/ubuntu-ports/"
+        Abi.X86_64 -> "https://archive.ubuntu.com/ubuntu/"
     }
 
     fun securityMirror(abi: Abi): String = when (abi) {
-        Abi.ARM64 -> "http://ports.ubuntu.com/ubuntu-ports/"
-        Abi.X86_64 -> "http://security.ubuntu.com/ubuntu/"
+        Abi.ARM64 -> "https://ports.ubuntu.com/ubuntu-ports/"
+        Abi.X86_64 -> "https://security.ubuntu.com/ubuntu/"
     }
 
     /** Packages preinstalled in the rootfs; the agent installs everything else itself with apt/pip/npm. */

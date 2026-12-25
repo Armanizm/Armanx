@@ -218,7 +218,7 @@ class Screens34Test {
         val panel = AgentPanel(a)
         panel.render(run)
         val root = vertical(a, 16)
-        root.addView(a.hint("✦ حالت ایجنت · پروژه notes-app · Qwen3.5 4B"), matchWrap())
+        root.addView(a.hint("✦ حالت عامل · پروژه notes-app · Qwen3.5 4B"), matchWrap())
         root.addView(panel.box, matchWrap().apply { topMargin = a.dp(10) })
         a.setContentView(ScrollView(a).apply { addView(root) })
         shot(a, "85-diff-approval-" + mode(dark))

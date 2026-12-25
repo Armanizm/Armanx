@@ -40,7 +40,7 @@ fun Context.switchRow(label: CharSequence, hintText: CharSequence?, on: Boolean,
     texts.addView(textView(label, 15f))
     if (hintText != null) texts.addView(hint(hintText))
     row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
-    val sw = Switch(this).apply {
+    val sw = styleSwitch(Switch(this)).apply {
         isChecked = on
         contentDescription = label
         setOnCheckedChangeListener { _: CompoundButton, v: Boolean -> onChange(v) }
@@ -255,3 +255,7 @@ fun TextView.withErrorArt(): TextView = apply {
     setCompoundDrawablesRelative(null, d, null, null)
     compoundDrawablePadding = context.dp(6)
 }
+
+/** 3.5.2: a string with commands / paths / URLs inside Persian text, each isolated left-to-right ([Bidi.ltrInline]). */
+fun Context.mixed(res: Int): String = mixed(getString(res))
+fun Context.mixed(s: String): String = com.ayar.agent.text.Bidi.ltrInline(s, resources.configuration.locales[0].language == "fa")

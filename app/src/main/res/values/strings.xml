@@ -222,7 +222,7 @@
     <string name="pref_auto_connect_hint">هنگام باز شدن برنامه به سرور وصل شو و آخرین جلسه را باز کن</string>
     <string name="pref_voice">زبان ورودی صوتی</string>
     <string name="pref_voice_hint">با نگه‌داشتن دکمهٔ 🎤 در چت هم می‌توانید زبان را عوض کنید.</string>
-    <string name="version_line">Armanx · نسخهٔ %1$s</string>
+    <string name="version_line">Armanx، نسخهٔ %1$s</string>
     <!-- Armanx 2.0 -->
     <string name="onb_title">راه‌اندازی Armanx</string>
     <string name="onb_welcome">به Armanx (آرمانکس) خوش آمدید</string>
@@ -310,7 +310,7 @@
     <string name="mode_builtin_short">روی گوشی</string>
     <string name="mode_external">سرور خودم</string>
     <string name="env_size_calc">حجم محیط: در حال محاسبه…</string>
-    <string name="env_size">حجم محیط لینوکس: %1$s · فضای خالی گوشی: %2$s</string>
+    <string name="env_size">حجم محیط لینوکس: %1$s، فضای خالی گوشی: %2$s</string>
     <string name="env_free">آزاد کردن فضا</string>
     <string name="env_freed">%1$s آزاد شد</string>
     <string name="pref_auto_approve">اجرای کارها بدون پرسیدن</string>
@@ -343,7 +343,7 @@
     <string name="auto_empty">هنوز وظیفه‌ای نساخته‌اید.</string>
     <string name="auto_enabled">فعال</string>
     <string name="auto_next">اجرای بعدی: %1$s</string>
-    <string name="auto_last">آخرین اجرا: %1$s · %2$s</string>
+    <string name="auto_last">آخرین اجرا: %1$s، %2$s</string>
     <string name="auto_running_now">در حال اجرا…</string>
     <string name="auto_run_now">اجرا الان</string>
     <string name="auto_history">سابقه</string>
@@ -435,7 +435,7 @@
     <!-- Armanx 2.1: APK build toolchain -->
     <string name="tc_title">ابزار ساخت اپ اندروید</string>
     <string name="tc_intro">با این ابزارها عامل می‌تواند روی همین گوشی برنامهٔ اندروید (APK) بسازد: JDK 17، Android SDK (پلتفرم ۳۵ و ۳۶، build-tools 35)، نسخه‌های arm64 ابزارهای aapt2/aapt/zipalign و Gradle 8.11.1. همهٔ فایل‌ها با چک‌سام SHA-256 بررسی می‌شوند.</string>
-    <string name="tc_sizes">حجم دانلود: %1$s · فضای لازم: %2$s · فضای خالی: %3$s</string>
+    <string name="tc_sizes">حجم دانلود: %1$s، فضای لازم: %2$s، فضای خالی: %3$s</string>
     <string name="tc_first_build">اولین ساخت هر پروژه حدود ۱۵۰ تا ۴۰۰ مگابایت وابستگی از Google Maven دانلود می‌کند و روی گوشی چند دقیقه طول می‌کشد. Gradle حدود ۱ تا ۱٫۵ گیگابایت حافظه (RAM) مصرف می‌کند.</string>
     <string name="tc_install">نصب ابزار ساخت</string>
     <string name="tc_resume">ادامهٔ نصب</string>
@@ -498,10 +498,10 @@
     <string name="llm_notif_running">مدل آفلاین روشن است</string>
     <string name="llm_chat_title">گفتگوی آفلاین</string>
     <string name="llm_chat_open">گفتگوی آفلاین</string>
-    <string name="llm_chat_intro">گفتگوی ساده با مدل روی گوشی؛ بدون اینترنت و بدون سرور. با 📎 فایل متنی، کد یا PDF پیوست کنید. گفتگوها ذخیره می‌شوند (منوی بالا: گفتگوهای ذخیره‌شده، گفتگوی تازه، نقش). برای کپی، جواب دوباره یا ویرایش، روی پیام نگه دارید.</string>
+    <string name="llm_chat_intro">گفتگو با مدل روی خود گوشی؛ بدون اینترنت و بدون سرور.\n\n• با ＋ عکس، فایل متنی، کد، PDF یا زیپ پیوست کنید.\n• تراشهٔ مدل در جعبهٔ نوشتن مدل را عوض می‌کند؛ هنگام بارگذاری مدل همان‌جا «در حال بارگذاری…» می‌آید.\n• گفتگوها ذخیره می‌شوند (⋮ › گفتگو: گفتگوهای ذخیره‌شده، گفتگوی تازه، نقش).\n• حالت عامل، حافظه و فکر کردن هم در ⋮ هستند.\n• برای کپی، جواب دوباره یا ویرایش، روی پیام نگه دارید.</string>
     <string name="llm_chat_need_model">اول یک مدل آفلاین دانلود کنید.</string>
     <string name="llm_chat_state_on">روشن: %1$s</string>
-    <string name="llm_chat_state_off">%1$s · با اولین پیام روشن می‌شود</string>
+    <string name="llm_chat_state_off">%1$s، با اولین پیام روشن می‌شود</string>
     <string name="llm_starting">در حال روشن کردن %1$s… (چند ثانیه تا یک دقیقه)</string>
     <string name="llm_speed">سرعت: %1$d توکن در ثانیه (خواندن %2$d)</string>
     <string name="llm_chat_error">جواب نیامد: %1$s</string>
@@ -527,7 +527,7 @@
     <string name="llm_mirror">منبع دانلود مدل (Hugging Face)</string>
     <string name="llm_engine_mirror">منبع دانلود موتور (GitHub)</string>
     <string name="llm_mirror_hint">خالی = منبع اصلی. اگر huggingface.co یا github.com باز نمی‌شود، آینه را بزنید یا «پراکسی» را در تنظیمات › پیشرفته پر کنید. فایل‌ها همیشه با چک‌سام SHA-256 بررسی می‌شوند.</string>
-    <string name="llm_sources">موتور: llama.cpp %1$s (نسخهٔ رسمی ubuntu-arm64) · مدل‌ها: فایل‌های GGUF (Q4) و فایل بینایی از Hugging Face، با commit و SHA-256 ثابت</string>
+    <string name="llm_sources">موتور: llama.cpp %1$s (نسخهٔ رسمی ubuntu-arm64)، مدل‌ها: فایل‌های GGUF (Q4) و فایل بینایی از Hugging Face، با commit و SHA-256 ثابت</string>
     <string name="llm_delete_all">حذف همهٔ مدل‌ها و موتور</string>
     <string name="llm_delete_all_confirm">همهٔ مدل‌های آفلاین و موتور llama.cpp حذف شوند؟</string>
     <string name="llm_applies_next_start">از روشن شدن بعدی اعمال می‌شود.</string>
@@ -552,8 +552,8 @@
     <string name="llm_off">⚪ خاموش (آماده)</string>
     <string name="llm_partial">دانلود نیمه‌کاره است</string>
     <string name="llm_not_downloaded">هنوز دانلود نشده</string>
-    <string name="llm_on_detail">%1$d هسته · حافظهٔ گفتگو %2$dK · در فهرست مدل‌ها: «آفلاین (روی گوشی)»</string>
-    <string name="llm_space">فضای لازم: %1$s · فضای خالی: %2$s</string>
+    <string name="llm_on_detail">%1$d هسته، حافظهٔ گفتگو %2$dK، در فهرست مدل‌ها: «آفلاین (روی گوشی)»</string>
+    <string name="llm_space">فضای لازم: %1$s، فضای خالی: %2$s</string>
     <string name="llm_stop">خاموش کردن مدل</string>
     <string name="llm_start">روشن کردن مدل</string>
     <string name="llm_resume">ادامهٔ دانلود (%1$s)</string>
@@ -856,7 +856,7 @@
     <string name="files_unzipping">در حال باز کردن فایل فشرده…</string>
     <string name="files_copying">در حال کپی…</string>
     <string name="files_moving">در حال جابه‌جایی…</string>
-    <string name="files_progress">%1$d از %2$d فایل · %3$s از %4$s</string>
+    <string name="files_progress">%1$d از %2$d فایل، %3$s از %4$s</string>
     <string name="files_cancelled">لغو شد. آنچه تا این لحظه انجام شده بود سر جایش ماند.</string>
     <string name="files_done_skipped">انجام شد؛ %1$d مورد رد شد.</string>
     <string name="files_zip_unsafe">این فایل فشرده مسیر ناامن دارد («%1$s» بیرون از پوشهٔ مقصد می‌نویسد) و باز نشد.</string>
@@ -880,7 +880,7 @@
     <string name="files_info_path">مسیر</string>
     <string name="files_info_linux">مسیر در لینوکس</string>
     <string name="files_info_counting">محتوا: در حال شمردن…</string>
-    <string name="files_info_contents">محتوا: %1$d فایل، %2$d پوشه · %3$s</string>
+    <string name="files_info_contents">محتوا: %1$d فایل، %2$d پوشه، %3$s</string>
     <!-- 2.8 -->
     <string name="ochat_attach_gallery">از گالری (عکس)</string>
     <string name="ochat_ocr">متن عکس (OCR)</string>
@@ -900,7 +900,7 @@
     <string name="ochat_mic_recording">در حال ضبط… برای پایان دوباره روی ⏺ بزنید.</string>
     <string name="ochat_stt_running">در حال تبدیل صدا به متن (whisper، روی گوشی)…</string>
     <string name="ochat_stt_empty">چیزی از صدا شنیده نشد.</string>
-    <string name="ochat_voice_unavailable">ورودی صوتی اندروید روی این گوشی نیست. برای تبدیل صدا به متن روی خود گوشی، «گفتار به متن» را از «جعبه‌ابزار ایجنت» نصب کنید.</string>
+    <string name="ochat_voice_unavailable">ورودی صوتی اندروید روی این گوشی نیست. برای تبدیل صدا به متن روی خود گوشی، «گفتار به متن» را از «جعبه‌ابزار عامل» نصب کنید.</string>
     <string name="ochat_thinking">حالت فکر کردن (کندتر، دقیق‌تر)</string>
     <string name="ochat_thinking_on">فکر کردن روشن</string>
     <string name="ochat_thinking_on_toast">فکر کردن روشن شد: مدل پیش از جواب فکر می‌کند؛ جواب دیرتر می‌آید.</string>
@@ -927,12 +927,12 @@
     <string name="llm_engine_body">نسخهٔ تازهٔ llama.cpp (حدود %1$s) سریع‌تر است و مدل‌های تازه را اجرا می‌کند. مدل‌های دانلودشده دست نمی‌خورند.</string>
     <string name="llm_engine_update">به‌روزرسانی</string>
     <string name="llm_download_vision">شامل فایل بینایی (%1$s) برای فهمیدن عکس.</string>
-    <string name="tk_title">جعبه‌ابزار ایجنت</string>
+    <string name="tk_title">جعبه‌ابزار عامل</string>
     <string name="tools_tk_sub">OCR، گفتار، ویکی‌پدیای آفلاین و ابزار اسناد</string>
-    <string name="tk_intro">ابزارهای خط فرمان برای ایجنت آفلاین، با یک لمس داخل لینوکس داخلی نصب می‌شوند. ایجنت (OpenCode) فقط ابزارهای نصب‌شده را می‌شناسد و با bash از آن‌ها استفاده می‌کند.</string>
+    <string name="tk_intro">ابزارهای خط فرمان برای عامل آفلاین، با یک لمس داخل لینوکس داخلی نصب می‌شوند. عامل (OpenCode) فقط ابزارهای نصب‌شده را می‌شناسد و با bash از آن‌ها استفاده می‌کند.</string>
     <string name="tk_mirror">آینهٔ apt: %1$s</string>
     <string name="tk_mirror_change">تغییر آینه (لینوکس داخلی › پیشرفته)</string>
-    <string name="tk_agents_note">پس از هر نصب یا حذف، راهنمای ایجنت (AGENTS.md) و دستور کوتاه مدل آفلاین به‌روز می‌شوند.</string>
+    <string name="tk_agents_note">پس از هر نصب یا حذف، راهنمای عامل (AGENTS.md) و دستور کوتاه مدل آفلاین به‌روز می‌شوند.</string>
     <string name="tk_docs">اسناد و رسانه</string>
     <string name="tk_docs_sub">PDF به متن، تبدیل اسناد (pandoc)، عکس (ImageMagick)، صدا و ویدیو (ffmpeg)، پایتون با pandas، openpyxl، python-docx، requests و bs4.</string>
     <string name="tk_ocr">متن عکس (OCR)</string>
@@ -951,7 +951,7 @@
     <string name="tk_step_remove">در حال حذف…</string>
     <string name="tk_need_linux">جعبه‌ابزار داخل لینوکس داخلی نصب می‌شود؛ اول لینوکس داخلی را نصب کنید.</string>
     <string name="tk_installed">نصب است</string>
-    <string name="tk_sizes">دانلود حدود %1$s · روی گوشی حدود %2$s</string>
+    <string name="tk_sizes">دانلود حدود %1$s، روی گوشی حدود %2$s</string>
     <string name="tk_try_mirror">اگر اینترنت محدود است، آینهٔ apt را عوض کنید، یا در «مدل آفلاین › پیشرفته» آینهٔ GitHub (ghfast.top) و Hugging Face (hf-mirror.com) را بگذارید.</string>
     <string name="tk_install">نصب</string>
     <string name="tk_repair">بررسی دوباره</string>
@@ -965,7 +965,7 @@
 دانلود از download.kiwix.org است (قابل ادامه پس از قطعی).</string>
     <string name="tk_install_body">«%1$s» نصب شود؟
 
-دانلود حدود %2$s · روی گوشی حدود %3$s
+دانلود حدود %2$s، روی گوشی حدود %3$s
 جای خالی: %4$s</string>
     <string name="tk_remove_body">«%1$s» حذف شود؟ بسته‌هایی که ابزار دیگری لازم دارد می‌مانند.</string>
     <!-- 2.9 shared memory + English Wikipedia -->
@@ -993,10 +993,10 @@
 دانلود از Hugging Face (یا آینهٔ hf-mirror.com) است و قابل ادامه.</string>
     <string name="mem_title">حافظه</string>
     <string name="mem_open">باز کردن حافظه</string>
-    <string name="mem_not_installed">حافظهٔ مشترک هنوز نصب نیست. از «ابزارها › جعبه‌ابزار ایجنت › حافظهٔ مشترک» نصبش کنید.</string>
+    <string name="mem_not_installed">حافظهٔ مشترک هنوز نصب نیست. از «ابزارها › جعبه‌ابزار عامل › حافظهٔ مشترک» نصبش کنید.</string>
     <string name="mem_intro">یک ذهن، چند بدن: هر مدلی که انتخاب کنید (Qwen و Gemma آفلاین یا مدل‌های آنلاین OpenCode) همین حافظه را می‌خواند و در آن می‌نویسد.</string>
     <string name="mem_privacy">همه‌چیز فقط روی همین گوشی است (~/.armanx/memory). هیچ چیز به اینترنت نمی‌رود، مگر وقتی خودتان با یک مدل آنلاین گفتگو کنید؛ آن‌وقت فقط تکه‌هایی از حافظه که به همان پرسش مربوط است برای آن مدل فرستاده می‌شود.</string>
-    <string name="mem_stats">%1$d یادداشت · %2$d خلاصهٔ گفتگو · %3$d فایل · %4$s</string>
+    <string name="mem_stats">%1$d یادداشت، %2$d خلاصهٔ گفتگو، %3$d فایل، %4$s</string>
     <string name="mem_mode_vector">جستجوی معنایی (%1$s)</string>
     <string name="mem_mode_keyword">جستجوی کلمه‌ای</string>
     <string name="mem_use">استفاده در گفتگوی آفلاین</string>
@@ -1049,12 +1049,12 @@
     <string name="tools_mem_sub">یک ذهن برای همهٔ مدل‌ها</string>
 
     <!-- 3.0 offline agent -->
-    <string name="agent_mode">حالت ایجنت</string>
-    <string name="agent_mode_on">🤖 ایجنت</string>
-    <string name="agent_mode_on_toast">حالت ایجنت روشن شد: مدل آفلاین با ابزارها (ترمینال، فایل‌ها، ویکی، حافظه…) کار را مرحله‌به‌مرحله انجام می‌دهد.</string>
-    <string name="agent_mode_off_toast">حالت ایجنت خاموش شد: گفتگوی معمولی.</string>
-    <string name="agent_settings">تنظیمات ایجنت</string>
-    <string name="agent_runs">گزارش‌های ایجنت</string>
+    <string name="agent_mode">حالت عامل</string>
+    <string name="agent_mode_on">🤖 عامل</string>
+    <string name="agent_mode_on_toast">حالت عامل روشن شد: مدل آفلاین با ابزارها (ترمینال، فایل‌ها، ویکی، حافظه…) کار را مرحله‌به‌مرحله انجام می‌دهد.</string>
+    <string name="agent_mode_off_toast">حالت عامل خاموش شد: گفتگوی معمولی.</string>
+    <string name="agent_settings">تنظیمات عامل</string>
+    <string name="agent_runs">گزارش‌های عامل</string>
     <string name="agent_no_runs">هنوز گزارشی برای این گفتگو نیست.</string>
     <string name="agent_log">گزارش</string>
     <string name="agent_export">خروجی</string>
@@ -1064,7 +1064,7 @@
     <string name="agent_edit">ویرایش</string>
     <string name="agent_edit_title">ویرایش ورودی %1$s</string>
     <string name="agent_edit_bad">این متن JSON درستی نیست.</string>
-    <string name="agent_ask_title">ایجنت اجازه می‌خواهد</string>
+    <string name="agent_ask_title">عامل اجازه می‌خواهد</string>
     <string name="agent_risk">حساس: %1$s</string>
     <string name="agent_result">نتیجه:</string>
     <string name="agent_thinking">فکر کردن</string>
@@ -1072,32 +1072,32 @@
     <string name="agent_phase_start">🤖 در حال روشن کردن مدل…</string>
     <string name="agent_phase_memory">🤖 خواندن حافظه…</string>
     <string name="agent_waiting">🤖 منتظر اجازهٔ شما</string>
-    <string name="agent_running">🤖 مرحلهٔ %1$d از %2$d · %3$d ث</string>
-    <string name="agent_finished">✅ انجام شد · %1$d مرحله · %2$d ث</string>
-    <string name="agent_ended">⚠️ پایان · %1$d مرحله · %2$d ث</string>
+    <string name="agent_running">🤖 مرحلهٔ %1$d از %2$d، %3$d ث</string>
+    <string name="agent_finished">✅ انجام شد، %1$d مرحله، %2$d ث</string>
+    <string name="agent_ended">⚠️ پایان، %1$d مرحله، %2$d ث</string>
     <string name="agent_done">کار تمام شد.</string>
-    <string name="agent_stopped">ایجنت متوقف شد.</string>
-    <string name="agent_max_steps">به سقف مرحله‌ها رسید؛ کار شاید کامل نباشد. سقف را در «تنظیمات ایجنت» بیشتر کنید یا ادامه را بخواهید.</string>
-    <string name="agent_loop">ایجنت یک کار را تکرار می‌کرد و متوقف شد.</string>
+    <string name="agent_stopped">عامل متوقف شد.</string>
+    <string name="agent_max_steps">به سقف مرحله‌ها رسید؛ کار شاید کامل نباشد. سقف را در «تنظیمات عامل» بیشتر کنید یا ادامه را بخواهید.</string>
+    <string name="agent_loop">عامل یک کار را تکرار می‌کرد و متوقف شد.</string>
     <string name="agent_timeout">پاسخ مدل بیش از حد طول کشید.</string>
-    <string name="agent_failed">ایجنت چند بار پشت سر هم خطا گرفت و متوقف شد.</string>
-    <string name="agent_error">خطای ایجنت: %1$s</string>
+    <string name="agent_failed">عامل چند بار پشت سر هم خطا گرفت و متوقف شد.</string>
+    <string name="agent_error">خطای عامل: %1$s</string>
     <string name="agent_model_failed">مدل آفلاین روشن نشد.</string>
-    <string name="agent_busy_other">ایجنت در گفتگوی دیگری در حال کار است؛ اول آن را تمام یا متوقف کنید.</string>
+    <string name="agent_busy_other">عامل در گفتگوی دیگری در حال کار است؛ اول آن را تمام یا متوقف کنید.</string>
     <string name="agent_approvals">اجازه‌ها</string>
     <string name="agent_level_always">همیشه بپرس</string>
     <string name="agent_level_sensitive">فقط کارهای حساس بپرس (پیشنهادی)</string>
     <string name="agent_level_auto">خودکار</string>
-    <string name="agent_level_hint">حساس: حذف، بازنویسی یا جابه‌جایی بیرون از پوشهٔ ایجنت (/root/armanx-agent)، دستورهای پرخطر (rm، mv، chmod، dd، نصب از اینترنت…) و نوشتن بیرون از پوشهٔ ایجنت. ایجنت هرگز از لینوکس داخلی بیرون نمی‌رود و روت ندارد.</string>
+    <string name="agent_level_hint">حساس: حذف، بازنویسی یا جابه‌جایی بیرون از پوشهٔ عامل (/root/armanx-agent)، دستورهای پرخطر (rm، mv، chmod، dd، نصب از اینترنت…) و نوشتن بیرون از پوشهٔ عامل. عامل هرگز از لینوکس داخلی بیرون نمی‌رود و روت ندارد.</string>
     <string name="agent_max_steps_label">بیشترین تعداد مرحله (۳ تا ۴۰)</string>
     <string name="agent_step_timeout_label">مهلت هر مرحلهٔ مدل (ثانیه، ۶۰ تا ۱۲۰۰)</string>
     <string name="agent_net">دسترسی به اینترنت (fetch_url)</string>
     <string name="agent_net_hint">فقط وقتی گوشی آنلاین است. پیش‌فرض خاموش.</string>
-    <string name="agent_notif_running">ایجنت آفلاین: مرحلهٔ %1$d</string>
-    <string name="agent_notif_waiting">ایجنت آفلاین منتظر اجازه (مرحلهٔ %1$d)</string>
-    <string name="agent_notif_done">کار ایجنت تمام شد</string>
-    <string name="agent_notif_ended">ایجنت کار را نیمه‌کاره گذاشت</string>
-    <string name="agent_notif_ask">ایجنت اجازه می‌خواهد</string>
+    <string name="agent_notif_running">عامل آفلاین: مرحلهٔ %1$d</string>
+    <string name="agent_notif_waiting">عامل آفلاین منتظر اجازه (مرحلهٔ %1$d)</string>
+    <string name="agent_notif_done">کار عامل تمام شد</string>
+    <string name="agent_notif_ended">عامل کار را نیمه‌کاره گذاشت</string>
+    <string name="agent_notif_ask">عامل اجازه می‌خواهد</string>
     <!-- 3.0.1 crash reports -->
     <string name="crash_reports">گزارش خطاها</string>
     <string name="crash_reports_sub">گزارش بسته‌شدن‌ها برای کپی و ارسال به سازنده</string>
@@ -1122,7 +1122,7 @@
     <string name="crash_kind_service">سرویس پس‌زمینه</string>
     <string name="crash_kind_process">بسته‌شدن llama-server</string>
     <string name="crash_kind_status">گزارش وضعیت</string>
-    <string name="agent_storage_missing">ایجنت به حافظهٔ گوشی (مثل پوشهٔ Download) دسترسی ندارد، چون اجازهٔ «دسترسی به همهٔ فایل‌ها» داده نشده است.</string>
+    <string name="agent_storage_missing">عامل به حافظهٔ گوشی (مثل پوشهٔ Download) دسترسی ندارد، چون اجازهٔ «دسترسی به همهٔ فایل‌ها» داده نشده است.</string>
     <string name="agent_storage_grant">اجازهٔ دسترسی به همهٔ فایل‌ها</string>
     <!-- 3.1 -->
     <string name="more_options">گزینه‌های بیشتر</string>
@@ -1132,7 +1132,7 @@
     <string name="offline_model_chip_desc">مدل آفلاین: %1$s. برای مدیریت مدل‌ها بزنید</string>
     <!-- 3.2 «اهداف» (background goals) -->
     <string name="goals_title">اهداف</string>
-    <string name="goals_intro">هدفی بنویسید تا ایجنت در پس‌زمینه، حتی با صفحهٔ خاموش، کم‌کم انجامش دهد. کارهای بلند در چند جلسه پیش می‌روند و هر جلسه از جای قبلی ادامه می‌دهد.</string>
+    <string name="goals_intro">هدفی بنویسید تا عامل در پس‌زمینه، حتی با صفحهٔ خاموش، کم‌کم انجامش دهد. کارهای بلند در چند جلسه پیش می‌روند و هر جلسه از جای قبلی ادامه می‌دهد.</string>
     <string name="goal_new">هدف تازه</string>
     <string name="goal_edit">ویرایش هدف</string>
     <string name="goal_empty_title">هنوز هدفی ندارید</string>
@@ -1158,7 +1158,7 @@
     <string name="goal_duplicate">تکثیر</string>
     <string name="goal_results">نتایج</string>
     <string name="goal_copy_title">%1$s (کپی)</string>
-    <string name="goal_delete_q">هدف «%1$s» و همهٔ نتایج و یادداشت‌هایش حذف شود؟ (فایل‌هایی که ایجنت ساخته سر جایشان می‌مانند.)</string>
+    <string name="goal_delete_q">هدف «%1$s» و همهٔ نتایج و یادداشت‌هایش حذف شود؟ (فایل‌هایی که عامل ساخته سر جایشان می‌مانند.)</string>
     <string name="goal_cancel_q">کار فعلی «%1$s» لغو شود؟ پیشرفت این دور پاک می‌شود و هدف متوقف می‌ماند.</string>
     <string name="goal_pause_first">اول هدف را متوقف کنید، بعد ویرایش کنید.</string>
     <!-- card lines -->
@@ -1169,15 +1169,15 @@
     <string name="goal_now">بی‌درنگ، یک بار</string>
     <string name="goal_next">اجرای بعدی: %1$s</string>
     <string name="goal_budget_line">جلسهٔ %1$d از %2$d‏، زمان %3$d از %4$d دقیقه</string>
-    <string name="goal_live_steps">جلسهٔ %1$d · قدم %2$d</string>
-    <string name="goal_last_done">آخرین اجرا انجام شد · %1$s</string>
-    <string name="goal_last_failed">آخرین اجرا ناموفق بود · %1$s</string>
+    <string name="goal_live_steps">جلسهٔ %1$d، قدم %2$d</string>
+    <string name="goal_last_done">آخرین اجرا انجام شد، %1$s</string>
+    <string name="goal_last_failed">آخرین اجرا ناموفق بود، %1$s</string>
     <string name="goal_queue_pos">در صف (نوبت %1$d)</string>
     <string name="goal_note_conditions">منتظر شرط‌ها: %1$s</string>
     <string name="goal_note_guard_battery">باتری کمتر از ۱۵٪ است؛ با شارژ ادامه می‌دهد</string>
     <string name="goal_note_guard_thermal">گوشی خیلی داغ است؛ بعد از خنک شدن ادامه می‌دهد</string>
     <string name="goal_note_queue">در صف؛ هدف دیگری در حال اجراست</string>
-    <string name="goal_note_busy">منتظر است تا کار ایجنت در گفتگو تمام شود</string>
+    <string name="goal_note_busy">منتظر است تا کار عامل در گفتگو تمام شود</string>
     <string name="goal_note_tap">اندروید اجازهٔ شروع در پس‌زمینه نداد؛ اعلان را بزنید یا «بدون محدودیت باتری» را روشن کنید</string>
     <string name="goal_note_next">جلسهٔ بعد به‌زودی (مدل در این فاصله بسته می‌شود تا رم آزاد شود)</string>
     <string name="goal_note_blocked">گیر کرده: %1$s</string>
@@ -1210,7 +1210,7 @@
     <string name="goal_f_level_auto">خودکار</string>
     <string name="goal_f_level_hint">در پس‌زمینه هم همان پوشه‌های محافظت‌شده و قانون‌های ۳.۰ برقرارند. کار حساس منتظر «اجازه» می‌ماند و اعلان می‌دهد.</string>
     <string name="goal_auto_warn_title">اجرای خودکار بدون ناظر؟</string>
-    <string name="goal_auto_warn">در حالت «خودکار» ایجنت کارهای حساس (حذف، جابه‌جایی، بازنویسی، دستورهای پرخطر) را در پس‌زمینه بدون پرسیدن انجام می‌دهد، وقتی شما گوشی را نگاه نمی‌کنید. فقط برای هدف‌هایی که به آن‌ها مطمئنید روشنش کنید.</string>
+    <string name="goal_auto_warn">در حالت «خودکار» عامل کارهای حساس (حذف، جابه‌جایی، بازنویسی، دستورهای پرخطر) را در پس‌زمینه بدون پرسیدن انجام می‌دهد، وقتی شما گوشی را نگاه نمی‌کنید. فقط برای هدف‌هایی که به آن‌ها مطمئنید روشنش کنید.</string>
     <string name="goal_auto_warn_ok">می‌دانم، خودکار باشد</string>
     <string name="goal_f_budget">بودجه</string>
     <string name="goal_f_steps">قدم در هر جلسه</string>
@@ -1256,8 +1256,8 @@
     <string name="goal_done_plain">کار تمام شد.</string>
     <string name="goal_err_no_model">هیچ مدل آفلاینی نصب نیست؛ از «مدل آفلاین» یکی را دریافت کنید.</string>
     <string name="ph_title">توانایی‌های گوشی</string>
-    <string name="ph_sub">ایجنت با اجازهٔ شما روی خود گوشی کار کند</string>
-    <string name="ph_intro">هر توانایی جداگانه روشن می‌شود و فقط وقتی اجازه‌اش را داده باشید به ایجنت نشان داده می‌شود. کارهای حساس طبق حالت اجازه‌ها از شما می‌پرسند؛ پیامک، تماس و کنترل صفحه همیشه می‌پرسند.</string>
+    <string name="ph_sub">عامل با اجازهٔ شما روی خود گوشی کار کند</string>
+    <string name="ph_intro">هر توانایی جداگانه روشن می‌شود و فقط وقتی اجازه‌اش را داده باشید به عامل نشان داده می‌شود. کارهای حساس طبق حالت اجازه‌ها از شما می‌پرسند؛ پیامک، تماس و کنترل صفحه همیشه می‌پرسند.</string>
     <string name="ph_privacy">حریم خصوصی</string>
     <string name="ph_privacy_text">هیچ‌چیز از گوشی بیرون نمی‌رود: مدل آفلاین روی خود گوشی کار می‌کند و این توانایی‌ها فقط به آن داده می‌شوند.</string>
     <string name="ph_redact">پنهان کردن اطلاعات شخصی در گزارش‌ها</string>
@@ -1281,7 +1281,7 @@
     <string name="ph_brightness_perm">تنظیم روشنایی صفحه: اجازهٔ «تغییر تنظیمات سیستم»</string>
     <string name="ph_brightness_on">روشنایی صفحه هم قابل تنظیم است</string>
     <string name="ph_a_notify">اعلان دادن</string>
-    <string name="ph_a_notify_d">ایجنت می‌تواند برایتان اعلان بفرستد؛ مثلاً وقتی کاری در پس‌زمینه تمام شد.</string>
+    <string name="ph_a_notify_d">عامل می‌تواند برایتان اعلان بفرستد؛ مثلاً وقتی کاری در پس‌زمینه تمام شد.</string>
     <string name="ph_a_notif_read">خواندن اعلان‌ها</string>
     <string name="ph_a_notif_read_d">عنوان و متن اعلان‌های تازه را فقط از برنامه‌هایی که خودتان انتخاب می‌کنید می‌خواند. فقط در حافظهٔ برنامه می‌ماند، روی دیسک نوشته نمی‌شود و در گزارش‌ها پنهان است.</string>
     <string name="ph_a_alarms">زنگ، تایمر و یادآوری</string>
@@ -1313,15 +1313,15 @@
     <string name="ph_screen_stop_now">توقف فوری کنترل صفحه</string>
     <string name="ph_screen_active">کنترل صفحه روشن است</string>
     <string name="ph_screen_warn_title">هشدار جدی: کنترل صفحه</string>
-    <string name="ph_screen_warn">با این توانایی، ایجنت هر چیزی را که روی صفحه است می‌بیند (پیام‌ها، ایمیل‌ها، عکس‌ها…) و می‌تواند به جای شما ضربه بزند و تایپ کند. یک اشتباه مدل می‌تواند پیامی بفرستد یا چیزی را پاک کند.\n\n• هر کار جداگانه از شما اجازه می‌خواهد، حتی در حالت «خودکار».\n• برنامه‌های بانکی، پرداخت، کیف پول، رمزها و خود آرمانکس مسدودند و فیلدهای رمز هرگز خوانده نمی‌شوند.\n• تا روشن است، نشانگر قرمز بالای صفحه می‌ماند و با ✕ یا «توقف» در اعلان فوراً خاموش می‌شود.\n\nبعد از تأیید، در تنظیمات دسترس‌پذیری اندروید «آرمانکس — کنترل صفحه» را روشن کنید.</string>
+    <string name="ph_screen_warn">با این توانایی، عامل هر چیزی را که روی صفحه است می‌بیند (پیام‌ها، ایمیل‌ها، عکس‌ها…) و می‌تواند به جای شما ضربه بزند و تایپ کند. یک اشتباه مدل می‌تواند پیامی بفرستد یا چیزی را پاک کند.\n\n• هر کار جداگانه از شما اجازه می‌خواهد، حتی در حالت «خودکار».\n• برنامه‌های بانکی، پرداخت، کیف پول، رمزها و خود آرمانکس مسدودند و فیلدهای رمز هرگز خوانده نمی‌شوند.\n• تا روشن است، نشانگر قرمز بالای صفحه می‌ماند و با ✕ یا «توقف» در اعلان فوراً خاموش می‌شود.\n\nبعد از تأیید، در تنظیمات دسترس‌پذیری اندروید «آرمانکس — کنترل صفحه» را روشن کنید.</string>
     <string name="ph_screen_ack">خطرها را می‌دانم و می‌خواهم روشنش کنم</string>
     <string name="ph_screen_go">رفتن به تنظیمات دسترس‌پذیری</string>
-    <string name="ph_screen_service_desc">آرمانکس — کنترل صفحه: فقط وقتی ایجنت آرمانکس با اجازهٔ شما بخواهد، متن صفحه را می‌خواند و ضربه می‌زند، اسکرول می‌کند یا تایپ می‌کند. برنامه‌های بانکی، پرداخت و رمزها مسدودند و فیلدهای رمز خوانده نمی‌شوند. هر کار جداگانه اجازه می‌خواهد.</string>
+    <string name="ph_screen_service_desc">آرمانکس — کنترل صفحه: فقط وقتی عامل آرمانکس با اجازهٔ شما بخواهد، متن صفحه را می‌خواند و ضربه می‌زند، اسکرول می‌کند یا تایپ می‌کند. برنامه‌های بانکی، پرداخت و رمزها مسدودند و فیلدهای رمز خوانده نمی‌شوند. هر کار جداگانه اجازه می‌خواهد.</string>
     <string name="ph_screen_service_label">آرمانکس — کنترل صفحه</string>
     <string name="ph_screen_pill">● آرمانکس صفحه را کنترل می‌کند</string>
     <string name="ph_screen_note_title">کنترل صفحهٔ آرمانکس روشن است</string>
     <string name="ph_screen_note_text">برای خاموش کردن فوری «توقف» را بزنید.</string>
-    <string name="ph_ch_agent">پیام‌ها و یادآوری‌های ایجنت</string>
+    <string name="ph_ch_agent">پیام‌ها و یادآوری‌های عامل</string>
     <string name="ph_ch_ask">اجازه‌ها و بازکردن برنامه‌ها</string>
     <string name="ph_ch_screen">کنترل صفحه</string>
     <string name="ph_reminder_title">یادآوری آرمانکس</string>
@@ -1375,18 +1375,18 @@
     <string name="st_kind">خودآزمایی</string>
     <string name="st_level">سطح آزمایش</string>
     <string name="st_level_quick">سریع · حدود ۱ دقیقه</string>
-    <string name="st_level_full">کامل · مدل آفلاین و ایجنت</string>
+    <string name="st_level_full">کامل · مدل آفلاین و عامل</string>
     <string name="st_level_quick_hint">بدون بارگذاری مدل: دستگاه، اجازه‌ها، لینوکس، فایل‌ها، حافظه، زمان‌بندی، آلارم، توانایی‌های روشن و نمایش.</string>
-    <string name="st_level_full_hint">همهٔ موارد سریع، به‌علاوهٔ بارگذاری مدل آفلاین، سرعت، فراخوانی ابزار، تصویر، یک اجرای کوتاه ایجنت، یک هدف آزمایشی پنهان، ویکی، OCR و گفتار. چند دقیقه طول می‌کشد.</string>
+    <string name="st_level_full_hint">همهٔ موارد سریع، به‌علاوهٔ بارگذاری مدل آفلاین، سرعت، فراخوانی ابزار، تصویر، یک اجرای کوتاه عامل، یک هدف آزمایشی پنهان، ویکی، OCR و گفتار. چند دقیقه طول می‌کشد.</string>
     <string name="st_start">شروع آزمایش</string>
     <string name="st_stop">توقف</string>
     <string name="st_again">آزمایش دوباره</string>
     <string name="st_sensitive_title">توانایی‌های حساس (اختیاری)</string>
     <string name="st_sensitive_hint">فقط خواندنی و فقط اگر تیک بزنید؛ چیزی ارسال یا باز نمی‌شود. نتیجه‌شان در گزارش پنهان می‌ماند.</string>
-    <string name="st_running">در حال آزمایش: %1$d از %2$d · %3$s</string>
+    <string name="st_running">در حال آزمایش: %1$d از %2$d، %3$s</string>
     <string name="st_done_title">آزمایش تمام شد</string>
     <string name="st_stopped_title">آزمایش متوقف شد</string>
-    <string name="st_counts">%1$d قبول · %2$d هشدار · %3$d ناموفق · %4$d رد شد</string>
+    <string name="st_counts">%1$d قبول، %2$d هشدار، %3$d ناموفق، %4$d رد شد</string>
     <string name="st_copy">کپی گزارش</string>
     <string name="st_share">اشتراک‌گذاری</string>
     <string name="st_view">مشاهدهٔ گزارش</string>
@@ -1394,31 +1394,31 @@
     <string name="st_send_hint">برای رفع مشکل‌ها «کپی گزارش» را بزنید و متن را در گفتگو با Hark بفرستید. گزارش در «گزارش خطاها» هم ذخیره شد.</string>
     <string name="st_keep_open">این صفحه را تا پایان باز نگه دارید؛ آزمون‌های نمایش به آن نیاز دارند.</string>
     <string name="st_full_q">آزمایش کامل؟</string>
-    <string name="st_full_warn">آزمایش کامل مدل آفلاین را بار می‌کند (چند گیگابایت RAM و چند دقیقه)، یک اجرای کوتاه ایجنت در پوشهٔ selftest و یک هدف آزمایشی پنهان می‌سازد. در پایان مدل بسته و همه‌چیز پاک می‌شود. بهتر است گوشی به شارژ وصل باشد.</string>
+    <string name="st_full_warn">آزمایش کامل مدل آفلاین را بار می‌کند (چند گیگابایت RAM و چند دقیقه)، یک اجرای کوتاه عامل در پوشهٔ selftest و یک هدف آزمایشی پنهان می‌سازد. در پایان مدل بسته و همه‌چیز پاک می‌شود. بهتر است گوشی به شارژ وصل باشد.</string>
     <string name="st_full_go">شروع آزمایش کامل</string>
-    <string name="st_busy">ایجنت یا هدفی در حال اجراست؛ بعد از پایانش آزمایش کنید.</string>
+    <string name="st_busy">عامل یا هدفی در حال اجراست؛ بعد از پایانش آزمایش کنید.</string>
     <string name="st_stress">آزمون فشار گفتگو (۱۰ ثانیه)…</string>
     <string name="st_details">جزئیات</string>
     <string name="st_last">آخرین آزمایش: %1$s</string>
     <string name="sk_title">مهارت‌ها</string>
-    <string name="sk_sub">روش‌هایی که ایجنت یاد گرفته و دوباره به کار می‌برد</string>
+    <string name="sk_sub">روش‌هایی که عامل یاد گرفته و دوباره به کار می‌برد</string>
     <string name="sk_intro">مهارت یک روش کار ذخیره‌شده است: نام، توضیح، کی به کار بیاید، مراحل و اسکریپت‌های اختیاری. در شروع هر اجرا فقط نام و توضیح مهارت‌های مرتبط به مدل داده می‌شود و مدل در صورت نیاز مراحل را می‌خواند. ذخیره و تغییر مهارت همیشه اجازهٔ شما را می‌خواهد.</string>
-    <string name="sk_on">مهارت‌ها برای ایجنت</string>
+    <string name="sk_on">مهارت‌ها برای عامل</string>
     <string name="sk_on_hint">مهارت‌های روشن در شروع اجرا به مدل معرفی می‌شوند.</string>
     <string name="sk_propose">پیشنهاد «ذخیره به‌عنوان مهارت»</string>
-    <string name="sk_propose_hint">بعد از کاری موفق، ایجنت می‌تواند ذخیرهٔ آن را پیشنهاد کند (با پیش‌نمایش و اجازهٔ شما).</string>
+    <string name="sk_propose_hint">بعد از کاری موفق، عامل می‌تواند ذخیرهٔ آن را پیشنهاد کند (با پیش‌نمایش و اجازهٔ شما).</string>
     <string name="sk_new">مهارت تازه</string>
     <string name="sk_import">ورود</string>
     <string name="sk_export">خروجی</string>
-    <string name="sk_empty">هنوز مهارتی نیست. بعد از یک کار موفق ایجنت، «ذخیره به‌عنوان مهارت» را بزنید.</string>
+    <string name="sk_empty">هنوز مهارتی نیست. بعد از یک کار موفق عامل، «ذخیره به‌عنوان مهارت» را بزنید.</string>
     <string name="sk_st_on">روشن</string>
     <string name="sk_st_off">خاموش</string>
     <string name="sk_st_review">بازبینی لازم</string>
     <string name="sk_src_starter">آماده</string>
-    <string name="sk_src_agent">از ایجنت</string>
+    <string name="sk_src_agent">از عامل</string>
     <string name="sk_src_user">دست‌نویس</string>
     <string name="sk_src_import">واردشده</string>
-    <string name="sk_runs">%1$d بار به کار رفته · آخرین بار %2$s</string>
+    <string name="sk_runs">%1$d بار به کار رفته، آخرین بار %2$s</string>
     <string name="sk_never">هنوز به کار نرفته</string>
     <string name="sk_version">نسخهٔ %1$d</string>
     <string name="sk_view">مشاهده</string>
@@ -1451,9 +1451,9 @@
     <string name="sk_new_title">مهارت تازه</string>
     <string name="sk_name_locked">نام بعد از ساخت عوض نمی‌شود.</string>
     <string name="sk_try_title">اجرای آزمایشی</string>
-    <string name="sk_try_hint">یک کار نمونه بنویسید: می‌بینید آیا این مهارت برایش انتخاب می‌شود و می‌توانید آن را در ایجنت آفلاین اجرا کنید.</string>
+    <string name="sk_try_hint">یک کار نمونه بنویسید: می‌بینید آیا این مهارت برایش انتخاب می‌شود و می‌توانید آن را در عامل آفلاین اجرا کنید.</string>
     <string name="sk_try_check">بررسی انتخاب</string>
-    <string name="sk_try_run">اجرا در ایجنت</string>
+    <string name="sk_try_run">اجرا در عامل</string>
     <string name="sk_try_selected">✓ برای این کار انتخاب می‌شود (امتیاز %1$s).</string>
     <string name="sk_try_not">✗ برای این متن انتخاب نمی‌شود (امتیاز %1$s). کلیدواژه‌های «کی به کار بیاید» را بیشتر کنید.</string>
     <string name="sk_try_prefill">با مهارت «%1$s» (%2$s): %3$s</string>
@@ -1464,14 +1464,14 @@
     <string name="sk_scripts_note">اسکریپت‌ها در لینوکس با همان قانون‌های اجازه و پوشه‌های محافظت‌شده اجرا می‌شوند.</string>
     <string name="sk_safety">مهارت فقط روش کار است: نمی‌تواند حالت اجازه را عوض کند یا توانایی گوشی را روشن کند.</string>
     <string name="sk_cli_hint">در لینوکس: armanx-skill list و armanx-skill load &lt;نام&gt; — مدل‌های آنلاین OpenCode هم از همین استفاده می‌کنند.</string>
-    <string name="sk_count">%1$d مهارت · %2$d روشن</string>
+    <string name="sk_count">%1$d مهارت، %2$d روشن</string>
     <string name="st_status_pass">قبول</string>
     <string name="st_status_warn">هشدار</string>
     <string name="st_status_fail">ناموفق</string>
     <string name="st_status_skip">رد شد</string>
     <string name="st_status_running">در حال اجرا</string>
     <string name="st_status_pending">در انتظار</string>
-    <string name="zp_chip">زیپ · %1$s فایل</string>
+    <string name="zp_chip">زیپ، %1$s فایل</string>
     <string name="zp_reading">در حال خواندن زیپ…</string>
     <string name="zp_too_big">«%1$s» بزرگ‌تر از %2$d مگابایت است؛ زیپ‌های بزرگ‌تر پیوست نمی‌شوند.</string>
     <string name="zp_summary_title">📦 %1$s</string>
@@ -1481,11 +1481,11 @@
     <string name="zp_no_linux">برای حالت پروژه، لینوکس داخلی آرمانکس باید نصب باشد («تنظیمات» › «لینوکس»).</string>
     <string name="zp_gone">نسخهٔ نگه‌داشته‌شدهٔ این زیپ دیگر نیست؛ دوباره پیوستش کنید.</string>
     <string name="pj_opening">در حال باز کردن پروژه…</string>
-    <string name="pj_opened">پروژهٔ «%1$s» در %2$s باز شد (%3$d فایل). ایجنت حالا روی همین پروژه کار می‌کند.</string>
+    <string name="pj_opened">پروژهٔ «%1$s» در %2$s باز شد (%3$d فایل). عامل حالا روی همین پروژه کار می‌کند.</string>
     <string name="pj_bar">پروژه: %1$s</string>
     <string name="pj_bar_files">%1$s فایل، %2$s گام قابل بازگرداندن</string>
     <string name="pj_undo">بازگرداندن</string>
-    <string name="pj_undo_q">بازگرداندن آخرین تغییر ایجنت؟</string>
+    <string name="pj_undo_q">بازگرداندن آخرین تغییر عامل؟</string>
     <string name="pj_undo_msg">گام «%1$s» برگردانده می‌شود. این فایل‌ها به حالت قبل برمی‌گردند:\n%2$s</string>
     <string name="pj_undo_done">برگردانده شد: %1$s</string>
     <string name="pj_undo_none">تغییری برای بازگرداندن نیست.</string>
@@ -1494,13 +1494,13 @@
     <string name="pj_exported">زیپ ساخته شد: %1$s\n%2$d فایل تغییر کرد، %3$d تازه، %4$d حذف. فهرست تغییرات (ARMANX-CHANGES.md) و پچ (armanx-changes.patch) داخل زیپ است.</string>
     <string name="pj_share">اشتراک‌گذاری</string>
     <string name="pj_leave">بستن پروژه</string>
-    <string name="pj_left">ایجنت از حالت پروژه بیرون آمد؛ پوشهٔ پروژه سر جایش می‌ماند.</string>
+    <string name="pj_left">عامل از حالت پروژه بیرون آمد؛ پوشهٔ پروژه سر جایش می‌ماند.</string>
     <string name="pj_files">فایل‌ها</string>
     <string name="pj_menu">حالت پروژه</string>
     <string name="pj_pick_title">کدام پروژه؟</string>
     <string name="pj_none">هنوز پروژه‌ای نیست. یک زیپ سورس را با ＋ پیوست کنید و «باز کردن به‌عنوان پروژه» را بزنید.</string>
     <string name="pj_diff_title">تغییر کد</string>
-    <string name="pj_diff_stats">+%1$d  −%2$d · %3$s</string>
+    <string name="pj_diff_stats">+%1$d  −%2$d، %3$s</string>
     <string name="pj_diff_chip">قابل بازگرداندن</string>
     <string name="pj_diff_error">این تغییر اعمال نمی‌شود: %1$s</string>
     <string name="h_title">گفتگوها</string>
@@ -1547,7 +1547,7 @@
     <string name="h_filter_desc">فیلتر: %1$s</string>
     <string name="set_models">مدل‌ها</string>
     <string name="set_models_sub">مدل آفلاین، اتصال آنلاین، گفتار</string>
-    <string name="set_agent">ایجنت و تأییدها</string>
+    <string name="set_agent">عامل و تأییدها</string>
     <string name="set_agent_sub">حالت تأیید، گام‌ها، ابزارها</string>
     <string name="set_goals_sub">کارهای پس‌زمینه و نتایج</string>
     <string name="set_memory_sub">آنچه همهٔ مدل‌ها دربارهٔ شما می‌دانند</string>
@@ -1560,15 +1560,15 @@
     <string name="set_about">درباره</string>
     <string name="set_about_sub">نسخهٔ %1$s</string>
     <string name="set_online">اتصال آنلاین (OpenCode)</string>
-    <string name="set_offline_agent">ایجنت آفلاین</string>
+    <string name="set_offline_agent">عامل آفلاین</string>
     <string name="set_offline_agent_sub">حالت تأیید، تعداد گام و مهلت هر گام</string>
-    <string name="set_online_agent">ایجنت آنلاین</string>
+    <string name="set_online_agent">عامل آنلاین</string>
     <string name="set_linux">لینوکس داخلی</string>
     <string name="set_storage">فضا و باتری</string>
     <string name="set_pages">صفحه‌ها</string>
     <string name="set_about_text">آرمانکس — یک ذهن با حافظهٔ مشترک و یک رایانهٔ کوچک (لینوکس) روی خود گوشی؛ مدل آفلاین یا آنلاین را هر وقت خواستید عوض کنید.</string>
-    <string name="set_whatsnew">تازه‌های نسخهٔ ۳.۵</string>
-    <string name="set_whatsnew_text">صفحهٔ اصلی «گفتگوها» با «همین حالا» و «اخیر»، مراحل ایجنت به شکل خط زمانی جمع‌شونده، جعبهٔ نوشتن تازه، و تنظیمات و منوهای شاخه‌ای.</string>
+    <string name="set_whatsnew">تازه‌های نسخهٔ ۳.۵.۲</string>
+    <string name="set_whatsnew_text">گفتگوی آفلاین خلوت‌تر (راهنما در ⋮، بارگذاری مدل فقط در تراشهٔ مدل)، «منابع» ویکی‌پدیا زیر جواب‌ها و اعلام صریح وقتی ویکی‌پدیا چیزی نداشت، کلیدهای روشن/خاموش واضح، دستورها و آدرس‌ها درست در متن فارسی، محافظ در برابر متن نامطمئن، apt با https و صفحهٔ مجوزها.</string>
     <string name="set_credits">ظاهر ۳.۵ با الهام از opencode-mobile-next (مجوز MIT)؛ فقط ایده گرفته شد و کد از خود آرمانکس است. آیکون‌ها: Lucide (ISC).</string>
     <string name="tl_jump">پرش به آخرین</string>
     <string name="tl_toggle">باز و بسته کردن مراحل</string>
@@ -1585,7 +1585,7 @@
     <string name="mn_desc">گزینه‌ها</string>
     <string name="mn_back">بازگشت</string>
     <string name="mn_chat">گفتگو</string>
-    <string name="mn_agent">ایجنت</string>
+    <string name="mn_agent">عامل</string>
     <string name="mn_memory">حافظه و حریم خصوصی</string>
     <string name="mn_model">مدل و پاسخ</string>
     <string name="mn_pages">صفحه‌های دیگر</string>
@@ -1598,4 +1598,27 @@
     <string name="list_sep">"، "</string>
     <string name="offline_provider_label">آفلاین (روی گوشی)</string>
     <string name="ctx_short">%1$d٪ پر</string>
+    <string name="chip_loading">%1$s، در حال بارگذاری…</string>
+    <string name="chip_loading_desc">مدل در حال بارگذاری است</string>
+    <string name="ochat_help">راهنما</string>
+    <string name="wiki_none_notice">در ویکی‌پدیای آفلاین چیزی پیدا نشد؛ این جواب از دانش عمومی مدل است.</string>
+    <string name="wiki_sources">منابع</string>
+    <string name="wiki_open_desc">باز کردن مقالهٔ %1$s در ویکی‌پدیای آفلاین</string>
+    <string name="wiki_viewer_sub">ویکی‌پدیای آفلاین، %1$s</string>
+    <string name="wiki_viewer_missing">ویکی‌پدیای آفلاین نصب نیست (ابزارها › جعبه‌ابزار عامل › دانش آفلاین).</string>
+    <string name="wiki_viewer_failed">این مقاله خوانده نشد. لینوکس داخلی روشن است و فایل ویکی‌پدیا هنوز نصب است؟</string>
+    <string name="guard_note">متن نامطمئن خوانده شد (%1$s)؛ از اینجا تا پایان این اجرا هر کار اجازه می‌خواهد.</string>
+    <string name="guard_src_notifs">اعلان‌ها</string>
+    <string name="guard_src_web">صفحهٔ وب</string>
+    <string name="guard_src_screen">صفحهٔ برنامهٔ دیگر</string>
+    <string name="guard_src_clip">کلیپ‌بورد</string>
+    <string name="guard_src_file">فایل دانلودی یا فایل گوشی</string>
+    <string name="guard_src_image">متن داخل عکس</string>
+    <string name="lic_title">مجوزها و اعلان‌ها</string>
+    <string name="lic_sub">کد دیگران در برنامه، مدل‌ها و داده‌ها</string>
+    <string name="lic_intro">آرمانکس از این نرم‌افزارها و داده‌ها استفاده می‌کند. برای دیدن مجوز یا کد منبع روی هر سطر بزنید.</string>
+    <string name="lic_code">کد داخل برنامه</string>
+    <string name="lic_models">مدل‌ها و داده‌ها (فقط با درخواست شما دانلود می‌شوند)</string>
+    <string name="lic_source">کد منبع:</string>
+    <string name="lic_gpl_note">proot (GPL-2.0) و talloc (LGPL-3.0) بدون تغییر و همان‌طور که Termux ساخته در برنامه هستند؛ کد منبع همین نسخه‌ها در پیوندهای بالاست. متن کامل در assets/licenses داخل APK.</string>
 </resources>

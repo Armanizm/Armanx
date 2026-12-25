@@ -30,16 +30,16 @@ object MirrorFields {
 
     /** Adds the fields; values are saved when a field loses focus and by the returned save function. */
     fun addTo(ctx: Context, parent: LinearLayout, s: Settings): () -> Unit = with(ctx) {
-        parent.addView(hint(getString(R.string.mirror_intro)), matchWrap())
+        parent.addView(hint(mixed(R.string.mirror_intro)), matchWrap())
         val a = field(R.string.mirror_rootfs, RootfsImage.DEFAULT_BASE, s.rootfsMirror, { s.rootfsMirror = it }, parent)
         val b = field(R.string.mirror_npm, RuntimeSources.NPM_REGISTRY, s.npmRegistry, { s.npmRegistry = it }, parent)
         parent.addView(smallButton(getString(R.string.mirror_npm_preset)) { b.setText(RuntimeSources.NPM_MIRROR_PRESET); s.npmRegistry = RuntimeSources.NPM_MIRROR_PRESET }, wrapWrap())
-        val c = field(R.string.mirror_apt, "http://ports.ubuntu.com/ubuntu-ports/", s.aptMirror, { s.aptMirror = it }, parent)
+        val c = field(R.string.mirror_apt, "https://ports.ubuntu.com/ubuntu-ports/", s.aptMirror, { s.aptMirror = it }, parent)
         val d = field(R.string.mirror_proxy, "127.0.0.1:10809", s.httpProxy, { s.httpProxy = it }, parent)
-        parent.addView(hint(getString(R.string.mirror_proxy_hint)), matchWrap())
+        parent.addView(hint(mixed(R.string.mirror_proxy_hint)), matchWrap())
         // 2.1: APK build toolchain
         parent.addView(textView(getString(R.string.tc_title), 14f, R.color.muted, bold = true), matchWrap().apply { topMargin = dp(14) })
-        parent.addView(hint(getString(R.string.mirror_build_hint)), matchWrap())
+        parent.addView(hint(mixed(R.string.mirror_build_hint)), matchWrap())
         val e = field(R.string.mirror_sdk, Toolchain.GOOGLE_BASE, s.sdkMirror, { s.sdkMirror = it }, parent)
         val f = field(R.string.mirror_gradle, Toolchain.GRADLE_BASE, s.gradleMirror, { s.gradleMirror = it }, parent)
         val g = field(R.string.mirror_github, Toolchain.GITHUB_MIRROR_PRESET, s.githubMirror, { s.githubMirror = it }, parent)

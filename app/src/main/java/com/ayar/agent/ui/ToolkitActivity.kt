@@ -13,9 +13,10 @@ import com.ayar.agent.data.ServerMode
 import com.ayar.agent.runtime.InstallErrorKind
 import com.ayar.agent.runtime.Toolkit
 import com.ayar.agent.runtime.ToolkitProgress
+import com.ayar.agent.text.Bidi
 
 /**
- * 2.8 «جعبه‌ابزار ایجنت»: one card per toolkit item (what it gives, download / installed size, status) with one tap to
+ * 2.8 «جعبه‌ابزار عامل»: one card per toolkit item (what it gives, download / installed size, status) with one tap to
  * install or remove inside the built-in Linux, a progress line while it runs, the apt mirror in use, and for
  * «دانش آفلاین» the choice of a Persian Wikipedia file with its size shown before downloading.
  */
@@ -29,13 +30,13 @@ class ToolkitActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         title = getString(R.string.tk_title)
         val root = vertical(this, 20)
-        root.addView(textView(getString(R.string.tk_intro), 15f), matchWrap())
+        root.addView(textView(mixed(R.string.tk_intro), 15f), matchWrap())
         mirrorLine = hint("")
         root.addView(mirrorLine, matchWrap().apply { topMargin = dp(8) })
         root.addView(smallButton(getString(R.string.tk_mirror_change)) { startActivity(Intent(this, RuntimeActivity::class.java)) }, wrapWrap())
         box = vertical(this)
         root.addView(box, matchWrap().apply { topMargin = dp(8) })
-        root.addView(hint(getString(R.string.tk_agents_note)), matchWrap().apply { topMargin = dp(12) })
+        root.addView(hint(mixed(R.string.tk_agents_note)), matchWrap().apply { topMargin = dp(12) })
         setContentView(ScrollView(this).apply { addView(root) })
     }
 
@@ -47,7 +48,7 @@ class ToolkitActivity : BaseActivity() {
         "tts" -> R.string.tk_tts; "wiki" -> R.string.tk_wiki; "memory" -> R.string.tk_mem; else -> R.string.tk_cli
     })
 
-    private fun itemSub(i: Toolkit.Item) = getString(when (i.id) {
+    private fun itemSub(i: Toolkit.Item) = mixed(when (i.id) {
         "docs" -> R.string.tk_docs_sub; "ocr" -> R.string.tk_ocr_sub; "stt" -> R.string.tk_stt_sub
         "tts" -> R.string.tk_tts_sub; "wiki" -> R.string.tk_wiki_sub; "memory" -> R.string.tk_mem_sub; else -> R.string.tk_cli_sub
     })
@@ -61,7 +62,7 @@ class ToolkitActivity : BaseActivity() {
 
     private fun render() {
         box.removeAllViews()
-        mirrorLine.text = getString(R.string.tk_mirror, tk.aptMirror())
+        mirrorLine.text = mixed(getString(R.string.tk_mirror, Bidi.ltr(tk.aptMirror()))) // 3.5.2: the URL's slash stays at its end
         if (hub.settings.mode != ServerMode.BUILTIN || !tk.linuxReady) {
             box.addView(note(getString(R.string.tk_need_linux)), matchWrap())
             box.addView(mainAction(getString(R.string.srv_title)) { startActivity(Intent(this, RuntimeActivity::class.java)) }, matchWrap())
@@ -90,7 +91,7 @@ class ToolkitActivity : BaseActivity() {
                 c.addView(smallButton(getString(R.string.cancel)) { tk.cancel() }.apply { setTextColor(color(R.color.error_text)) }, wrapWrap())
             } else {
                 tk.error?.takeIf { it.first == item.id && it.second.kind != InstallErrorKind.CANCELLED }?.let { (_, e) ->
-                    c.addView(textView(describeInstall(e) + if (e.kind == InstallErrorKind.NETWORK || e.kind == InstallErrorKind.HTTP) "\n" + getString(R.string.tk_try_mirror) else "",
+                    c.addView(textView(mixed(describeInstall(e) + if (e.kind == InstallErrorKind.NETWORK || e.kind == InstallErrorKind.HTTP) "\n" + getString(R.string.tk_try_mirror) else ""),
                         13f, R.color.error_text).apply { setTextIsSelectable(true) }, matchWrap().apply { topMargin = dp(6) })
                 }
                 val row = horizontal(this)
@@ -134,7 +135,7 @@ class ToolkitActivity : BaseActivity() {
                 }, matchWrap())
             }
         }
-        c.addView(hint(getString(R.string.tk_zim_both)), matchWrap().apply { topMargin = dp(4) })
+        c.addView(hint(mixed(R.string.tk_zim_both)), matchWrap().apply { topMargin = dp(4) })
     }
 
     private fun confirmDelete(label: String, z: Toolkit.Download) {

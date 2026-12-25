@@ -88,6 +88,10 @@ object AgentRunner {
         @Volatile var storageDenied = false
         /** 3.2: set when this run is a background goal session (not a chat run). */
         @Volatile var goalId: String? = null
+        /** 3.5.2: the untrusted source that switched this run to «همیشه بپرس» (null = none). */
+        @Volatile var guard: InjectionGuard.Source? = null
+        /** 3.5.2: offline Wikipedia articles the answer used («منابع»). */
+        @Volatile var sources: List<WikiGrounding.Source> = emptyList()
     }
 
     class Pending(val step: AgentStep, val call: ToolCall, val risk: Risk, val reply: CompletableDeferred<Decision>,
@@ -183,12 +187,18 @@ object AgentRunner {
                 val loop = AgentLoop(model, ex, { step, call, risk -> askUser(app, run, step, call, risk) }, tools, cfg,
                     onChange = { st -> synchronized(run.steps) { if (st != null && st !in run.steps) run.steps += st; run.steps.retainAll(loopSteps(st, run)) }
                         if (ex.storageDenied) run.storageDenied = true; llm.touch(); changed() },
-                    log = { synchronized(run.log) { run.log += time() + " " + it } })
+                    log = { synchronized(run.log) { run.log += time() + " " + it } },
+                    onGuard = { src -> run.guard = src; changed() }, workspace = ws)
                 loopRef = loop
-                val res = loop.run(system, history, task)
+                // 3.5.2: the user's own words of this turn (not attachments, not the chat title) for wiki relevance
+                val question = chat.messages.lastOrNull { it.role == "user" }?.text?.takeIf { it.isNotBlank() } ?: task
+                val res = loop.run(system, history, task, question)
                 synchronized(run.steps) { run.steps.clear(); run.steps += res.steps }
                 run.reason = res.reason
+                val wiki = WikiGrounding.outcome(question, res.steps)
+                run.sources = wiki.sources
                 run.answer = res.answer.ifBlank { app.getString(reasonText(res.reason)) }
+                    .let { WikiGrounding.withNotice(it, wiki, App.localized(app).getString(com.ayar.agent.R.string.wiki_none_notice)) }
                     .let { if (res.reason == StopReason.DONE) it else it + "\n\n" + "⚠️ " + app.getString(reasonText(res.reason)) }
                 run.state = if (res.reason == StopReason.DONE) State.DONE else State.FAILED
                 if (ex.storageDenied) run.storageDenied = true
@@ -303,7 +313,7 @@ object AgentRunner {
     private suspend fun finish(ctx: Context, run: Run) {
         run.ended = System.currentTimeMillis()
         withContext(Dispatchers.Main) {
-            run.chat.messages += OfflineMessage("assistant", run.answer, run.answer, emptyList(), System.currentTimeMillis())
+            run.chat.messages += OfflineMessage("assistant", run.answer, run.answer, emptyList(), System.currentTimeMillis(), run.sources)
             run.chat.updated = System.currentTimeMillis()
         }
         withContext(Dispatchers.IO) {
@@ -384,7 +394,7 @@ object AgentRunner {
                 val clean = Memory.Summary(sum.summary, Memory.dedupe(sum.memories, emptyList()))
                 val rel = "/tmp/armanx-agent-${run.id}.json"
                 tk.guestFile(rel).apply { parentFile?.mkdirs(); writeText(Memory.summaryJson(clean)) }
-                tk.runTool(Memory.summarizeCommand(rel, "agent-" + run.id, "ایجنت: " + run.task.take(60), "offline-agent:" + m.id))
+                tk.runTool(Memory.summarizeCommand(rel, "agent-" + run.id, "عامل: " + run.task.take(60), "offline-agent:" + m.id))
                 tk.guestFile(rel).delete()
                 synchronized(run.log) { run.log += time() + " memory: summary saved (" + clean.memories.size + " facts)" }
                 saveLog(ctx, run)

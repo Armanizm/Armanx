@@ -75,7 +75,6 @@ class OfflineChatActivity : BaseActivity() {
     private var shield: Composer35.Shield? = null // 3.5
     private var header: ChatHeader? = null // 3.1: title + offline model chip
     private lateinit var ocrBtn: TextView
-    private lateinit var stateLine: TextView
     private lateinit var chipsScroll: HorizontalScrollView
     private lateinit var chips: LinearLayout
     /** 3.4 «حالت پروژه»: the bar above the composer (project name, «بازگرداندن», «خروجی زیپ», …). */
@@ -89,7 +88,7 @@ class OfflineChatActivity : BaseActivity() {
     private val onChange: () -> Unit = { renderState() }
     private val chatsDir by lazy { File(filesDir, CHATS_DIR) }
 
-    // 3.0 «حالت ایجنت»
+    // 3.0 «حالت عامل»
     private val agentPanel by lazy { AgentPanel(this) }
     private val onAgent: () -> Unit = { renderAgent() }
     private var renderedSize = -1
@@ -107,8 +106,8 @@ class OfflineChatActivity : BaseActivity() {
         header = ChatHeader(this) { startActivity(Intent(this, OfflineModelActivity::class.java)) }.also { it.install() }
         title = getString(R.string.llm_chat_title)
         val root = vertical(this)
-        stateLine = hint("").apply { setPadding(dp(16), dp(8), dp(16), dp(4)) }
-        root.addView(stateLine, matchWrap())
+        // 3.5.2: no status strip under the header (the user asked for less clutter): the model name and its loading
+        // state live only in the composer chip; agent / persona / private / thinking are the ⋮ menu's checkmarks.
         list = vertical(this).apply { setPadding(dp(12), dp(4), dp(12), dp(12)) }
         scroll = ScrollView(this).apply { addView(list); isFillViewport = true }
         // 3.5: «پرش به آخرین ↓» when scrolled up
@@ -209,23 +208,14 @@ class OfflineChatActivity : BaseActivity() {
         maybeRemember(chat, leaving = true) // 2.9: summary + new memories when the chat is left
     }
 
+    /** 3.5.2: the model is being loaded (the composer chip shows a spinner and «در حال بارگذاری…»). */
+    internal fun modelLoading(): Boolean = llm.status == com.ayar.agent.runtime.ServerStatus.STARTING ||
+        agentRun()?.let { it.state == AgentRunner.State.RUNNING && it.phase == "start" } == true
+
     private fun renderState() {
         val m = llm.runningModel ?: llm.selected()
-        val base = when {
-            !llm.ready() && !llm.anyReady() -> getString(R.string.llm_chat_need_model)
-            llm.status == com.ayar.agent.runtime.ServerStatus.STARTING -> getString(R.string.llm_starting, m.title)
-            llm.isRunning -> getString(R.string.llm_chat_state_on, m.title) + (llm.lastSpeed?.let { " · " + speedText(it) } ?: "")
-            else -> getString(R.string.llm_chat_state_off, m.title)
-        }
-        val extra = listOfNotNull(
-            getString(R.string.agent_mode_on).takeIf { hub.settings.agentMode }, // 3.0
-            getString(R.string.ochat_persona_on).takeIf { chat.persona.isNotBlank() },
-            getString(R.string.mem_private_on).takeIf { chat.privateMode },
-            "🧠".takeIf { memReady() && hub.settings.memoryUse },
-            getString(R.string.ochat_thinking_on).takeIf { hub.settings.offlineThinking && m.thinking },
-            "🖼".takeIf { m.vision },
-        )
-        stateLine.text = (listOf(base) + extra).joinToString(" · ")
+        header?.setLoading(modelLoading())
+        renderNeedModel()
         val working = job?.isActive == true || agentRun()?.state == AgentRunner.State.RUNNING
         if (sendBtn.tag != working) {
             sendBtn.tag = working
@@ -370,12 +360,14 @@ class OfflineChatActivity : BaseActivity() {
     private fun renderAll() {
         bulk = true
         list.removeAllViews()
-        list.addView(hint(getString(R.string.llm_chat_intro)).apply { setPadding(dp(4), dp(8), dp(4), dp(8)) }, matchWrap())
+        // 3.5.2: no intro paragraph any more (it is «راهنما» in the ⋮ menu); only the one actionable line when no model is there
+        needModel = null
+        renderNeedModel()
         val run = agentRun()
         chat.messages.forEachIndexed { i, m ->
             if (run != null && run.startIndex == i) attachAgentBox(run)
             if (m.role == "user") userBubble(OfflineFiles.shown(m.text, m.files), i, OfflineFiles.images(m.files))
-            else renderAnswer(answerBox(i), m.content)
+            else answerBox(i).let { box -> renderAnswer(box, m.content); if (m.sources.isNotEmpty()) box.addView(WikiUi.sourcesRow(this, m.sources), matchWrap()) }
         }
         if (run != null && run.startIndex >= chat.messages.size) attachAgentBox(run)
         renderedSize = chat.messages.size
@@ -383,6 +375,27 @@ class OfflineChatActivity : BaseActivity() {
         if (AgentRunner.visibleChat != null) AgentRunner.visibleChat = chat.id
         renderState()
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    private var needModel: TextView? = null
+
+    /** «اول یک مدل آفلاین دانلود کنید» in an empty chat without any model (tap = the models screen); nothing otherwise. */
+    private fun renderNeedModel() {
+        if (!::list.isInitialized) return
+        val show = chat.isEmpty && !llm.ready() && !llm.anyReady()
+        if (show && needModel == null) {
+            needModel = hint(getString(R.string.llm_chat_need_model)).apply {
+                tag = "need-model"; setPadding(dp(4), dp(8), dp(4), dp(8))
+                setOnClickListener { startActivity(Intent(this@OfflineChatActivity, OfflineModelActivity::class.java)) }
+            }
+            list.addView(needModel, 0, matchWrap())
+        } else if (!show && needModel != null) { list.removeView(needModel); needModel = null }
+    }
+
+    /** 3.5.2 ⋮ «راهنما»: the old intro paragraph, on demand. */
+    private fun showHelp() {
+        AlertDialog.Builder(this).setTitle(R.string.ochat_help).setMessage(getString(R.string.llm_chat_intro))
+            .setPositiveButton(R.string.ok, null).show()
     }
 
     private fun bubbleParams(user: Boolean) = LinearLayout.LayoutParams(-2, -2).apply {
@@ -840,7 +853,7 @@ class OfflineChatActivity : BaseActivity() {
 
     /** 3.5: the ⋮ menu as categories (same items and handlers as before). */
     override fun menuBranches() = listOf(
-        Branch(R.string.mn_chat, R.drawable.ic_l_message_square, listOf(1, 2, 3, 4, 5)),
+        Branch(R.string.mn_chat, R.drawable.ic_l_message_square, listOf(1, 2, 3, 4, 5, 17)),
         Branch(R.string.mn_agent, R.drawable.ic_l_sparkles, listOf(9, 10, 11, 16)),
         Branch(R.string.mn_memory, R.drawable.ic_l_brain, listOf(7, 8)),
         Branch(R.string.mn_model, R.drawable.ic_l_cpu, listOf(6)),
@@ -864,6 +877,7 @@ class OfflineChatActivity : BaseActivity() {
         menu.add(0, 15, 0, R.string.sk_title) // 3.4
         menu.add(0, 16, 0, R.string.pj_menu) // 3.4
         menu.add(0, 12, 0, R.string.crash_reports) // 3.0.1
+        menu.add(0, 17, 0, R.string.ochat_help) // 3.5.2: the old intro paragraph
         return true
     }
 
@@ -901,6 +915,7 @@ class OfflineChatActivity : BaseActivity() {
             14 -> startActivity(Intent(this, PhoneAbilitiesActivity::class.java)) // 3.3
             15 -> startActivity(Intent(this, SkillsActivity::class.java)) // 3.4
             16 -> chooseProject() // 3.4
+            17 -> showHelp() // 3.5.2
             6 -> {
                 hub.settings.offlineThinking = !hub.settings.offlineThinking
                 Toast.makeText(this, if (hub.settings.offlineThinking) R.string.ochat_thinking_on_toast else R.string.ochat_thinking_off_toast, Toast.LENGTH_LONG).show()
@@ -1250,7 +1265,8 @@ class OfflineChatActivity : BaseActivity() {
             try {
                 val want = llm.selected().takeIf { llm.modelInstalled(it) } ?: llm.runningModel?.takeIf { llm.isRunning } ?: llm.installedModels().first()
                 if (!llm.isRunning || llm.status != com.ayar.agent.runtime.ServerStatus.RUNNING || llm.runningModel?.id != want.id) {
-                    renderAnswer(box, "", getString(R.string.llm_starting, want.title))
+                    renderAnswer(box, "", "…") // 3.5.2: the loading state shows only in the composer chip
+                    header?.setLoading(true)
                     if (!llm.start(want)) {
                         renderAnswer(box, "", startFailText(), error = true); return@launch
                     }

@@ -151,7 +151,7 @@ class PhoneScreensTest {
         val panel = AgentPanel(a)
         panel.render(run)
         val root = vertical(a, 16)
-        root.addView(a.hint("✦ حالت ایجنت · Qwen3.5 4B"), matchWrap())
+        root.addView(a.hint("✦ حالت عامل · Qwen3.5 4B"), matchWrap())
         root.addView(panel.box, matchWrap().apply { topMargin = a.dp(10) })
         a.setContentView(ScrollView(a).apply { addView(root) })
         shot(a, (if (sms) "73-approval-sms-" else "74-approval-calendar-") + mode(dark))

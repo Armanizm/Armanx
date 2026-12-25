@@ -28,7 +28,7 @@ import com.ayar.agent.chat.fromAgentSteps
 import java.io.File
 
 /**
- * 3.0 «حالت ایجنت»: the run's step cards (collapsible: thought summary, tool, arguments, result, duration), the approval
+ * 3.0 «حالت عامل»: the run's step cards (collapsible: thought summary, tool, arguments, result, duration), the approval
  * card («اجازه» / «رد» / «ویرایش»), the run status with a stop button, the agent settings and the run logs.
  */
 class AgentPanel(private val a: Activity) {
@@ -53,6 +53,8 @@ class AgentPanel(private val a: Activity) {
             head.addView(a.smallButton("📱 " + a.getString(R.string.ph_open_from_agent)) { a.startActivity(Intent(a, PhoneAbilitiesActivity::class.java)) })
         }
         box.addView(head, matchWrap())
+        // 3.5.2: untrusted text was read → this run asks before every action (small note, not a banner)
+        run.guard?.let { g -> box.addView(guardNote(g), matchWrap().apply { topMargin = a.dp(4) }) }
         // 3.4 «مهارت‌ها»: a finished chat run can become a skill (prefilled editor; the user decides what to keep)
         if (run.state == AgentRunner.State.DONE && run.goalId == null && run.steps.any { it.tool != null }) {
             box.addView(GoalUi.pill(a, R.drawable.ic_l_book_open_check, a.getString(R.string.sk_save_from_run)) {
@@ -74,6 +76,24 @@ class AgentPanel(private val a: Activity) {
         if (run.storageDenied && !App.server.runtime.sharedFolderAllowed()) box.addView(storageCard(), matchWrap().apply { topMargin = a.dp(8) })
     }
 
+    private fun guardNote(g: com.ayar.agent.agent.InjectionGuard.Source): View = a.textView(
+        a.getString(R.string.guard_note, a.getString(guardLabel(g))), 12.5f, R.color.tag_amber).apply {
+        tag = "guard-note"
+        textDirection = View.TEXT_DIRECTION_LOCALE
+        setCompoundDrawablesRelativeWithIntrinsicBounds(a.getDrawable(R.drawable.ic_l_shield_check)?.mutate()?.apply {
+            setTint(a.color(R.color.tag_amber)); setBounds(0, 0, a.dp(14), a.dp(14)) }, null, null, null)
+        compoundDrawablePadding = a.dp(6)
+    }
+
+    private fun guardLabel(g: com.ayar.agent.agent.InjectionGuard.Source) = when (g) {
+        com.ayar.agent.agent.InjectionGuard.Source.NOTIFICATIONS -> R.string.guard_src_notifs
+        com.ayar.agent.agent.InjectionGuard.Source.WEB -> R.string.guard_src_web
+        com.ayar.agent.agent.InjectionGuard.Source.SCREEN -> R.string.guard_src_screen
+        com.ayar.agent.agent.InjectionGuard.Source.CLIPBOARD -> R.string.guard_src_clip
+        com.ayar.agent.agent.InjectionGuard.Source.FILE -> R.string.guard_src_file
+        com.ayar.agent.agent.InjectionGuard.Source.IMAGE_TEXT -> R.string.guard_src_image
+    }
+
     private fun storageCard(): View {
         val card = vertical(a).apply {
             background = a.rounded(a.color(R.color.bubble_agent), 18, a.color(R.color.error_text))
@@ -89,7 +109,10 @@ class AgentPanel(private val a: Activity) {
     /** Only the status line (every second while running). */
     fun tick(run: AgentRunner.Run) { statusLine?.text = status(run) }
 
-    private fun status(run: AgentRunner.Run): String {
+    // 3.5.2: a number stays on the same line as its unit ("0 s" never breaks as "0" / "s" next to the action links)
+    private fun status(run: AgentRunner.Run): String = statusRaw(run).replace(Regex("(\\d) "), "$1\u00A0")
+
+    private fun statusRaw(run: AgentRunner.Run): String {
         val secs = (((if (run.ended > 0) run.ended else System.currentTimeMillis()) - run.started) / 1000).toInt()
         val max = AgentConfig.steps(App.hub.settings.agentMaxSteps)
         return when (run.state) {
@@ -252,7 +275,7 @@ class AgentPanel(private val a: Activity) {
             return box
         }
 
-        /** «تنظیمات ایجنت»: approval level, max steps, step timeout, internet. */
+        /** «تنظیمات عامل»: approval level, max steps, step timeout, internet. */
         fun settingsDialog(a: Activity, onDone: () -> Unit = {}) {
             val s = App.hub.settings
             val root = vertical(a, 16)
@@ -287,7 +310,7 @@ class AgentPanel(private val a: Activity) {
                 .setNegativeButton(android.R.string.cancel, null).show()
         }
 
-        /** «گزارش‌های ایجنت»: the saved runs of a chat. */
+        /** «گزارش‌های عامل»: the saved runs of a chat. */
         fun runsDialog(a: Activity, chatId: String) {
             val runs = AgentRunner.savedRuns(a, chatId)
             if (runs.isEmpty()) { Toast.makeText(a, R.string.agent_no_runs, Toast.LENGTH_SHORT).show(); return }

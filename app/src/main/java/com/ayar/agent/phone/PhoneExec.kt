@@ -506,7 +506,10 @@ class PhoneExec(private val ctx: Context, private val online: Boolean = false) {
     @SuppressLint("MissingPermission")
     private suspend fun location(call: ToolCall): ToolResult {
         val lm = ctx.getSystemService(LocationManager::class.java)
-        if (!lm.isLocationEnabled) return ToolResult(false, "Error: location is turned off on the phone (open_settings page=location).")
+        // 3.5.2 (lint NewApi): isLocationEnabled is API 28+; on 26-27 "any provider on" means location is on
+        val on = if (android.os.Build.VERSION.SDK_INT >= 28) lm.isLocationEnabled
+            else listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).any { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
+        if (!on) return ToolResult(false, "Error: location is turned off on the phone (open_settings page=location).")
         val providers = (if (call.bool("precise")) listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER) else listOf(LocationManager.NETWORK_PROVIDER, LocationManager.FUSED_PROVIDER, LocationManager.GPS_PROVIDER))
             .filter { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
         var loc: Location? = null
@@ -570,7 +573,7 @@ class PhoneExec(private val ctx: Context, private val online: Boolean = false) {
                     if (status != TextToSpeech.SUCCESS) { t.shutdown(); if (cont.isActive) cont.resume("Error: the phone has no text-to-speech engine"); return@TextToSpeech }
                     val r = t.setLanguage(Locale(lang))
                     if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        if (lang == "fa") { t.shutdown(); if (cont.isActive) cont.resume("Error: no Persian voice on this phone; install «جعبه‌ابزار ایجنت» (piper voice) or a Persian TTS engine"); return@TextToSpeech }
+                        if (lang == "fa") { t.shutdown(); if (cont.isActive) cont.resume("Error: no Persian voice on this phone; install «جعبه‌ابزار عامل» (piper voice) or a Persian TTS engine"); return@TextToSpeech }
                     }
                     t.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
                         override fun onStart(id: String?) = Unit

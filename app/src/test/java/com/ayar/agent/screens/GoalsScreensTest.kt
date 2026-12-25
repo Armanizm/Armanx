@@ -118,7 +118,7 @@ class GoalsScreensTest {
         st.save(Goal("g3", "ترجمهٔ یادداشت‌ها", "یادداشت‌های پوشهٔ Documents/notes را به انگلیسی ترجمه کن و کنار هر کدام ذخیره کن.",
             model = GoalModel(true, "deepseek/deepseek-chat"), state = GoalState.RUNNING, createdAt = now - 4 * h, cycle = 1, sessions = 1, usedMs = 6 * 60_000L,
             budget = GoalBudget(20, 6, 90)))
-        st.save(Goal("g4", "پشتیبان عکس‌ها", "عکس‌های DCIM را در یک فایل zip در پوشهٔ ایجنت بگذار.", state = GoalState.PAUSED, createdAt = now - 3 * h,
+        st.save(Goal("g4", "پشتیبان عکس‌ها", "عکس‌های DCIM را در یک فایل zip در پوشهٔ عامل بگذار.", state = GoalState.PAUSED, createdAt = now - 3 * h,
             note = "blocked:فضای خالی کافی نیست (۳۰۰ مگابایت لازم است)", cycle = 1, sessions = 2, usedMs = 14 * 60_000L,
             conditions = GoalConditions(chargingOnly = true, wifiOnly = true, minBattery = 40, idleOnly = true)))
         st.save(Goal("g5", "فهرست کتاب‌ها", "از PDFهای Download فهرست کتاب‌ها با نویسنده بساز.", state = GoalState.DONE, createdAt = now - 2 * h,

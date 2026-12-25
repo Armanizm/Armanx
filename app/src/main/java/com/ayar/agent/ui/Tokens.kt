@@ -49,6 +49,32 @@ object Tok {
     const val SHIELD = 40
 }
 
+/**
+ * 3.5.2 switches: checked = the accent thumb on an accent track (60%), unchecked = a neutral thumb on a grey track, in
+ * light and dark (the platform default left the dark-theme «on» and «off» nearly the same lavender-grey, so the Skills
+ * screen said «روشن» next to switches that looked off). States: checked / unchecked; disabled keeps 40% alpha.
+ */
+object SwitchTints {
+    data class Tints(val thumbOn: Int, val thumbOff: Int, val trackOn: Int, val trackOff: Int)
+
+    fun of(accent: Int, thumbOff: Int, trackOff: Int): Tints =
+        Tints(accent or 0xFF000000.toInt(), thumbOff, (accent and 0x00FFFFFF) or 0x99000000.toInt(), trackOff)
+
+    private val CHECKED = intArrayOf(android.R.attr.state_checked)
+    private val EMPTY = intArrayOf()
+    fun thumb(t: Tints) = android.content.res.ColorStateList(arrayOf(CHECKED, EMPTY), intArrayOf(t.thumbOn, t.thumbOff))
+    fun track(t: Tints) = android.content.res.ColorStateList(arrayOf(CHECKED, EMPTY), intArrayOf(t.trackOn, t.trackOff))
+}
+
+/** The one switch look (see [SwitchTints]); every Switch in the app goes through this. */
+fun Context.styleSwitch(sw: android.widget.Switch): android.widget.Switch = sw.apply {
+    val t = SwitchTints.of(color(R.color.accent), color(R.color.switch_thumb_off), color(R.color.switch_track_off))
+    thumbTintList = SwitchTints.thumb(t)
+    trackTintList = SwitchTints.track(t)
+    trackTintMode = android.graphics.PorterDuff.Mode.SRC_IN
+    thumbTintMode = android.graphics.PorterDuff.Mode.SRC_IN
+}
+
 /** «۴۲٪» in Persian, "42%" in English (3.5.1: no Persian percent sign on English screens). */
 fun Context.percentText(p: Int): String =
     if (resources.configuration.locales[0].language == "fa") com.ayar.agent.text.Bidi.toPersianDigits(p.toString()) + "٪" else "$p%"

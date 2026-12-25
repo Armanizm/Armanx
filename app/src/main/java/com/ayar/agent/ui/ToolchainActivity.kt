@@ -70,8 +70,8 @@ class ToolchainActivity : BaseActivity() {
                 if (ToolchainInstaller.present(s.runtime)) runCatching { tc.writeConfig() }
             }
         }, wrapWrap())
-        adv.addView(hint(getString(R.string.mirror_build_hint)), matchWrap())
-        adv.addView(hint(getString(R.string.tc_sources)), matchWrap().apply { topMargin = dp(6) })
+        adv.addView(hint(mixed(R.string.mirror_build_hint)), matchWrap())
+        adv.addView(hint(mixed(R.string.tc_sources)), matchWrap().apply { topMargin = dp(6) })
         setContentView(ScrollView(this).apply { addView(root) })
     }
 

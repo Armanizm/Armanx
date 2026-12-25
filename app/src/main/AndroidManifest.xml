@@ -116,6 +116,8 @@
         <activity android:name=".ui.ProjectsActivity" android:exported="false" /> <!-- 2.6.1 -->
         <activity android:name=".ui.NewProjectActivity" android:exported="false" android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity android:name=".ui.OfflineModelActivity" android:exported="false" />
+        <activity android:name=".ui.WikiArticleActivity" android:exported="false" /> <!-- 3.5.2 -->
+        <activity android:name=".ui.LicensesActivity" android:exported="false" /> <!-- 3.5.2 -->
         <activity android:name=".ui.OfflineChatActivity" android:exported="false" android:theme="@style/AppTheme.Chat" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.ToolkitActivity" android:exported="false" /> <!-- 2.8 -->
         <activity android:name=".ui.MemoryActivity" android:exported="false" /> <!-- 2.9 -->

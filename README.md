@@ -5,15 +5,16 @@
 برنامهٔ اندروید فارسی (راست‌به‌چپ، با انگلیسی کامل) که یک لینوکس اوبونتوی داخلی (proot)، سرور **OpenCode** و یک **مدل آفلاین** (llama.cpp) را روی خود گوشی اجرا می‌کند و از آن‌ها یک ایجنت با حافظهٔ مشترک می‌سازد.
 
 - بسته: `com.ayar.agent` (نام قبلی «دستیار کد» / Ayar؛ شناسه و کلید امضا عوض نمی‌شوند)
-- نسخه: **3.5.1** (versionCode **25**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
+- نسخه: **3.5.2** (versionCode **26**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
 - آزمون‌ها: 759 tests (756 pass, 0 failed, 3 skipped)
 - معماری: لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی گوشی‌های **armeabi-v7a** برنامه نصب می‌شود ولی این دو بخش کار نمی‌کنند.
 
 <p>
 <img src="docs/screens-3.5.1/12-home-approval-en-light.png" width="200" alt="Home">
-<img src="docs/screens-3.5.1/44-chat-timeline-fa-light.png" width="200" alt="Chat timeline (fa)">
-<img src="docs/screens-3.5.1/41-chat-timeline-en-dark.png" width="200" alt="Chat timeline (dark)">
-<img src="docs/screens-3.5.1/52-offline-chat-fa-light.png" width="200" alt="Offline chat (fa)">
+<img src="docs/screens-3.5.2/10-offline-sources-en-light.png" width="200" alt="Offline chat with sources">
+<img src="docs/screens-3.5.2/16-offline-guard-note-fa-dark.png" width="200" alt="Injection guard note (fa, dark)">
+<img src="docs/screens-3.5.2/20-skills-switches-en-light.png" width="200" alt="Skills switches">
+<img src="docs/screens-3.5.2/31-toolbox-rtl-fa-light.png" width="200" alt="Toolbox (fa, RTL)">
 </p>
 
 ## امکانات / Features
@@ -68,7 +69,7 @@
 ## English summary
 
 **Armanx** — a Persian AI agent that runs on the phone itself: offline model, built-in Linux and OpenCode.
-Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **3.5.1** (versionCode 25),
+Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **3.5.2** (versionCode 26),
 759 unit tests (756 pass, 0 failed, 3 skipped). It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
 phone, with an offline agent mode, shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
 terminal, file manager and editor. The built-in Linux and offline model need arm64-v8a; on armeabi-v7a they do not work.

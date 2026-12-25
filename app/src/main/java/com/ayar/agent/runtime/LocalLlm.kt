@@ -278,7 +278,7 @@ object LocalLlm {
 
     // ---- commands ----
     fun aptCommand(): String =
-        "set -e; apt-get update; apt-get install -y --no-install-recommends ${APT_PACKAGES.joinToString(" ")}; apt-get clean"
+        "set -e; export DEBIAN_FRONTEND=noninteractive; ${GuestSetup.aptUpdate()}; apt-get install -y --no-install-recommends ${APT_PACKAGES.joinToString(" ")}; apt-get clean"
 
     fun guestArchive(): String = "$DL_DIR/${LLAMA.fileName}"
 

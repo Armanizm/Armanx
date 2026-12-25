@@ -17,7 +17,7 @@ import com.ayar.agent.data.ServerMode
  * conditions as 2.2.
  * 2.4: «فایل‌ها» (file manager) right after «ترمینال» (built-in Linux mode, like the terminal).
  * 2.5: «پروژهٔ جدید» (project templates) right after «فایل‌ها», built-in Linux mode only.
- * 2.8: «جعبه‌ابزار ایجنت» (Agent Toolkit) after «ساخت APK», built-in Linux mode only.
+ * 2.8: «جعبه‌ابزار عامل» (Agent Toolkit) after «ساخت APK», built-in Linux mode only.
  */
 class ToolsActivity : BaseActivity() {
     private lateinit var grid: GridLayout
@@ -63,7 +63,7 @@ class ToolsActivity : BaseActivity() {
             tile(R.string.proj_new, R.string.tools_newproj_sub, R.drawable.ic_t_newproj, TILE_PINK, null, NewProjectActivity::class.java) // 2.5
             tile(R.string.tc_open, R.string.tools_tc_sub, R.drawable.ic_t_build, TILE_TEAL, if (App.server.toolchain.installed) "✓" else null, ToolchainActivity::class.java)
             tile(R.string.apk_title, R.string.tools_apk_sub, R.drawable.ic_t_apk, TILE_CYAN, null, ApkActivity::class.java)
-            // 2.8 «جعبه‌ابزار ایجنت»: OCR, speech, Persian voice, offline Wikipedia, document tools for the agent
+            // 2.8 «جعبه‌ابزار عامل»: OCR, speech, Persian voice, offline Wikipedia, document tools for the agent
             tile(R.string.tk_title, R.string.tools_tk_sub, R.drawable.ic_t_build, TILE_VIOLET,
                 App.server.toolkit.installedItems().size.takeIf { it > 0 }?.let { "$it/${com.ayar.agent.runtime.Toolkit.ITEMS.size}" }, ToolkitActivity::class.java)
             // 2.9 «حافظه»: the shared memory every model uses

@@ -99,12 +99,12 @@ class SkillsActivity : BaseActivity() {
             !s.reviewed -> chip("●  " + getString(R.string.sk_st_review), R.color.goal_approval_bg, R.color.goal_approval_text)
             s.enabled -> chip("●  " + getString(R.string.sk_st_on), R.color.goal_done_bg, R.color.goal_done_text)
             else -> chip("●  " + getString(R.string.sk_st_off), R.color.goal_paused_bg, R.color.goal_paused_text)
-        }, wrapWrap())
+        }.apply { tag = "skill-state:" + s.name }, wrapWrap())
         chips.addView(chip(getString(sourceLabel(s.source)) + " · v" + s.version, R.color.goal_running_bg, R.color.goal_running_text), wrapWrap().apply { marginStart = dp(6) })
         texts.addView(chips, matchWrap())
         head.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(Switch(this).apply {
-            isChecked = s.enabled; contentDescription = s.title
+        head.addView(styleSwitch(Switch(this)).apply {
+            isChecked = s.enabled; contentDescription = s.title; tag = "skill-switch:" + s.name
             setOnCheckedChangeListener { b, v -> toggle(s, v) { b.isChecked = s.enabled } }
         }, wrapWrap())
         c.addView(head, matchWrap())

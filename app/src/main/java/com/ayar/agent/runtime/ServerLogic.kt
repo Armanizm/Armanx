@@ -75,8 +75,14 @@ object Sizes {
             bytes >= 1_000L -> bytes / 1e3 to if (persian) "کیلوبایت" else "KB"
             else -> bytes.toDouble() to if (persian) "بایت" else "B"
         }
-        val num = if (v >= 100 || bytes < 1000) "%.0f".format(java.util.Locale.ROOT, v) else "%.1f".format(java.util.Locale.ROOT, v)
+        val num = if (v >= 100 || bytes < 1000) "%.0f".format(java.util.Locale.ROOT, v) else decimal(v)
         return (if (persian) toPersianDigits(num) else num) + " " + unit
+    }
+
+    /** 3.5.2: one decimal only when it is not zero ("30" not "30.0", "1.5" stays); ASCII digits, '.' separator. */
+    fun decimal(v: Double): String {
+        val r = Math.round(v * 10.0)
+        return if (r % 10L == 0L) (r / 10L).toString() else "%.1f".format(java.util.Locale.ROOT, r / 10.0)
     }
 
     fun toPersianDigits(s: String): String = buildString {

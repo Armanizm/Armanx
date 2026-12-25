@@ -35,7 +35,7 @@ class ServerController(private val context: Context, private val settings: Setti
         if (runtime.isInstalled) runCatching { installer.writeOpenCodeConfig(settings.autoApprove) }
         if (status == ServerStatus.RUNNING) scope.launch { restart() }
     }.also { l -> installer.localSpec = { l.providerSpec() } }
-    /** 2.8: «جعبه‌ابزار ایجنت»; after a change AGENTS.md and the offline agent's prompt are rewritten. */
+    /** 2.8: «جعبه‌ابزار عامل»; after a change AGENTS.md and the offline agent's prompt are rewritten. */
     val toolkit = ToolkitInstaller(context, runtime, settings) {
         if (runtime.isInstalled) runCatching {
             runtime.guest(GuestSetup.AGENTS_PATH).writeText(GuestSetup.agentsMd(ToolchainInstaller.present(runtime), ToolkitInstaller.commandsIn(runtime), com.ayar.agent.phone.PhoneBridge.agentsSection(context)))

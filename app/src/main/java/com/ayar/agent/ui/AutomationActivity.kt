@@ -67,7 +67,7 @@ class AutomationActivity : BaseActivity() {
             val c = card()
             val head = horizontal(this)
             head.addView(textView(t.name.ifBlank { t.prompt.take(40) }, 16f, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            head.addView(Switch(this).apply {
+            head.addView(styleSwitch(Switch(this)).apply {
                 isChecked = t.enabled
                 contentDescription = getString(R.string.auto_enabled)
                 setOnCheckedChangeListener { _, on ->

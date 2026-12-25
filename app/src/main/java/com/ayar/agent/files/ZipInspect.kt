@@ -177,7 +177,7 @@ object ZipInspect {
     private val fmt get() = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
     fun size(b: Long): String = when {
-        b < 0 -> "?"; b < 1024 -> "$b B"; b < 1048576 -> String.format(Locale.US, "%.1f KB", b / 1024.0); else -> String.format(Locale.US, "%.1f MB", b / 1048576.0)
+        b < 0 -> "?"; b < 1024 -> "$b B"; b < 1048576 -> com.ayar.agent.runtime.Sizes.decimal(b / 1024.0) + " KB"; else -> com.ayar.agent.runtime.Sizes.decimal(b / 1048576.0) + " MB"
     }
 
     /** "path  size  date" lines (files only, sorted), at most [maxLines] then a "… N more" line. */

@@ -55,7 +55,7 @@ keyPassword=…
 
 ```sh
 cd app
-./gradlew testReleaseUnitTest     # unit tests (Robolectric); 3.5.1: 759 tests, 3 skipped
+./gradlew testReleaseUnitTest     # unit tests (Robolectric); 3.5.2: 783 tests, 3 skipped
 ./gradlew assembleRelease         # separate run → build/outputs/apk/release/Armanx-release.apk
 ```
 
@@ -63,7 +63,7 @@ Check the result (build-tools 34.0.0):
 
 ```sh
 apksigner verify --print-certs build/outputs/apk/release/Armanx-release.apk | grep SHA-256
-aapt2 dump badging build/outputs/apk/release/Armanx-release.apk | head -1   # versionCode='25' versionName='3.5.1'
+aapt2 dump badging build/outputs/apk/release/Armanx-release.apk | head -1   # versionCode='26' versionName='3.5.2'
 ```
 
 ## Optional helper scripts

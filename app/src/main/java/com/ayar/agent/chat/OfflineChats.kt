@@ -38,6 +38,8 @@ data class OfflineMessage(
     val text: String = content,
     val files: List<OfflineAttachment> = emptyList(),
     val at: Long = 0L,
+    /** 3.5.2: offline Wikipedia articles an agent answer was grounded on («منابع»; empty = none). */
+    val sources: List<com.ayar.agent.agent.WikiGrounding.Source> = emptyList(),
 )
 
 data class OfflineChat(
@@ -256,6 +258,7 @@ object OfflineChatStore {
         for (m in c.messages) {
             val o = JSONObject().put("role", m.role).put("content", m.content).put("at", m.at)
             if (m.text != m.content) o.put("text", m.text)
+            if (m.sources.isNotEmpty()) o.put("sources", JSONArray().apply { m.sources.forEach { put(it.json()) } })
             if (m.files.isNotEmpty()) o.put("files", JSONArray().apply {
                 m.files.forEach { f ->
                     val fo = JSONObject().put("name", f.name).put("kind", f.kind.name).put("text", f.text).put("size", f.size).put("cut", f.cut)
@@ -293,7 +296,8 @@ object OfflineChatStore {
                             f.optString("zip").takeIf { it.isNotBlank() }, f.optInt("zipFiles", 0))
                     }
                 }
-                list += OfflineMessage(role, content, if (m.has("text")) m.optString("text") else content, files, m.optLong("at"))
+                list += OfflineMessage(role, content, if (m.has("text")) m.optString("text") else content, files, m.optLong("at"),
+                    com.ayar.agent.agent.WikiGrounding.Source.list(m.optJSONArray("sources")))
             }
             val created = o.optLong("created")
             OfflineChat(id, o.optString("title"), created, o.optLong("updated", created), o.optString("persona"), list,

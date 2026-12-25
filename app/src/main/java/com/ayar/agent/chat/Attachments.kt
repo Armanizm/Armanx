@@ -50,7 +50,7 @@ object Attachments {
 
     /** "1.4 MB", "820 KB", "12 B". */
     fun formatSize(bytes: Long): String = when {
-        bytes >= 1024L * 1024 -> String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+        bytes >= 1024L * 1024 -> com.ayar.agent.runtime.Sizes.decimal(bytes / (1024.0 * 1024.0)) + " MB" // 3.5.2: "3 MB", not "3.0 MB"
         bytes >= 1024 -> "${(bytes + 512) / 1024} KB"
         else -> "$bytes B"
     }

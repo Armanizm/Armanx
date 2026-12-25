@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /*
- * 3.0 «حالت ایجنت»: the pure logic of the offline agent (no Android): tool specs, tool-call parsing for llama-server's
+ * 3.0 «حالت عامل»: the pure logic of the offline agent (no Android): tool specs, tool-call parsing for llama-server's
  * OpenAI format and the raw Qwen / Gemma formats, approval classification, output caps, the context budget and the
  * loop guard. Everything here is unit tested (AgentCoreTest, AgentLoopTest).
  */
@@ -563,7 +563,7 @@ object AgentPrompt {
         append("2. Use one tool per step; read each result and check it before going on. Verify your work (e.g. list or read the file you wrote).\n")
         append("   Compute with tools, not in your head: sizes, counts, sorting, dates and math via run_shell (find, du, sort, wc) or python.\n")
         append("   Save new files with relative paths (e.g. result.txt goes to $workspace) unless the user names a folder.\n")
-        append("3. Prefer facts from wiki_search and memory_search over your own memory; if Persian Wikipedia has little, search English.\n")
+        append(WikiGrounding.PROMPT_RULE) // 3.5.2: answer only from the retrieved excerpts, about the current question
         append("4. Do not repeat a call that already gave a result. If something fails, try a different way. You have at most $maxSteps steps.\n")
         append("5. Some actions need the user's approval; if one is denied, do not retry it — find another way or explain.\n")
         append("6. Never ask for or save passwords or secrets. Do not try to leave the sandbox.\n")

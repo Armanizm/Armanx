@@ -36,6 +36,14 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
         setPadding(a.dp(6), 0, a.dp(6), 0)
         background = a.rounded(a.color(R.color.goal_done_bg), Tok.PILL)
     }
+    private val cpuIcon: ImageView by lazy { icon(R.drawable.ic_l_cpu, 15) }
+    private val spinner: android.widget.ProgressBar by lazy {
+        android.widget.ProgressBar(a, null, android.R.attr.progressBarStyleSmall).apply {
+            isIndeterminate = true; tag = "chip-loading"; visibility = View.GONE
+            indeterminateTintList = android.content.res.ColorStateList.valueOf(a.color(R.color.accent))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+    }
     val chip: LinearLayout = horizontal(a).apply {
         tag = "model-chip"
         setPadding(a.dp(10), a.dp(6), a.dp(8), a.dp(6))
@@ -45,7 +53,9 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
         minimumHeight = a.dp(36)
         setOnClickListener { onModel() }
         pressable()
-        addView(icon(R.drawable.ic_l_cpu, 15), LinearLayout.LayoutParams(a.dp(15), a.dp(15)).apply { marginEnd = a.dp(6) })
+        addView(cpuIcon, LinearLayout.LayoutParams(a.dp(15), a.dp(15)).apply { marginEnd = a.dp(6) })
+        // 3.5.2: while the model loads, a small spinner takes the CPU icon's place (the only loading sign in the chat)
+        addView(spinner, LinearLayout.LayoutParams(a.dp(15), a.dp(15)).apply { marginEnd = a.dp(6) })
         // weight 1 + wrap: natural width when there is room, shrinks (one «…» at the end) when the slot is narrow
         addView(chipText, LinearLayout.LayoutParams(-2, -2, 1f))
         addView(freeTag, LinearLayout.LayoutParams(-2, -2).apply { marginStart = a.dp(6) })
@@ -100,7 +110,8 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
     fun setSubtitle(t: CharSequence?) { project = t?.toString()?.takeIf { it.isNotBlank() }; renderSubtitle() }
 
     private fun renderSubtitle() {
-        val t = listOfNotNull(project, modelName).joinToString(" · ")
+        // 3.5.2: the model name lives only in the composer chip (no repeat in the header)
+        val t = project.orEmpty()
         subtitle.text = t
         // INVISIBLE (not GONE) keeps the second line's height, so the card does not jump when the context line appears
         subtitle.visibility = if (t.isBlank()) View.INVISIBLE else View.VISIBLE
@@ -119,14 +130,38 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
         title.text = ChatTitles.display(rawTitle?.toString(), a.getString(R.string.new_chat_title), firstMessage)
     }
 
+    /** True while the model is loading. */
+    var loading = false
+        private set
+    private var chipDesc: String = ""
+
+    /**
+     * 3.5.2: the only loading state of the chat: a spinner instead of the CPU icon and «در حال بارگذاری…» after the
+     * name (no strip under the header any more).
+     */
+    fun setLoading(on: Boolean) {
+        if (on == loading) return
+        loading = on
+        spinner.visibility = if (on) View.VISIBLE else View.GONE
+        cpuIcon.visibility = if (on) View.GONE else View.VISIBLE
+        renderChipText()
+    }
+
+    private var shortName = ""
+    private fun renderChipText() {
+        chipText.setLabel(if (loading) a.getString(R.string.chip_loading, shortName) else shortName)
+        chip.contentDescription = chipDesc + if (loading) ", " + a.getString(R.string.chip_loading_desc) else ""
+    }
+
     /** [name] = the model's display name; [descRes] = the spoken label (a format with one %1$s); [free] adds «رایگان». */
     fun setModel(name: String, descRes: Int = R.string.model_chip_desc, free: Boolean = false) {
         val short = ChatChrome.shortModelName(name)
-        chipText.setLabel(short)
+        shortName = short
         chipText.textDirection = View.TEXT_DIRECTION_FIRST_STRONG
         val isFree = free || ChatChrome.looksFree(name)
         freeTag.visibility = if (isFree) View.VISIBLE else View.GONE
-        chip.contentDescription = a.getString(descRes, name) + if (isFree) ", " + a.getString(R.string.model_free_tag) else ""
+        chipDesc = a.getString(descRes, name) + if (isFree) ", " + a.getString(R.string.model_free_tag) else ""
+        renderChipText()
         modelName = short.takeIf { it.isNotBlank() }
         renderSubtitle()
     }

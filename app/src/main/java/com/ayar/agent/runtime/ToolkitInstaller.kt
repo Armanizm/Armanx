@@ -28,7 +28,7 @@ data class ToolkitProgress(
 }
 
 /**
- * 2.8 «جعبه‌ابزار ایجنت»: runs [Toolkit]'s plan for one item at a time inside the built-in Ubuntu (apt through the
+ * 2.8 «جعبه‌ابزار عامل»: runs [Toolkit]'s plan for one item at a time inside the built-in Ubuntu (apt through the
  * user's apt mirror, pinned downloads with the GitHub / Hugging Face mirrors, then wrappers), and keeps the agent's
  * AGENTS.md and the offline agent's prompt in step with what is installed. Lives in the process (owned by the app's
  * [ServerController]) so an install survives leaving the screen.

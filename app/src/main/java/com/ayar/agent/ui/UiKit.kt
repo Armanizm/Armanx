@@ -304,10 +304,14 @@ abstract class BaseActivity : Activity() {
      */
     override fun setContentView(view: View) {
         super.setContentView(view)
-        if (Build.VERSION.SDK_INT < 30) return
+        // 3.5.2: every scrolling screen (Toolbox, Settings, Skills, Models, Goals, abilities, …) ends 16dp above the
+        // navigation bar: bottom padding = nav-bar inset + 16dp, clipToPadding=false so the list scrolls under the bar
+        // and its last card still stops above it (the bar covered the last Toolbox card on the phone).
+        val scrolling = InsetMath.isScrollingList(view)
+        if (scrolling) (view as ViewGroup).clipToPadding = false
+        val extra = if (scrolling) dp(InsetMath.LIST_EXTRA_DP) else 0
+        if (Build.VERSION.SDK_INT < 30) { if (extra > 0) view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, view.paddingBottom + extra); return }
         val l = view.paddingLeft; val t = view.paddingTop; val r = view.paddingRight; val b = view.paddingBottom
-        // scrolling lists may run under the transparent navigation bar; their last item still stops above it
-        if (view is android.widget.ScrollView || view is androidx.recyclerview.widget.RecyclerView) (view as ViewGroup).clipToPadding = false
         var status = 0; var cutTop = 0; var bottom = 0; var left = 0; var right = 0
         fun applyPad() {
             val top = InsetMath.topPadding(InsetMath.headerBottom(status, cutTop, actionBarBottom(maxOf(status, cutTop))), topInWindow(view))
@@ -321,7 +325,7 @@ abstract class BaseActivity : Activity() {
             status = ins.getInsets(WindowInsets.Type.statusBars()).top
             cutTop = cut.top
             @Suppress("DEPRECATION") val legacyBottom = if (ins.isConsumed) 0 else ins.systemWindowInsetBottom
-            bottom = InsetMath.bottomPadding(nav.bottom, ime.bottom, legacyBottom)
+            bottom = InsetMath.listBottomPadding(nav.bottom, ime.bottom, legacyBottom, extra)
             left = InsetMath.sidePadding(nav.left, cut.left); right = InsetMath.sidePadding(nav.right, cut.right)
             Brand.updateBand(this, status)
             applyPad()

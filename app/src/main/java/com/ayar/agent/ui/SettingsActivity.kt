@@ -18,7 +18,7 @@ import com.ayar.agent.runtime.ToolchainInstaller
 import kotlinx.coroutines.launch
 
 /**
- * 3.5: a root of categories (مدل‌ها، ایجنت و تأییدها، مهارت‌ها، اهداف، توانایی‌های گوشی، حافظه، فایل‌ها و لینوکس، ظاهر،
+ * 3.5: a root of categories (مدل‌ها، عامل و تأییدها، مهارت‌ها، اهداف، توانایی‌های گوشی، حافظه، فایل‌ها و لینوکس، ظاهر،
  * خودآزمایی و گزارش خطاها، درباره), each opening its own page ([EXTRA_BRANCH]); nothing was removed, only regrouped.
  * Before: 2.2 settings, simplified: what people change (look, language, notifications, asking before actions, the offline
  * model) is visible; everything technical (where the agent runs, start-up behaviour, emulation switches, download
@@ -109,7 +109,7 @@ class SettingsActivity : BaseActivity() {
         root.addView(hint(getString(R.string.pref_voice_hint)), matchWrap())
     }
 
-    // ---- «ایجنت و تأییدها» ----
+    // ---- «عامل و تأییدها» ----
     private fun buildAgent(root: LinearLayout) {
         val s = hub.settings
         val server = App.server
@@ -216,6 +216,9 @@ class SettingsActivity : BaseActivity() {
         root.addView(section(R.string.set_whatsnew))
         root.addView(textView(getString(R.string.set_whatsnew_text), 14.5f), matchWrap())
         root.addView(hint(getString(R.string.set_credits)), matchWrap().apply { topMargin = dp(16) })
+        // 3.5.2: third-party code (proot GPL-2.0, talloc LGPL-3.0 with source links) and model / data notices
+        linkCard(root, listOf(Triple(R.drawable.ic_l_scroll_text, getString(R.string.lic_title) as CharSequence to getString(R.string.lic_sub) as CharSequence?) {
+            open(LicensesActivity::class.java) }))
     }
 
     /** Online connection (built-in / external, connect screen, auto connect, auto start). */

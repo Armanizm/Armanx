@@ -97,9 +97,39 @@ no kernel modules). You are user `root`; `sudo` is not needed.
 - Binding ports below 1024 is not possible; use ports above 1024.
 """
 
-    /** apt commands of the install's "basics" step. */
+    const val SOURCES = "/etc/apt/sources.list.d/ubuntu.sources"
+    const val HTTP_FALLBACK_MARK = "/etc/apt/armanx-http-fallback"
+
+    /**
+     * 3.5.2: `apt-get update` over https (the default mirrors are https now), with an automatic fallback to http when
+     * TLS fails (e.g. no ca-certificates yet in a fresh Ubuntu Base). Over http, apt still checks every index and package
+     * against the Ubuntu archive's GPG signatures (Signed-By keyring), so a mirror or a network in between cannot swap
+     * packages; https only adds privacy. The fallback leaves a marker so [APT_HTTPS_RESTORE] can go back to https.
+     */
+    fun aptUpdateCmd(sources: String = SOURCES, mark: String = HTTP_FALLBACK_MARK): String =
+        "armanx_apt_update() { apt-get update --error-on=any && return 0; " +
+        "if grep -q '^URIs: https://' $sources 2>/dev/null; then " +
+        "echo 'armanx: apt over https failed (TLS / ca-certificates?); retrying over http (packages are still verified by apt GPG signatures)' >&2; " +
+        "sed -i '/^URIs:/s#https://#http://#' $sources; touch $mark; apt-get update; else apt-get update; fi; }; armanx_apt_update"
+
+    /** 3.5.2: back to https after a fallback once ca-certificates is installed (stays on http if https still fails). */
+    fun httpsRestoreCmd(sources: String = SOURCES, mark: String = HTTP_FALLBACK_MARK, ca: String = "/etc/ssl/certs/ca-certificates.crt"): String =
+        "if [ -f $mark ] && [ -s $ca ]; then " +
+        "sed -i '/^URIs:/s#http://#https://#' $sources; " +
+        "if apt-get update --error-on=any; then rm -f $mark; " +
+        "else sed -i '/^URIs:/s#https://#http://#' $sources; apt-get update || true; fi; fi"
+
+    val APT_UPDATE: String get() = aptUpdateCmd()
+    val APT_HTTPS_RESTORE: String get() = httpsRestoreCmd()
+
+    /** apt commands of the install's "basics" step (3.5.2: ca-certificates first, then back to https, then the rest). */
     fun aptInstallCommand(packages: List<String> = RuntimeSources.BASE_PACKAGES): String =
-        "set -e; apt-get update; apt-get install -y --no-install-recommends ${packages.joinToString(" ")}; apt-get clean"
+        "set -e; export DEBIAN_FRONTEND=noninteractive; $APT_UPDATE; " +
+            "apt-get install -y --no-install-recommends ca-certificates; $APT_HTTPS_RESTORE; " +
+            "apt-get install -y --no-install-recommends ${packages.joinToString(" ")}; apt-get clean"
+
+    /** 3.5.2: the same update for every later apt step (toolkit, toolchain, llama.cpp runtime). */
+    fun aptUpdate(): String = "$APT_UPDATE; $APT_HTTPS_RESTORE"
 
     /** Command run by the foreground service: the server binds only to 127.0.0.1. */
     fun serveCommand(port: Int): List<String> =

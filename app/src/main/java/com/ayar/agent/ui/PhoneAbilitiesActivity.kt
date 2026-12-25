@@ -102,7 +102,7 @@ class PhoneAbilitiesActivity : BaseActivity() {
         if (a.sensitive) chips.addView(chip(getString(R.string.ph_sensitive), R.color.goal_approval_bg, R.color.goal_approval_text), wrapWrap().apply { marginStart = dp(6) })
         texts.addView(chips, matchWrap().apply { topMargin = dp(4) })
         head.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
-        val sw = Switch(this).apply {
+        val sw = styleSwitch(Switch(this)).apply {
             isChecked = on; contentDescription = getString(PhoneUiText.title(a))
             setOnCheckedChangeListener { b: CompoundButton, v: Boolean -> toggle(a, v, b) }
         }

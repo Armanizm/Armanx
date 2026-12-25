@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 2.8 «جعبه‌ابزار ایجنت»: pins, install plan, uninstall, wrappers, AGENTS.md section. */
+/** 2.8 «جعبه‌ابزار عامل»: pins, install plan, uninstall, wrappers, AGENTS.md section. */
 class ToolkitTest {
     private val hex64 = Regex("^[0-9a-f]{64}$")
 

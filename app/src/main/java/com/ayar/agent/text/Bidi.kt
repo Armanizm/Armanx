@@ -60,6 +60,66 @@ object Bidi {
         return LTR_RUN.replace(s) { m -> ltr(m.value) }
     }
 
+    // ---------------------------------------------------------------- 3.5.2: commands, paths and URLs in Persian text
+
+    private const val PERSIAN = "\u0600-\u06FF\u200c"
+    /** Command words that start an LTR command run (the run continues over its arguments, quoted ones included). */
+    private val CMD_WORDS = "armanx-[a-z]+|apt-get|apt|pip3?|npm|npx|git|curl|wget|python3?|bash|kiwix-serve|tesseract|piper|whisper|pandoc|ffmpeg|opencode|gradle|\\./gradlew"
+    private val INLINE = Regex(
+        // 1) URLs
+        "https?://[^\\s«»\"'،؛)]+[^\\s«»\"'،؛).,:!?]" +
+        // 2) commands with their arguments: plain tokens or "quoted" (Persian allowed inside quotes)
+        "|\\b(?:$CMD_WORDS)(?![\\w.-])(?:[ \\t]+(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s$PERSIAN«»،؛()]+))*" +
+        // 3) absolute or home paths (/etc/apt/sources.list, ~/storage, /sdcard/Download)
+        "|(?<![\\w/])~?/[A-Za-z0-9_.@+-]+(?:/[A-Za-z0-9_.@+-]*)*" +
+        // 4) bare domains and file names (ports.ubuntu.com, hf-mirror.com, out.wav, AGENTS.md)
+        "|\\b[A-Za-z0-9][A-Za-z0-9-]*(?:\\.[A-Za-z0-9-]+)+(?:/[^\\s«»،؛)]*)?"
+    )
+
+    /**
+     * 3.5.2: in an RTL paragraph, wraps every command (with its arguments), path, URL and domain in a left-to-right
+     * isolate (U+2066…U+2069), so «آینهٔ apt: https://ports.ubuntu.com/ubuntu-ports/» keeps its slash at the end and
+     * «دستور armanx-tts "متن" out.wav» reads as one command. LTR paragraphs and already isolated text stay unchanged.
+     */
+    fun ltrInline(s: String, rtlUi: Boolean? = null): String =
+        if ('\n' in s) s.split('\n').joinToString("\n") { line(it, rtlUi) } else line(s, rtlUi)
+
+    /** Every LTR piece: the [INLINE] kinds first, then any other run of Latin words («Hugging Face», «pandas»). */
+    private val ALL = Regex(INLINE.pattern + "|" + LTR_RUN.pattern)
+    private val CMD_START = Regex("^(?:$CMD_WORDS)(?![\\w.-])")
+
+    /**
+     * One paragraph: mostly Persian → isolate the LTR pieces, and when it starts with a Latin word (e.g. «piper با
+     * صدای فارسی…») put an RLM in front so the paragraph itself still lays out right-to-left.
+     */
+    private fun line(s: String, rtlUi: Boolean?): String {
+        val plain = stripControls(s)
+        // RTL paragraph: starts with Persian, or is mostly Persian, or (Persian app) has any Persian at all
+        val rtl = firstStrongRtl(plain) == true || isMostlyRtl(plain) || (rtlUi == true && plain.any { isRtlChar(it) })
+        if (s.isEmpty() || !rtl) return s
+        val wrapped = wrapRuns(s)
+        return if (firstStrongRtl(plain) == false) "\u200F" + wrapped else wrapped
+    }
+
+    private fun wrapRuns(s: String): String {
+        val out = StringBuilder(s.length + 16)
+        var last = 0
+        for (m in ALL.findAll(s)) {
+            val r = m.range
+            // skip what is already inside an isolate
+            val before = s.substring(0, r.first)
+            if (before.count { it == LRI || it == FSI || it == RLI } > before.count { it == PDI }) continue
+            // a command never breaks across lines (its pieces would swap places): no-break spaces inside it
+            // sentence punctuation after a name stays outside (in RTL it belongs at the sentence's end, on the left)
+            val core = m.value.trimEnd('.', ',', ':', ';', '!', '?').ifEmpty { m.value }
+            val tail = m.value.substring(core.length)
+            val v = if (CMD_START.containsMatchIn(core)) core.replace(' ', '\u00A0') else core
+            out.append(s, last, r.first).append(ltr(v)).append(tail)
+            last = r.last + 1
+        }
+        return out.append(s, last, s.length).toString()
+    }
+
     private val FA_DIGITS = charArrayOf('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹')
 
     /** 3.5: Persian digits only when the app speaks Persian. */

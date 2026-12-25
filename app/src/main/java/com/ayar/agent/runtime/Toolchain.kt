@@ -204,7 +204,7 @@ object Toolchain {
     val GRADLE_WRAPPER_DIR: String get() = "/root/.gradle/wrapper/dists/gradle-$GRADLE_VERSION-bin/${wrapperHash(GRADLE_DIST_URL)}"
 
     fun aptCommand(): String =
-        "set -e; apt-get update; apt-get install -y --no-install-recommends ${APT_PACKAGES.joinToString(" ")}; apt-get clean"
+        "set -e; export DEBIAN_FRONTEND=noninteractive; ${GuestSetup.aptUpdate()}; apt-get install -y --no-install-recommends ${APT_PACKAGES.joinToString(" ")}; apt-get clean"
 
     /**
      * Unpacks the downloaded zips into the SDK layout (idempotent: each piece is skipped when already in place) and

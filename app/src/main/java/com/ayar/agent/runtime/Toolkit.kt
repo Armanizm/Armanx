@@ -1,7 +1,7 @@
 package com.ayar.agent.runtime
 
 /**
- * 2.8 «جعبه‌ابزار ایجنت» (Agent Toolkit): command-line tools for the offline agent, installed with one tap inside the
+ * 2.8 «جعبه‌ابزار عامل» (Agent Toolkit): command-line tools for the offline agent, installed with one tap inside the
  * built-in Ubuntu 24.04 (arm64). Pure data and text (apt packages, pinned downloads, wrapper scripts, install plan,
  * the AGENTS.md section), unit-tested; [ToolkitInstaller] runs it.
  *
@@ -291,7 +291,7 @@ object Toolkit {
     }
 
     fun aptCommand(packages: List<String>): String =
-        "set -e; export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y --no-install-recommends " +
+        "set -e; export DEBIAN_FRONTEND=noninteractive; ${GuestSetup.aptUpdate()}; apt-get install -y --no-install-recommends " +
             packages.joinToString(" ") + "; apt-get clean"
 
     /**

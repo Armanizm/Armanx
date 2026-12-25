@@ -79,4 +79,7 @@
     <color name="proj_7">#6C7A93</color>
     <!-- 3.5.1 design tokens: the one hairline colour for every card, pill and field (see ui/Tokens.kt) -->
     <color name="outline">#2A3256</color>
+    <!-- 3.5.2: switches off (thumb / track); on = the accent (Tok.switchTints) -->
+    <color name="switch_thumb_off">#6E7591</color>
+    <color name="switch_track_off">#2F3654</color>
 </resources>

@@ -91,12 +91,25 @@ class AgentLoop(
     private val terminal: Set<String> = emptySet(),
     /** 3.2: what the last step is told (goal sessions also ask for a checkpoint there). */
     private val lastStepNote: String = AgentPrompt.LAST_STEP_NOTE,
+    /** 3.5.2: called once when the run first reads untrusted text (approvals become «همیشه بپرس» for the rest of the run). */
+    private val onGuard: (InjectionGuard.Source) -> Unit = {},
+    /** 3.5.2: the agent's workspace (for telling its own files from phone / downloaded ones). */
+    private val workspace: String = AgentPaths.WORKSPACE,
 ) {
+    /** 3.5.2: the first untrusted source this run read (null = none yet). */
+    @Volatile var guard: InjectionGuard.Source? = null
+        private set
+    /** 3.5.2: the approval level in force (the user's choice until the run reads untrusted text, then ALWAYS). */
+    val level: ApprovalLevel get() = InjectionGuard.level(config.level, guard != null)
+    /** 3.5.2: the user's current question (wiki results are checked against it, never the chat title). */
+    private var question: String = ""
+
     val steps = ArrayList<AgentStep>()
     @Volatile var terminalCall: ToolCall? = null
         private set
 
-    suspend fun run(system: String, history: List<JSONObject>, task: String): AgentResult {
+    suspend fun run(system: String, history: List<JSONObject>, task: String, question: String = task): AgentResult {
+        this.question = question.ifBlank { task }
         val messages = ArrayList<JSONObject>()
         messages += JSONObject().put("role", "system").put("content", system)
         messages += history
@@ -198,7 +211,7 @@ class AgentLoop(
         val risk = Approval.classify(call, runner::inWorkspace, runner::exists, runner::skillScript)
         s.risk = risk.reason
         val readOnly = AgentTools.spec(call.name)?.readOnly == true
-        if (Approval.needsApproval(config.level, risk, readOnly)) {
+        if (Approval.needsApproval(level, risk, readOnly)) {
             s.status = StepStatus.WAITING; onChange(s)
             log("step ${s.index}: approval asked (${risk.reason.ifBlank { "always ask" }}) ${call.name} ${argsText(call)}")
             val d = approver.approve(s, call, risk)
@@ -223,7 +236,13 @@ class AgentLoop(
         } catch (e: Exception) {
             ToolResult(false, "Error: " + (e.message ?: e.javaClass.simpleName))
         }
-        val out = OutputCap.cap(res.output.ifBlank { if (res.ok) "(ok, no output)" else "(failed, no output)" }, config.outputCap)
+        var out = OutputCap.cap(res.output.ifBlank { if (res.ok) "(ok, no output)" else "(failed, no output)" }, config.outputCap)
+        // 3.5.2: wiki hits are checked against the current question; untrusted text turns on «همیشه بپرس» for the rest of the run
+        if (call.name == AgentTools.WIKI_SEARCH && res.ok) out = WikiGrounding.annotateSearch(question, call.str("query"), out)
+        InjectionGuard.sourceOf(call, workspace)?.takeIf { res.ok }?.let { src ->
+            out = InjectionGuard.wrap(src, out)
+            if (guard == null) { guard = src; log("step ${s.index}: untrusted ${src.key} read → approvals: always ask for the rest of this run"); onGuard(src) }
+        }
         s.result = out
         s.status = if (res.ok) StepStatus.DONE else StepStatus.FAILED
         log("step ${s.index}: ${call.name} ${if (res.ok) "ok" else "failed"} (${out.length} chars)")
