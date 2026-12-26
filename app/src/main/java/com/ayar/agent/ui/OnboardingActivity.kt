@@ -215,14 +215,15 @@ class OnboardingActivity : BaseActivity() {
                 hub.disconnect()
                 val api = hub.connect()
                 val s = api.createSession(hub.settings.builtinDirectory, null)
-                startActivity(Intent(this@OnboardingActivity, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
-                startActivity(Intent(this@OnboardingActivity, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_SESSION, s.id).putExtra(ChatActivity.EXTRA_TITLE, s.title))
-                finish()
+                // 4.0: the first chat becomes the main thread and the app opens on it (tabs, no list in between)
+                hub.settings.mainSessionId = s.id
+                hub.settings.mainSessionDir = hub.settings.builtinDirectory.takeUnless { com.ayar.agent.chat.ThreadMemory.isProjectDir(it) }.orEmpty()
+                hub.settings.chatMode = com.ayar.agent.chat.ChatMode.ONLINE
+                MainTabs.openMain(this@OnboardingActivity)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                startActivity(Intent(this@OnboardingActivity, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
-                finish()
+                MainTabs.openMain(this@OnboardingActivity) // 4.0
             }
         }
     }

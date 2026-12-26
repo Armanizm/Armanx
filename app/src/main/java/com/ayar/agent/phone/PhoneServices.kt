@@ -46,7 +46,7 @@ object PhoneNotes {
     fun cancel(ctx: Context, id: Int) { runCatching { NotificationManagerCompat.from(ctx).cancel(id) } }
 
     fun openApp(ctx: Context, req: Int): PendingIntent = PendingIntent.getActivity(ctx, req,
-        Intent(ctx, com.ayar.agent.ui.HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        Intent(ctx, com.ayar.agent.ui.HomeActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) /* 4.0: opens on the chat */, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 }
 
 /**

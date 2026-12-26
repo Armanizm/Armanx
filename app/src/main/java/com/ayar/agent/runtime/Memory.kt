@@ -23,8 +23,8 @@ object Memory {
     fun budget(ctx: Int): Int = (ctx / 8).coerceIn(150, MAX_BUDGET)
     /** The profile may use at most this share of the memory budget. */
     const val PROFILE_SHARE = 0.4
-    /** Summarise after this many new user turns (and when the chat is left). */
-    const val SUMMARY_EVERY = 6
+    /** Summarise after this many new user turns (and when the chat is left). 4.0: every 3 (was 6), see ThreadMemory. */
+    const val SUMMARY_EVERY = com.ayar.agent.chat.ThreadMemory.SUMMARY_EVERY
     /** Words of conversation sent to the summary request (the newest part). */
     const val SUMMARY_INPUT_TOKENS = 2500
 
@@ -253,9 +253,7 @@ object Memory {
     fun summaryJson(s: Summary): String = JSONObject().put("summary", s.summary)
         .put("memories", JSONArray().apply { s.memories.forEach { put(JSONObject().put("kind", it.kind).put("text", it.text)) } }).toString()
 
-    /** Time to summarise? After every [SUMMARY_EVERY] new user turns, or on leaving with at least 2 new ones. */
-    fun shouldSummarize(userTurns: Int, summarizedTurns: Int, leaving: Boolean): Boolean {
-        val fresh = userTurns - summarizedTurns
-        return if (leaving) fresh >= 2 else fresh >= SUMMARY_EVERY
-    }
+    /** Time to summarise? After every [SUMMARY_EVERY] new user turns, or on leaving with a new one (4.0: was 2). */
+    fun shouldSummarize(userTurns: Int, summarizedTurns: Int, leaving: Boolean): Boolean =
+        com.ayar.agent.chat.ThreadMemory.shouldSummarize(userTurns, summarizedTurns, leaving) // 4.0
 }

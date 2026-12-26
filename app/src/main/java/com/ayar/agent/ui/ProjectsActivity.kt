@@ -28,30 +28,46 @@ import kotlinx.coroutines.withContext
  * chats (a new chat when it has none). Long-press: quick run (templates), open in Files, terminal there.
  */
 class ProjectsActivity : BaseActivity() {
-    private lateinit var listBox: LinearLayout
-    private var busy = false
+    private lateinit var projects: ProjectsList
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = getString(R.string.my_projects)
         val root = vertical(this, 16)
-        if (builtin()) root.addView(mainAction("＋  " + getString(R.string.proj_new)) {
-            startActivity(Intent(this, NewProjectActivity::class.java))
-        }, matchWrap().apply { bottomMargin = dp(8) })
-        root.addView(hint(getString(R.string.my_projects_intro)).apply { setPadding(dp(4), 0, dp(4), dp(6)) }, matchWrap())
-        listBox = vertical(this)
-        root.addView(listBox, matchWrap())
+        projects = ProjectsList(this) { finish() } // 4.0: the same list is in the main screen's «پروژه‌ها» tab
+        root.addView(projects.view, matchWrap())
         setContentView(ScrollView(this).apply { addView(root) })
     }
 
     override fun onStart() {
         super.onStart()
-        reload()
+        projects.reload()
+    }
+}
+
+/**
+ * 4.0: the project list itself (was the body of [ProjectsActivity]), so the main screen's «پروژه‌ها» tab shows the same
+ * rows. [onOpened] runs after a project's chats were opened (the activity finishes; the tab stays).
+ */
+class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit) {
+    private val hub get() = a.hub
+    private val listBox: LinearLayout = vertical(a)
+    private var busy = false
+    val view: LinearLayout = vertical(a)
+
+    init {
+        with(a) {
+            if (builtin()) view.addView(mainAction("＋  " + getString(R.string.proj_new)) {
+                startActivity(Intent(this, NewProjectActivity::class.java))
+            }, matchWrap().apply { bottomMargin = dp(8) })
+            view.addView(hint(getString(R.string.my_projects_intro)).apply { setPadding(dp(4), 0, dp(4), dp(6)) }, matchWrap())
+            view.addView(listBox, matchWrap())
+        }
     }
 
     private fun builtin() = hub.settings.mode == ServerMode.BUILTIN && App.server.runtime.isInstalled
 
-    private fun reload() {
+    fun reload() {
         hub.scope.launch {
             val local = if (builtin()) withContext(Dispatchers.IO) {
                 runCatching { ProjectList.scan(App.server.runtime.guest(GuestSetup.PROJECTS)) }.getOrDefault(emptyList())
@@ -66,7 +82,7 @@ class ProjectsActivity : BaseActivity() {
         }
     }
 
-    private fun render(items: List<ProjectList.Entry>) {
+    private fun render(items: List<ProjectList.Entry>): Unit = with(a) {
         listBox.removeAllViews()
         if (items.isEmpty()) {
             listBox.addView(emptyState(R.drawable.ill_chat_empty, getString(R.string.my_projects_empty),
@@ -76,7 +92,7 @@ class ProjectsActivity : BaseActivity() {
         for (e in items) listBox.addView(row(e), matchWrap().apply { setMargins(0, dp(5), 0, dp(5)) })
     }
 
-    private fun row(e: ProjectList.Entry): View {
+    private fun row(e: ProjectList.Entry): View = with(a) {
         val box = horizontal(this).apply {
             setPadding(dp(14), dp(12), dp(14), dp(12))
             gravity = Gravity.CENTER_VERTICAL
@@ -110,7 +126,7 @@ class ProjectsActivity : BaseActivity() {
         }, wrapWrap().apply { marginStart = dp(8) })
         box.contentDescription = listOfNotNull(e.name, kind, ago.ifEmpty { null },
             if (e.current) getString(R.string.my_projects_current) else null).joinToString(getString(R.string.list_sep))
-        return box
+        box
     }
 
     /** Same as the folder dialog's choice (set + reconnect), then its chats, or a new chat when it has none. */
@@ -123,33 +139,33 @@ class ProjectsActivity : BaseActivity() {
             try {
                 val api = if (changed || hub.api == null || hub.connectedDirectory != e.dir) hub.connect() else hub.ensure()
                 val sessions = api.listSessions(e.dir)
-                val list = Intent(this@ProjectsActivity, SessionsActivity::class.java)
+                val list = Intent(a, SessionsActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                if (sessions.isNotEmpty()) startActivity(list)
+                if (sessions.isNotEmpty()) a.startActivity(list)
                 else {
                     val s = api.createSession(e.dir)
-                    startActivities(arrayOf(list, Intent(this@ProjectsActivity, ChatActivity::class.java)
+                    a.startActivities(arrayOf(list, Intent(a, ChatActivity::class.java)
                         .putExtra(ChatActivity.EXTRA_SESSION, s.id).putExtra(ChatActivity.EXTRA_TITLE, s.title)))
                 }
-                finish()
+                onOpened()
             } catch (ex: CancellationException) {
                 throw ex
             } catch (ex: Exception) {
                 // the folder is chosen either way; the chats list retries the connection by itself
-                showError(ex)
+                a.showError(ex)
             } finally {
                 busy = false
             }
         }
     }
 
-    private fun actions(e: ProjectList.Entry) {
+    private fun actions(e: ProjectList.Entry): Unit = with(a) {
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += getString(R.string.my_projects_open) to { open(e) }
         val t = e.template
         if (e.local && t != null && ProjectTemplates.quickRunCommand(t) != null) items += getString(R.string.tpl_quick_run) to {
             hub.settings.activeDirectory = e.dir
-            QuickRun.start(this, e.dir, t)
+            QuickRun.start(a, e.dir, t)
         }
         if (e.local) {
             items += getString(R.string.my_projects_files) to {

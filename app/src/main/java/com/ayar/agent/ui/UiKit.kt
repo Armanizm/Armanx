@@ -223,6 +223,9 @@ abstract class BaseActivity : androidx.activity.ComponentActivity() {
     /** Screens that return categories get one ⋮ button that opens [BranchMenu] instead of the long platform list. */
     protected open fun menuBranches(): List<Branch>? = null
 
+    /** 4.0: false while the screen shows something the ⋮ does not belong to (the main chat's other tabs). */
+    protected open fun branchMenuShown(): Boolean = true
+
     private var branchMenu: android.view.Menu? = null
     private val branchVisible = HashMap<Int, Boolean>()
 
@@ -241,7 +244,10 @@ abstract class BaseActivity : androidx.activity.ComponentActivity() {
 
     override fun onPreparePanel(featureId: Int, view: View?, menu: android.view.Menu): Boolean {
         val r = super.onPreparePanel(featureId, view, menu)
-        if (featureId == android.view.Window.FEATURE_OPTIONS_PANEL && branchMenu === menu) hideBranchItems(menu)
+        if (featureId == android.view.Window.FEATURE_OPTIONS_PANEL && branchMenu === menu) {
+            hideBranchItems(menu)
+            menu.findItem(BRANCH_ID)?.isVisible = branchMenuShown() // 4.0: no chat ⋮ on the «ابزارها» / «پروژه‌ها» tabs
+        }
         return r
     }
 

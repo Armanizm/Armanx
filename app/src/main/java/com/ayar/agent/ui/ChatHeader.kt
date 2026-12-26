@@ -85,8 +85,14 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
     private var project: String? = null
     private var modelName: String? = null
 
-    fun install() {
-        val ab = a.actionBar ?: return
+    /**
+     * 4.0: the header card's row (title card + optional trailing views such as the online/offline switch). In the
+     * tabbed main chat the action bar holds the three tabs instead, and the screen puts this row at the top of the chat.
+     */
+    val row: LinearLayout = horizontal(a).apply { setPadding(0, a.dp(2), 0, a.dp(2)); gravity = Gravity.CENTER_VERTICAL; tag = "header-row" }
+
+    /** Installs the header; with [tabs] (4.0 main chat) the action bar shows the tabs and [row] is left to the screen. */
+    fun install(tabs: View? = null) {
         card.background = a.surfaceCard(Tok.R_L)
         // two lines that always fit the 56dp action bar: title, then «project · model» with the context line at its end
         card.setPadding(a.dp(Tok.PAD), a.dp(6), a.dp(Tok.PAD), a.dp(6))
@@ -97,13 +103,17 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
         sub.addView(subtitle, LinearLayout.LayoutParams(0, -2, 1f))
         sub.addView(usageSlot, LinearLayout.LayoutParams(-2, -2).apply { marginStart = a.dp(Tok.GAP) })
         card.addView(sub, matchWrap().apply { topMargin = a.dp(3) })
-        val row = horizontal(a).apply { setPadding(0, a.dp(2), 0, a.dp(2)); gravity = Gravity.CENTER_VERTICAL }
         row.addView(card, LinearLayout.LayoutParams(0, -2, 1f))
+        val ab = a.actionBar ?: return
         // 3.5.1: the chat's bar is see-through (its list never scrolls under it), so the canvas runs unbroken behind the card
         ab.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
         ab.setDisplayShowTitleEnabled(false)
         ab.setDisplayShowCustomEnabled(true)
-        ab.setCustomView(row, ActionBar.LayoutParams(-1, -2, Gravity.START or Gravity.CENTER_VERTICAL))
+        if (tabs != null) {
+            ab.setDisplayHomeAsUpEnabled(false) // 4.0: the main chat is the app's first screen (no ←)
+            ab.setCustomView(tabs, ActionBar.LayoutParams(-1, -2, Gravity.START or Gravity.CENTER_VERTICAL))
+            row.setPadding(a.dp(Tok.GAP_L), a.dp(2), a.dp(Tok.GAP_L), a.dp(2))
+        } else ab.setCustomView(row, ActionBar.LayoutParams(-1, -2, Gravity.START or Gravity.CENTER_VERTICAL))
     }
 
     /** Project / folder part of the subtitle (null = none). */

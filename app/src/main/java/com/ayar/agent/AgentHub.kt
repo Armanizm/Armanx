@@ -44,6 +44,8 @@ class AgentHub(private val app: Context) {
         private set
 
     val busySessions: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    /** 4.0: hidden helper sessions (the memory summary's child session): their events never reach screens or notifications. */
+    val quietSessions: MutableSet<String> = ConcurrentHashMap.newKeySet()
     val pendingPermissions = ConcurrentHashMap<String, PermissionReq>()
     /** Session whose chat is on screen (no notification needed for it). */
     @Volatile var visibleSession: String? = null
@@ -187,6 +189,7 @@ class AgentHub(private val app: Context) {
     }
 
     private fun dispatch(ev: AgentEvent) {
+        if (ev.sessionId != null && ev.sessionId in quietSessions) return // 4.0
         main.post {
             when (ev) {
                 is AgentEvent.Busy -> markBusy(ev.sessionId)

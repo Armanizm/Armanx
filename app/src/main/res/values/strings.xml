@@ -1694,4 +1694,20 @@
     <string name="tpl_academy">دورهٔ آموزشی</string>
     <string name="tpl_academy_sub">ایجنت معلمت می‌شه (SenPai Academy): برنامهٔ درسی، تمرین، راهنمایی قدم‌به‌قدم و مرور فاصله‌دار</string>
     <string name="tpl_starter_academy">AGENTS.md رو بخون و طبق اون معلم من باش. اول ازم بپرس چی می‌خوام یاد بگیرم و برای چی، و هر بار فقط یک سؤال بپرس. به فارسی جواب بده.</string>
+    <!-- 4.0: tabs, one ongoing chat, shared memory -->
+    <string name="tab_chat">چت</string>
+    <string name="tab_tools">ابزارها</string>
+    <string name="tab_projects">پروژه‌ها</string>
+    <string name="tab_selected">انتخاب‌شده</string>
+    <string name="tab_history">گفتگوهای قبلی</string>
+    <string name="tab_history_empty">هنوز گفتگوی دیگری نیست.</string>
+    <string name="tab_continue_main">ادامه در چت اصلی</string>
+    <string name="tab_continue_main_sub">این گفتگو چت اصلی می‌شود؛ قبلی در «گفتگوهای قبلی» می‌ماند</string>
+    <string name="mode_online">آنلاین</string>
+    <string name="mode_offline">آفلاین</string>
+    <string name="mode_switch_desc">حالت: %1$s. برای رفتن به %2$s بزنید</string>
+    <string name="mem_pinned_now">به خاطر سپردم (در حافظه سنجاق شد)</string>
+    <string name="mem_pin_unavailable">حافظهٔ مشترک نصب نیست؛ از «ابزارها ← جعبه‌ابزار عامل» نصبش کنید</string>
+    <string name="mem_pin_private">این گفتگو خصوصی است؛ چیزی در حافظه ذخیره نمی‌شود</string>
+    <string name="thread_new_topic_done">موضوع تازه شروع شد؛ گفتگوی قبلی در «پروژه‌ها» است.</string>
 </resources>

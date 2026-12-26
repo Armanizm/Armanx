@@ -1,8 +1,8 @@
 {
-  "versionCode": 31,
-  "versionName": "3.9",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-3.9.apk",
-  "sha256": "8ea0288ad5f2a5f501011c6880b6274fd6361585686bbe3425bb11db56108bf6",
-  "notes_fa": "«یادگیری»: کاشی تازه در ابزارها که یک دورهٔ آموزشی با دستورالعمل‌های SenPai Academy می‌سازد؛ ایجنت معلمت می‌شود (برنامهٔ درسی، تمرین، راهنمایی و مرور).",
-  "notes_en": "«Learning»: a new Tools tile that creates a course with SenPai Academy's tutor instructions; the agent teaches with a plan, practice, hints and review."
+  "versionCode": 32,
+  "versionName": "4.0",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.0.apk",
+  "sha256": "454cb3a2fd711903a56e001a2b8a6ab6a2ef2ccba0f211704996166df2a340a0",
+  "notes_fa": "برنامه مستقیم روی چت باز می‌شود با سه زبانهٔ بالا «چت · ابزارها · پروژه‌ها»؛ یک گفتگوی پیوسته؛ آنلاین/آفلاین با یک لمس؛ و یک حافظهٔ مشترک برای هر دو حالت: یادآوری و ذخیرهٔ خودکار در چت آنلاین هم، «یادت باشه» فوری، و یادداشت هر پروژه.",
+  "notes_en": "Opens straight on the chat with top tabs Chat · Tools · Projects; one continuous conversation; manual online/offline switch; and one shared memory for both modes: automatic recall and saving in online chats too, instant «remember», and per-project notes."
 }

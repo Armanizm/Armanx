@@ -85,6 +85,9 @@ class HomeActivity : BaseActivity() {
             if (st.mode == com.ayar.agent.data.ServerMode.EXTERNAL && !st.configured) {
                 startActivity(Intent(this, ConnectActivity::class.java)); finish(); return
             }
+            // 4.0: the app opens straight on the chat (tabs «چت · ابزارها · پروژه‌ها»); this list stays reachable from
+            // «پروژه‌ها» → «همهٔ گفتگوها»
+            if (intent.action == Intent.ACTION_MAIN) { MainTabs.openMain(this); return }
         }
         actionBar?.hide()
         title = getString(if (showAll) R.string.h_all else R.string.h_title)

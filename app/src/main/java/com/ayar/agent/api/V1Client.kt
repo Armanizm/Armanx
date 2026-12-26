@@ -49,8 +49,9 @@ class V1Client(override val core: HttpCore) : OpenCodeApi {
         return parseMessages(core.call("GET", "session/$sessionId/message", query = d()), revertFrom)
     }
 
-    override suspend fun prompt(sessionId: String, text: String, model: ModelInfo?, agent: AgentInfo?, files: List<FileAttachment>) {
+    override suspend fun prompt(sessionId: String, text: String, model: ModelInfo?, agent: AgentInfo?, files: List<FileAttachment>, system: String?) {
         val b = JSONObject().put("parts", promptParts(text, files))
+        system?.takeIf { it.isNotBlank() }?.let { b.put("system", it) } // 4.0: shared memory for this turn only
         model?.let { b.put("model", JSONObject().put("providerID", it.providerId).put("modelID", it.modelId)) }
         agent?.let { b.put("agent", it.id) }
         core.call("POST", "session/$sessionId/prompt_async", b.toString(), d())
@@ -58,6 +59,23 @@ class V1Client(override val core: HttpCore) : OpenCodeApi {
 
     override suspend fun abort(sessionId: String) {
         core.call("POST", "session/$sessionId/abort", query = d())
+    }
+
+    override suspend fun quickAnswer(parentId: String, system: String, text: String, model: ModelInfo?, agent: String?, quiet: (String) -> Unit): String? {
+        // 4.0: a hidden child session (parentID: never listed), one synchronous turn, tools off, then deleted
+        val o = Json.obj(core.call("POST", "session", JSONObject().put("parentID", parentId).put("title", "armanx-memory").toString(), d())) ?: return null
+        val child = parseSession(o)?.id ?: return null
+        quiet(child)
+        try {
+            val tools = JSONObject()
+            com.ayar.agent.runtime.LocalLlm.ALL_TOOLS.forEach { tools.put(it, false) }
+            val b = JSONObject().put("parts", promptParts(text, emptyList())).put("system", system).put("tools", tools)
+            model?.let { b.put("model", JSONObject().put("providerID", it.providerId).put("modelID", it.modelId)) }
+            agent?.let { b.put("agent", it) }
+            return quickText(core.callLong("POST", "session/$child/message", b.toString(), d()))
+        } finally {
+            try { core.call("DELETE", "session/$child", query = d()) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { }
+        }
     }
 
     override suspend fun diff(sessionId: String): List<FileDiff> = V2Client.parseDiffs(core.call("GET", "session/$sessionId/diff", query = d()))
@@ -147,6 +165,13 @@ class V1Client(override val core: HttpCore) : OpenCodeApi {
             if (text.isNotBlank() || files.isEmpty()) parts.put(JSONObject().put("type", "text").put("text", text))
             for (f in files) parts.put(JSONObject().put("type", "file").put("mime", f.mime).put("filename", f.name).put("url", f.dataUrl))
             return parts
+        }
+
+        /** 4.0: the text of a `{info, parts}` answer (synthetic parts left out); null when empty. */
+        fun quickText(body: String): String? {
+            val o = Json.obj(body) ?: return null
+            return o.arrOrNull("parts")?.objects()?.filter { it.str("type") == "text" && !it.optBoolean("synthetic") }
+                ?.joinToString("\n") { it.str("text") ?: "" }?.trim()?.ifEmpty { null }
         }
 
         fun parseSession(o: JSONObject): SessionInfo? {

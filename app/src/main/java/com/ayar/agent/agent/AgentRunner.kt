@@ -164,12 +164,17 @@ object AgentRunner {
                 val sk = runCatching { com.ayar.agent.skills.Skills.forRun(app, task, llm.ctx()) }.getOrNull()
                 val tools = AgentTools.available(env) + sk?.tools.orEmpty()
                 run.phase = "memory"; changed()
-                val memBlock = if (memOn && hub.settings.memoryUse) withContext(Dispatchers.IO) {
-                    runCatching {
-                        App.server.toolkit.runTool(Memory.recallCommand(task))?.let { Memory.parseRecall(it) }
-                            ?.let { Memory.promptBlock(it, Memory.budget(llm.ctx())) }
-                    }.getOrNull()
-                } else null
+                // 4.0: query from the recent topic; + the main thread's rolling summary and the project's notes (same
+                // context block as the offline and online chats)
+                val memBlock = withContext(Dispatchers.IO) {
+                    val hist = chat.messages.dropLast(1).map { it.role to (if (it.role == "user") it.text.ifBlank { it.content } else it.content) }
+                    val mem = if (memOn && hub.settings.memoryUse) com.ayar.agent.runtime.MemoryBridge.recallBlock(
+                        com.ayar.agent.chat.ThreadMemory.buildQuery(task, hist), Memory.budget(llm.ctx())) else null
+                    val main = chat.id == hub.settings.mainOfflineChatId && !chat.privateMode
+                    val rolling = if (main) com.ayar.agent.runtime.MemoryBridge.rolling() else null
+                    val notes = if (ws != AgentPaths.WORKSPACE) com.ayar.agent.runtime.MemoryBridge.readNotes(ws) else null
+                    com.ayar.agent.chat.ThreadMemory.contextBlock(mem, rolling, notes, ws.substringAfterLast('/'), Memory.budget(llm.ctx()) / 2)
+                }
                 val cfg = config(llm.ctx())
                 val system = AgentPrompt.system(tools, ws, cfg.maxSteps, memBlock, chat.persona, env.phoneStorage, skills = sk?.block,
                     project = projectBlock ?: if (ws != AgentPaths.WORKSPACE) "PROJECT ${ws.substringAfterLast('/')}" else null)
@@ -203,6 +208,10 @@ object AgentRunner {
                 run.state = if (res.reason == StopReason.DONE) State.DONE else State.FAILED
                 if (ex.storageDenied) run.storageDenied = true
                 safeFinish(app, run)
+                if (ws != AgentPaths.WORKSPACE) withContext(Dispatchers.IO) { // 4.0: a dated line in the project's notes
+                    com.ayar.agent.runtime.MemoryBridge.appendNote(ws, "offline agent", run.task + " → " +
+                        (run.answer.lineSequence().firstOrNull { it.isNotBlank() } ?: run.state.name))
+                }
                 remember(app, run, m)
             } catch (e: CancellationException) {
                 run.state = State.STOPPED; run.reason = StopReason.CANCELLED
@@ -373,7 +382,12 @@ object AgentRunner {
     private suspend fun remember(ctx: Context, run: Run, m: LocalModel) {
         val s = App.hub.settings
         val tk = App.server.toolkit
-        if (run.chat.privateMode || !s.memoryAuto || !tk.memoryReady() || run.state != State.DONE) return
+        val main = run.chat.id == s.mainOfflineChatId && !run.chat.privateMode // 4.0: the main thread's rolling summary
+        if (run.chat.privateMode || run.state != State.DONE) return
+        if (!s.memoryAuto || !tk.memoryReady()) {
+            if (main) com.ayar.agent.runtime.MemoryBridge.addRolling(com.ayar.agent.chat.ThreadMemory.plainNote(listOf("user" to run.task, "assistant" to run.answer)))
+            return
+        }
         withContext(Dispatchers.IO) {
             runCatching {
                 val tools = synchronized(run.steps) { run.steps.mapNotNull { it.tool }.distinct().joinToString(", ") }
@@ -386,11 +400,12 @@ object AgentRunner {
                 val req = Request.Builder().url(LocalLlm.baseUrl(s.offlinePort) + "/chat/completions")
                     .header("Authorization", "Bearer " + s.ensureOfflineApiKey())
                     .post(body.toString().toRequestBody("application/json".toMediaType())).build()
-                val answer = http.newCall(req).execute().use { r ->
-                    if (!r.isSuccessful) return@runCatching
-                    JSONObject(r.body?.string().orEmpty()).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content")
-                }
+                // 4.0: a failed summary call stores the plain note instead of nothing
+                val answer = runCatching { http.newCall(req).execute().use { r ->
+                    if (!r.isSuccessful) "" else JSONObject(r.body?.string().orEmpty()).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content")
+                } }.getOrDefault("")
                 val sum = Memory.parseSummary(answer) ?: Memory.Summary("Agent task: " + run.task.take(200) + " → " + run.answer.take(300), emptyList())
+                if (main) com.ayar.agent.runtime.MemoryBridge.addRolling(sum.summary)
                 val clean = Memory.Summary(sum.summary, Memory.dedupe(sum.memories, emptyList()))
                 val rel = "/tmp/armanx-agent-${run.id}.json"
                 tk.guestFile(rel).apply { parentFile?.mkdirs(); writeText(Memory.summaryJson(clean)) }

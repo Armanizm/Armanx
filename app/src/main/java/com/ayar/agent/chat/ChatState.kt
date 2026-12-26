@@ -98,6 +98,23 @@ class ChatState(val sessionId: String, private val clock: () -> Long = System::c
     /** Text of the newest user message (2.2: resent to the offline model by the fallback). */
     fun lastUserText(): String? = items.lastOrNull { it is ChatItem.User }?.let { (it as ChatItem.User).text }
 
+    /** 4.0: the conversation as (role, text) for the shared memory: user lines and the answers as shown (no tool steps). */
+    fun turns(): List<Pair<String, String>> {
+        val out = ArrayList<Pair<String, String>>()
+        for (it in items) when (it) {
+            is ChatItem.User -> out += "user" to it.text
+            is ChatItem.Assistant -> it.shownAnswer.ifBlank { it.answerText }.takeIf { t -> t.isNotBlank() }?.let { t ->
+                // several assistant messages for one question (tool steps): the last one is the answer
+                if (out.lastOrNull()?.first == "assistant") out[out.size - 1] = "assistant" to t else out += "assistant" to t
+            }
+            else -> Unit
+        }
+        return out
+    }
+
+    /** 4.0: user messages in this session. */
+    val userTurns: Int get() = items.count { it is ChatItem.User }
+
     /** Text of the newest assistant answer (for copy / share). */
     fun lastAnswer(): String? = items.asReversed().firstNotNullOfOrNull { (it as? ChatItem.Assistant)?.answerText?.takeIf { t -> t.isNotEmpty() } }
 

@@ -3,6 +3,14 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 4.0 — versionCode 32 — 2026-12-26 — «یک چت، یک حافظه»
+- برنامه مستقیم روی چت باز می‌شود؛ سه زبانهٔ بالا «چت · ابزارها · پروژه‌ها» در همان صفحه (جابه‌جایی آنی؛ برگشت روی ابزارها/پروژه‌ها ← چت، روی چت ← خروج). «پروژه‌ها» = فهرست پروژه‌ها + «گفتگوهای قبلی»؛ فهرست قدیمی در «همهٔ گفتگوها».
+- یک گفتگوی پیوستهٔ اصلی برای هر حالت: پیام‌های قدیمی می‌مانند ولی به مدل فقط ۶ نوبت آخر + حافظه + خلاصهٔ غلتان می‌رسد (آنلاین: فشرده‌سازی خودکار OpenCode هر ۱۲ نوبت). «گفتگوی تازه» در ⋮ = موضوع تازه.
+- تراشهٔ «آنلاین / آفلاین» در سرصفحهٔ چت؛ فقط دستی.
+- حافظهٔ مشترک در هر دو حالت: یادآوری پیش از هر پیام با موضوع گفتگو (آنلاین از راه `system` در OpenCode 1)، خلاصه + واقعیت‌ها هر ۳ نوبت و هنگام ترک (مدل آنلاینِ رایگان ← مدل گوشی ← یادداشت ساده)، «یادت باشه» = حافظهٔ سنجاق‌شدهٔ فوری، `.armanx/notes.md` در هر پروژه. جزئیات: `docs/4.0-notes.md`.
+- آزمون‌ها: 820 tests (817 pass, 0 failed, 3 skipped) + 69 Robolectric screen tests (Screens40Test تازه) سبز.
+- EN: opens on the chat with top tabs Chat · Tools · Projects; one continuous main thread (recent turns + rolling summary + memory sent); manual online/offline chip; one shared memory for both modes (recall and saving online too, instant «remember», per-project notes).
+
 ## 3.9 — versionCode 31 — 2026-12-26 — «یادگیری»
 - کاشی «یادگیری» در ابزارها و قالب تازهٔ «دورهٔ آموزشی» در پروژهٔ جدید: پوشه‌ای با دستورالعمل‌های معلم SenPai Academy 0.7.1 (Apache-2.0، با LICENSE و NOTICE) می‌سازد و گفتگو با پیش‌نویس «معلم من باش» باز می‌شود.
 - EN: «Learning» tile and «Course» project template bundling the SenPai Academy v0.7.1 Markdown starter (Apache-2.0).

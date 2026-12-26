@@ -190,6 +190,21 @@ class Settings(context: Context) {
     var memoryAuto: Boolean
         get() = prefs.getBoolean("mem_auto", true)
         set(v) = prefs.edit().putBoolean("mem_auto", v).apply()
+    /** 4.0: the main chat's mode (online OpenCode / offline on-phone model), switched only by the user. */
+    var chatMode: com.ayar.agent.chat.ChatMode
+        get() = com.ayar.agent.chat.ChatMode.of(prefs.getString("chat_mode", null))
+        set(v) = prefs.edit().putString("chat_mode", v.key).apply()
+    /** 4.0: the one ongoing online thread (an OpenCode session) and the folder it lives in. */
+    var mainSessionId: String?
+        get() = prefs.getString("main_session", null)
+        set(v) = prefs.edit().putString("main_session", v).apply()
+    var mainSessionDir: String
+        get() = prefs.getString("main_session_dir", "") ?: ""
+        set(v) = prefs.edit().putString("main_session_dir", v).apply()
+    /** 4.0: the one ongoing offline thread (an offline chat id). */
+    var mainOfflineChatId: String?
+        get() = prefs.getString("main_offline_chat", null)
+        set(v) = prefs.edit().putString("main_offline_chat", v).apply()
     /** 3.0 «حالت عامل» in the offline chat. */
     var agentMode: Boolean
         get() = prefs.getBoolean("agent_mode", false)

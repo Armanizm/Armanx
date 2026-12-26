@@ -69,7 +69,7 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
         }
     }
 
-    override suspend fun prompt(sessionId: String, text: String, model: ModelInfo?, agent: AgentInfo?, files: List<FileAttachment>) {
+    override suspend fun prompt(sessionId: String, text: String, model: ModelInfo?, agent: AgentInfo?, files: List<FileAttachment>, system: String?) {
         commitStaged(sessionId)
         // v2: model and agent are session state, switched by their own calls before the prompt.
         if (model != null) {
@@ -77,7 +77,8 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
             core.call("POST", "api/session/$sessionId/model", JSONObject().put("model", m).toString())
         }
         if (agent != null) core.call("POST", "api/session/$sessionId/agent", JSONObject().put("agent", agent.id).toString())
-        core.call("POST", "api/session/$sessionId/prompt", promptBody(text, files).toString())
+        // 4.0: no per-turn system field in v2: the context rides in front of the text (hidden again by parseMessages)
+        core.call("POST", "api/session/$sessionId/prompt", promptBody(HiddenContext.wrap(system, text), files).toString())
     }
 
     override suspend fun abort(sessionId: String) {
@@ -194,7 +195,7 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
                 val id = m.str("id") ?: return@mapNotNull null
                 val created = (m.objOrNull("time")?.num("created") ?: 0.0).toLong()
                 when (m.str("type")) {
-                    "user" -> HistoryItem.User(id, m.str("text") ?: "")
+                    "user" -> HistoryItem.User(id, HiddenContext.strip(m.str("text") ?: "")) // 4.0
                     "assistant" -> HistoryItem.Assistant(id, parseContent(m.arrOrNull("content")), Json.serverError(m.objOrNull("error")), usage(m))
                     "shell" -> HistoryItem.Assistant(id, listOf(Block.Tool(id, "shell", shellStatus(m.str("status")), m.str("command"), m.str("output"))), null)
                     else -> null

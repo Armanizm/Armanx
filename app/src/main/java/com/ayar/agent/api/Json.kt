@@ -86,3 +86,18 @@ object Json {
         return TokenUsage(n(o, "input"), n(o, "output"), n(o, "reasoning"), n(c, "read"), n(c, "write"))
     }
 }
+
+/** 4.0: per-turn context sent inside the message text (OpenCode 2 has no `system` field); never shown in the history. */
+object HiddenContext {
+    const val START = "<armanx-context>"
+    const val END = "</armanx-context>"
+
+    fun wrap(context: String?, text: String): String =
+        if (context.isNullOrBlank()) text else "$START\n" + context.trim() + "\n$END\n\n" + text
+
+    fun strip(text: String): String {
+        if (!text.startsWith(START)) return text
+        val e = text.indexOf(END)
+        return if (e < 0) text else text.substring(e + END.length).trimStart('\n', ' ')
+    }
+}

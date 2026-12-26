@@ -32,6 +32,8 @@ import com.ayar.agent.runtime.LinuxRuntime
 import com.ayar.agent.runtime.LocalLlm
 import com.ayar.agent.runtime.LoopGuard
 import com.ayar.agent.runtime.Memory
+import com.ayar.agent.runtime.MemoryBridge
+import com.ayar.agent.chat.ThreadMemory
 import com.ayar.agent.runtime.LocalModel
 import com.ayar.agent.runtime.Toolkit
 import com.ayar.agent.text.Markdown
@@ -107,15 +109,28 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         }
     }
 
+    // 4.0: the main chat (tabs, one ongoing offline thread); null for any other chat
+    private var tabs: MainTabs? = null
+    /** 4.0: this is the main offline thread (rolling summary, only the newest turns go to the model). */
+    private val mainThread: Boolean get() = tabs != null && chat.id == hub.settings.mainOfflineChatId
+    /** Chats whose project notes this screen already gave the model (read at chat start). */
+    private val notesSent = HashSet<String>()
+
     private val http = OkHttpClient.Builder().proxy(Proxy.NO_PROXY)
         .connectTimeout(5, TimeUnit.SECONDS).readTimeout(MAX_FIRST_TOKEN_MS + 30_000L, TimeUnit.MILLISECONDS).build()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         vm = androidx.lifecycle.ViewModelProvider(this)[OfflineChatViewModel::class.java]
-        header = ChatHeader(this) { startActivity(Intent(this, OfflineModelActivity::class.java)) }.also { it.install() }
+        if (MainTabs.isMain(this)) tabs = MainTabs(this, com.ayar.agent.chat.ChatMode.OFFLINE) // 4.0
+        header = ChatHeader(this) { startActivity(Intent(this, OfflineModelActivity::class.java)) }.also { it.install(tabs?.bar) }
         title = getString(R.string.llm_chat_title)
         val root = vertical(this)
+        // 4.0 main chat: header card at the top of the chat (the action bar holds the tabs) with the online/offline switch
+        tabs?.let { t -> header?.let { h ->
+            h.row.addView(t.modeChip(), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
+            root.addView(h.row, matchWrap())
+        } }
         // 3.5.2: no status strip under the header (the user asked for less clutter): the model name and its loading
         // state live only in the composer chip; agent / persona / private / thinking are the ⋮ menu's checkmarks.
         list = vertical(this).apply { setPadding(dp(12), dp(4), dp(12), dp(12)) }
@@ -173,18 +188,20 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         shield = Composer35.Shield(this, online = false)
         row.addView(Composer35.card(this, input, attachBtn, shield!!.view, header?.chip ?: View(this), micBtn, sendBtn), matchWrap())
         root.addView(row, matchWrap())
-        setContentView(root)
+        setContentView(tabs?.wrap(root) ?: root) // 4.0
 
         // 3.6: a recreated screen (rotation, theme) keeps the ViewModel's chat as it is; after process death the session id
         // comes back from SavedStateHandle and the chat is read from its file again
         val fresh = !vm.loaded
         if (fresh) {
             val wanted = vm.sessionId ?: savedInstanceState?.getString(STATE_CHAT) ?: intent.getStringExtra(EXTRA_CHAT_ID)
+                ?: if (tabs != null) hub.settings.mainOfflineChatId else null // 4.0: the one ongoing offline thread
             // 3.0: a running (or just finished) agent run keeps its chat object: reuse it so nothing is lost on recreation
             val live = AgentRunner.current?.takeIf { wanted != null && it.chat.id == wanted }
             if (live != null) chat = live.chat else wanted?.let { OfflineChatStore.load(chatsDir, it) }?.let { chat = it }
             if (pending.isEmpty()) pending.addAll(vm.restorePending())
             vm.loaded = true
+            if (tabs != null) hub.settings.mainOfflineChatId = chat.id // 4.0 (a new chat id when there was none)
         }
         val draft = vm.draft
         input.addTextChangedListener(object : android.text.TextWatcher {
@@ -200,6 +217,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         if (anchor >= 0) scroll.post { scroll.scrollTo(0, anchor) }
         handleFiles(intent)
         draftFrom(intent)
+        if (tabs != null) MainTabs.entryCreate(this) // 4.0: what the 3.5 Home did as the app's entry
     }
 
     // ---------------------------------------------------------------- 3.6 ViewModel stream + interrupted answers
@@ -284,7 +302,8 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
     }
 
     override fun onStart() {
-        super.onStart(); llm.addListener(onChange); renderState(); renderChips(); shield?.refresh()
+        super.onStart(); tabs?.let { MainTabs.entryStart(this); it.refresh() } // 4.0
+        llm.addListener(onChange); renderState(); renderChips(); shield?.refresh()
         AgentRunner.addListener(onAgent); AgentRunner.visibleChat = chat.id; renderAgent()
     }
     override fun onStop() {
@@ -868,6 +887,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         if (job?.isActive == true) { Toast.makeText(this, R.string.ochat_busy, Toast.LENGTH_SHORT).show(); return }
         maybeRemember(chat, leaving = true)
         chat = OfflineChat.new()
+        if (tabs != null) { hub.settings.mainOfflineChatId = chat.id; MemoryBridge.clearRolling() } // 4.0 «موضوع تازه»
         pending.clear(); renderChips()
         input.setText("")
         renderAll()
@@ -895,6 +915,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
             val c = withContext(Dispatchers.IO) { OfflineChatStore.load(chatsDir, id) }
             if (c == null) { Toast.makeText(this@OfflineChatActivity, R.string.ochat_load_failed, Toast.LENGTH_LONG).show(); return@launch }
             chat = AgentRunner.current?.chat?.takeIf { it.id == id } ?: c // 3.0: the live run's chat object
+            if (tabs != null && hub.settings.mainOfflineChatId != id) { hub.settings.mainOfflineChatId = id; MemoryBridge.clearRolling() } // 4.0: continue that thread
             renderAll()
         }
     }
@@ -968,6 +989,8 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         return true
     }
 
+    override fun branchMenuShown(): Boolean = tabs?.chatShowing ?: true // 4.0
+
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         menu.findItem(6)?.apply { isVisible = answeringModel().thinking; isChecked = hub.settings.offlineThinking }
         menu.findItem(7)?.apply { isVisible = memReady(); isChecked = chat.privateMode }
@@ -979,7 +1002,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             1 -> newChat()
-            2 -> showChats()
+            2 -> tabs?.select(com.ayar.agent.chat.TabNav.Tab.PROJECTS) ?: showChats() // 4.0: past chats are in «پروژه‌ها»
             3 -> renameChat()
             4 -> editPersona()
             5 -> deleteChat()
@@ -1325,6 +1348,8 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         }
         // 2.8: pictures need a model with vision
         if (pending.any { it.isImage } && !answeringModel().vision) { visionCheck { onSend() }; return }
+        // 4.0 «یادت باشه …»: pinned memory at once (not in a private chat)
+        ThreadMemory.rememberRequest(text)?.let { fact -> rememberNow(fact) }
         val files = pending.toList()
         val system = OfflineFiles.system(chat.persona)
         val picTokens = OfflineFiles.images(files).size * llm.imageTokens(answeringModel()).coerceAtLeast(64)
@@ -1377,12 +1402,14 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
                 llm.touch()
                 val m = llm.runningModel ?: llm.selected()
                 // 2.9: profile + relevant memories from the shared memory (local), within a token budget
-                val sys = if (memReady() && hub.settings.memoryUse) {
-                    show("", getString(R.string.mem_recalling))
-                    withContext(Dispatchers.IO) { memorySystem(system, chatAtStart) }
-                } else system
+                // 4.0: + the rolling summary (main thread) and the project's notes, the same block the online chat gets
+                val windowed = mainThread && !chatAtStart.privateMode
+                if (memReady() && hub.settings.memoryUse) show("", getString(R.string.mem_recalling))
+                val sys = withContext(Dispatchers.IO) { memorySystem(system, chatAtStart, windowed) }
                 // 2.8: pictures as data URLs (read from app storage off the main thread), thinking per the menu switch
+                // 4.0: the main thread sends only the newest turns (older ones are in the rolling summary)
                 val turns = withContext(Dispatchers.IO) { chatAtStart.turns { rel -> if (m.vision) dataUrlOf(rel) else null } }
+                    .let { all -> if (!windowed) all else all.drop(ThreadMemory.sendFrom(chatAtStart.messages.map { it.role }, chatAtStart.memTurns)) }
                 val thinking = hub.settings.offlineThinking && m.thinking
                 val imgTok = llm.imageTokens(m)
                 val body = LocalLlm.chatRequestTurns(m, turns, llm.ctx(), sys, thinking = thinking, imageTokens = imgTok)
@@ -1438,6 +1465,10 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
                     show(out, note(finish))
                     addAnswer(out)
                     if (chat === chatAtStart) maybeRemember(chatAtStart, leaving = false)
+                    chatAtStart.project.takeIf { it.isNotBlank() }?.let { dir -> // 4.0: a dated line in the project's notes
+                        val q = chatAtStart.messages.lastOrNull { it.role == "user" }?.text.orEmpty()
+                        hub.scope.launch(Dispatchers.IO) { MemoryBridge.appendNote(dir, "offline", q + " → " + out.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty()) }
+                    }
                 }
                 llm.touch()
             } catch (e: CancellationException) {
@@ -1474,51 +1505,52 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
 
     private fun memReady() = App.server.toolkit.memoryReady()
 
-    /** The system prompt with the profile and the memories relevant to the newest question (unchanged on any failure). */
-    private suspend fun memorySystem(system: String, c: OfflineChat): String {
-        val users = c.messages.filter { it.role == "user" }
-        val query = (users.takeLast(2).joinToString("\n") { it.text.ifBlank { it.content } }).take(1000)
-        if (query.isBlank()) return system
-        val out = App.server.toolkit.runTool(Memory.recallCommand(query)) ?: return system
-        val r = Memory.parseRecall(out) ?: return system
-        return Memory.withMemory(system, Memory.promptBlock(r, Memory.budget(llm.ctx())))
+    /**
+     * The system prompt with the context block (unchanged on any failure): profile + the memories relevant to the recent
+     * topic (4.0: query from the conversation, not only the last two messages), the main thread's rolling summary when
+     * [windowed], and the project's notes at the start of a project chat.
+     */
+    private suspend fun memorySystem(system: String, c: OfflineChat, windowed: Boolean): String {
+        val msgs = c.messages
+        val current = msgs.lastOrNull { it.role == "user" }?.let { it.text.ifBlank { it.content } }.orEmpty()
+        val history = msgs.dropLast(1).map { it.role to (if (it.role == "user") it.text.ifBlank { it.content } else it.content) }
+        val budget = Memory.budget(llm.ctx())
+        val mem = if (memReady() && hub.settings.memoryUse && !current.isBlank()) MemoryBridge.recallBlock(ThreadMemory.buildQuery(current, history), budget) else null
+        val rolling = if (windowed) MemoryBridge.rolling() else null
+        val notes = c.project.takeIf { it.isNotBlank() && notesSent.add(c.id) }?.let { MemoryBridge.readNotes(it) }
+        return Memory.withMemory(system, ThreadMemory.contextBlock(mem, rolling, notes, c.project.substringAfterLast('/').ifBlank { null }, budget / 2))
+    }
+
+    /** 4.0 «یادت باشه …»: a pinned memory at once (never from a private chat). */
+    private fun rememberNow(fact: String) {
+        if (chat.privateMode) { Toast.makeText(this, R.string.mem_pin_private, Toast.LENGTH_SHORT).show(); return }
+        hub.scope.launch {
+            val ok = MemoryBridge.pin(fact, "offline-chat")
+            Toast.makeText(this@OfflineChatActivity, if (ok) R.string.mem_pinned_now else R.string.mem_pin_unavailable, Toast.LENGTH_SHORT).show()
+        }
     }
 
     /**
-     * After every few turns and when the chat is left: the running model writes a short summary and candidate memories
-     * (JSON), which go to the shared memory after the duplicate check. Never for a private chat or with auto-remember off;
-     * never starts a model just for this.
+     * Every few turns (4.0: 3, was 6) and when the chat is left: a short summary and candidate memories into the shared
+     * memory (never for a private chat or with auto-remember off) and, for the main thread, into its rolling summary.
+     * The on-phone model writes it when it is already running (never started just for this); 4.0: otherwise a plain
+     * «user asked X → answer Y» note is stored instead of skipping, so nothing is lost.
      */
     private fun maybeRemember(c: OfflineChat, leaving: Boolean) {
-        if (c.privateMode || !hub.settings.memoryAuto || !memReady() || c.isEmpty) return
+        if (c.isEmpty) return
+        val main = tabs != null && c.id == hub.settings.mainOfflineChatId && !c.privateMode
+        val toMemory = !c.privateMode && hub.settings.memoryAuto && memReady()
+        if (!main && !toMemory) return
         if (!Memory.shouldSummarize(c.userTurns, c.memTurns, leaving)) return
-        if (!llm.isRunning || (job?.isActive == true && !leaving)) return
-        val turns = c.messages.map { it.role to (if (it.role == "user") it.text.ifBlank { it.content } else it.content) }
+        if (job?.isActive == true && !leaving) return // the model is answering: next turn
+        val start = ThreadMemory.windowStart(c.messages.map { it.role }, c.userTurns - c.memTurns)
+        val turns = c.messages.subList(start, c.messages.size).map { it.role to (if (it.role == "user") it.text.ifBlank { it.content } else it.content) }
         val upTo = c.userTurns
-        val m = llm.runningModel ?: return
         c.memTurns = upTo // at most one attempt per stretch of turns
+        val source = "offline-chat:" + (llm.runningModel?.takeIf { llm.isRunning }?.id ?: "note")
         hub.scope.launch(Dispatchers.IO) {
             runCatching {
-                val msgs = org.json.JSONArray()
-                    .put(JSONObject().put("role", "system").put("content", Memory.SUMMARY_SYSTEM))
-                    .put(JSONObject().put("role", "user").put("content", Memory.transcript(turns)))
-                val body = JSONObject().put("model", m.id).put("messages", msgs).put("stream", false)
-                    .put("max_tokens", 500).put("temperature", 0.3).put("cache_prompt", false)
-                if (m.thinking) body.put("chat_template_kwargs", JSONObject().put("enable_thinking", false))
-                val req = Request.Builder().url(LocalLlm.baseUrl(hub.settings.offlinePort) + "/chat/completions")
-                    .header("Authorization", "Bearer " + hub.settings.ensureOfflineApiKey())
-                    .post(body.toString().toRequestBody("application/json".toMediaType())).build()
-                val answer = http.newCall(req).execute().use { r ->
-                    if (!r.isSuccessful) return@runCatching
-                    JSONObject(r.body?.string().orEmpty()).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content")
-                }
-                val sum = Memory.parseSummary(answer) ?: return@runCatching
-                val clean = Memory.Summary(sum.summary, Memory.dedupe(sum.memories, emptyList()))
-                val tk = App.server.toolkit
-                val rel = "/tmp/armanx-mem-${c.id}.json"
-                tk.guestFile(rel).apply { parentFile?.mkdirs(); writeText(Memory.summaryJson(clean)) }
-                tk.runTool(Memory.summarizeCommand(rel, c.id, c.title, "offline-chat:" + m.id))
-                tk.guestFile(rel).delete()
+                MemoryBridge.summarize(c.id, upTo, c.title, source, turns, main, toMemory)
                 c.updated = System.currentTimeMillis()
                 OfflineChatStore.save(chatsDir, c.copy(messages = ArrayList(c.messages)))
             }

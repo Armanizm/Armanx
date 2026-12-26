@@ -101,10 +101,11 @@ class MemoryTest {
     }
 
     @Test fun summaryTiming() {
-        assertFalse(Memory.shouldSummarize(5, 0, leaving = false))
-        assertTrue(Memory.shouldSummarize(6, 0, leaving = false))
-        assertFalse(Memory.shouldSummarize(7, 6, leaving = true))
-        assertTrue(Memory.shouldSummarize(8, 6, leaving = true))
+        // 4.0: every 3 user turns (was 6), and on leaving with one new turn (was 2)
+        assertFalse(Memory.shouldSummarize(2, 0, leaving = false))
+        assertTrue(Memory.shouldSummarize(3, 0, leaving = false))
+        assertFalse(Memory.shouldSummarize(6, 6, leaving = true))
+        assertTrue(Memory.shouldSummarize(7, 6, leaving = true))
         val t = Memory.transcript((1..200).map { (if (it % 2 == 1) "user" else "assistant") to "message $it " + "y".repeat(200) }, 500)
         assertTrue(t.contains("message 200") && !t.contains("message 1 "))
         assertTrue(LocalLlm.estimateTokens(t) < 560)

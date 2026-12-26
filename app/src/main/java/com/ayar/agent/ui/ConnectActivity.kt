@@ -136,8 +136,7 @@ class ConnectActivity : BaseActivity() {
                     s.markConfigured()
                     s.mode = com.ayar.agent.data.ServerMode.EXTERNAL
                     s.onboardingDone = true
-                    startActivity(Intent(this@ConnectActivity, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
-                    finish()
+                    MainTabs.openMain(this@ConnectActivity) // 4.0: straight to the chat
                 }
             } catch (e: CancellationException) {
                 throw e

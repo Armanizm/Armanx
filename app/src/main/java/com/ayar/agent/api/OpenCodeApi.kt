@@ -20,8 +20,21 @@ interface OpenCodeApi {
     suspend fun renameSession(id: String, title: String)
     suspend fun deleteSession(id: String)
     suspend fun messages(sessionId: String): List<HistoryItem>
-    /** Sends a prompt; [files] go as file parts (v1) / file attachments (v2), images as `data:` URLs. */
-    suspend fun prompt(sessionId: String, text: String, model: ModelInfo?, agent: AgentInfo?, files: List<FileAttachment> = emptyList())
+    /**
+     * Sends a prompt; [files] go as file parts (v1) / file attachments (v2), images as `data:` URLs.
+     * 4.0: [system] is extra context for this one turn (shared memory, rolling summary, project notes): v1 sends it as
+     * the message's `system` field (OpenCode adds it to the system prompt of that request only and never shows it);
+     * v2 has no such field, so it is prepended to the text inside [HiddenContext] markers that the history hides again.
+     */
+    suspend fun prompt(sessionId: String, text: String, model: ModelInfo?, agent: AgentInfo?, files: List<FileAttachment> = emptyList(), system: String? = null)
+
+    /**
+     * 4.0: one short answer from the online model without touching the user's chat (the memory summary): a hidden child
+     * session of [parentId] (child sessions never show in the lists), one synchronous message with all tools off, then
+     * the child is deleted. [quiet] gets the child's id before the prompt so the hub keeps its busy/idle events silent.
+     * null = not supported (v2) or no text came back.
+     */
+    suspend fun quickAnswer(parentId: String, system: String, text: String, model: ModelInfo?, agent: String?, quiet: (String) -> Unit = {}): String? = null
     suspend fun abort(sessionId: String)
     suspend fun diff(sessionId: String): List<FileDiff>
     suspend fun models(): List<ModelInfo>

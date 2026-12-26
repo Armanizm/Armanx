@@ -1673,4 +1673,20 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="tpl_academy">Course</string>
     <string name="tpl_academy_sub">The agent becomes your tutor (SenPai Academy): a plan, practice, step-by-step hints and spaced review</string>
     <string name="tpl_starter_academy">Read AGENTS.md and follow it as my tutor. First ask what I want to learn and why, one question at a time.</string>
+    <!-- 4.0: tabs, one ongoing chat, shared memory -->
+    <string name="tab_chat">Chat</string>
+    <string name="tab_tools">Tools</string>
+    <string name="tab_projects">Projects</string>
+    <string name="tab_selected">selected</string>
+    <string name="tab_history">Past chats</string>
+    <string name="tab_history_empty">No other chats yet.</string>
+    <string name="tab_continue_main">Continue in main chat</string>
+    <string name="tab_continue_main_sub">This chat becomes the main chat; the current one stays under «Past chats»</string>
+    <string name="mode_online">Online</string>
+    <string name="mode_offline">Offline</string>
+    <string name="mode_switch_desc">Mode: %1$s. Tap to switch to %2$s</string>
+    <string name="mem_pinned_now">Remembered (pinned in memory)</string>
+    <string name="mem_pin_unavailable">Shared memory is not installed; add it in Tools → Agent Toolkit</string>
+    <string name="mem_pin_private">This chat is private; nothing is saved to memory</string>
+    <string name="thread_new_topic_done">New topic started; the previous chat is under Projects.</string>
 </resources>

@@ -10,6 +10,15 @@ import android.widget.ScrollView
 import com.ayar.agent.App
 import com.ayar.agent.R
 import com.ayar.agent.data.ServerMode
+import com.ayar.agent.ui.ToolsActivity.Companion.TILE_VIOLET
+import com.ayar.agent.ui.ToolsActivity.Companion.TILE_PINK
+import com.ayar.agent.ui.ToolsActivity.Companion.TILE_AMBER
+import com.ayar.agent.ui.ToolsActivity.Companion.TILE_SLATE
+import com.ayar.agent.ui.ToolsActivity.Companion.TILE_TEAL
+import com.ayar.agent.ui.ToolsActivity.Companion.TILE_CYAN
+import com.ayar.agent.ui.ToolsActivity.Companion.TILE_INDIGO
+import com.ayar.agent.ui.ToolsActivity.Companion.TILE_ROSE
+import com.ayar.agent.ui.ToolsActivity.Companion.TILE_FILES
 
 /**
  * 2.2 «ابزارها»: the one place for everything beyond chatting, so the main menu only holds «ابزارها» and «تنظیمات».
@@ -34,12 +43,35 @@ class ToolsActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
+        ToolsGrid.fill(this, grid) // 4.0: the same grid is the main screen's «ابزارها» tab
+    }
+
+    companion object {
+        // decorative tile gradients (white glyph only; the tile text sits on the plain surface)
+        val TILE_VIOLET = intArrayOf(0xFF6366F1.toInt(), 0xFF8B5CF6.toInt())
+        val TILE_PINK = intArrayOf(0xFFA855F7.toInt(), 0xFFEC4899.toInt())
+        val TILE_AMBER = intArrayOf(0xFFF59E0B.toInt(), 0xFFF97316.toInt())
+        val TILE_SLATE = intArrayOf(0xFF334155.toInt(), 0xFF4F46E5.toInt())
+        val TILE_TEAL = intArrayOf(0xFF14B8A6.toInt(), 0xFF0EA5E9.toInt())
+        val TILE_CYAN = intArrayOf(0xFF06B6D4.toInt(), 0xFF3B82F6.toInt())
+        val TILE_INDIGO = intArrayOf(0xFF4F46E5.toInt(), 0xFF0E7490.toInt())
+        val TILE_ROSE = intArrayOf(0xFFF43F5E.toInt(), 0xFFA855F7.toInt())
+        // 2.4 «فایل‌ها»: warm folder gradient, white glyph ≥ 3:1 on both stops (decorative icon)
+        val TILE_FILES = intArrayOf(0xFFEA580C.toInt(), 0xFFDB2777.toInt())
+    }
+}
+
+/** 4.0: the «ابزارها» grid, shared by [ToolsActivity] and the main screen's «ابزارها» tab ([MainTabs]). */
+object ToolsGrid {
+    /** Fills [grid] with the tool tiles (same order and conditions as before); call again to refresh their marks. */
+    fun fill(a: android.app.Activity, grid: GridLayout): Unit = with(a) {
         grid.removeAllViews()
+        val hub = App.hub
         val builtin = hub.settings.mode == ServerMode.BUILTIN
         val llm = App.server.llm
         var i = 0
         fun tile(title: Int, sub: Int, glyph: Int, colors: IntArray, trailing: CharSequence?, cls: Class<*>) {
-            val c = tileView(getString(title), getString(sub), glyph, colors, trailing) { startActivity(Intent(this, cls)) }
+            val c = tileView(a, getString(title), getString(sub), glyph, colors, trailing) { startActivity(Intent(a, cls)) }
             grid.addView(c, GridLayout.LayoutParams(GridLayout.spec(i / 2), GridLayout.spec(i % 2, 1f)).apply {
                 width = 0; height = GridLayout.LayoutParams.WRAP_CONTENT
                 setMargins(dp(6), dp(6), dp(6), dp(6))
@@ -62,8 +94,8 @@ class ToolsActivity : BaseActivity() {
             tile(R.string.my_projects, R.string.tools_myproj_sub, R.drawable.ic_t_files, TILE_CYAN, null, ProjectsActivity::class.java) // 2.6.1
             tile(R.string.proj_new, R.string.tools_newproj_sub, R.drawable.ic_t_newproj, TILE_PINK, null, NewProjectActivity::class.java) // 2.5
             // 3.9 «یادگیری»: straight to a new SenPai Academy course
-            grid.addView(tileView(getString(R.string.tools_learn), getString(R.string.tools_learn_sub), R.drawable.ic_t_notes, TILE_AMBER, null) {
-                startActivity(Intent(this, NewProjectActivity::class.java).putExtra(NewProjectActivity.EXTRA_TEMPLATE, com.ayar.agent.runtime.ProjectTemplate.ACADEMY.id))
+            grid.addView(tileView(a, getString(R.string.tools_learn), getString(R.string.tools_learn_sub), R.drawable.ic_t_notes, TILE_AMBER, null) {
+                startActivity(Intent(a, NewProjectActivity::class.java).putExtra(NewProjectActivity.EXTRA_TEMPLATE, com.ayar.agent.runtime.ProjectTemplate.ACADEMY.id))
             }, GridLayout.LayoutParams(GridLayout.spec(i / 2), GridLayout.spec(i % 2, 1f)).apply {
                 width = 0; height = GridLayout.LayoutParams.WRAP_CONTENT
                 setMargins(dp(6), dp(6), dp(6), dp(6)); setGravity(Gravity.FILL)
@@ -81,7 +113,7 @@ class ToolsActivity : BaseActivity() {
         if (!builtin) tile(R.string.settings, R.string.tools_connect_sub, R.drawable.ic_t_connect, TILE_ROSE, null, ConnectActivity::class.java)
     }
 
-    private fun tileView(title: String, sub: String, glyph: Int, colors: IntArray, trailing: CharSequence?, onClick: () -> Unit): View {
+    private fun tileView(a: android.app.Activity, title: String, sub: String, glyph: Int, colors: IntArray, trailing: CharSequence?, onClick: () -> Unit): View = with(a) {
         val c = vertical(this).apply {
             setPadding(dp(14), dp(14), dp(14), dp(16))
             background = android.graphics.drawable.RippleDrawable(
@@ -112,20 +144,6 @@ class ToolsActivity : BaseActivity() {
             matchWrap().apply { topMargin = dp(12) })
         c.addView(hint(sub).apply { maxLines = 3; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO },
             matchWrap().apply { topMargin = dp(3) })
-        return c
-    }
-
-    companion object {
-        // decorative tile gradients (white glyph only; the tile text sits on the plain surface)
-        val TILE_VIOLET = intArrayOf(0xFF6366F1.toInt(), 0xFF8B5CF6.toInt())
-        val TILE_PINK = intArrayOf(0xFFA855F7.toInt(), 0xFFEC4899.toInt())
-        val TILE_AMBER = intArrayOf(0xFFF59E0B.toInt(), 0xFFF97316.toInt())
-        val TILE_SLATE = intArrayOf(0xFF334155.toInt(), 0xFF4F46E5.toInt())
-        val TILE_TEAL = intArrayOf(0xFF14B8A6.toInt(), 0xFF0EA5E9.toInt())
-        val TILE_CYAN = intArrayOf(0xFF06B6D4.toInt(), 0xFF3B82F6.toInt())
-        val TILE_INDIGO = intArrayOf(0xFF4F46E5.toInt(), 0xFF0E7490.toInt())
-        val TILE_ROSE = intArrayOf(0xFFF43F5E.toInt(), 0xFFA855F7.toInt())
-        // 2.4 «فایل‌ها»: warm folder gradient, white glyph ≥ 3:1 on both stops (decorative icon)
-        val TILE_FILES = intArrayOf(0xFFEA580C.toInt(), 0xFFDB2777.toInt())
+        c
     }
 }
