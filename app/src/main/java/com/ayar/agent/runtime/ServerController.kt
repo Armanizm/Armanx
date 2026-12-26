@@ -92,7 +92,8 @@ class ServerController(private val context: Context, private val settings: Setti
                 if (update) {
                     val v = installer.updateOpenCode { p -> installProgress = p; installChanged() }
                     lastUpdateResult = v ?: ""
-                    if (v != null && wasRunning) { stop(); delay(500); start() }
+                    // 4.1: also when the app's start skipped the server for this update (first start after 1.x → 2.x)
+                    if (v != null && (wasRunning || wantRunning || settings.autoStartServer)) { stop(); stopJob?.join(); delay(500); start() }
                 } else {
                     installer.install { p -> installProgress = p; installChanged() }
                 }
@@ -217,7 +218,7 @@ class ServerController(private val context: Context, private val settings: Setti
             return@withContext -1
         }
         val pw = settings.ensureBuiltinPassword()
-        val pb = runtime.processBuilder(GuestSetup.serveCommand(settings.builtinPort), prefs(), GuestSetup.serveEnv(pw), GuestSetup.PROJECTS)
+        val pb = runtime.processBuilder(GuestSetup.serveCommand(settings.builtinPort), prefs(), GuestSetup.serveEnv(pw, settings.openRouterKey), GuestSetup.PROJECTS)
         log.add("[ayar] starting: opencode serve --hostname 127.0.0.1 --port ${settings.builtinPort}")
         val p = try { pb.start() } catch (e: Exception) {
             log.add("[ayar] start failed: ${e.message}")

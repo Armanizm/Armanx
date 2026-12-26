@@ -93,6 +93,11 @@ class Settings(context: Context) {
         get() = ServerMode.from(prefs.getString("mode", null), configured)
         set(v) = prefs.edit().putString("mode", v.key).apply()
     /** Generated once; protects the built-in server from other apps on the phone. Keystore-encrypted like [password]. */
+    /** 4.1: OpenRouter key (backup free models); stored encrypted, handed to OpenCode only through its environment. */
+    var openRouterKey: String
+        get() = prefs.getString("or_key", null)?.let { decrypt(it) } ?: ""
+        set(v) = prefs.edit().putString("or_key", if (v.isBlank()) null else encrypt(v.trim())).apply()
+
     var builtinPassword: String
         get() = prefs.getString("builtin_pw", null)?.let { decrypt(it) } ?: ""
         set(v) = prefs.edit().putString("builtin_pw", if (v.isEmpty()) null else encrypt(v)).apply()
@@ -205,6 +210,20 @@ class Settings(context: Context) {
     var mainOfflineChatId: String?
         get() = prefs.getString("main_offline_chat", null)
         set(v) = prefs.edit().putString("main_offline_chat", v).apply()
+
+    // 4.1: one continuous chat per project (online session / offline chat id), keyed by the project folder
+    fun projectSession(dir: String): String? = prefs.getString("proj_s:" + dir.trimEnd('/'), null)
+    fun setProjectSession(dir: String, id: String?) = prefs.edit().putString("proj_s:" + dir.trimEnd('/'), id).apply()
+    fun projectOfflineChat(dir: String): String? = prefs.getString("proj_o:" + dir.trimEnd('/'), null)
+    fun setProjectOfflineChat(dir: String, id: String?) = prefs.edit().putString("proj_o:" + dir.trimEnd('/'), id).apply()
+
+    /** 4.1: weekly OpenCode update check (quiet; applied by itself only while the agent is idle). */
+    var openCodeAutoUpdate: Boolean
+        get() = prefs.getBoolean("oc_auto_update", true)
+        set(v) = prefs.edit().putBoolean("oc_auto_update", v).apply()
+    var lastOpenCodeCheck: Long
+        get() = prefs.getLong("oc_last_check", 0L)
+        set(v) = prefs.edit().putLong("oc_last_check", v).apply()
     /** 3.0 «حالت عامل» in the offline chat. */
     var agentMode: Boolean
         get() = prefs.getBoolean("agent_mode", false)

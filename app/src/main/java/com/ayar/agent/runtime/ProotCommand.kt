@@ -114,7 +114,7 @@ object ProotCommand {
     }
 
     /** Hides secrets when a command line is shown in logs. */
-    fun redact(args: List<String>, secretKeys: Set<String> = setOf("OPENCODE_PASSWORD", "OPENCODE_SERVER_PASSWORD")): String =
+    fun redact(args: List<String>, secretKeys: Set<String> = setOf("OPENCODE_PASSWORD", "OPENCODE_SERVER_PASSWORD", "OPENROUTER_API_KEY")): String =
         args.joinToString(" ") { arg ->
             val eq = arg.indexOf('=')
             if (eq > 0 && arg.substring(0, eq) in secretKeys) arg.substring(0, eq) + "=***" else arg

@@ -203,7 +203,6 @@ class NewProjectActivity : BaseActivity() {
             .setPositiveButton(R.string.tpl_open_chat) { _, _ -> openChat(t, name, dir) }
             .setOnCancelListener { openChat(t, name, dir) }
         if (ProjectTemplates.quickRunCommand(t) != null) b.setNeutralButton(R.string.tpl_quick_run) { _, _ ->
-            hub.settings.activeDirectory = dir
             QuickRun.start(this, dir, t); finish()
         }
         b.show()
@@ -221,19 +220,9 @@ class NewProjectActivity : BaseActivity() {
             ProjectTemplate.ACADEMY -> getString(R.string.tpl_starter_academy)
             ProjectTemplate.EMPTY -> null
         }
-        hub.scope.launch {
-            try {
-                if (hub.settings.activeDirectory != dir) { hub.settings.activeDirectory = dir; hub.disconnect() }
-                val s = hub.ensure().createSession(dir, name)
-                startActivity(Intent(this@NewProjectActivity, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_SESSION, s.id)
-                    .putExtra(ChatActivity.EXTRA_TITLE, s.title).apply { if (draft != null) putExtra(ChatActivity.EXTRA_DRAFT, draft) })
-                finish()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                showError(e) // the project exists; the server may still be starting
-            }
-        }
+        // 4.1: the new project opens in its own chat (never the main one); the starter text waits in the composer
+        ProjectChat.open(this, dir, draft = draft)
+        finish()
     }
 
     companion object {

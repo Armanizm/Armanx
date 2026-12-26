@@ -6,14 +6,15 @@ package com.ayar.agent.runtime
  *  - proot + loader + libtalloc + libandroid-shmem: Termux's official packages, shipped inside the APK as jniLibs
  *    (see scripts/fetch_runtime.sh), so nothing is downloaded for them.
  *  - Rootfs: Ubuntu Base 24.04.5 LTS (glibc, apt), official cdimage.ubuntu.com tarball, SHA-256 from its SHA256SUMS.
- *  - OpenCode: the glibc Linux build published on npm as `opencode-linux-<arch>` (the same binary the `opencode-ai`
- *    npm wrapper installs), verified with the registry's SHA-512 `integrity`. GitHub release asset as a fallback.
+ *  - OpenCode: 4.1 = OpenCode 2, the glibc Linux build published on npm as `@opencode/cli-linux-<arch>` (tarball
+ *    `package/bin/opencode`, same layout as 1.x), verified with the registry's SHA-512 `integrity`. GitHub release asset
+ *    as a fallback. The unscoped `opencode-linux-<arch>` packages stay on 1.x, whose free models were switched off.
  */
 enum class Abi(val androidName: String, val ubuntuArch: String, val opencodePackage: String, val githubAsset: String) {
     // linux-arm64 = glibc build; the -musl variant is only for Alpine.
-    ARM64("arm64-v8a", "arm64", "opencode-linux-arm64", "opencode-linux-arm64.tar.gz"),
+    ARM64("arm64-v8a", "arm64", "@opencode/cli-linux-arm64", "opencode-linux-arm64.tar.gz"),
     // x64-baseline runs on CPUs without AVX2 (most x86_64 emulators / Chromebooks).
-    X86_64("x86_64", "amd64", "opencode-linux-x64-baseline", "opencode-linux-x64-baseline.tar.gz");
+    X86_64("x86_64", "amd64", "@opencode/cli-linux-x64-baseline", "opencode-linux-x64-baseline.tar.gz");
 
     companion object {
         /** First supported ABI in the device's preference order (Build.SUPPORTED_ABIS); null = unsupported (32-bit only). */
@@ -66,18 +67,20 @@ object RuntimeSources {
     const val GITHUB_RELEASES = "https://github.com/anomalyco/opencode/releases/download"
 
     /** Approximate sizes shown before the install (bytes). Download = what travels over the network. */
-    const val OPENCODE_DOWNLOAD_APPROX = 78_000_000L
-    const val OPENCODE_DISK_APPROX = 213_000_000L
+    const val OPENCODE_DOWNLOAD_APPROX = 127_000_000L // 2.6.7 arm64 tgz (measured 2026-12-26)
+    const val OPENCODE_DISK_APPROX = 265_000_000L
     const val APT_DOWNLOAD_APPROX = 45_000_000L // package lists (~39 MB) + git/curl/ripgrep (~6 MB)
-    const val INSTALLED_APPROX = 750_000_000L // measured: rootfs + basics + lists + OpenCode
+    const val INSTALLED_APPROX = 800_000_000L // measured: rootfs + basics + lists + OpenCode
     /** Free space required before starting (installed size + downloads kept during the install + margin). */
     const val REQUIRED_FREE = 1_200_000_000L
 
     fun totalDownload(abi: Abi): Long = rootfs(abi).sizeBytes + OPENCODE_DOWNLOAD_APPROX + APT_DOWNLOAD_APPROX
 
-    /** `<registry>/<pkg>/latest` (or a pinned version). */
+    /** `<registry>/<pkg>/latest` (or a pinned version); a scoped name goes as `@scope%2fname`. */
     fun npmMetadataUrl(registry: String?, abi: Abi, version: String = "latest"): String =
-        normalizeRegistry(registry) + "/" + abi.opencodePackage + "/" + version
+        normalizeRegistry(registry) + "/" + encodePackage(abi.opencodePackage) + "/" + version
+
+    fun encodePackage(name: String): String = name.replace("/", "%2f")
 
     fun normalizeRegistry(registry: String?): String =
         registry?.trim()?.trimEnd('/')?.takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: NPM_REGISTRY
@@ -119,13 +122,18 @@ object NpmMeta {
         }
     }
 
-    /** Mirrors keep npm's tarball path; rewrite the host so the file also comes from the mirror the user chose. */
+    /**
+     * Mirrors keep npm's tarball path; rewrite the host so the file also comes from the mirror the user chose.
+     * 4.1: scoped packages (`@opencode/cli-linux-arm64/-/cli-linux-arm64-2.6.7.tgz`) keep their scope.
+     */
     fun tarballVia(registry: String?, dist: NpmDist): String {
         val reg = RuntimeSources.normalizeRegistry(registry)
         if (reg == RuntimeSources.NPM_REGISTRY) return dist.tarball
         val i = dist.tarball.indexOf("/-/")
         if (i < 0) return dist.tarball
-        val pkgStart = dist.tarball.lastIndexOf('/', i - 1)
+        var pkgStart = dist.tarball.lastIndexOf('/', i - 1)
+        val scope = dist.tarball.lastIndexOf('/', pkgStart - 1)
+        if (scope >= 0 && dist.tarball.startsWith("/@", scope)) pkgStart = scope
         return reg + dist.tarball.substring(pkgStart)
     }
 

@@ -51,6 +51,9 @@ object GuestSetup {
         val perm = o.optJSONObject("permission") ?: JSONObject()
         for (k in listOf("bash", "edit", "webfetch")) perm.put(k, a)
         perm.put("external_directory", if (autoApprove) "allow" else "ask")
+        // 4.1 (OpenCode 2): the interactive «question» tool would wait for an answer the app cannot give; the agent
+        // asks in plain text instead
+        perm.put("question", "deny")
         o.put("permission", perm)
         // 2.2: the on-phone model as an OpenAI-compatible provider + the short-prompt offline agent (removed when none)
         LocalLlm.applyToConfig(o, local)
@@ -95,6 +98,24 @@ no kernel modules). You are user `root`; `sudo` is not needed.
 - Long-running servers you start keep running only while the Armanx app keeps the Linux system alive.
 - Storage and CPU are limited: prefer small packages, clean caches (`apt-get clean`) after big installs.
 - Binding ports below 1024 is not possible; use ports above 1024.
+
+# Working for the user (Armanx 4.1: everything happens in this chat)
+
+The user talks casually, often in Persian, and expects you to DO things, not to send them hunting for screens.
+- Build something (an app, a site, a script with several files): create its own project folder
+  `/root/projects/<short-latin-name>` (`mkdir -p`, `git init`), put the work there, and end your answer with a button
+  to open the project: `[باز کردن پروژه <name>](armanx://open/project?dir=/root/projects/<name>)`. The project then has
+  its own chat; do not keep building a big project in the main chat folder (/root/projects itself).
+- Tools, packages, compilers: install them yourself with apt/pip/npm. For Android APK builds the app has a one-tap
+  toolchain installer: `[نصب ابزار ساخت APK](armanx://open/toolchain)`; finished APKs go to /root/armanx/APKs.
+- Files: manage them with the shell; the user's visible folders are /root/projects/shared and /root/armanx.
+- Schedules ("every morning…", "remind me…"): explain briefly and give `[زمان‌بندی کارها](armanx://open/automation)`.
+- «همه رو آپدیت کن» / "update everything": run `apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
+  && apt-get clean` yourself, then give `[به‌روزرسانی OpenCode](armanx://do/update-opencode)` (the app updates
+  OpenCode; it restarts this server, so it must be the last step) and `[به‌روزرسانی برنامه](armanx://do/update-app)`.
+- Other in-app buttons you may use (only these): armanx://open/offline-model, armanx://open/files,
+  armanx://open/terminal, armanx://open/settings, armanx://open/memory, armanx://open/skills, armanx://open/linux,
+  armanx://open/new-project. Write them as Markdown links with a short Persian label; the chat shows them as buttons.
 """
 
     const val SOURCES = "/etc/apt/sources.list.d/ubuntu.sources"
@@ -135,12 +156,15 @@ no kernel modules). You are user `root`; `sudo` is not needed.
     fun serveCommand(port: Int): List<String> =
         listOf("/bin/sh", "-c", "cd $PROJECTS && exec $OPENCODE_BIN serve --hostname 127.0.0.1 --port $port")
 
-    fun serveEnv(password: String): Map<String, String> = mapOf(
+    fun serveEnv(password: String, openRouterKey: String = ""): Map<String, String> = buildMap {
         // 1.x reads OPENCODE_SERVER_PASSWORD (Basic auth, user "opencode"); 2.x reads OPENCODE_PASSWORD
-        "OPENCODE_SERVER_PASSWORD" to password,
-        "OPENCODE_PASSWORD" to password,
-        "OPENCODE_DISABLE_AUTOUPDATE" to "1",
-    )
+        put("OPENCODE_SERVER_PASSWORD", password)
+        put("OPENCODE_PASSWORD", password)
+        put("OPENCODE_DISABLE_AUTOUPDATE", "1")
+        // 4.1: the OpenRouter backup key goes only into the server's environment (never into a file in the Linux
+        // system); OpenCode 2 turns its openrouter provider on by itself when it sees it (verified with 2.6.7)
+        openRouterKey.trim().takeIf { it.isNotEmpty() }?.let { put("OPENROUTER_API_KEY", it) }
+    }
 
     /** Project folder names: letters (any script), digits, `-`, `_`, `.`; no leading dot; ≤ 64 chars. */
     fun validProjectName(name: String): Boolean {

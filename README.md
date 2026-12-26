@@ -1,17 +1,16 @@
 ایجنت هوش مصنوعی فارسی روی خود گوشی: مدل آفلاین، لینوکس داخلی و OpenCode
 
-# آرمانکس (Armanx) — نسخهٔ ۳.۷
+# آرمانکس (Armanx) — نسخهٔ ۴.۱
 
 برنامهٔ اندروید فارسی (راست‌به‌چپ، با انگلیسی کامل) که یک لینوکس اوبونتوی داخلی (proot)، سرور **OpenCode** و یک **مدل آفلاین** (llama.cpp) را روی خود گوشی اجرا می‌کند و از آن‌ها یک ایجنت با حافظهٔ مشترک می‌سازد.
 
 - بسته: `com.ayar.agent` (نام قبلی «دستیار کد» / Ayar؛ شناسه و کلید امضا عوض نمی‌شوند)
-- نسخه: **3.7** (versionCode **29**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
-- آزمون‌ها: 800 tests (797 pass, 0 failed, 3 skipped)
+- نسخه: **4.1** (versionCode **35**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
+- آزمون‌ها: 834 tests (831 pass, 0 failed, 3 skipped) + 130 Robolectric screen tests
 - معماری: لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی گوشی‌های **armeabi-v7a** برنامه نصب می‌شود ولی این دو بخش کار نمی‌کنند.
 
 <p>
 <img src="docs/screens-3.7-phone/01-settings.jpg" width="200" alt="Settings">
-<img src="docs/screens-3.7-phone/02-tools.jpg" width="200" alt="Tools">
 <img src="docs/screens-3.7-phone/03-agent-toolkit.jpg" width="200" alt="Agent toolkit">
 <img src="docs/screens-3.7-phone/04-scheduled-tasks.jpg" width="200" alt="Scheduled tasks">
 <img src="docs/screens-3.7-phone/05-offline-chat.jpg" width="200" alt="Offline chat (Qwen3.5 4B)">
@@ -29,7 +28,7 @@
 | اهداف | کارهای پس‌زمینه با بودجه، زمان‌بندی، شرط و نقطهٔ بازگشت | Background goals |
 | توانایی‌های گوشی | ۱۲ توانایی اختیاری (اعلان، هشدار، تقویم، مخاطبان، مکان، «کنترل صفحه»…)، همه پیش‌فرض خاموش | Opt-in phone abilities |
 | مهارت‌ها و حالت پروژه | مهارت‌های آماده، پروژهٔ سورس با جست‌وجوی کد، ویرایش با diff و بازگردانی | Skills, source-project mode |
-| ابزارها | ترمینال، مدیر فایل کل گوشی، ویرایشگر کد، ویکی‌پدیای آفلاین، OCR/گفتار، خودآزمایی | Terminal, file manager, editor, offline Wikipedia, self-test |
+| کار از داخل چت | ایجنت کارها را از چت انجام می‌دهد و برای صفحه‌ها دکمه می‌گذارد (`armanx://`)؛ ترمینال، فایل‌ها، ابزار ساخت APK و… در «تنظیمات ← پیشرفته» | Chat-first: the agent acts from the chat and adds screen buttons; terminal, files, APK toolchain etc. under Settings → Advanced |
 
 ## مجوزهای حساس / Sensitive permissions
 
@@ -70,8 +69,8 @@
 ## English summary
 
 **Armanx** — a Persian AI agent that runs on the phone itself: offline model, built-in Linux and OpenCode.
-Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **3.7** (versionCode 29),
-800 unit tests (797 pass, 0 failed, 3 skipped). It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
+Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **4.1** (versionCode 35),
+834 unit tests (831 pass, 0 failed, 3 skipped) plus 130 Robolectric screen tests. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
 phone, with an offline agent mode, shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
 terminal, file manager and editor. The built-in Linux and offline model need arm64-v8a; on armeabi-v7a they do not work.
 

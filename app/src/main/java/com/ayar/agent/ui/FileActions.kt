@@ -103,8 +103,8 @@ object FileActions {
                     hub.disconnect()
                 }
                 val s = hub.ensure().createSession(dir, f.name)
-                a.startActivity(Intent(a, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_SESSION, s.id)
-                    .putExtra(ChatActivity.EXTRA_TITLE, s.title).putExtra(ChatActivity.EXTRA_DRAFT, draft))
+                a.startActivity(Intent(a, ChatPageActivity::class.java).putExtra(ChatActivity.EXTRA_SESSION, s.id) // 4.1: own screen
+                    .putExtra(ChatActivity.EXTRA_DIRECTORY, dir).putExtra(ChatActivity.EXTRA_TITLE, s.title).putExtra(ChatActivity.EXTRA_DRAFT, draft))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

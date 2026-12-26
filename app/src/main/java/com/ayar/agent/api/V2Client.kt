@@ -87,7 +87,18 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
 
     override suspend fun diff(sessionId: String): List<FileDiff> = parseDiffs(core.call("GET", "api/session/$sessionId/diff", query = mapOf("context" to "3")))
 
-    override suspend fun models(): List<ModelInfo> = parseModels(core.call("GET", "api/model", query = loc()))
+    @Volatile private var modelCache: List<ModelInfo>? = null
+
+    override suspend fun models(): List<ModelInfo> = parseModels(core.call("GET", "api/model", query = loc())).also { modelCache = it }
+
+    /**
+     * 4.1: «پیش‌فرض» = a free OpenCode model (never the on-phone one, never a paid one). OpenCode 2 would otherwise pick
+     * its own default, which may be the offline provider written into the config. null = leave it to the server.
+     */
+    override suspend fun onlineDefault(): ModelInfo? {
+        val list = modelCache ?: try { models() } catch (e: ApiException) { if (e.kind == FailureKind.UNREACHABLE) throw e; return null }
+        return pickFreeDefault(list)
+    }
 
     override suspend fun agents(): List<AgentInfo> = parseAgents(core.call("GET", "api/agent", query = loc()))
 
@@ -284,8 +295,30 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
                 if (type != null && type != "chat") return@mapNotNull null
                 val name = m.str("name") ?: mid
                 val ctx = m.objOrNull("limit")?.num("context")?.toLong() ?: 0L
-                ModelInfo(pid, mid, name, pid, isFree(mid, name, m.arrOrNull("cost")), ctx)
+                val free = isFree(mid, name, m.arrOrNull("cost"))
+                // 4.1: OpenRouter is the free backup: its ~350 paid models would bury the picker
+                if (pid == OPENROUTER && !free) return@mapNotNull null
+                ModelInfo(pid, mid, name, pid, free, ctx)
             }.sortedWith(compareByDescending<ModelInfo> { it.free }.thenBy { it.providerId }.thenBy { it.name })
+
+        const val OPENROUTER = "openrouter"
+        /** OpenRouter's own router over its free models (verified in the 2.6.7 catalog). */
+        const val OPENROUTER_FREE_ROUTER = "openrouter/free"
+        /** Free OpenCode models known to answer (big-pickle verified 2026-12-26 with OpenCode 2.6.7). */
+        val PREFERRED_FREE = listOf("big-pickle", "deepseek-v4.1-flash-free", "mimo-v2.6-flash-free")
+
+        /** The online default: a free model of the `opencode` provider (preferred order), else any free non-local one. */
+        fun pickFreeDefault(list: List<ModelInfo>): ModelInfo? {
+            val oc = list.filter { it.providerId == "opencode" && it.free }
+            PREFERRED_FREE.forEach { id -> oc.firstOrNull { it.modelId == id }?.let { return it } }
+            return oc.firstOrNull() ?: list.firstOrNull { it.free && it.providerId != com.ayar.agent.runtime.LocalLlm.PROVIDER_ID && it.providerId != OPENROUTER }
+        }
+
+        /** 4.1: the OpenRouter backup model (the free router, else the first free OpenRouter model); null = no key / none. */
+        fun openRouterBackup(list: List<ModelInfo>): ModelInfo? {
+            val or = list.filter { it.providerId == OPENROUTER && it.free }
+            return or.firstOrNull { it.modelId == OPENROUTER_FREE_ROUTER } ?: or.firstOrNull()
+        }
 
         /** Free when the id/name says so, or every cost tier is 0 for input and output. */
         fun isFree(id: String, name: String, cost: JSONArray?): Boolean {

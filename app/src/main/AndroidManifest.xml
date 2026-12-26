@@ -96,6 +96,12 @@
             android:theme="@style/AppTheme.Chat"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize" />
+        <!-- 4.1: a project's own chat / a past chat on its own screen (the main chat stays singleTop) -->
+        <activity
+            android:name=".ui.ChatPageActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.Chat"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.DiffActivity" android:exported="false" />
         <activity android:name=".ui.SettingsActivity" android:exported="false" />
         <activity android:name=".ui.OnboardingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />

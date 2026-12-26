@@ -42,6 +42,7 @@ object Composer35 {
         fun add(v: View, lp: LinearLayout.LayoutParams) { (v.parent as? android.view.ViewGroup)?.removeView(v); row.addView(v, lp) }
         add(attach, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)).apply { marginStart = -a.dp(10) })
         add(shield, LinearLayout.LayoutParams(a.dp(Tok.SHIELD), a.dp(Tok.SHIELD)).apply { marginStart = a.dp(2) })
+        shield.visibility = View.GONE // 4.1: minimal composer (＋, model, mic, send); approvals live in Settings → پیشرفته → عامل
         // weighted slot: the chip keeps its natural width when there is room and shrinks (never pushes) when not
         val slot = android.widget.FrameLayout(a).apply { tag = "model-slot"; clipChildren = false }
         (model.parent as? android.view.ViewGroup)?.removeView(model)

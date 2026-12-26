@@ -117,7 +117,15 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
     }
 
     /** Project / folder part of the subtitle (null = none). */
-    fun setSubtitle(t: CharSequence?) { project = t?.toString()?.takeIf { it.isNotBlank() }; renderSubtitle() }
+    fun setSubtitle(t: CharSequence?) {
+        if (pinned != null) return // 4.1: a project chat's subtitle is its chat title
+        project = t?.toString()?.takeIf { it.isNotBlank() }; renderSubtitle()
+    }
+
+    private var pinned: String? = null
+
+    /** 4.1: a project's own chat: «📁 <project>» as the title, the chat's title underneath. */
+    fun pinProject(name: String) { pinned = name; renderTitle() }
 
     private fun renderSubtitle() {
         // 3.5.2: the model name lives only in the composer chip (no repeat in the header)
@@ -137,7 +145,11 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
     }
 
     private fun renderTitle() {
-        title.text = ChatTitles.display(rawTitle?.toString(), a.getString(R.string.new_chat_title), firstMessage)
+        val chat = ChatTitles.display(rawTitle?.toString(), a.getString(R.string.new_chat_title), firstMessage)
+        val p = pinned
+        if (p == null) { title.text = chat; return }
+        title.text = "📁 $p"
+        project = chat; renderSubtitle()
     }
 
     /** True while the model is loading. */

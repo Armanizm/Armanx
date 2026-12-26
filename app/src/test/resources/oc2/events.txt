@@ -1,0 +1,193 @@
+data: {"id":"evt_2b3fafdf5001ux3N0cM2pdwyfV","type":"server.connected","data":{"stream":"92581006-30e4-49ba-a5a3-93f4f37df864"}}
+
+: heartbeat
+
+data: {"id":"evt_2b3fb01e9001YLEZt0RmCA5vR2","created":1798315901417,"type":"session.inbox.enqueued","location":{"directory":"/tmp/oc2home/projects"},"data":{"inboxID":"msg_2b3fb01e3001yiOaI47k2gxGW0","sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","item":{"type":"user","payload":{"text":"Reply with exactly: hello armanx"},"delivery":"steer"}},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":3,"version":1}}
+
+data: {"id":"evt_2b3fb01f3001XWmzO1mRy77hZM","created":1798315901427,"type":"project.updated","location":{"directory":"/tmp/oc2home/projects"},"data":{"id":"fc881b40cb07a5e14bfe91f95e0c2d0964c8d141","canonical":"/tmp/oc2home/projects","time":{"created":1798315752925,"updated":1798315752925,"active":1798315901421},"sandboxes":[]}}
+
+data: {"id":"evt_2b3fb01f4001V498MGa777RAzE","created":1798315901428,"type":"session.execution.started","data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":4,"version":1}}
+
+
+data: {"id":"evt_2b3fb0214001MiUQe4D0milTHS","created":1798315901460,"type":"session.inbox.delivered","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","inboxID":"msg_2b3fb01e3001yiOaI47k2gxGW0"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":6,"version":1}}
+
+data: {"id":"evt_2b3fb1099001s5kUDEqt8vWLZZ","created":1798315905177,"type":"session.step.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","agent":"build","model":{"id":"big-pickle","providerID":"opencode","variant":"default"},"assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc","started":1798315901508},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":7,"version":1}}
+
+data: {"id":"evt_2b3fb109d001Ij6uKk0DhNzJCq","created":1798315905181,"type":"session.step.first-token","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":8,"version":1}}
+
+data: {"id":"evt_2b3fb10a0001sLPiXXaenXqPuw","created":1798315905184,"type":"session.reasoning.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc","ordinal":0,"native":{"reasoningField":"reasoning_content"}},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":9,"version":1}}
+
+data: {"id":"evt_2b3fb10a4001CuoLa3upVdCqeQ","created":1798315905188,"type":"session.reasoning.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc","ordinal":0,"delta":"The"}}
+
+data: {"id":"evt_2b3fb11080013605vi4tPr3Tas","created":1798315905289,"type":"session.reasoning.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc","ordinal":0,"delta":" user"}}
+
+data: {"id":"evt_2b3fb114a0012UAqVVH1DOcHNj","created":1798315905355,"type":"session.reasoning.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc","ordinal":0,"delta":" asks to reply with exactly \"hello armanx\". Simple. No tools needed."}}
+
+data: {"id":"evt_2b3fb114b001t7AC4sVDxgwUak","created":1798315905355,"type":"session.text.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc","ordinal":0},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":10,"version":1}}
+
+data: {"id":"evt_2b3fb114d001lbKKOuq2KKvdvz","created":1798315905357,"type":"session.text.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc","ordinal":0,"delta":"hello ar"}}
+
+data: {"id":"evt_2b3fb1170001NmywCNn7WiyV1T","created":1798315905392,"type":"session.reasoning.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc","ordinal":0,"text":"The user asks to reply with exactly \"hello armanx\". Simple. No tools needed.","native":{"reasoningField":"reasoning_content","reasoningDetails":[{"type":"reasoning.text","text":"The user asks to reply with exactly \"hello armanx\". Simple. No tools needed.","format":"unknown","index":0}]}},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":11,"version":1}}
+
+data: {"id":"evt_2b3fb1174001mn6zQpM6n40IIJ","created":1798315905396,"type":"session.text.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc","ordinal":0,"delta":"manx"}}
+
+data: {"id":"evt_2b3fb1174002tu08lk7RlfR9zG","created":1798315905396,"type":"session.text.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc","ordinal":0,"text":"hello armanx"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":12,"version":1}}
+
+data: {"id":"evt_2b3fb1177001xHRs2852Ko8D7v","created":1798315905399,"type":"session.step.streamed","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":13,"version":1}}
+
+data: {"id":"evt_2b3fb117a001OZlwpV7hkvdPNh","created":1798315905402,"type":"session.step.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fb022d001sfzNgbwdMr7lUc","finish":"stop","rawFinish":"stop","tokens":{"input":1900,"output":6,"reasoning":19,"cache":{"read":4096,"write":0}},"cost":0},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":14,"version":1}}
+
+data: {"id":"evt_2b3fb117d001EOPLXn34g918Ua","created":1798315905405,"type":"session.usage.updated","data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","cost":0,"tokens":{"input":1900,"output":6,"reasoning":19,"cache":{"read":4096,"write":0}}}}
+
+data: {"id":"evt_2b3fb1184001CNWqJWx01yiaye","created":1798315905412,"type":"session.execution.succeeded","data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":15,"version":1}}
+
+: heartbeat
+
+: heartbeat
+
+: heartbeat
+
+data: {"id":"evt_2b3fbdb470013zVd6CgkAig2hz","created":1798315957063,"type":"session.inbox.enqueued","location":{"directory":"/tmp/oc2home/projects"},"data":{"inboxID":"msg_2b3fbdb42001lXC9tZm1gFyHFY","sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","item":{"type":"user","payload":{"text":"Use the bash tool to run: echo armanx-ok > note.txt && cat note.txt . Then say done."},"delivery":"steer"}},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":16,"version":1}}
+
+data: {"id":"evt_2b3fbdb4d001kUDzAEXRoWfzBz","created":1798315957069,"type":"session.execution.started","data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":17,"version":1}}
+
+data: {"id":"evt_2b3fbdb5a001LhGd0hN46mR8ol","created":1798315957082,"type":"session.inbox.delivered","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","inboxID":"msg_2b3fbdb42001lXC9tZm1gFyHFY"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":18,"version":1}}
+
+data: {"id":"evt_2b3fbe2ed001AbxbaES76MngmO","created":1798315959021,"type":"session.step.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","agent":"build","model":{"id":"big-pickle","providerID":"opencode","variant":"default"},"assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","started":1798315957097},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":19,"version":1}}
+
+data: {"id":"evt_2b3fbe2f0001J3Wl3f8hPv2VU7","created":1798315959024,"type":"session.step.first-token","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":20,"version":1}}
+
+data: {"id":"evt_2b3fbe2f2001bippWsHe9PQ5Li","created":1798315959026,"type":"session.reasoning.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"native":{"reasoningField":"reasoning_content"}},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":21,"version":1}}
+
+data: {"id":"evt_2b3fbe2f4001f5aJ3DJT94Wv47","created":1798315959028,"type":"session.reasoning.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"delta":"The"}}
+
+data: {"id":"evt_2b3fbe3590018B0Ru2cpshP7o5","created":1798315959129,"type":"session.reasoning.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"delta":" user"}}
+
+data: {"id":"evt_2b3fbe3be001ApxfafcUd5q6uc","created":1798315959230,"type":"session.reasoning.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"delta":" wants me to use the bash tool (shell) to run `echo armanx-ok > note.txt && cat note"}}
+
+data: {"id":"evt_2b3fbe416001kwCwuOhpfFscVE","created":1798315959318,"type":"session.reasoning.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"delta":".txt` and then say \"done\". Let's do that."}}
+
+data: {"id":"evt_2b3fbe416002mANoyiW7Z844uj","created":1798315959318,"type":"session.tool.input.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","id":"chatcmpl-tool-a564c6a09297f90d","name":"shell"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":22,"version":1}}
+
+data: {"id":"evt_2b3fbe465001352zHDjSlSqyXk","created":1798315959397,"type":"session.reasoning.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"text":"The user wants me to use the bash tool (shell) to run `echo armanx-ok > note.txt && cat note.txt` and then say \"done\". Let's do that.","native":{"reasoningField":"reasoning_content","reasoningDetails":[{"type":"reasoning.text","text":"The user wants me to use the bash tool (shell) to run `echo armanx-ok > note.txt && cat note.txt` and then say \"done\". Let's do that.","format":"unknown","index":0}]}},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":23,"version":1}}
+
+data: {"id":"evt_2b3fbe468001VDPfDGz3KvBS7C","created":1798315959400,"type":"session.tool.input.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","id":"chatcmpl-tool-a564c6a09297f90d","text":"{\"command\": \"echo armanx-ok > note.txt && cat note.txt\"}"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":24,"version":1}}
+
+data: {"id":"evt_2b3fbe46a001sOQY9qowUB4ooE","created":1798315959402,"type":"session.tool.called","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","id":"chatcmpl-tool-a564c6a09297f90d","input":{"command":"echo armanx-ok > note.txt && cat note.txt"},"executed":false},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":25,"version":1}}
+
+data: {"id":"evt_2b3fbe46d001ZfsbQjADRZelsU","created":1798315959405,"type":"session.step.streamed","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":26,"version":1}}
+
+data: {"id":"evt_2b3fbe4bf001tBzWj6WBFnwPje","created":1798315959487,"type":"shell.created","location":{"directory":"/tmp/oc2home/projects"},"data":{"info":{"id":"sh_2b3fbe475001ZHD4ZLkSWTxOxz","status":"running","command":"echo armanx-ok > note.txt && cat note.txt","cwd":"/tmp/oc2home/projects","shell":"/usr/bin/bash","file":"/tmp/oc2home/.local/share/opencode/shell/fc881b40cb07a5e14bfe91f95e0c2d0964c8d141/sh_2b3fbe475001ZHD4ZLkSWTxOxz.out","metadata":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","callID":"chatcmpl-tool-a564c6a09297f90d"},"time":{"started":1798315959484},"pid":6438}}}
+
+data: {"id":"evt_2b3fbe4bf002Xh6JotHZDHsVTu","created":1798315959487,"type":"session.tool.progress","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","id":"chatcmpl-tool-a564c6a09297f90d","metadata":{"shellID":"sh_2b3fbe475001ZHD4ZLkSWTxOxz"}}}
+
+data: {"id":"evt_2b3fbe4c30010FAkqy9m8Qy8gO","created":1798315959491,"type":"shell.exited","location":{"directory":"/tmp/oc2home/projects"},"data":{"id":"sh_2b3fbe475001ZHD4ZLkSWTxOxz","exit":0,"status":"exited"}}
+
+data: {"id":"evt_2b3fbe4c5001WgEQu0YEYXKmkU","created":1798315959493,"type":"session.tool.success","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","id":"chatcmpl-tool-a564c6a09297f90d","content":[{"type":"text","text":"armanx-ok\n"}],"metadata":{"status":"completed","truncated":false,"exit":0},"executed":false},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":27,"version":2}}
+
+data: {"id":"evt_2b3fbe4c8001b8IVaF80dp5Ccf","created":1798315959496,"type":"session.step.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","finish":"tool-calls","rawFinish":"tool_calls","tokens":{"input":167,"output":25,"reasoning":40,"cache":{"read":5888,"write":0}},"cost":0},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":28,"version":1}}
+
+data: {"id":"evt_2b3fbe4cb001pvzwmj44w478yo","created":1798315959499,"type":"session.usage.updated","data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","cost":0,"tokens":{"input":2067,"output":31,"reasoning":59,"cache":{"read":9984,"write":0}}}}
+
+data: {"id":"evt_2b3fbe4d5001kK10wsDT34KF2v","created":1798315959509,"type":"experimental.job.updated","location":{"directory":"/tmp/oc2home/projects"},"data":{"info":{"kind":"shell","id":"sh_2b3fbe475001ZHD4ZLkSWTxOxz","sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","status":"completed","title":"echo armanx-ok > note.txt && cat note.txt","time":{"started":1798315959488,"completed":1798315959492},"shellID":"sh_2b3fbe475001ZHD4ZLkSWTxOxz","command":"echo armanx-ok > note.txt && cat note.txt"}}}
+
+: heartbeat
+
+data: {"id":"evt_2b3fbeafb001iMw3DsIb173pKD","created":1798315961083,"type":"session.step.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","agent":"build","model":{"id":"big-pickle","providerID":"opencode","variant":"default"},"assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD","started":1798315959520},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":29,"version":1}}
+
+data: {"id":"evt_2b3fbeaff001k78ep3TLpJnCjI","created":1798315961087,"type":"session.step.first-token","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":30,"version":1}}
+
+data: {"id":"evt_2b3fbeb01001HXxoc5r5l8buin","created":1798315961089,"type":"session.text.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD","ordinal":0},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":31,"version":1}}
+
+data: {"id":"evt_2b3fbeb03001fN5LW5r0a76qv1","created":1798315961091,"type":"session.text.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD","ordinal":0,"delta":"done"}}
+
+data: {"id":"evt_2b3fbebb9001n5cLzW5dTte6fy","created":1798315961273,"type":"session.text.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD","ordinal":0,"text":"done"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":32,"version":1}}
+
+data: {"id":"evt_2b3fbebbb001zeh6MqpPv01hlH","created":1798315961276,"type":"session.step.streamed","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":33,"version":1}}
+
+data: {"id":"evt_2b3fbebbe001hiorbhCUXoGj7i","created":1798315961278,"type":"session.step.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD","finish":"stop","rawFinish":"stop","tokens":{"input":248,"output":3,"reasoning":0,"cache":{"read":5888,"write":0}},"cost":0},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":34,"version":1}}
+
+data: {"id":"evt_2b3fbebc0001joElhDhndKNaJ6","created":1798315961280,"type":"session.usage.updated","data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","cost":0,"tokens":{"input":2315,"output":34,"reasoning":59,"cache":{"read":15872,"write":0}}}}
+
+data: {"id":"evt_2b3fbebc5001UcuHdrkp1ruUR5","created":1798315961285,"type":"session.execution.succeeded","data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":35,"version":1}}
+
+: heartbeat
+
+data: {"id":"evt_2b3fbd757001fMA4gGuaJVZx6F","type":"server.connected","data":{"stream":"f8d73852-4e0d-42d5-916f-3121782eeea9"}}
+
+: heartbeat
+
+data: {"id":"evt_2b3fbdb470013zVd6CgkAig2hz","created":1798315957063,"type":"session.inbox.enqueued","location":{"directory":"/tmp/oc2home/projects"},"data":{"inboxID":"msg_2b3fbdb42001lXC9tZm1gFyHFY","sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","item":{"type":"user","payload":{"text":"Use the bash tool to run: echo armanx-ok > note.txt && cat note.txt . Then say done."},"delivery":"steer"}},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":16,"version":1}}
+
+data: {"id":"evt_2b3fbdb4d001kUDzAEXRoWfzBz","created":1798315957069,"type":"session.execution.started","data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":17,"version":1}}
+
+data: {"id":"evt_2b3fbdb5a001LhGd0hN46mR8ol","created":1798315957082,"type":"session.inbox.delivered","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","inboxID":"msg_2b3fbdb42001lXC9tZm1gFyHFY"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":18,"version":1}}
+
+data: {"id":"evt_2b3fbe2ed001AbxbaES76MngmO","created":1798315959021,"type":"session.step.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","agent":"build","model":{"id":"big-pickle","providerID":"opencode","variant":"default"},"assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","started":1798315957097},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":19,"version":1}}
+
+data: {"id":"evt_2b3fbe2f0001J3Wl3f8hPv2VU7","created":1798315959024,"type":"session.step.first-token","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":20,"version":1}}
+
+data: {"id":"evt_2b3fbe2f2001bippWsHe9PQ5Li","created":1798315959026,"type":"session.reasoning.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"native":{"reasoningField":"reasoning_content"}},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":21,"version":1}}
+
+data: {"id":"evt_2b3fbe2f4001f5aJ3DJT94Wv47","created":1798315959028,"type":"session.reasoning.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"delta":"The"}}
+
+data: {"id":"evt_2b3fbe3590018B0Ru2cpshP7o5","created":1798315959129,"type":"session.reasoning.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"delta":" user"}}
+
+data: {"id":"evt_2b3fbe3be001ApxfafcUd5q6uc","created":1798315959230,"type":"session.reasoning.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"delta":" wants me to use the bash tool (shell) to run `echo armanx-ok > note.txt && cat note"}}
+
+data: {"id":"evt_2b3fbe416001kwCwuOhpfFscVE","created":1798315959318,"type":"session.reasoning.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"delta":".txt` and then say \"done\". Let's do that."}}
+
+data: {"id":"evt_2b3fbe416002mANoyiW7Z844uj","created":1798315959318,"type":"session.tool.input.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","id":"chatcmpl-tool-a564c6a09297f90d","name":"shell"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":22,"version":1}}
+
+data: {"id":"evt_2b3fbe465001352zHDjSlSqyXk","created":1798315959397,"type":"session.reasoning.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","ordinal":0,"text":"The user wants me to use the bash tool (shell) to run `echo armanx-ok > note.txt && cat note.txt` and then say \"done\". Let's do that.","native":{"reasoningField":"reasoning_content","reasoningDetails":[{"type":"reasoning.text","text":"The user wants me to use the bash tool (shell) to run `echo armanx-ok > note.txt && cat note.txt` and then say \"done\". Let's do that.","format":"unknown","index":0}]}},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":23,"version":1}}
+
+data: {"id":"evt_2b3fbe468001VDPfDGz3KvBS7C","created":1798315959400,"type":"session.tool.input.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","id":"chatcmpl-tool-a564c6a09297f90d","text":"{\"command\": \"echo armanx-ok > note.txt && cat note.txt\"}"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":24,"version":1}}
+
+data: {"id":"evt_2b3fbe46a001sOQY9qowUB4ooE","created":1798315959402,"type":"session.tool.called","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","id":"chatcmpl-tool-a564c6a09297f90d","input":{"command":"echo armanx-ok > note.txt && cat note.txt"},"executed":false},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":25,"version":1}}
+
+data: {"id":"evt_2b3fbe46d001ZfsbQjADRZelsU","created":1798315959405,"type":"session.step.streamed","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":26,"version":1}}
+
+data: {"id":"evt_2b3fbe4bf001tBzWj6WBFnwPje","created":1798315959487,"type":"shell.created","location":{"directory":"/tmp/oc2home/projects"},"data":{"info":{"id":"sh_2b3fbe475001ZHD4ZLkSWTxOxz","status":"running","command":"echo armanx-ok > note.txt && cat note.txt","cwd":"/tmp/oc2home/projects","shell":"/usr/bin/bash","file":"/tmp/oc2home/.local/share/opencode/shell/fc881b40cb07a5e14bfe91f95e0c2d0964c8d141/sh_2b3fbe475001ZHD4ZLkSWTxOxz.out","metadata":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","callID":"chatcmpl-tool-a564c6a09297f90d"},"time":{"started":1798315959484},"pid":6438}}}
+
+data: {"id":"evt_2b3fbe4bf002Xh6JotHZDHsVTu","created":1798315959487,"type":"session.tool.progress","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","id":"chatcmpl-tool-a564c6a09297f90d","metadata":{"shellID":"sh_2b3fbe475001ZHD4ZLkSWTxOxz"}}}
+
+data: {"id":"evt_2b3fbe4c30010FAkqy9m8Qy8gO","created":1798315959491,"type":"shell.exited","location":{"directory":"/tmp/oc2home/projects"},"data":{"id":"sh_2b3fbe475001ZHD4ZLkSWTxOxz","exit":0,"status":"exited"}}
+
+data: {"id":"evt_2b3fbe4c5001WgEQu0YEYXKmkU","created":1798315959493,"type":"session.tool.success","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","id":"chatcmpl-tool-a564c6a09297f90d","content":[{"type":"text","text":"armanx-ok\n"}],"metadata":{"status":"completed","truncated":false,"exit":0},"executed":false},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":27,"version":2}}
+
+data: {"id":"evt_2b3fbe4c8001b8IVaF80dp5Ccf","created":1798315959496,"type":"session.step.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbdb62001m7SX0xlIVjuSEq","finish":"tool-calls","rawFinish":"tool_calls","tokens":{"input":167,"output":25,"reasoning":40,"cache":{"read":5888,"write":0}},"cost":0},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":28,"version":1}}
+
+data: {"id":"evt_2b3fbe4cb001pvzwmj44w478yo","created":1798315959499,"type":"session.usage.updated","data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","cost":0,"tokens":{"input":2067,"output":31,"reasoning":59,"cache":{"read":9984,"write":0}}}}
+
+data: {"id":"evt_2b3fbe4d5001kK10wsDT34KF2v","created":1798315959509,"type":"experimental.job.updated","location":{"directory":"/tmp/oc2home/projects"},"data":{"info":{"kind":"shell","id":"sh_2b3fbe475001ZHD4ZLkSWTxOxz","sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","status":"completed","title":"echo armanx-ok > note.txt && cat note.txt","time":{"started":1798315959488,"completed":1798315959492},"shellID":"sh_2b3fbe475001ZHD4ZLkSWTxOxz","command":"echo armanx-ok > note.txt && cat note.txt"}}}
+
+data: {"id":"evt_2b3fbeafb001iMw3DsIb173pKD","created":1798315961083,"type":"session.step.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","agent":"build","model":{"id":"big-pickle","providerID":"opencode","variant":"default"},"assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD","started":1798315959520},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":29,"version":1}}
+
+data: {"id":"evt_2b3fbeaff001k78ep3TLpJnCjI","created":1798315961087,"type":"session.step.first-token","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":30,"version":1}}
+
+data: {"id":"evt_2b3fbeb01001HXxoc5r5l8buin","created":1798315961089,"type":"session.text.started","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD","ordinal":0},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":31,"version":1}}
+
+data: {"id":"evt_2b3fbeb03001fN5LW5r0a76qv1","created":1798315961091,"type":"session.text.delta","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD","ordinal":0,"delta":"done"}}
+
+data: {"id":"evt_2b3fbebb9001n5cLzW5dTte6fy","created":1798315961273,"type":"session.text.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD","ordinal":0,"text":"done"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":32,"version":1}}
+
+data: {"id":"evt_2b3fbebbb001zeh6MqpPv01hlH","created":1798315961276,"type":"session.step.streamed","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":33,"version":1}}
+
+data: {"id":"evt_2b3fbebbe001hiorbhCUXoGj7i","created":1798315961278,"type":"session.step.ended","location":{"directory":"/tmp/oc2home/projects"},"data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","assistantMessageID":"msg_2b3fbe4d8001gHB42GsypxqPQD","finish":"stop","rawFinish":"stop","tokens":{"input":248,"output":3,"reasoning":0,"cache":{"read":5888,"write":0}},"cost":0},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":34,"version":1}}
+
+data: {"id":"evt_2b3fbebc0001joElhDhndKNaJ6","created":1798315961280,"type":"session.usage.updated","data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH","cost":0,"tokens":{"input":2315,"output":34,"reasoning":59,"cache":{"read":15872,"write":0}}}}
+
+data: {"id":"evt_2b3fbebc5001UcuHdrkp1ruUR5","created":1798315961285,"type":"session.execution.succeeded","data":{"sessionID":"ses_d4c06f288ffed79bf2rjFc4gsH"},"durable":{"aggregateID":"ses_d4c06f288ffed79bf2rjFc4gsH","seq":35,"version":1}}
+
+: heartbeat
+
+: heartbeat
+
+: heartbeat
+
+: heartbeat
+
+: heartbeat
+
+: heartbeat
+

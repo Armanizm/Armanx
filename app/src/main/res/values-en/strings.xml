@@ -1596,7 +1596,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="set_linux">Built-in Linux</string>
     <string name="set_about_text">Armanx: one mind with a shared memory and a small computer (Linux) on the phone itself; switch between the offline and online models whenever you like.</string>
     <string name="set_whatsnew">What\'s new in 3.5.2</string>
-    <string name="set_whatsnew_text">A quieter offline chat (help in ⋮, model loading only in the model chip), Wikipedia «Sources» under answers and a clear note when Wikipedia had nothing, clear on/off switches, commands and addresses laid out right in Persian text, a guard against untrusted text, apt over https and a licenses screen.</string>
+    <string name="set_whatsnew_text">4.1: simple and chat-first. The Tools tab is gone; the agent does things from the chat and puts buttons for screens in its answers. Each project has its own continuous chat and the main chat never turns into a project. Settings: five essentials plus «Advanced». OpenCode moved to version 2 (free models work again), checks for updates weekly, and OpenRouter free models are the backup.</string>
     <string name="set_credits">The 3.5 look is inspired by opencode-mobile-next (MIT); only ideas were taken, the code is Armanx\'s own. Icons: Lucide (ISC).</string>
     <string name="tl_jump">Jump to latest</string>
     <string name="tl_toggle">Show or hide the steps</string>
@@ -1694,4 +1694,37 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="proj_delete_msg">The project folder and all its files are removed from this phone for good. Its past chats stay in the list.</string>
     <string name="proj_deleted">“%1$s” deleted</string>
     <string name="proj_delete_failed">Couldn’t delete “%1$s”</string>
+    <!-- 4.1 -->
+    <string name="al_bad_link">This button has no valid folder</string>
+    <string name="al_no_project">Project «%1$s» is not on the phone yet</string>
+    <string name="al_needs_builtin">This works only with the app\'s built-in Linux</string>
+    <string name="al_update_all_title">Update everything</string>
+    <string name="al_update_all_msg">OpenCode (the online agent) moves to its latest version and the Linux packages are upgraded in the terminal (apt). A running chat pauses for a few seconds.</string>
+    <string name="al_update_oc_title">Update OpenCode</string>
+    <string name="al_update_oc_msg">The latest OpenCode (the online agent) is downloaded and installed; the server restarts once.</string>
+    <string name="al_update_go">Update</string>
+    <string name="al_open_project">Open project %1$s</string>
+    <string name="al_open">Open</string>
+    <string name="oc_upgrading_v2">Upgrading OpenCode to version 2 (version 1\'s free models were switched off)…</string>
+    <string name="oc_updating_to">Updating OpenCode to %1$s…</string>
+    <string name="oc_update_now">Update OpenCode</string>
+    <string name="oc_update_now_sub">Online agent · installed: %1$s</string>
+    <string name="oc_auto_update">Weekly OpenCode check</string>
+    <string name="oc_auto_update_hint">Quietly gets a new version once a week, only while the agent is idle</string>
+    <string name="quota_use_openrouter">☁ OpenRouter free</string>
+    <string name="quota_use_offline">📱 Offline</string>
+    <string name="quota_switched">Free quota ran out; continuing with %1$s</string>
+    <string name="set_online_model">Online model &amp; API key</string>
+    <string name="set_online_model_sub">Free OpenCode models, OpenRouter key, connection</string>
+    <string name="set_online_model_intro">Change the model from the model chip next to the message box. The default is a free OpenCode model.</string>
+    <string name="set_voice_sub">Speech-to-text language</string>
+    <string name="set_look_lang">Appearance &amp; language</string>
+    <string name="set_about_update">About &amp; updates</string>
+    <string name="or_title">OpenRouter (free backup, optional)</string>
+    <string name="or_hint">When OpenCode\'s free quota runs out, the chat moves to OpenRouter\'s free models with one tap. The key stays encrypted on the phone and is given only to the OpenCode server.</string>
+    <string name="or_key_hint">sk-or-…</string>
+    <string name="or_key_odd">OpenRouter keys usually start with sk-or-; saved, but please check it</string>
+    <string name="or_key_removed">OpenRouter key removed</string>
+    <string name="or_key_saved">OpenRouter key saved</string>
+    <string name="or_get_key">Get a key</string>
 </resources>

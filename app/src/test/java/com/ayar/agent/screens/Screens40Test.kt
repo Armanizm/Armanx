@@ -18,6 +18,7 @@ import com.ayar.agent.ui.OfflineChatViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.time.Duration
 
-/** 4.0: the main chat with the top tabs «چت · ابزارها · پروژه‌ها», the online/offline chip, Back between tabs. */
+/** 4.0: the main chat with the top tabs «چت · پروژه‌ها» (4.1: no Tools tab), the online/offline chip, Back between tabs. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @ConscryptMode(ConscryptMode.Mode.OFF)
@@ -92,16 +93,10 @@ class Screens40Test {
         val chat = frame.getChildAt(0)
         assertEquals(View.VISIBLE, chat.visibility)
 
-        decor.findViewWithTag<View>("tab-tools").performClick(); idle()
-        val tools = decor.findViewWithTag<View>("tab-tools-panel")
-        assertNotNull(tools)
-        assertEquals(View.VISIBLE, tools.visibility)
-        assertEquals(View.GONE, chat.visibility)
-        shot(a, "01-main-tools-fa-light")
-
+        assertNull("4.1: no Tools tab", decor.findViewWithTag<View>("tab-tools"))
         decor.findViewWithTag<View>("tab-projects").performClick(); idle()
         assertEquals(View.VISIBLE, decor.findViewWithTag<View>("tab-projects-panel").visibility)
-        assertEquals(View.GONE, tools.visibility)
+        assertEquals(View.GONE, chat.visibility)
         assertNotNull(decor.findViewWithTag<View>("history-all"))
         shot(a, "02-main-projects-fa-light")
 

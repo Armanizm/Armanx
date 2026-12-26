@@ -72,13 +72,13 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
             val local = if (builtin()) withContext(Dispatchers.IO) {
                 runCatching { ProjectList.scan(App.server.runtime.guest(GuestSetup.PROJECTS)) }.getOrDefault(emptyList())
             } else emptyList()
-            render(ProjectList.build(local, emptyList(), hub.settings.activeDirectory))
+            render(ProjectList.build(local, emptyList(), null)) // 4.1: no «current» project: each has its own chat
             // server-known projects: only over an existing link or when the app may connect by itself (no surprise connects)
             val server: List<ProjectInfo> = try {
                 val api = hub.api ?: if (hub.settings.autoConnect) hub.ensure() else null
                 api?.projects() ?: emptyList()
             } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
-            if (server.isNotEmpty()) render(ProjectList.build(local, server, hub.settings.activeDirectory))
+            if (server.isNotEmpty()) render(ProjectList.build(local, server, null))
         }
     }
 
@@ -137,34 +137,13 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
         box
     }
 
-    /** Same as the folder dialog's choice (set + reconnect), then its chats, or a new chat when it has none. */
+    /**
+     * 4.1: a project is its own place: its one continuous chat opens on its own screen (online: the OpenCode session
+     * remembered for this folder, offline: its offline chat). The main chat and the global folder are left alone.
+     */
     private fun open(e: ProjectList.Entry) {
-        if (busy) return
-        busy = true
-        val changed = hub.settings.activeDirectory != e.dir
-        hub.settings.activeDirectory = e.dir
-        hub.scope.launch {
-            try {
-                val api = if (changed || hub.api == null || hub.connectedDirectory != e.dir) hub.connect() else hub.ensure()
-                val sessions = api.listSessions(e.dir)
-                val list = Intent(a, SessionsActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                if (sessions.isNotEmpty()) a.startActivity(list)
-                else {
-                    val s = api.createSession(e.dir)
-                    a.startActivities(arrayOf(list, Intent(a, ChatActivity::class.java)
-                        .putExtra(ChatActivity.EXTRA_SESSION, s.id).putExtra(ChatActivity.EXTRA_TITLE, s.title)))
-                }
-                onOpened()
-            } catch (ex: CancellationException) {
-                throw ex
-            } catch (ex: Exception) {
-                // the folder is chosen either way; the chats list retries the connection by itself
-                a.showError(ex)
-            } finally {
-                busy = false
-            }
-        }
+        ProjectChat.open(a, e.dir)
+        onOpened()
     }
 
     /** Only a real project folder inside /root/projects on this phone, never the projects root itself. */
@@ -197,7 +176,6 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
         items += getString(R.string.my_projects_open) to { open(e) }
         val t = e.template
         if (e.local && t != null && ProjectTemplates.quickRunCommand(t) != null) items += getString(R.string.tpl_quick_run) to {
-            hub.settings.activeDirectory = e.dir
             QuickRun.start(a, e.dir, t)
         }
         if (e.local) {

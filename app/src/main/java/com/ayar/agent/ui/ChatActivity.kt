@@ -76,7 +76,7 @@ import kotlinx.coroutines.launch
  * One session: streaming chat, usage / quota bar, quick-action chips, slash commands, model sheet,
  * permissions, abort, compact, undo, new session.
  */
-class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
+open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     // 3.6: session, messages, draft, attachments, scroll anchor and the in-flight run live in ChatViewModel
     private lateinit var vm: ChatViewModel
     private var sessionId: String
@@ -134,6 +134,8 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     /** 4.0: this screen shows the main online thread (its context gets the rolling summary; it is compacted by itself). */
     private val mainThread: Boolean get() = tabs != null && sessionId.isNotEmpty() && sessionId == hub.settings.mainSessionId
     private var creatingMain = false
+    /** 4.1: set when this screen is a project's own chat ([ProjectChat]): its folder; null for the main / other chats. */
+    private var projectDir: String? = null
 
     private val onEvent: (AgentEvent) -> Unit = { ev -> handle(ev) }
     private val onLink: (AgentHub.Link) -> Unit = { l -> showLink(l); unreachable.onLink(l) }
@@ -143,14 +145,15 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         super.onCreate(savedInstanceState)
         vm = androidx.lifecycle.ViewModelProvider(this)[ChatViewModel::class.java]
         val isMain = MainTabs.isMain(this)
+        projectDir = if (isMain) null else intent.getStringExtra(ProjectChat.EXTRA_PROJECT)?.trimEnd('/')?.takeIf { it.isNotBlank() } // 4.1
         if (isMain) { tabs = MainTabs(this, com.ayar.agent.chat.ChatMode.ONLINE); useMainDirectory() } // 4.0
         val id = vm.sessionId?.takeIf { it.isNotEmpty() } ?: intent.getStringExtra(EXTRA_SESSION) ?: if (isMain) hub.settings.mainSessionId else null
-        if (id == null && !isMain) { finish(); return }
+        if (id == null && !isMain && projectDir == null) { finish(); return }
         useDirectoryOf(intent)
         setupActionBar()
         build()
         if (id != null) openSession(id, intent.getStringExtra(EXTRA_TITLE) ?: hub.settings.lastSessionTitle?.takeIf { hub.settings.lastSessionId == id })
-        else startMainSession() // 4.0: no main thread yet: an empty chat while the session is created
+        else startMainSession() // 4.0: no main thread (4.1: or project chat) yet: an empty chat while the session is created
         if (isMain) MainTabs.entryCreate(this) // 4.0: what the 3.5 Home did as the app's entry
         // 3.6: the draft and the files come back after a rotation or process death
         if (attachments.isEmpty()) attachments.addAll(vm.restoreAttachments())
@@ -167,6 +170,10 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // 4.1: a project's chat (or any other chat) never takes over the main chat: it opens on its own screen
+        if (tabs != null && (intent.hasExtra(ProjectChat.EXTRA_PROJECT) || intent.getStringExtra(EXTRA_SESSION)?.let { it != hub.settings.mainSessionId } == true)) {
+            startActivity(Intent(this, ChatPageActivity::class.java).putExtras(intent)); return
+        }
         val id = intent.getStringExtra(EXTRA_SESSION) ?: return
         useDirectoryOf(intent)
         if (id != sessionId) openSession(id, intent.getStringExtra(EXTRA_TITLE))
@@ -178,8 +185,12 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
      */
     private fun useMainDirectory() {
         val s = hub.settings
-        if (s.mainSessionId == null) s.mainSessionDir = s.activeDirectory.takeUnless { com.ayar.agent.chat.ThreadMemory.isProjectDir(it) }.orEmpty()
-        val dir = s.mainSessionDir
+        // 4.1: the built-in server's main thread always lives in /root/projects (never in a project folder)
+        val dir = if (s.mode == com.ayar.agent.data.ServerMode.BUILTIN) com.ayar.agent.runtime.GuestSetup.PROJECTS.also { s.mainSessionDir = it }
+        else {
+            if (s.mainSessionId == null) s.mainSessionDir = s.activeDirectory.takeUnless { com.ayar.agent.chat.ThreadMemory.isProjectDir(it) }.orEmpty()
+            s.mainSessionDir
+        }
         if (dir != s.activeDirectory) {
             s.activeDirectory = dir
             hub.disconnect()
@@ -196,12 +207,14 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     }
 
     private fun createMainSession() {
-        if (creatingMain || tabs == null || sessionId.isNotEmpty()) return
+        if (creatingMain || (tabs == null && projectDir == null) || sessionId.isNotEmpty()) return
         creatingMain = true
+        val project = projectDir
         hub.scope.launch {
             try {
-                val s = hub.ensure().createSession(hub.settings.mainSessionDir.ifBlank { null })
-                hub.settings.mainSessionId = s.id
+                val s = hub.ensure().createSession((project ?: hub.settings.mainSessionDir).ifBlank { null })
+                if (project != null) hub.settings.setProjectSession(project, s.id) // 4.1: the project's one chat
+                else hub.settings.mainSessionId = s.id
                 openSession(s.id, s.title)
             } catch (e: CancellationException) {
                 throw e
@@ -226,7 +239,10 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     /** 3.1: title + model chip (✦ model ▾) in the header; the chip opens the model sheet. */
     private fun setupActionBar() {
-        header = ChatHeader(this) { openModelSheet() }.also { it.install(tabs?.bar); it.setSubtitle(projectLabel(hub.settings.activeDirectory)) } // 4.0: tabs in the bar
+        header = ChatHeader(this) { openModelSheet() }.also {
+            it.install(tabs?.bar) // 4.0: tabs in the bar
+            projectDir?.let { d -> it.pinProject(ProjectChat.name(d)) } ?: it.setSubtitle(projectLabel(hub.settings.activeDirectory)) // 4.1
+        }
     }
 
     override fun onTitleChanged(title: CharSequence?, color: Int) {
@@ -485,6 +501,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     override fun onStart() {
         super.onStart()
         tabs?.let { t -> if (stoppedOnce) useMainDirectory(); MainTabs.entryStart(this); t.refresh() } // 4.0
+        projectDir?.let { d -> if (stoppedOnce && hub.settings.activeDirectory != d) { hub.settings.activeDirectory = d; hub.disconnect() } } // 4.1
         shield?.refresh() // 3.5
         hub.visibleSession = sessionId
         hub.addListener(onEvent)
@@ -515,7 +532,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                 linkLine.visibility = View.GONE
                 // back after a drop: catch up on everything missed
                 if (prev != null && prev != AgentHub.Link.CONNECTED) { loadHistory(); loadPickers() }
-                if (tabs != null && sessionId.isEmpty()) createMainSession() // 4.0
+                if ((tabs != null || projectDir != null) && sessionId.isEmpty()) createMainSession() // 4.0 / 4.1
             }
             AgentHub.Link.CONNECTING -> {
                 linkLine.visibility = View.VISIBLE; linkLine.text = getString(R.string.link_connecting)
@@ -561,9 +578,13 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (e is ApiException && e.kind == FailureKind.NOT_FOUND && (!historyLoaded || tabs != null)) { // 4.0.2: main thread also after a project switch
-                    // the remembered session was deleted on the server
+                if (e is ApiException && e.kind == FailureKind.NOT_FOUND && (!historyLoaded || tabs != null || projectDir != null)) { // 4.0.2: main thread also after a project switch
+                    // the remembered session was deleted on the server (4.1: or it was an OpenCode 1 session)
                     if (hub.settings.lastSessionId == sid) hub.settings.lastSessionId = null
+                    projectDir?.let { d -> // 4.1: the project's chat starts again
+                        if (hub.settings.projectSession(d) == sid) hub.settings.setProjectSession(d, null)
+                        sessionId = ""; startMainSession(); return@launch
+                    }
                     if (tabs != null) { // 4.0: the main thread starts again instead of closing the app
                         if (hub.settings.mainSessionId == sid) hub.settings.mainSessionId = null
                         sessionId = ""; startMainSession(); return@launch
@@ -722,8 +743,15 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
         usageActions.removeAllViews()
         if (err) {
+            // 4.1: never a dead end: one tap to the OpenRouter free backup (when a key is saved) or to the phone's model
+            val backup = com.ayar.agent.api.V2Client.openRouterBackup(models).takeIf { hub.settings.openRouterKey.isNotBlank() }
+                ?.takeIf { it.key != (selectedModel()?.key ?: "") }
+            if (backup != null) usageActions.addView(smallButton(getString(R.string.quota_use_openrouter)) { useBackup(backup) })
+            if (hub.settings.mode == com.ayar.agent.data.ServerMode.BUILTIN && App.server.llm.anyReady()) usageActions.addView(smallButton(getString(R.string.quota_use_offline)) {
+                if (tabs != null) MainTabs.switchMode(this) else startActivity(Intent(this, OfflineChatActivity::class.java))
+            })
             usageActions.addView(smallButton(getString(R.string.switch_model)) { openModelSheet() })
-            usageActions.addView(smallButton(getString(R.string.new_session)) { onNewSession() })
+            if (backup == null) usageActions.addView(smallButton(getString(R.string.new_session)) { onNewSession() })
         } else if (s.suggestCompact) {
             usageActions.addView(textView(getString(R.string.ctx_high_hint), 12f, R.color.error_text).apply { maxLines = 2 }, LinearLayout.LayoutParams(0, -2, 1f))
             usageActions.addView(smallButton(getString(R.string.new_session)) { onNewSession() })
@@ -1150,8 +1178,10 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         hub.scope.launch {
             try {
                 val main = tabs != null
-                val s = hub.ensure().createSession((if (main) hub.settings.mainSessionDir else hub.settings.activeDirectory).ifBlank { null })
+                val project = projectDir
+                val s = hub.ensure().createSession((project ?: if (main) hub.settings.mainSessionDir else hub.settings.activeDirectory).ifBlank { null })
                 if (main) { hub.settings.mainSessionId = s.id; MemoryBridge.clearRolling() } // 4.0 «موضوع تازه»: a new main thread
+                if (project != null) hub.settings.setProjectSession(project, s.id) // 4.1: «گفتگوی تازه» in a project
                 openSession(s.id, s.title)
                 state.addNotice(getString(if (main) R.string.thread_new_topic_done else R.string.new_session_done))
                 adapter.refresh()
@@ -1448,6 +1478,16 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         hub.reply(req, decision) { e -> showError(e) }
     }
 
+    /** 4.1: the free quota ran out: switch to the OpenRouter free backup and send the last message again. */
+    private fun useBackup(m: ModelInfo) {
+        hub.settings.modelKey = m.key
+        state.clearQuotaError()
+        refreshControls()
+        val text = state.lastUserText() ?: return
+        state.addNotice(getString(R.string.quota_switched, m.name)); adapter.refresh(); scrollToEnd()
+        sendWith(text, echo = false, model = m) { api -> api.prompt(sessionId, text, m, agentFor(m)) }
+    }
+
     private fun openModelSheet(query: String = "") {
         if (models.isEmpty()) {
             Toast.makeText(this, R.string.loading, Toast.LENGTH_SHORT).show()
@@ -1551,3 +1591,9 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         private const val REQ_VOICE = 42
     }
 }
+
+/**
+ * 4.1: a chat on its own screen above the main chat (a project's chat, a past chat from the history). ChatActivity is
+ * singleTop for its main chat, so these get their own class (standard launch mode) and never replace the main thread.
+ */
+class ChatPageActivity : ChatActivity()

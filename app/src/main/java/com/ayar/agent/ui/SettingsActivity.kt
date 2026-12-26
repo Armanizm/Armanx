@@ -29,6 +29,7 @@ class SettingsActivity : BaseActivity() {
         const val EXTRA_BRANCH = "settings_branch"
         const val B_MODELS = "models"; const val B_AGENT = "agent"; const val B_FILES = "files"
         const val B_LOOK = "look"; const val B_DIAG = "diag"; const val B_ABOUT = "about"
+        const val B_VOICE = "voice"; const val B_ADVANCED = "advanced" // 4.1
     }
 
     private var saveMirrors: (() -> Unit)? = null
@@ -45,6 +46,8 @@ class SettingsActivity : BaseActivity() {
             B_LOOK -> { title = getString(R.string.set_look); buildLook(root) }
             B_DIAG -> { title = getString(R.string.set_diag); buildDiag(root) }
             B_ABOUT -> { title = getString(R.string.set_about); buildAbout(root) }
+            B_VOICE -> { title = getString(R.string.pref_voice); buildVoice(root) }
+            B_ADVANCED -> { title = getString(R.string.advanced); buildAdvancedList(root) }
             else -> buildRoot(root)
         }
         setContentView(ScrollView(this).apply { addView(root); isFillViewport = true })
@@ -66,26 +69,48 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
+    /**
+     * 4.1: five things at the top (online model + key, offline model, voice, look & language, about & update); every
+     * other page sits in one collapsed «پیشرفته» list. The agent opens most of those screens from the chat anyway.
+     */
     private fun buildRoot(root: LinearLayout) {
         title = getString(R.string.app_settings)
         cards(root,
             listOf(
-                Triple(R.drawable.ic_l_cpu, R.string.set_models to getString(R.string.set_models_sub)) { open(B_MODELS) },
-                Triple(R.drawable.ic_l_shield_check, R.string.set_agent to getString(R.string.set_agent_sub)) { open(B_AGENT) },
-                Triple(R.drawable.ic_l_book_open_check, R.string.sk_title to getString(R.string.sk_sub)) { open(SkillsActivity::class.java) },
-                Triple(R.drawable.ic_l_target, R.string.goals_title to getString(R.string.set_goals_sub)) { open(GoalsActivity::class.java) },
-            ),
-            listOf(
-                Triple(R.drawable.ic_l_smartphone, R.string.ph_title to getString(R.string.ph_sub)) { open(PhoneAbilitiesActivity::class.java) },
-                Triple(R.drawable.ic_l_brain, R.string.mem_title to getString(R.string.set_memory_sub)) { open(MemoryActivity::class.java) },
-                Triple(R.drawable.ic_l_folder_open, R.string.set_files to getString(R.string.set_files_sub)) { open(B_FILES) },
-            ),
-            listOf(
-                Triple(R.drawable.ic_l_palette, R.string.set_look to getString(R.string.set_look_sub)) { open(B_LOOK) },
-                Triple(R.drawable.ic_l_stethoscope, R.string.set_diag to getString(R.string.set_diag_sub)) { open(B_DIAG) },
-                Triple(R.drawable.ic_l_info, R.string.set_about to getString(R.string.set_about_sub, versionName())) { open(B_ABOUT) },
+                Triple(R.drawable.ic_l_cloud, R.string.set_online_model to getString(R.string.set_online_model_sub)) { open(B_MODELS) },
+                Triple(R.drawable.ic_l_smartphone, R.string.llm_title to getString(R.string.tools_llm_sub)) { open(OfflineModelActivity::class.java) },
+                Triple(R.drawable.ic_l_mic, R.string.pref_voice to getString(R.string.set_voice_sub)) { open(B_VOICE) },
+                Triple(R.drawable.ic_l_palette, R.string.set_look_lang to getString(R.string.set_look_sub)) { open(B_LOOK) },
+                Triple(R.drawable.ic_l_info, R.string.set_about_update to getString(R.string.set_about_sub, versionName())) { open(B_ABOUT) },
             ),
         )
+        val adv = advancedSection(root)
+        adv.tag = "settings-advanced"
+        buildAdvancedList(adv)
+    }
+
+    /** 4.1 «پیشرفته»: everything else, as one list of pages. */
+    private fun buildAdvancedList(root: LinearLayout) {
+        val builtin = hub.settings.mode == ServerMode.BUILTIN
+        val rows = arrayListOf<Triple<Int, Pair<CharSequence, CharSequence?>, () -> Unit>>(
+            Triple(R.drawable.ic_l_shield_check, getString(R.string.set_agent) as CharSequence to getString(R.string.set_agent_sub) as CharSequence?) { open(B_AGENT) },
+            Triple(R.drawable.ic_l_book_open_check, getString(R.string.sk_title) as CharSequence to getString(R.string.sk_sub) as CharSequence?) { open(SkillsActivity::class.java) },
+            Triple(R.drawable.ic_l_target, getString(R.string.goals_title) as CharSequence to getString(R.string.set_goals_sub) as CharSequence?) { open(GoalsActivity::class.java) },
+            Triple(R.drawable.ic_l_clock, getString(R.string.auto_title) as CharSequence to getString(R.string.tools_auto_sub) as CharSequence?) { open(AutomationActivity::class.java) },
+            Triple(R.drawable.ic_l_smartphone, getString(R.string.ph_title) as CharSequence to getString(R.string.ph_sub) as CharSequence?) { open(PhoneAbilitiesActivity::class.java) },
+            Triple(R.drawable.ic_l_brain, getString(R.string.mem_title) as CharSequence to getString(R.string.set_memory_sub) as CharSequence?) { open(MemoryActivity::class.java) },
+            Triple(R.drawable.ic_l_folder_open, getString(R.string.set_files) as CharSequence to getString(R.string.set_files_sub) as CharSequence?) { open(B_FILES) },
+            Triple(R.drawable.ic_l_database, getString(R.string.srv_title) as CharSequence to getString(R.string.tools_linux_sub) as CharSequence?) { open(RuntimeActivity::class.java) },
+        )
+        if (builtin) {
+            rows += Triple(R.drawable.ic_l_terminal, getString(R.string.term_title) as CharSequence to getString(R.string.tools_term_sub) as CharSequence?) { open(TerminalActivity::class.java) }
+            rows += Triple(R.drawable.ic_l_hammer, getString(R.string.tc_open) as CharSequence to getString(R.string.tools_tc_sub) as CharSequence?) { open(ToolchainActivity::class.java) }
+            rows += Triple(R.drawable.ic_l_download, getString(R.string.apk_title) as CharSequence to getString(R.string.tools_apk_sub) as CharSequence?) { open(ApkActivity::class.java) }
+            rows += Triple(R.drawable.ic_l_wrench, getString(R.string.tk_title) as CharSequence to getString(R.string.tools_tk_sub) as CharSequence?) { open(ToolkitActivity::class.java) }
+        }
+        rows += Triple(R.drawable.ic_l_layers, getString(R.string.tools_title) as CharSequence to getString(R.string.tools_intro) as CharSequence?) { open(ToolsActivity::class.java) }
+        rows += Triple(R.drawable.ic_l_stethoscope, getString(R.string.set_diag) as CharSequence to getString(R.string.set_diag_sub) as CharSequence?) { open(B_DIAG) }
+        linkCard(root, rows)
     }
 
     private fun linkCard(root: LinearLayout, rows: List<Triple<Int, Pair<CharSequence, CharSequence?>, () -> Unit>>) {
@@ -97,13 +122,46 @@ class SettingsActivity : BaseActivity() {
         root.addView(card, matchWrap().apply { topMargin = dp(6) })
     }
 
-    // ---- «مدل‌ها» ----
+    // ---- «مدل آنلاین و کلید API» (4.1) ----
     private fun buildModels(root: LinearLayout) {
+        title = getString(R.string.set_online_model)
+        root.addView(hint(getString(R.string.set_online_model_intro)), matchWrap())
+        // OpenRouter: the free backup brain (optional); the key is kept encrypted and reaches OpenCode only in its environment
+        root.addView(section(R.string.or_title))
+        root.addView(hint(getString(R.string.or_hint)), matchWrap())
         val s = hub.settings
-        linkCard(root, listOf(Triple(R.drawable.ic_l_smartphone, getString(R.string.llm_title) as CharSequence to getString(R.string.tools_llm_sub) as CharSequence?) {
-            open(OfflineModelActivity::class.java) }))
+        val field = android.widget.EditText(this).apply {
+            setSingleLine(); hint = getString(R.string.or_key_hint); tag = "or-key"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            textDirection = View.TEXT_DIRECTION_LTR
+            if (s.openRouterKey.isNotBlank()) setText(s.openRouterKey)
+        }
+        root.addView(field, matchWrap())
+        val row = horizontal(this)
+        row.addView(smallButton(getString(R.string.save)) {
+            val v = field.text.toString().trim()
+            if (v.isNotEmpty() && !v.startsWith("sk-or-")) android.widget.Toast.makeText(this, R.string.or_key_odd, android.widget.Toast.LENGTH_LONG).show()
+            s.openRouterKey = v
+            applyServerEnv()
+            android.widget.Toast.makeText(this, if (v.isEmpty()) R.string.or_key_removed else R.string.or_key_saved, android.widget.Toast.LENGTH_LONG).show()
+        })
+        row.addView(smallButton(getString(R.string.or_get_key)) {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://openrouter.ai/keys"))) }
+        })
+        root.addView(row, matchWrap())
         root.addView(section(R.string.set_online))
         addConnection(root)
+    }
+
+    /** 4.1: the OpenRouter key lives in the server's environment: a running built-in server restarts to pick it up. */
+    private fun applyServerEnv() {
+        val server = App.server
+        if (hub.settings.mode == ServerMode.BUILTIN && server.isRunning) hub.scope.launch { server.restart(); hub.disconnect(); hub.autoConnect() }
+    }
+
+    // ---- «صدا» (4.1: its own page) ----
+    private fun buildVoice(root: LinearLayout) {
+        val s = hub.settings
         root.addView(section(R.string.pref_voice))
         root.addView(radios(listOf(R.string.lang_fa, R.string.lang_en), VoiceLang.entries.indexOf(s.voiceLang)) { i -> s.voiceLang = VoiceLang.entries[i] })
         root.addView(hint(getString(R.string.pref_voice_hint)), matchWrap())
@@ -222,6 +280,13 @@ class SettingsActivity : BaseActivity() {
         // 3.8: in-app update from GitHub
         linkCard(root, listOf(Triple(R.drawable.ic_l_download, getString(R.string.upd_check) as CharSequence to getString(R.string.upd_check_sub) as CharSequence?) {
             com.ayar.agent.update.AppUpdater.manualCheck(this) }))
+        // 4.1: OpenCode (the online agent) updates: now, and a quiet weekly check
+        if (hub.settings.mode == ServerMode.BUILTIN && App.server.runtime.isInstalled) {
+            val v = App.server.runtime.installedOpenCodeVersion().orEmpty()
+            linkCard(root, listOf(Triple(R.drawable.ic_l_cloud, getString(R.string.oc_update_now) as CharSequence to getString(R.string.oc_update_now_sub, v.ifBlank { "?" }) as CharSequence?) {
+                AppLinks.open(this, "armanx://do/update-opencode") }))
+            root.addView(switchRow(getString(R.string.oc_auto_update), getString(R.string.oc_auto_update_hint), hub.settings.openCodeAutoUpdate) { hub.settings.openCodeAutoUpdate = it })
+        }
     }
 
     /** Online connection (built-in / external, connect screen, auto connect, auto start). */

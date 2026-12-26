@@ -16,23 +16,18 @@ class TabNavTest {
         assertEquals(Tab.CHAT, n.current)
     }
 
-    @Test fun backFromToolsOrProjectsReturnsToChat() {
+    @Test fun backFromProjectsReturnsToChat() {
         val n = TabNav()
-        assertTrue(n.select(Tab.TOOLS))
-        assertTrue(n.handlesBack)
-        assertTrue(n.back())
-        assertEquals(Tab.CHAT, n.current)
         assertTrue(n.select(Tab.PROJECTS))
+        assertTrue(n.handlesBack)
         assertTrue(n.back())
         assertEquals(Tab.CHAT, n.current)
         assertFalse(n.back())
     }
 
-    @Test fun tabsAreNotAStack() {
-        val n = TabNav()
-        n.select(Tab.TOOLS); n.select(Tab.PROJECTS)
-        assertTrue(n.back())
-        assertEquals("Tools → Projects → Back lands on Chat", Tab.CHAT, n.current)
+    @Test fun onlyChatAndProjects() { // 4.1: no Tools tab; an old "tools" key falls back to Chat
+        assertEquals(listOf(Tab.CHAT, Tab.PROJECTS), Tab.entries.toList())
+        assertEquals(Tab.CHAT, Tab.of("tools"))
     }
 
     @Test fun selectingTheSameTabChangesNothing() {

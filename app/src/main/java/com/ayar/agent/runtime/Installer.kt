@@ -250,8 +250,8 @@ class Installer(private val rt: LinuxRuntime, private val settings: Settings) {
 
     companion object {
         const val KEEP_PROJECTS = "projects.keep"
-        /** Last version verified in the sandbox; used only when no registry answers. */
-        const val FALLBACK_VERSION = "1.19.6"
+        /** Last version verified in the sandbox (4.1: OpenCode 2); used only when no registry answers. */
+        const val FALLBACK_VERSION = "2.6.7"
 
         fun proxyOf(s: String?): java.net.Proxy? {
             val t = s?.trim()?.removePrefix("http://")?.removePrefix("https://")?.trimEnd('/')?.takeIf { it.isNotEmpty() } ?: return null

@@ -113,6 +113,8 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
     private var tabs: MainTabs? = null
     /** 4.0: this is the main offline thread (rolling summary, only the newest turns go to the model). */
     private val mainThread: Boolean get() = tabs != null && chat.id == hub.settings.mainOfflineChatId
+    /** 4.1: this screen is a project's own offline chat ([ProjectChat]); null for the main / other chats. */
+    private var projectDir: String? = null
     /** Chats whose project notes this screen already gave the model (read at chat start). */
     private val notesSent = HashSet<String>()
 
@@ -123,7 +125,9 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         super.onCreate(savedInstanceState)
         vm = androidx.lifecycle.ViewModelProvider(this)[OfflineChatViewModel::class.java]
         if (MainTabs.isMain(this)) tabs = MainTabs(this, com.ayar.agent.chat.ChatMode.OFFLINE) // 4.0
+        else projectDir = intent.getStringExtra(ProjectChat.EXTRA_PROJECT)?.trimEnd('/')?.takeIf { it.isNotBlank() } // 4.1
         header = ChatHeader(this) { startActivity(Intent(this, OfflineModelActivity::class.java)) }.also { it.install(tabs?.bar) }
+        projectDir?.let { header?.pinProject(ProjectChat.name(it)) } // 4.1: «📁 project» at the top of a project's chat
         title = getString(R.string.llm_chat_title)
         val root = vertical(this)
         // 4.0 main chat: header card at the top of the chat (the action bar holds the tabs) with the online/offline switch
@@ -195,13 +199,23 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         val fresh = !vm.loaded
         if (fresh) {
             val wanted = vm.sessionId ?: savedInstanceState?.getString(STATE_CHAT) ?: intent.getStringExtra(EXTRA_CHAT_ID)
-                ?: if (tabs != null) hub.settings.mainOfflineChatId else null // 4.0: the one ongoing offline thread
+                ?: if (tabs != null) hub.settings.mainOfflineChatId else projectDir?.let { hub.settings.projectOfflineChat(it) } // 4.0 / 4.1
             // 3.0: a running (or just finished) agent run keeps its chat object: reuse it so nothing is lost on recreation
             val live = AgentRunner.current?.takeIf { wanted != null && it.chat.id == wanted }
             if (live != null) chat = live.chat else wanted?.let { OfflineChatStore.load(chatsDir, it) }?.let { chat = it }
             if (pending.isEmpty()) pending.addAll(vm.restorePending())
             vm.loaded = true
+            // 4.1: the main thread never stays in a project: a main chat that was put into one (4.0) becomes that
+            // project's chat, and the main thread starts fresh
+            if (tabs != null && chat.project.isNotBlank()) {
+                if (hub.settings.projectOfflineChat(chat.project) == null) hub.settings.setProjectOfflineChat(chat.project, chat.id)
+                chat = OfflineChat.new()
+            }
             if (tabs != null) hub.settings.mainOfflineChatId = chat.id // 4.0 (a new chat id when there was none)
+            projectDir?.let { d -> // 4.1: the project's one chat, attached to its folder
+                if (chat.project != d) { chat.project = d; hub.settings.agentMode = true }
+                hub.settings.setProjectOfflineChat(d, chat.id)
+            }
         }
         val draft = vm.draft
         input.addTextChangedListener(object : android.text.TextWatcher {
@@ -389,6 +403,10 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         hub.scope.launch {
             val r = withContext(Dispatchers.IO) { runCatching { com.ayar.agent.project.ProjectMode.open(rt, zip, a.name) } }
             r.onSuccess { g ->
+                if (tabs != null) { // 4.1: the main chat stays the main chat; the project gets its own
+                    ProjectChat.open(this@OfflineChatActivity, g, mode = com.ayar.agent.chat.ChatMode.OFFLINE)
+                    return@onSuccess
+                }
                 chat.project = g
                 hub.settings.agentMode = true
                 save(); renderState()
@@ -450,6 +468,10 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         val names = dirs.map { it.name }.toMutableList()
         if (chat.project.isNotBlank()) names += getString(R.string.pj_leave)
         AlertDialog.Builder(this).setTitle(R.string.pj_pick_title).setItems(names.toTypedArray()) { _, i ->
+            if (tabs != null && i < dirs.size) { // 4.1: open that project's own chat instead of turning the main chat into it
+                ProjectChat.open(this, com.ayar.agent.project.ProjectMode.guestPath(dirs[i]), mode = com.ayar.agent.chat.ChatMode.OFFLINE)
+                return@setItems
+            }
             chat.project = if (i < dirs.size) com.ayar.agent.project.ProjectMode.guestPath(dirs[i]) else ""
             if (chat.project.isNotBlank()) hub.settings.agentMode = true
             save(); renderState()
@@ -784,6 +806,8 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
 
     private fun proseView(text: CharSequence): TextView = textView(text, hub.settings.fontSize.sp(15.5f), R.color.text).apply {
         textDirection = View.TEXT_DIRECTION_FIRST_STRONG
+        if (text is android.text.Spanned && text.getSpans(0, text.length, android.text.style.ClickableSpan::class.java).isNotEmpty())
+            movementMethod = android.text.method.LinkMovementMethod.getInstance() // 4.1: tappable links
     }
 
     /** Fenced code: language label and «کپی» in a header; monospace, LTR, scrolls sideways. */
@@ -816,6 +840,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
             is Markdown.Segment.Code -> box.addView(codeBlock(seg.lang, seg.code), matchWrap().apply { topMargin = dp(6); bottomMargin = dp(6) })
             is Markdown.Segment.Table -> box.addView(proseView(MarkdownRenderer.render(this, Markdown.tableAsText(seg), rtlDefault)), matchWrap())
         }
+        if (!error) AppLinks.chipRow(this, text)?.let { box.addView(it, matchWrap()) } // 4.1: in-chat buttons
         if (status != null) {
             box.addView(textView(status, 13.5f, if (error) R.color.error_text else R.color.muted).apply {
                 textDirection = View.TEXT_DIRECTION_FIRST_STRONG
@@ -891,6 +916,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         maybeRemember(chat, leaving = true)
         chat = OfflineChat.new()
         if (tabs != null) { hub.settings.mainOfflineChatId = chat.id; MemoryBridge.clearRolling() } // 4.0 «موضوع تازه»
+        projectDir?.let { d -> chat.project = d; hub.settings.setProjectOfflineChat(d, chat.id) } // 4.1: «گفتگوی تازه» in a project
         pending.clear(); renderChips()
         input.setText("")
         renderAll()

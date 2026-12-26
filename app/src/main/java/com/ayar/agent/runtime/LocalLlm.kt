@@ -372,7 +372,7 @@ object LocalLlm {
     /** Plain offline chat (no OpenCode). Short on purpose: each prompt token costs time on a phone. */
     const val PLAIN_CHAT_SYSTEM = "You are a helpful assistant running offline on the user's phone. " +
         "Answer in the user's language (if they write Persian, answer in fluent Persian), briefly and clearly. " +
-        "If you do not know, say so. Use Markdown for code."
+        "If you do not know, say so. Use Markdown for code.\n" + com.ayar.agent.chat.AppLink.PROMPT_SHORT
 
     /** Which offline agent a local model gets in OpenCode. */
     fun agentFor(m: LocalModel?): String = if (m != null && m.agentTools) AGENT_ID else CHAT_AGENT_ID

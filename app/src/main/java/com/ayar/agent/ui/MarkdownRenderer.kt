@@ -67,7 +67,7 @@ object MarkdownRenderer {
                         out.setSpan(BackgroundColorSpan(codeBg), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     }
                     Markdown.Style.LINK -> {
-                        out.setSpan(URLSpan(s.url), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        out.setSpan(linkSpan(s.url, accent), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) // 4.1: armanx:// opens in the app
                         out.setSpan(ForegroundColorSpan(accent), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     }
                 }
@@ -110,13 +110,17 @@ object MarkdownRenderer {
                     out.setSpan(BackgroundColorSpan(ctx.color(R.color.code_bg)), s.start, s.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
                 Markdown.Style.LINK -> {
-                    out.setSpan(URLSpan(s.url), s.start, s.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    out.setSpan(linkSpan(s.url, ctx.color(R.color.accent)), s.start, s.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     out.setSpan(ForegroundColorSpan(ctx.color(R.color.accent)), s.start, s.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             }
         }
         return out
     }
+
+    /** 4.1: an `armanx://` link is the app's own (Android knows no app for that scheme); everything else stays a URL. */
+    private fun linkSpan(url: String?, tint: Int): Any =
+        if (url != null && com.ayar.agent.chat.AppLink.parse(url) != null) AppLinks.Span(url, tint) else URLSpan(url)
 
     private fun heading(out: SpannableStringBuilder, a: Int, b: Int, size: Float) {
         if (a >= b) return

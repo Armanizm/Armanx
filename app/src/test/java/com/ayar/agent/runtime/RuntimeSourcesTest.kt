@@ -21,9 +21,11 @@ class RuntimeSourcesTest {
     }
 
     @Test fun assetNamesAreGlibcBuilds() {
-        assertEquals("opencode-linux-arm64", Abi.ARM64.opencodePackage) // not the -musl one: Ubuntu is glibc
+        // 4.1: OpenCode 2 (scoped package); not the -musl one: Ubuntu is glibc
+        assertEquals("@opencode/cli-linux-arm64", Abi.ARM64.opencodePackage)
         assertEquals("opencode-linux-arm64.tar.gz", Abi.ARM64.githubAsset)
-        assertEquals("opencode-linux-x64-baseline", Abi.X86_64.opencodePackage)
+        assertEquals("@opencode/cli-linux-x64-baseline", Abi.X86_64.opencodePackage)
+        assertTrue(Installer.FALLBACK_VERSION.startsWith("2."))
         assertFalse(Abi.entries.any { it.opencodePackage.contains("musl") })
     }
 
@@ -45,8 +47,9 @@ class RuntimeSourcesTest {
     }
 
     @Test fun npmUrls() {
-        assertEquals("https://registry.npmjs.org/opencode-linux-arm64/latest", RuntimeSources.npmMetadataUrl(null, Abi.ARM64))
-        assertEquals("https://registry.npmmirror.com/opencode-linux-arm64/1.2.3", RuntimeSources.npmMetadataUrl("https://registry.npmmirror.com/", Abi.ARM64, "1.2.3"))
+        assertEquals("https://registry.npmjs.org/@opencode%2fcli-linux-arm64/latest", RuntimeSources.npmMetadataUrl(null, Abi.ARM64))
+        assertEquals("https://registry.npmmirror.com/@opencode%2fcli-linux-arm64/1.2.3", RuntimeSources.npmMetadataUrl("https://registry.npmmirror.com/", Abi.ARM64, "1.2.3"))
+        assertEquals("https://registry.npmjs.org/@opencode%2fcli-linux-x64-baseline/latest", RuntimeSources.npmMetadataUrl(null, Abi.X86_64))
         assertEquals(RuntimeSources.NPM_REGISTRY, RuntimeSources.normalizeRegistry("not a url"))
     }
 
@@ -70,6 +73,10 @@ class RuntimeSourcesTest {
         val d = NpmDist("1.19.6", "https://registry.npmjs.org/opencode-linux-arm64/-/opencode-linux-arm64-1.19.6.tgz", null, null)
         assertEquals(d.tarball, NpmMeta.tarballVia(null, d))
         assertEquals("https://npm.example.ir/opencode-linux-arm64/-/opencode-linux-arm64-1.19.6.tgz", NpmMeta.tarballVia("https://npm.example.ir", d))
+        // 4.1: the scope survives the rewrite (real 2.6.7 tarball URL)
+        val v2 = NpmDist("2.6.7", "https://registry.npmjs.org/@opencode/cli-linux-arm64/-/cli-linux-arm64-2.6.7.tgz", null, null)
+        assertEquals("https://registry.npmmirror.com/@opencode/cli-linux-arm64/-/cli-linux-arm64-2.6.7.tgz", NpmMeta.tarballVia("https://registry.npmmirror.com", v2))
+        assertTrue(NpmMeta.newer("2.6.7", "1.19.6")) // 1.x installs are offered the 2.x update
     }
 
     @Test fun versionCompare() {
@@ -82,7 +89,7 @@ class RuntimeSourcesTest {
 
     @Test fun downloadSizeShownUpFront() {
         val total = RuntimeSources.totalDownload(Abi.ARM64)
-        assertTrue(total in 120_000_000L..200_000_000L)
+        assertTrue(total in 120_000_000L..250_000_000L)
         assertTrue(RuntimeSources.REQUIRED_FREE > RuntimeSources.INSTALLED_APPROX)
     }
 }

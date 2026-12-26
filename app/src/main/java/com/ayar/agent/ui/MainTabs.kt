@@ -33,19 +33,18 @@ import java.io.File
 
 /**
  * 4.0 main screen: the app opens straight on the chat. The main chat activity of the current mode (ChatActivity online,
- * OfflineChatActivity offline, started with [EXTRA_MAIN]) is the one host: the action bar holds three tabs
- * «چت» · «ابزارها» · «پروژه‌ها», and the tabs swap views inside one frame (no new activity, so switching is instant and
- * the chat keeps its scroll, draft and streaming answer). «ابزارها» is the [ToolsGrid] of ToolsActivity, «پروژه‌ها» the
- * [ProjectsList] of ProjectsActivity plus the history of past chats ([HistoryList]). Back on Tools / Projects returns
- * to Chat; Back on Chat leaves the app ([TabNav]). The online/offline switch is a chip in the chat's header row and only
+ * OfflineChatActivity offline, started with [EXTRA_MAIN]) is the one host: the action bar holds the settings gear and
+ * the tabs «چت» · «پروژه‌ها» (4.1: no «ابزارها» tab: the agent opens tools from the chat with in-chat buttons, and the
+ * full list stays in Settings → «پیشرفته»). The tabs swap views inside one frame (no new activity, so switching is
+ * instant and the chat keeps its scroll, draft and streaming answer). «پروژه‌ها» is the [ProjectsList] plus the history
+ * of past chats of every folder ([HistoryList]); tapping a project opens its own chat ([ProjectChat]), never the main
+ * one. Back on Projects returns to Chat; Back on Chat leaves the app ([TabNav]). The online/offline switch is a chip in the chat's header row and only
  * the user flips it ([switchMode]); it replaces the host with the other mode's main chat, without animation.
  */
 class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     val nav = TabNav(Tab.of(a.intent.getStringExtra(EXTRA_TAB)))
     private lateinit var frame: FrameLayout
     private var chat: View? = null
-    private var toolsPanel: View? = null
-    private var toolsGrid: GridLayout? = null
     private var projectsPanel: View? = null
     private var projects: ProjectsList? = null
     private var history: HistoryList? = null
@@ -66,7 +65,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             setPadding(dp(4), dp(4), dp(4), dp(4))
             background = rounded(color(R.color.chip_bg), Tok.PILL, outline())
         }
-        for ((t, label) in listOf(Tab.CHAT to R.string.tab_chat, Tab.TOOLS to R.string.tab_tools, Tab.PROJECTS to R.string.tab_projects)) {
+        for ((t, label) in listOf(Tab.CHAT to R.string.tab_chat, Tab.PROJECTS to R.string.tab_projects)) {
             val tv = textView(getString(label), 15f).apply {
                 medium(); gravity = Gravity.CENTER; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
                 textAlignment = View.TEXT_ALIGNMENT_CENTER // 4.0.1: textView() sets TEXT_START, which beat gravity
@@ -103,7 +102,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         }
     }
 
-    /** The screen's content: [chatRoot] plus the lazily built Tools and Projects panels, in one frame. */
+    /** The screen's content: [chatRoot] plus the lazily built Projects panel, in one frame. */
     fun wrap(chatRoot: View): View {
         frame = FrameLayout(a).apply { tag = "main-frame" }
         frame.addView(chatRoot, FrameLayout.LayoutParams(-1, -1))
@@ -119,10 +118,8 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         if (!::frame.isInitialized) return
         val t = nav.current
         a.intent.putExtra(EXTRA_TAB, t.key) // a theme / language rebuild comes back on the same tab
-        if (t == Tab.TOOLS) ensureTools()
         if (t == Tab.PROJECTS) ensureProjects()
         chat?.visibility = if (t == Tab.CHAT) View.VISIBLE else View.GONE
-        toolsPanel?.visibility = if (t == Tab.TOOLS) View.VISIBLE else View.GONE
         projectsPanel?.visibility = if (t == Tab.PROJECTS) View.VISIBLE else View.GONE
         if (t != Tab.CHAT) {
             (a.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)?.hideSoftInputFromWindow(frame.windowToken, 0)
@@ -139,23 +136,8 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     /** Screen came back (onStart): the visible panel re-reads its data. */
     fun refresh() {
         when (nav.current) {
-            Tab.TOOLS -> toolsGrid?.let { ToolsGrid.fill(a, it) }
             Tab.PROJECTS -> { projects?.reload(); history?.reload() }
             Tab.CHAT -> Unit
-        }
-    }
-
-    private fun ensureTools() {
-        if (toolsPanel != null) return
-        with(a) {
-            val root = vertical(this, 12)
-            root.addView(hint(getString(R.string.tools_intro)).apply { setPadding(dp(6), dp(4), dp(6), dp(6)) }, matchWrap())
-            val grid = GridLayout(this).apply { columnCount = 2; useDefaultMargins = false }
-            root.addView(grid, matchWrap())
-            toolsGrid = grid
-            val sv = ScrollView(this).apply { addView(root); clipToPadding = false; tag = "tab-tools-panel"; visibility = View.GONE }
-            toolsPanel = sv
-            frame.addView(sv, FrameLayout.LayoutParams(-1, -1))
         }
     }
 
@@ -238,7 +220,8 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             val hub = App.hub
             if (hub.settings.mode == com.ayar.agent.data.ServerMode.BUILTIN && App.server.runtime.isInstalled) {
                 val server = App.server
-                if (hub.settings.autoStartServer && !server.isRunning && !server.shouldKeepService) server.startAsync()
+                com.ayar.agent.runtime.OpenCodeUpdates.maybeRun(a) // 4.1: 1.x → 2.x at once, then a quiet weekly check
+                if (hub.settings.autoStartServer && !server.isRunning && !server.shouldKeepService && !server.installing) server.startAsync()
                 if (!batteryAsked) { batteryAsked = true; a.askBatteryExemption() }
             }
             if (hub.api == null && hub.settings.autoConnect) hub.autoConnect()
@@ -275,10 +258,29 @@ class HistoryList(private val a: BaseActivity, private val mode: ChatMode, priva
             render()
             val api = hub.api
             if (api != null) try {
-                online = api.listSessions(hub.settings.activeDirectory.ifBlank { null }).filter { it.parentId == null }
+                // 4.1: chats of every folder (the main folder and each project), not only the one connected now
+                val dirs = withContext(Dispatchers.IO) { historyDirs() }
+                val all = LinkedHashMap<String, SessionInfo>()
+                for (d in dirs) {
+                    val list = try { api.listSessions(d) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
+                    for (si in list) if (si.parentId == null && si.id !in all) all[si.id] = if (si.directory.isNullOrBlank() && d != null) si.copy(directory = d) else si
+                }
+                online = all.values.toList()
                 render()
             } catch (e: CancellationException) { throw e } catch (_: Exception) { }
         }
+    }
+
+    /** The main folder plus every project folder on this phone (at most [MAX_DIRS], newest first). */
+    private fun historyDirs(): List<String?> {
+        val s = hub.settings
+        val out = ArrayList<String?>()
+        if (s.mode == com.ayar.agent.data.ServerMode.BUILTIN && App.server.runtime.isInstalled) {
+            out += com.ayar.agent.runtime.GuestSetup.PROJECTS
+            runCatching { com.ayar.agent.runtime.ProjectList.scan(App.server.runtime.guest(com.ayar.agent.runtime.GuestSetup.PROJECTS)) }.getOrDefault(emptyList())
+                .sortedByDescending { it.modified }.take(MAX_DIRS).forEach { out += com.ayar.agent.runtime.GuestSetup.projectPath(it.name) }
+        } else out += s.mainSessionDir.ifBlank { null }
+        return out.distinct()
     }
 
     private fun convs(): List<HomeModel.Conv> {
@@ -314,8 +316,18 @@ class HistoryList(private val a: BaseActivity, private val mode: ChatMode, priva
     private fun open(c: HomeModel.Conv) {
         if (isMainThread(c)) { showMain(); return }
         when (c.kind) {
-            HomeModel.Kind.ONLINE -> a.startActivity(Intent(a, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_SESSION, c.id).putExtra(ChatActivity.EXTRA_TITLE, c.title))
-            HomeModel.Kind.OFFLINE, HomeModel.Kind.PROJECT -> a.startActivity(Intent(a, OfflineChatActivity::class.java).putExtra(OfflineChatActivity.EXTRA_CHAT_ID, c.id))
+            HomeModel.Kind.ONLINE -> {
+                // 4.1: a project's chat opens as that project's chat (in its folder); others on their own screen
+                val dir = online.firstOrNull { it.id == c.id }?.directory?.trimEnd('/')
+                if (dir != null && com.ayar.agent.chat.ThreadMemory.isProjectDir(dir)) ProjectChat.open(a, dir, c.id, mode = ChatMode.ONLINE)
+                else a.startActivity(Intent(a, ChatPageActivity::class.java).putExtra(ChatActivity.EXTRA_SESSION, c.id).putExtra(ChatActivity.EXTRA_TITLE, c.title)
+                    .apply { if (dir != null) putExtra(ChatActivity.EXTRA_DIRECTORY, dir) })
+            }
+            HomeModel.Kind.OFFLINE, HomeModel.Kind.PROJECT -> {
+                val proj = offline.firstOrNull { it.id == c.id }?.project?.takeIf { it.isNotBlank() }
+                if (proj != null) ProjectChat.open(a, proj, c.id, mode = ChatMode.OFFLINE)
+                else a.startActivity(Intent(a, OfflineChatActivity::class.java).putExtra(OfflineChatActivity.EXTRA_CHAT_ID, c.id))
+            }
             HomeModel.Kind.GOAL -> a.startActivity(Intent(a, GoalsActivity::class.java))
         }
     }
@@ -323,7 +335,7 @@ class HistoryList(private val a: BaseActivity, private val mode: ChatMode, priva
     private fun actions(c: HomeModel.Conv) {
         val nodes = ArrayList<MenuNode>()
         nodes += MenuNode(a.getString(R.string.h_open), R.drawable.ic_l_message_square) { open(c) }
-        if (!isMainThread(c) && (c.kind == HomeModel.Kind.ONLINE || c.kind == HomeModel.Kind.OFFLINE)) {
+        if (!isMainThread(c) && (c.kind == HomeModel.Kind.ONLINE && c.project == null || c.kind == HomeModel.Kind.OFFLINE)) { // 4.1: never a project's chat
             nodes += MenuNode(a.getString(R.string.tab_continue_main), R.drawable.ic_l_message_square, a.getString(R.string.tab_continue_main_sub)) { continueAsMain(c) }
         }
         nodes += MenuNode(a.getString(R.string.h_all), R.drawable.ic_l_layers) {
@@ -337,7 +349,7 @@ class HistoryList(private val a: BaseActivity, private val mode: ChatMode, priva
         val s = hub.settings
         if (c.kind == HomeModel.Kind.ONLINE) {
             s.mainSessionId = c.id
-            s.mainSessionDir = s.activeDirectory.takeUnless { com.ayar.agent.chat.ThreadMemory.isProjectDir(it) }.orEmpty()
+            if (s.mode != com.ayar.agent.data.ServerMode.BUILTIN) s.mainSessionDir = s.activeDirectory.takeUnless { com.ayar.agent.chat.ThreadMemory.isProjectDir(it) }.orEmpty()
             s.chatMode = ChatMode.ONLINE
         } else {
             s.mainOfflineChatId = c.id
@@ -347,5 +359,5 @@ class HistoryList(private val a: BaseActivity, private val mode: ChatMode, priva
         MainTabs.openMain(a)
     }
 
-    companion object { const val MAX = 15 }
+    companion object { const val MAX = 15; const val MAX_DIRS = 12 }
 }

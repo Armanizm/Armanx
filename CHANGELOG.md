@@ -3,6 +3,15 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 4.1 — versionCode 35 — 2026-12-27 — «ساده و چت‌محور»
+- زبانهٔ «ابزارها» حذف شد: فقط «چت · پروژه‌ها». ایجنت کارها را از خود چت انجام می‌دهد و برای صفحه‌ها دکمه در پاسخ می‌گذارد (`armanx://open/...`، `armanx://do/update-all`)؛ ابزارها در «تنظیمات ← پیشرفته».
+- هر پروژه چت پیوستهٔ خودش را در صفحهٔ جدا دارد؛ چت اصلی دیگر داخل پروژه نمی‌رود.
+- تنظیمات: پنج مورد اصلی (مدل آنلاین و کلید API، مدل آفلاین، صدا، ظاهر و زبان، درباره و به‌روزرسانی) + «پیشرفته».
+- OpenCode نسخهٔ ۲ (مدل‌های رایگان دوباره کار می‌کنند)، بررسی هفتگی به‌روزرسانی، و مدل‌های رایگان OpenRouter به‌عنوان پشتیبان.
+- ⚠️ بعد از به‌روزرسانی، برنامه OpenCode را خودکار به نسخهٔ ۲ می‌برد (دانلود تا حدود ۲۰۰ مگابایت)؛ تاریخچهٔ گفتگوهای آنلاین نسخهٔ ۱ ممکن است منتقل نشود.
+- آزمون‌ها: 834 tests (831 pass, 0 failed, 3 skipped) + 130 Robolectric screen tests سبز. هنوز روی گوشی واقعی آزمایش نشده.
+- EN: chat-first: Tools tab removed (agent acts from chat, adds armanx:// screen buttons; tools under Settings → Advanced); per-project chats; settings cut to 5 + Advanced; OpenCode 2 with weekly update check and OpenRouter free backup. After updating, the app upgrades OpenCode to v2 automatically (up to ~200 MB download); old v1 online chat history may not carry over.
+
 ## 4.0.2 — versionCode 34 — 2026-12-26
 - حذف پروژه با تأیید؛ رفع خطای «Session not found» بعد از باز کردن پروژه؛ چت از پروژهٔ پاک‌شده خارج می‌شود.
 - EN: delete projects; fix session-not-found error after opening a project; chat leaves a deleted project.

@@ -569,6 +569,7 @@ object AgentPrompt {
         append("6. Never ask for or save passwords or secrets. Do not try to leave the sandbox.\n")
         append("7. When finished, reply WITHOUT a tool call: a short final answer in Persian (فارسی) with the results (paths, numbers).\n")
         append("Tools: ").append(tools.joinToString(", ") { it.name }).append('.')
+        append("\n").append(com.ayar.agent.chat.AppLink.PROMPT_SHORT) // 4.1: in-chat buttons
         append(com.ayar.agent.phone.PhonePrompt.block(tools, now)) // 3.3: only the phone tools that are on and permitted
         if (!skills.isNullOrBlank()) append("\n\n").append(skills) // 3.4 «مهارت‌ها»: names + descriptions only
         if (!project.isNullOrBlank()) append("\n\n").append(projectRules(workspace)).append(project) // 3.4 «حالت پروژه»

@@ -1617,7 +1617,7 @@
     <string name="set_linux">لینوکس داخلی</string>
     <string name="set_about_text">آرمانکس — یک ذهن با حافظهٔ مشترک و یک رایانهٔ کوچک (لینوکس) روی خود گوشی؛ مدل آفلاین یا آنلاین را هر وقت خواستید عوض کنید.</string>
     <string name="set_whatsnew">تازه‌های نسخهٔ ۳.۵.۲</string>
-    <string name="set_whatsnew_text">گفتگوی آفلاین خلوت‌تر (راهنما در ⋮، بارگذاری مدل فقط در تراشهٔ مدل)، «منابع» ویکی‌پدیا زیر جواب‌ها و اعلام صریح وقتی ویکی‌پدیا چیزی نداشت، کلیدهای روشن/خاموش واضح، دستورها و آدرس‌ها درست در متن فارسی، محافظ در برابر متن نامطمئن، apt با https و صفحهٔ مجوزها.</string>
+    <string name="set_whatsnew_text">۴.۱: ساده و چت‌محور. زبانهٔ ابزارها حذف شد؛ عامل کارها را از خود چت انجام می‌دهد و دکمهٔ صفحه‌ها را در جوابش می‌گذارد. هر پروژه گفتگوی پیوستهٔ خودش را دارد و چت اصلی هیچ‌وقت پروژه‌ای نمی‌شود. تنظیمات به پنج مورد اصلی و یک «پیشرفته» رسید. OpenCode به نسخهٔ ۲ رفت (مدل‌های رایگان دوباره کار می‌کنند)، هفته‌ای یک بار بی‌صدا به‌روز می‌شود و OpenRouter رایگان پشتیبان است.</string>
     <string name="set_credits">ظاهر ۳.۵ با الهام از opencode-mobile-next (مجوز MIT)؛ فقط ایده گرفته شد و کد از خود آرمانکس است. آیکون‌ها: Lucide (ISC).</string>
     <string name="tl_jump">پرش به آخرین</string>
     <string name="tl_toggle">باز و بسته کردن مراحل</string>
@@ -1715,4 +1715,37 @@
     <string name="proj_delete_msg">پوشهٔ پروژه با همهٔ فایل‌هایش از این گوشی پاک می‌شود و برنمی‌گردد. گفتگوهای قبلی‌اش در فهرست می‌مانند.</string>
     <string name="proj_deleted">«%1$s» حذف شد</string>
     <string name="proj_delete_failed">حذف «%1$s» نشد</string>
+    <!-- 4.1 -->
+    <string name="al_bad_link">این دکمه پوشهٔ درستی ندارد</string>
+    <string name="al_no_project">پروژهٔ «%1$s» هنوز روی گوشی نیست</string>
+    <string name="al_needs_builtin">این کار فقط با لینوکس داخلی برنامه انجام می‌شود</string>
+    <string name="al_update_all_title">به‌روزرسانی همه</string>
+    <string name="al_update_all_msg">OpenCode (عامل آنلاین) به آخرین نسخه می‌رود و بسته‌های لینوکس در ترمینال به‌روز می‌شوند (apt). گفتگوی در حال اجرا چند ثانیه قطع می‌شود.</string>
+    <string name="al_update_oc_title">به‌روزرسانی OpenCode</string>
+    <string name="al_update_oc_msg">آخرین نسخهٔ OpenCode (عامل آنلاین) دانلود و نصب می‌شود؛ سرور یک بار دوباره راه می‌افتد.</string>
+    <string name="al_update_go">به‌روزرسانی</string>
+    <string name="al_open_project">باز کردن پروژهٔ %1$s</string>
+    <string name="al_open">باز کردن</string>
+    <string name="oc_upgrading_v2">در حال ارتقای OpenCode به نسخهٔ ۲ (مدل‌های رایگان نسخهٔ ۱ خاموش شده‌اند)…</string>
+    <string name="oc_updating_to">به‌روزرسانی خودکار OpenCode به %1$s…</string>
+    <string name="oc_update_now">به‌روزرسانی OpenCode</string>
+    <string name="oc_update_now_sub">عامل آنلاین · نسخهٔ نصب‌شده: %1$s</string>
+    <string name="oc_auto_update">بررسی هفتگی OpenCode</string>
+    <string name="oc_auto_update_hint">هفته‌ای یک بار بی‌صدا نسخهٔ تازه را می‌گیرد، فقط وقتی عامل بیکار است</string>
+    <string name="quota_use_openrouter">☁ OpenRouter رایگان</string>
+    <string name="quota_use_offline">📱 آفلاین</string>
+    <string name="quota_switched">سهمیهٔ رایگان تمام شد؛ ادامه با %1$s</string>
+    <string name="set_online_model">مدل آنلاین و کلید API</string>
+    <string name="set_online_model_sub">مدل‌های رایگان OpenCode، کلید OpenRouter، اتصال</string>
+    <string name="set_online_model_intro">مدل را از دکمهٔ مدل کنار جعبهٔ پیام عوض کنید. پیش‌فرض یک مدل رایگان OpenCode است.</string>
+    <string name="set_voice_sub">زبان گفتار به نوشتار</string>
+    <string name="set_look_lang">ظاهر و زبان</string>
+    <string name="set_about_update">درباره و به‌روزرسانی</string>
+    <string name="or_title">OpenRouter (پشتیبان رایگان، اختیاری)</string>
+    <string name="or_hint">اگر سهمیهٔ رایگان OpenCode تمام شد، چت با یک دکمه به مدل‌های رایگان OpenRouter می‌رود. کلید رمزنگاری‌شده روی گوشی می‌ماند و فقط به سرور OpenCode داده می‌شود.</string>
+    <string name="or_key_hint">sk-or-…</string>
+    <string name="or_key_odd">کلیدهای OpenRouter معمولاً با sk-or- شروع می‌شوند؛ ذخیره شد، ولی دوباره نگاه کنید</string>
+    <string name="or_key_removed">کلید OpenRouter پاک شد</string>
+    <string name="or_key_saved">کلید OpenRouter ذخیره شد</string>
+    <string name="or_get_key">گرفتن کلید</string>
 </resources>

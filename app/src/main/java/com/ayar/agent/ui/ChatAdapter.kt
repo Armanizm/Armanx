@@ -557,6 +557,8 @@ class ChatAdapter(private val state: ChatState, private val cb: Callbacks, priva
                 updaters += { _ -> }
             }
         }
+        // 4.1: `armanx://` links in the answer as tappable chips («باز کردن پروژه», «به‌روزرسانی OpenCode», …)
+        AppLinks.chipRow(ctx, answer)?.let { col.addView(it, matchWrap()) }
         return updaters
     }
 
