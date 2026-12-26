@@ -69,6 +69,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         for ((t, label) in listOf(Tab.CHAT to R.string.tab_chat, Tab.TOOLS to R.string.tab_tools, Tab.PROJECTS to R.string.tab_projects)) {
             val tv = textView(getString(label), 15f).apply {
                 medium(); gravity = Gravity.CENTER; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+                textAlignment = View.TEXT_ALIGNMENT_CENTER // 4.0.1: textView() sets TEXT_START, which beat gravity
                 setPadding(dp(8), dp(8), dp(8), dp(8)); minHeight = dp(40)
                 isClickable = true; isFocusable = true; tag = "tab-" + t.key
                 setOnClickListener { select(t) }
@@ -76,6 +77,16 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             tabLabels[t] = tv
             seg.addView(tv, LinearLayout.LayoutParams(0, -2, 1f))
         }
+        // 4.0.1: settings gear at the top (start side: right in Persian, left in English)
+        val gear = android.widget.FrameLayout(this).apply {
+            tag = "tab-settings"; isClickable = true; isFocusable = true
+            contentDescription = getString(R.string.settings)
+            background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(color(R.color.accent_soft)),
+                rounded(color(R.color.chip_bg), Tok.PILL, outline()), null)
+            addView(lucide(R.drawable.ic_l_settings, 20), android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+            setOnClickListener { startActivity(android.content.Intent(this@with, SettingsActivity::class.java)) }
+        }
+        outer.addView(gear, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) })
         outer.addView(seg, LinearLayout.LayoutParams(0, -2, 1f))
         styleTabs()
         outer

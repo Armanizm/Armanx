@@ -1,8 +1,8 @@
 {
-  "versionCode": 32,
-  "versionName": "4.0",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.0.apk",
-  "sha256": "454cb3a2fd711903a56e001a2b8a6ab6a2ef2ccba0f211704996166df2a340a0",
-  "notes_fa": "برنامه مستقیم روی چت باز می‌شود با سه زبانهٔ بالا «چت · ابزارها · پروژه‌ها»؛ یک گفتگوی پیوسته؛ آنلاین/آفلاین با یک لمس؛ و یک حافظهٔ مشترک برای هر دو حالت: یادآوری و ذخیرهٔ خودکار در چت آنلاین هم، «یادت باشه» فوری، و یادداشت هر پروژه.",
-  "notes_en": "Opens straight on the chat with top tabs Chat · Tools · Projects; one continuous conversation; manual online/offline switch; and one shared memory for both modes: automatic recall and saving in online chats too, instant «remember», and per-project notes."
+  "versionCode": 33,
+  "versionName": "4.0.1",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.0.1.apk",
+  "sha256": "34a6dc2cbf6b498b025cc65f9e959cb71b46cb165b48e270faabe0de20e38c0f",
+  "notes_fa": "دکمهٔ تنظیمات بالای صفحه، و نوشتهٔ تب‌های چت/ابزارها/پروژه‌ها وسط کادرشان.",
+  "notes_en": "Settings button at the top, and centred Chat/Tools/Projects tab labels."
 }
