@@ -3,6 +3,11 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 3.8 — versionCode 30 — 2026-12-26 — «به‌روزرسانی از گیت‌هاب»
+- به‌روزرسانی درون‌برنامه‌ای: `update/AppUpdater.kt` فایل `version.json` همین مخزن را می‌خواند؛ «تنظیمات ← درباره ← بررسی به‌روزرسانی» و بررسی خودکار روزی یک بار در صفحهٔ اصلی. APK در cache دانلود، SHA-256 آن بررسی و با نصب‌کنندهٔ اندروید روی نسخهٔ فعلی نصب می‌شود.
+- انتشار: `.github/workflows/release.yml` با هر تگ `v*` نسخهٔ امضاشده را می‌سازد (کلید از GitHub Secrets) و به Release می‌چسباند.
+- EN: in-app updates from GitHub (version.json + SHA-256 check), daily silent check on Home; CI release workflow.
+
 ## 3.7 — versionCode 29 — 2026-12-26 — «ابزار ساخت تازه»
 - فقط ارتقای ابزار ساخت؛ ظاهر و رفتار برنامه مثل ۳.۶: AGP 8.5.2 → 8.13.2، Gradle wrapper 8.7 → 8.13، Kotlin 1.9.24 → 2.1.21 (K2)، build-tools 34.0.0 → 35.0.0، JDK 17 بدون تغییر.
 - پرچم `android.suppressUnsupportedCompileSdk` برداشته شد (AGP 8.13 خودش API 36 را پشتیبانی می‌کند)؛ `kotlinOptions` → `kotlin { compilerOptions { … } }`.

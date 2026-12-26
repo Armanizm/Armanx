@@ -1656,4 +1656,15 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="vm_continue">Continue</string>
     <string name="vm_retry">Retry</string>
     <string name="vm_continue_prompt">Please continue from where your answer stopped.</string>
+    <string name="upd_check">Check for updates</string>
+    <string name="upd_check_sub">New version from GitHub</string>
+    <string name="upd_checking">Checking for updates…</string>
+    <string name="upd_latest">You have the latest version.</string>
+    <string name="upd_title">New version: %1$s</string>
+    <string name="upd_body">A new Armanx version is ready. Your data and settings stay.</string>
+    <string name="upd_install">Download &amp; install</string>
+    <string name="upd_later">Later</string>
+    <string name="upd_downloading">Downloading… %1$d%%</string>
+    <string name="upd_bad_hash">The downloaded file is damaged (SHA-256 mismatch).</string>
+    <string name="upd_failed">Update failed: %1$s</string>
 </resources>

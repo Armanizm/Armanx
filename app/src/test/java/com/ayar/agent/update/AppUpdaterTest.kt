@@ -1,0 +1,26 @@
+package com.ayar.agent.update
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** 3.8: version.json parsing for the GitHub updater. */
+@RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.ConscryptMode(org.robolectric.annotation.ConscryptMode.Mode.OFF)
+@Config(sdk = [35], application = com.ayar.agent.screens.ScreensApp::class)
+class AppUpdaterTest {
+    private val json = """{"versionCode":30,"versionName":"3.8","apk":"https://example.org/a.apk","sha256":"ABCD","notes_fa":"تازه","notes_en":"new"}"""
+
+    @Test fun parsesFields() {
+        val i = AppUpdater.parse(json, fa = false)
+        assertEquals(30L, i.code); assertEquals("3.8", i.name); assertEquals("https://example.org/a.apk", i.apk)
+        assertEquals("abcd", i.sha256); assertEquals("new", i.notes)
+    }
+
+    @Test fun picksPersianNotes() = assertEquals("تازه", AppUpdater.parse(json, fa = true).notes)
+
+    @Test fun fallsBackToPlainNotes() =
+        assertEquals("x", AppUpdater.parse("""{"versionCode":1,"apk":"u","notes":"x"}""", fa = true).notes)
+}

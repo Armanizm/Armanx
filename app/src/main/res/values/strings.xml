@@ -1677,4 +1677,15 @@
     <string name="vm_continue">ادامه</string>
     <string name="vm_retry">تلاش دوباره</string>
     <string name="vm_continue_prompt">ادامه بده؛ از همان جایی که پاسخت قطع شد.</string>
+    <string name="upd_check">بررسی به‌روزرسانی</string>
+    <string name="upd_check_sub">نسخهٔ تازه از گیت‌هاب</string>
+    <string name="upd_checking">در حال بررسی به‌روزرسانی…</string>
+    <string name="upd_latest">آخرین نسخه نصب است.</string>
+    <string name="upd_title">نسخهٔ تازه: %1$s</string>
+    <string name="upd_body">نسخهٔ تازهٔ آرمانکس آماده است. داده‌ها و تنظیمات می‌مانند.</string>
+    <string name="upd_install">دریافت و نصب</string>
+    <string name="upd_later">بعداً</string>
+    <string name="upd_downloading">در حال دریافت… %1$d٪</string>
+    <string name="upd_bad_hash">فایل دریافتی خراب است (SHA-256 نمی‌خواند).</string>
+    <string name="upd_failed">به‌روزرسانی انجام نشد: %1$s</string>
 </resources>

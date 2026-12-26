@@ -219,6 +219,9 @@ class SettingsActivity : BaseActivity() {
         // 3.5.2: third-party code (proot GPL-2.0, talloc LGPL-3.0 with source links) and model / data notices
         linkCard(root, listOf(Triple(R.drawable.ic_l_scroll_text, getString(R.string.lic_title) as CharSequence to getString(R.string.lic_sub) as CharSequence?) {
             open(LicensesActivity::class.java) }))
+        // 3.8: in-app update from GitHub
+        linkCard(root, listOf(Triple(R.drawable.ic_l_download, getString(R.string.upd_check) as CharSequence to getString(R.string.upd_check_sub) as CharSequence?) {
+            com.ayar.agent.update.AppUpdater.manualCheck(this) }))
     }
 
     /** Online connection (built-in / external, connect screen, auto connect, auto start). */

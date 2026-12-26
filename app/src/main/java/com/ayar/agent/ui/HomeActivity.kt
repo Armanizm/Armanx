@@ -90,6 +90,7 @@ class HomeActivity : BaseActivity() {
         title = getString(if (showAll) R.string.h_all else R.string.h_title)
         build()
         if (!showAll) askNotificationPermission()
+        if (!showAll) com.ayar.agent.update.AppUpdater.autoCheck(this) // 3.8
     }
 
     // ------------------------------------------------------------------------------------------ layout

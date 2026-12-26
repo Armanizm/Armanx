@@ -1,0 +1,166 @@
+package com.ayar.agent.update
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import com.ayar.agent.R
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import kotlin.concurrent.thread
+
+/**
+ * 3.8: in-app updates from the public GitHub repo (Armanizm/Armanx).
+ *
+ * version.json on main: {"versionCode":30,"versionName":"3.8","apk":"https://…/Armanx-3.8.apk","sha256":"…",
+ * "notes_fa":"…","notes_en":"…"}. The APK is downloaded into cache/apks (exposed by the FileProvider), its SHA-256 is
+ * checked, then Android's installer opens it. Android itself refuses an APK signed with another key, so a published
+ * update always installs over the current app and keeps its data.
+ */
+object AppUpdater {
+    const val VERSION_URL = "https://raw.githubusercontent.com/Armanizm/Armanx/main/version.json"
+    private const val PREFS = "armanx_update"
+    private const val DAY = 86_400_000L
+
+    data class Info(val code: Long, val name: String, val apk: String, val sha256: String, val notes: String)
+
+    private val main = Handler(Looper.getMainLooper())
+
+    fun currentCode(ctx: Context): Long = try {
+        val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+        if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+    } catch (_: Exception) { 0L }
+
+    /** Parses version.json; [fa] picks the notes language. Pure, unit-tested. */
+    fun parse(json: String, fa: Boolean): Info {
+        val o = JSONObject(json)
+        val notes = o.optString(if (fa) "notes_fa" else "notes_en").ifBlank { o.optString("notes") }
+        return Info(o.getLong("versionCode"), o.optString("versionName"), o.getString("apk"), o.optString("sha256").lowercase(), notes)
+    }
+
+    private fun get(url: String): String {
+        val c = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000; readTimeout = 20_000; useCaches = false
+            setRequestProperty("Cache-Control", "no-cache")
+        }
+        try {
+            if (c.responseCode !in 200..299) throw IllegalStateException("HTTP ${c.responseCode}")
+            return c.inputStream.bufferedReader().use { it.readText() }
+        } finally { c.disconnect() }
+    }
+
+    private fun fa(ctx: Context) = ctx.resources.configuration.locales[0].language == "fa"
+
+    /** Silent check (Home), at most once a day; shows the dialog only once per new version. */
+    fun autoCheck(a: Activity) {
+        val p = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (now - p.getLong("last", 0L) < DAY) return
+        p.edit().putLong("last", now).apply()
+        thread(name = "armanx-update", isDaemon = true) {
+            val info = try { parse(get(VERSION_URL), fa(a)) } catch (_: Exception) { return@thread }
+            if (info.code <= currentCode(a) || p.getLong("shown", 0L) == info.code) return@thread
+            main.post {
+                if (a.isFinishing || a.isDestroyed) return@post
+                p.edit().putLong("shown", info.code).apply()
+                offer(a, info)
+            }
+        }
+    }
+
+    /** «بررسی به‌روزرسانی» in Settings → About. */
+    fun manualCheck(a: Activity) {
+        Toast.makeText(a, R.string.upd_checking, Toast.LENGTH_SHORT).show()
+        thread(name = "armanx-update", isDaemon = true) {
+            val r = runCatching { parse(get(VERSION_URL), fa(a)) }
+            main.post {
+                if (a.isFinishing || a.isDestroyed) return@post
+                val info = r.getOrNull()
+                when {
+                    info == null -> Toast.makeText(a, a.getString(R.string.upd_failed, r.exceptionOrNull()?.message ?: ""), Toast.LENGTH_LONG).show()
+                    info.code <= currentCode(a) -> Toast.makeText(a, R.string.upd_latest, Toast.LENGTH_LONG).show()
+                    else -> offer(a, info)
+                }
+            }
+        }
+    }
+
+    private fun offer(a: Activity, info: Info) {
+        AlertDialog.Builder(a)
+            .setTitle(a.getString(R.string.upd_title, info.name))
+            .setMessage(info.notes.ifBlank { a.getString(R.string.upd_body) })
+            .setPositiveButton(R.string.upd_install) { _, _ -> download(a, info) }
+            .setNegativeButton(R.string.upd_later, null)
+            .show()
+    }
+
+    private fun download(a: Activity, info: Info) {
+        if (!a.packageManager.canRequestPackageInstalls()) {
+            AlertDialog.Builder(a).setTitle(R.string.apk_unknown_title).setMessage(R.string.apk_unknown_body)
+                .setPositiveButton(R.string.apk_open_settings) { _, _ ->
+                    try {
+                        a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${a.packageName}")))
+                    } catch (_: ActivityNotFoundException) {
+                        a.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+                    }
+                }
+                .setNegativeButton(R.string.cancel, null).show()
+            return
+        }
+        val progress = AlertDialog.Builder(a).setTitle(a.getString(R.string.upd_title, info.name))
+            .setMessage(a.getString(R.string.upd_downloading, 0)).setCancelable(false).show()
+        thread(name = "armanx-update-dl", isDaemon = true) {
+            val dir = File(a.cacheDir, "apks").apply { mkdirs() }
+            val out = File(dir, "Armanx-update.apk")
+            val r = runCatching {
+                val c = (URL(info.apk).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000; readTimeout = 30_000; instanceFollowRedirects = true
+                }
+                try {
+                    if (c.responseCode !in 200..299) throw IllegalStateException("HTTP ${c.responseCode}")
+                    val total = c.contentLengthLong
+                    val md = MessageDigest.getInstance("SHA-256")
+                    var done = 0L; var lastPct = -1
+                    c.inputStream.use { i ->
+                        out.outputStream().use { o ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                val n = i.read(buf); if (n < 0) break
+                                o.write(buf, 0, n); md.update(buf, 0, n); done += n
+                                val pct = if (total > 0) (done * 100 / total).toInt() else 0
+                                if (pct != lastPct) { lastPct = pct; main.post { progress.setMessage(a.getString(R.string.upd_downloading, pct)) } }
+                            }
+                        }
+                    }
+                    val hex = md.digest().joinToString("") { "%02x".format(it) }
+                    if (info.sha256.isNotBlank() && hex != info.sha256) { out.delete(); throw IllegalStateException(a.getString(R.string.upd_bad_hash)) }
+                } finally { c.disconnect() }
+            }
+            main.post {
+                runCatching { progress.dismiss() }
+                if (a.isFinishing || a.isDestroyed) return@post
+                r.exceptionOrNull()?.let {
+                    Toast.makeText(a, a.getString(R.string.upd_failed, it.message ?: ""), Toast.LENGTH_LONG).show(); return@post
+                }
+                try {
+                    val uri = FileProvider.getUriForFile(a, a.packageName + ".files", out)
+                    a.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: Exception) {
+                    Toast.makeText(a, a.getString(R.string.upd_failed, e.message ?: ""), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+}
