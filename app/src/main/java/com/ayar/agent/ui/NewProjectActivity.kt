@@ -218,6 +218,7 @@ class NewProjectActivity : BaseActivity() {
             ProjectTemplate.WEB -> getString(R.string.tpl_starter_web)
             ProjectTemplate.WEB_GAME -> getString(R.string.tpl_starter_web_game)
             ProjectTemplate.PYTHON -> getString(R.string.tpl_starter_python)
+            ProjectTemplate.ACADEMY -> getString(R.string.tpl_starter_academy)
             ProjectTemplate.EMPTY -> null
         }
         hub.scope.launch {
@@ -241,6 +242,7 @@ class NewProjectActivity : BaseActivity() {
 
         /** 2.6: picker sections, in this order; every template sits in the section of its family. */
         val SECTIONS = listOf(
+            ProjectTemplate.Family.LEARN to R.string.tpl_sec_learn, // 3.9
             ProjectTemplate.Family.ANDROID to R.string.tpl_sec_android,
             ProjectTemplate.Family.WEB to R.string.tpl_sec_web,
             ProjectTemplate.Family.PYTHON to R.string.tpl_sec_python,
@@ -256,6 +258,7 @@ class NewProjectActivity : BaseActivity() {
             ProjectTemplate.WEB -> R.string.tpl_web
             ProjectTemplate.WEB_GAME -> R.string.tpl_web_game
             ProjectTemplate.PYTHON -> R.string.tpl_python
+            ProjectTemplate.ACADEMY -> R.string.tpl_academy
         }
         fun descOf(t: ProjectTemplate) = when (t) {
             ProjectTemplate.EMPTY -> R.string.tpl_empty_sub
@@ -266,6 +269,7 @@ class NewProjectActivity : BaseActivity() {
             ProjectTemplate.WEB -> R.string.tpl_web_sub
             ProjectTemplate.WEB_GAME -> R.string.tpl_web_game_sub
             ProjectTemplate.PYTHON -> R.string.tpl_python_sub
+            ProjectTemplate.ACADEMY -> R.string.tpl_academy_sub
         }
         fun glyphOf(t: ProjectTemplate) = when (t) {
             ProjectTemplate.EMPTY -> R.drawable.ic_t_files
@@ -276,6 +280,7 @@ class NewProjectActivity : BaseActivity() {
             ProjectTemplate.WEB -> R.drawable.ic_t_web
             ProjectTemplate.WEB_GAME -> R.drawable.ic_t_game
             ProjectTemplate.PYTHON -> R.drawable.ic_t_terminal
+            ProjectTemplate.ACADEMY -> R.drawable.ic_t_notes
         }
         fun colorsOf(t: ProjectTemplate) = when (t) {
             ProjectTemplate.EMPTY -> ToolsActivity.TILE_FILES
@@ -286,6 +291,7 @@ class NewProjectActivity : BaseActivity() {
             ProjectTemplate.WEB -> ToolsActivity.TILE_ROSE
             ProjectTemplate.WEB_GAME -> ToolsActivity.TILE_PINK
             ProjectTemplate.PYTHON -> ToolsActivity.TILE_INDIGO
+            ProjectTemplate.ACADEMY -> ToolsActivity.TILE_AMBER
         }
         fun problemText(p: ProjectTemplates.NameProblem) = when (p) {
             ProjectTemplates.NameProblem.EMPTY -> R.string.tpl_name_empty

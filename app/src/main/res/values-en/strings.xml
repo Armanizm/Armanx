@@ -1667,4 +1667,10 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="upd_downloading">Downloading… %1$d%%</string>
     <string name="upd_bad_hash">The downloaded file is damaged (SHA-256 mismatch).</string>
     <string name="upd_failed">Update failed: %1$s</string>
+    <string name="tools_learn">Learning</string>
+    <string name="tools_learn_sub">Learn anything with the agent: lessons, practice, hints and review</string>
+    <string name="tpl_sec_learn">Learning</string>
+    <string name="tpl_academy">Course</string>
+    <string name="tpl_academy_sub">The agent becomes your tutor (SenPai Academy): a plan, practice, step-by-step hints and spaced review</string>
+    <string name="tpl_starter_academy">Read AGENTS.md and follow it as my tutor. First ask what I want to learn and why, one question at a time.</string>
 </resources>

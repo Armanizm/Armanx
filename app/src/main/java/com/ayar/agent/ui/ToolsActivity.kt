@@ -61,6 +61,13 @@ class ToolsActivity : BaseActivity() {
                 com.ayar.agent.term.TermManager.liveCount().takeIf { it > 0 }?.let { getString(R.string.term_tabs_mark, it) }, TerminalActivity::class.java)
             tile(R.string.my_projects, R.string.tools_myproj_sub, R.drawable.ic_t_files, TILE_CYAN, null, ProjectsActivity::class.java) // 2.6.1
             tile(R.string.proj_new, R.string.tools_newproj_sub, R.drawable.ic_t_newproj, TILE_PINK, null, NewProjectActivity::class.java) // 2.5
+            // 3.9 «یادگیری»: straight to a new SenPai Academy course
+            grid.addView(tileView(getString(R.string.tools_learn), getString(R.string.tools_learn_sub), R.drawable.ic_t_notes, TILE_AMBER, null) {
+                startActivity(Intent(this, NewProjectActivity::class.java).putExtra(NewProjectActivity.EXTRA_TEMPLATE, com.ayar.agent.runtime.ProjectTemplate.ACADEMY.id))
+            }, GridLayout.LayoutParams(GridLayout.spec(i / 2), GridLayout.spec(i % 2, 1f)).apply {
+                width = 0; height = GridLayout.LayoutParams.WRAP_CONTENT
+                setMargins(dp(6), dp(6), dp(6), dp(6)); setGravity(Gravity.FILL)
+            }); i++
             tile(R.string.tc_open, R.string.tools_tc_sub, R.drawable.ic_t_build, TILE_TEAL, if (App.server.toolchain.installed) "✓" else null, ToolchainActivity::class.java)
             tile(R.string.apk_title, R.string.tools_apk_sub, R.drawable.ic_t_apk, TILE_CYAN, null, ApkActivity::class.java)
             // 2.8 «جعبه‌ابزار عامل»: OCR, speech, Persian voice, offline Wikipedia, document tools for the agent

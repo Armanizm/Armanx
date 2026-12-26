@@ -221,7 +221,7 @@ class ProjectTemplatesTest {
     private val newAndroid = listOf(ProjectTemplate.ANDROID_TABS, ProjectTemplate.ANDROID_NOTES, ProjectTemplate.ANDROID_SETTINGS)
 
     @Test fun familiesAndIds() {
-        assertEquals(8, ProjectTemplate.entries.size)
+        assertEquals(9, ProjectTemplate.entries.size)
         assertEquals(ProjectTemplate.entries.size, ProjectTemplate.entries.map { it.id }.toSet().size)
         assertEquals(listOf(ProjectTemplate.ANDROID) + newAndroid, ProjectTemplate.entries.filter { it.isAndroid })
         assertEquals(listOf(ProjectTemplate.WEB, ProjectTemplate.WEB_GAME), ProjectTemplate.entries.filter { it.family == ProjectTemplate.Family.WEB })

@@ -1,8 +1,8 @@
 {
-  "versionCode": 30,
-  "versionName": "3.8",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-3.8.apk",
-  "sha256": "a7900c2c78d39dc1023ce8232aaacc02956608a1198ed12954eb73916e49e02f",
-  "notes_fa": "به‌روزرسانی درون‌برنامه‌ای: آرمانکس از این نسخه خودش نسخهٔ تازه را از گیت‌هاب پیدا می‌کند (تنظیمات ← درباره ← بررسی به‌روزرسانی) و روی همین نسخه نصب می‌کند؛ داده‌ها می‌مانند.",
-  "notes_en": "In-app updates: Armanx now finds new versions on GitHub (Settings → About → Check for updates) and installs them over this one; your data stays."
+  "versionCode": 31,
+  "versionName": "3.9",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-3.9.apk",
+  "sha256": "8ea0288ad5f2a5f501011c6880b6274fd6361585686bbe3425bb11db56108bf6",
+  "notes_fa": "«یادگیری»: کاشی تازه در ابزارها که یک دورهٔ آموزشی با دستورالعمل‌های SenPai Academy می‌سازد؛ ایجنت معلمت می‌شود (برنامهٔ درسی، تمرین، راهنمایی و مرور).",
+  "notes_en": "«Learning»: a new Tools tile that creates a course with SenPai Academy's tutor instructions; the agent teaches with a plan, practice, hints and review."
 }

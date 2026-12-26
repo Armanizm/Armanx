@@ -37,6 +37,8 @@ object Notices {
             "https://github.com/Kotlin/kotlinx.coroutines", Group.CODE),
         Entry("Lucide icons", "ISC", "نمادهای خطی", "Line icons", "https://lucide.dev/license", Group.CODE),
         Entry("Vazirmatn", "SIL OFL 1.1", "قلم برنامه", "App font", "https://github.com/rastikerdar/vazirmatn", Group.CODE),
+        Entry("SenPai Academy 0.7.1 (Matin SenPai)", "Apache-2.0", "دستورالعمل‌های معلم در قالب «یادگیری» (AGENTS.md، teaching/، skills/)",
+            "Tutor instructions in the «Learning» template (AGENTS.md, teaching/, skills/)", "https://github.com/MatinSenPai/senpai-academy", Group.CODE),
         Entry("llama.cpp", "MIT", "موتور مدل آفلاین (دانلود جدا)", "Offline model engine (downloaded separately)", "https://github.com/ggml-org/llama.cpp", Group.CODE),
         // ---- models and data (downloaded only when the user asks)
         Entry("Qwen3.5 (Alibaba Qwen)", "Apache-2.0", "مدل آفلاین پیش‌فرض", "Default offline model", "https://huggingface.co/Qwen", Group.MODELS),

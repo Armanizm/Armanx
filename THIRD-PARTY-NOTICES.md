@@ -14,6 +14,7 @@ against the exact version shipped and include the full license texts.
 | Termux terminal-emulator / terminal-view v0.118.1 | Terminal (`app/libs/*.aar`) | Apache-2.0 | https://github.com/termux/termux-app — details in `docs/licenses/THIRD-PARTY-2.4.md` |
 | **Vazirmatn** v33.003 | Persian font | **SIL OFL-1.1** | https://github.com/rastikerdar/vazirmatn — `docs/fonts/OFL-Vazirmatn.txt` |
 | **Lucide** icons | Line icons (`res/drawable/ic_l_*.xml`) | **ISC** | https://github.com/lucide-icons/lucide — `docs/licenses/Lucide-ISC.txt` |
+| **SenPai Academy** v0.7.1 Markdown starter (Matin SenPai) | «یادگیری» course template (`app/src/main/assets/templates/academy/`, its own LICENSE and NOTICE included) | **Apache-2.0** | https://github.com/MatinSenPai/senpai-academy |
 | AndroidX, Kotlin, other Gradle dependencies | Libraries | Mostly Apache-2.0 (verify per dependency) | see `app/build.gradle` |
 
 GPL-2.0 (proot) and LGPL-3.0 (talloc) obligations apply when the APK is distributed: provide or point to the

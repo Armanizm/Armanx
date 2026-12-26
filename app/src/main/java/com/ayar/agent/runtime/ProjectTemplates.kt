@@ -19,10 +19,12 @@ enum class ProjectTemplate(val id: String, val family: Family) {
     ANDROID_SETTINGS("android-settings", Family.ANDROID),
     WEB("web", Family.WEB),
     WEB_GAME("web-game", Family.WEB), // 2.6
-    PYTHON("python", Family.PYTHON);
+    PYTHON("python", Family.PYTHON),
+    // 3.9 «یادگیری»: a course folder with SenPai Academy's teaching instructions (Apache-2.0); the agent becomes a tutor
+    ACADEMY("academy", Family.LEARN);
 
     /** How a template is built and run: decides package box, .gitignore, local.properties and «اجرای سریع». */
-    enum class Family { EMPTY, ANDROID, WEB, PYTHON }
+    enum class Family { EMPTY, ANDROID, WEB, PYTHON, LEARN }
 
     val isAndroid: Boolean get() = family == Family.ANDROID
 
@@ -151,7 +153,8 @@ object ProjectTemplates {
             val bytes = if (isBinary(dest)) raw else expand(String(raw, Charsets.UTF_8), v).toByteArray(Charsets.UTF_8)
             files += OutFile(targetPath(dest, p), bytes, isExecutable(dest))
         }
-        files += OutFile("AGENTS.md", agentsMd(t, name.trim(), p).toByteArray())
+        // 3.9: the academy ships its own AGENTS.md (the tutor's instructions); never overwrite it
+        if (t.family != ProjectTemplate.Family.LEARN) files += OutFile("AGENTS.md", agentsMd(t, name.trim(), p).toByteArray())
         files += OutFile(".gitignore", gitignore(t).toByteArray())
         files += OutFile(MARKER, (t.id + "\n").toByteArray())
         if (t.isAndroid) files += OutFile("local.properties", "sdk.dir=${Toolchain.SDK}\n".toByteArray())
@@ -163,6 +166,7 @@ object ProjectTemplates {
         ProjectTemplate.Family.PYTHON -> "__pycache__/\n*.py[cod]\n.venv/\nvenv/\n.pytest_cache/\n*.egg-info/\ndist/\nbuild/\n"
         ProjectTemplate.Family.WEB -> ".DS_Store\nnode_modules/\ndist/\n*.log\n"
         ProjectTemplate.Family.EMPTY -> ""
+        ProjectTemplate.Family.LEARN -> ".obsidian/workspace*.json\n.trash/\n"
     }
 
     /** Per-project guide for the agent: what this project is and exactly how to build, run and test it here. */
@@ -226,6 +230,7 @@ object ProjectTemplates {
                 appendLine("  (`apt-get install -y python3-venv` first). Never `pip install` into the system Python.")
             }
             ProjectTemplate.Family.EMPTY -> appendLine("Empty project.")
+            ProjectTemplate.Family.LEARN -> appendLine("Learning course (SenPai Academy). Follow AGENTS.md.")
         }
         appendLine()
         appendLine("## Notes")
@@ -282,6 +287,7 @@ object ProjectTemplates {
             "$ENSURE_PYTHON && python3 -m http.server $port --bind 127.0.0.1"
         }
         ProjectTemplate.Family.EMPTY -> null
+        ProjectTemplate.Family.LEARN -> null
     }
 
     /** python3 is not in the base system; the first quick run installs it (about 30 MB). */

@@ -1688,4 +1688,10 @@
     <string name="upd_downloading">در حال دریافت… %1$d٪</string>
     <string name="upd_bad_hash">فایل دریافتی خراب است (SHA-256 نمی‌خواند).</string>
     <string name="upd_failed">به‌روزرسانی انجام نشد: %1$s</string>
+    <string name="tools_learn">یادگیری</string>
+    <string name="tools_learn_sub">هر چیزی رو با ایجنت یاد بگیر: درس، تمرین، راهنمایی و مرور</string>
+    <string name="tpl_sec_learn">یادگیری</string>
+    <string name="tpl_academy">دورهٔ آموزشی</string>
+    <string name="tpl_academy_sub">ایجنت معلمت می‌شه (SenPai Academy): برنامهٔ درسی، تمرین، راهنمایی قدم‌به‌قدم و مرور فاصله‌دار</string>
+    <string name="tpl_starter_academy">AGENTS.md رو بخون و طبق اون معلم من باش. اول ازم بپرس چی می‌خوام یاد بگیرم و برای چی، و هر بار فقط یک سؤال بپرس. به فارسی جواب بده.</string>
 </resources>

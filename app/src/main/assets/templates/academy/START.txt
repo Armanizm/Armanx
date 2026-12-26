@@ -1,0 +1,3 @@
+SenPai Academy v0.7.1 | Markdown starter
+Open this folder in a fresh chat and ask your agent to read AGENTS.md.
+Supplementary links outside this starter point to v0.7.1.
