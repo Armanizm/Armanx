@@ -33,7 +33,7 @@
     <string name="err_unauthorized">رمز عبور نادرست است یا وارد نشده. رمزی را که opencode serve چاپ کرده دوباره وارد کنید یا لینک جفت‌سازی تازه بسازید.</string>
     <string name="err_not_opencode">در این آدرس سرور OpenCode پیدا نشد. پورت را بررسی کنید.</string>
     <string name="err_version">این نسخهٔ OpenCode با برنامه سازگار نیست (نه API نسخهٔ ۱ است نه ۲). OpenCode را به‌روز کنید یا نسخهٔ تازهٔ برنامه را نصب کنید.</string>
-    <string name="err_not_found">این قابلیت در نسخهٔ OpenCode شما وجود ندارد.</string>
+    <string name="err_not_found">پیدا نشد؛ شاید پاک شده یا مال پروژهٔ دیگری است.</string>
     <string name="err_server">خطای سرور</string>
     <string name="err_bad_response">پاسخ سرور قابل خواندن نبود؛ احتمالاً نسخهٔ OpenCode با برنامه ناسازگار است.</string>
     <string name="err_server_said">پیام سرور: %1$s</string>
@@ -1710,4 +1710,9 @@
     <string name="mem_pin_unavailable">حافظهٔ مشترک نصب نیست؛ از «ابزارها ← جعبه‌ابزار عامل» نصبش کنید</string>
     <string name="mem_pin_private">این گفتگو خصوصی است؛ چیزی در حافظه ذخیره نمی‌شود</string>
     <string name="thread_new_topic_done">موضوع تازه شروع شد؛ گفتگوی قبلی در «پروژه‌ها» است.</string>
+    <string name="proj_delete">حذف پروژه</string>
+    <string name="proj_delete_title">حذف «%1$s»؟</string>
+    <string name="proj_delete_msg">پوشهٔ پروژه با همهٔ فایل‌هایش از این گوشی پاک می‌شود و برنمی‌گردد. گفتگوهای قبلی‌اش در فهرست می‌مانند.</string>
+    <string name="proj_deleted">«%1$s» حذف شد</string>
+    <string name="proj_delete_failed">حذف «%1$s» نشد</string>
 </resources>

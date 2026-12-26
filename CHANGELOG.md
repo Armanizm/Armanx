@@ -3,6 +3,10 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 4.0.2 — versionCode 34 — 2026-12-26
+- حذف پروژه با تأیید؛ رفع خطای «Session not found» بعد از باز کردن پروژه؛ چت از پروژهٔ پاک‌شده خارج می‌شود.
+- EN: delete projects; fix session-not-found error after opening a project; chat leaves a deleted project.
+
 ## 4.0.1 — versionCode 33 — 2026-12-26
 - دکمهٔ تنظیمات (چرخ‌دنده) کنار تب‌های بالا؛ نوشتهٔ تب‌ها وسط کادر.
 - EN: settings gear beside the top tabs; centred tab labels.

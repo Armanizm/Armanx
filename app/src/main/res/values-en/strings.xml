@@ -29,7 +29,7 @@
     <string name="err_unauthorized">Wrong or missing password. Re-enter the password opencode serve printed, or create a fresh pairing link.</string>
     <string name="err_not_opencode">No OpenCode server found at this address. Check the port.</string>
     <string name="err_version">This OpenCode version is not compatible (neither API v1 nor v2). Update OpenCode or install a newer version of this app.</string>
-    <string name="err_not_found">Your OpenCode version does not support this feature.</string>
+    <string name="err_not_found">Not found: it may have been deleted or belong to another project.</string>
     <string name="err_server">Server error</string>
     <string name="err_bad_response">Could not read the server response; the OpenCode version is probably incompatible.</string>
     <string name="err_server_said">Server message: %1$s</string>
@@ -1689,4 +1689,9 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="mem_pin_unavailable">Shared memory is not installed; add it in Tools → Agent Toolkit</string>
     <string name="mem_pin_private">This chat is private; nothing is saved to memory</string>
     <string name="thread_new_topic_done">New topic started; the previous chat is under Projects.</string>
+    <string name="proj_delete">Delete project</string>
+    <string name="proj_delete_title">Delete “%1$s”?</string>
+    <string name="proj_delete_msg">The project folder and all its files are removed from this phone for good. Its past chats stay in the list.</string>
+    <string name="proj_deleted">“%1$s” deleted</string>
+    <string name="proj_delete_failed">Couldn’t delete “%1$s”</string>
 </resources>

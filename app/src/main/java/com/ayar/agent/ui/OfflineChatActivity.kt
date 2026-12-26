@@ -346,6 +346,9 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
     /** The project bar (only while this chat is in project mode); rebuilt only when its numbers change. */
     private fun renderProject(force: Boolean = false) {
         if (!::projectBox.isInitialized) return
+        if (chat.project.isNotBlank() && runCatching { !App.server.runtime.guest(chat.project).exists() }.getOrDefault(false)) {
+            chat.project = ""; save() // 4.0.2: the project folder was deleted, so the chat leaves it
+        }
         val g = chat.project
         if (g.isBlank()) { if (projectBox.visibility != View.GONE) { projectBox.removeAllViews(); projectBox.visibility = View.GONE; projectKey = null }; return }
         val now = System.currentTimeMillis()

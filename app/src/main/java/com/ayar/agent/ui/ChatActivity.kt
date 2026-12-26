@@ -561,7 +561,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (e is ApiException && e.kind == FailureKind.NOT_FOUND && !historyLoaded) {
+                if (e is ApiException && e.kind == FailureKind.NOT_FOUND && (!historyLoaded || tabs != null)) { // 4.0.2: main thread also after a project switch
                     // the remembered session was deleted on the server
                     if (hub.settings.lastSessionId == sid) hub.settings.lastSessionId = null
                     if (tabs != null) { // 4.0: the main thread starts again instead of closing the app

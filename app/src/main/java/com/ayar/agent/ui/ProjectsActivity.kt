@@ -124,6 +124,14 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
             background = rounded(color(R.color.surface), 12)
             setPadding(dp(9), dp(3), dp(9), dp(3))
         }, wrapWrap().apply { marginStart = dp(8) })
+        if (deletable(e)) box.addView(android.widget.FrameLayout(this).apply { // 4.0.2: visible delete
+            tag = "proj-delete"; isClickable = true; isFocusable = true
+            contentDescription = getString(R.string.proj_delete) + " " + e.name
+            background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(color(R.color.accent_soft)), null,
+                rounded(android.graphics.Color.WHITE, 20))
+            addView(lucide(R.drawable.ic_l_trash, 20, color(R.color.muted)), android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+            setOnClickListener { confirmDelete(e) }
+        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(4) })
         box.contentDescription = listOfNotNull(e.name, kind, ago.ifEmpty { null },
             if (e.current) getString(R.string.my_projects_current) else null).joinToString(getString(R.string.list_sep))
         box
@@ -159,6 +167,31 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
         }
     }
 
+    /** Only a real project folder inside /root/projects on this phone, never the projects root itself. */
+    private fun deletable(e: ProjectList.Entry): Boolean {
+        if (!e.local || !builtin()) return false
+        val d = e.dir.trimEnd('/')
+        val root = GuestSetup.PROJECTS.trimEnd('/')
+        return d.startsWith("$root/") && !d.removePrefix("$root/").contains("..") && d.removePrefix("$root/").isNotBlank()
+    }
+
+    private fun confirmDelete(e: ProjectList.Entry): Unit = with(a) {
+        AlertDialog.Builder(this).setTitle(getString(R.string.proj_delete_title, e.name))
+            .setMessage(R.string.proj_delete_msg)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                hub.scope.launch {
+                    val ok = withContext(Dispatchers.IO) {
+                        runCatching { App.server.runtime.guest(e.dir).let { f -> !f.exists() || f.deleteRecursively() } }.getOrDefault(false)
+                    }
+                    if (ok && hub.settings.activeDirectory.trimEnd('/') == e.dir.trimEnd('/')) hub.settings.activeDirectory = GuestSetup.PROJECTS
+                    android.widget.Toast.makeText(a, getString(if (ok) R.string.proj_deleted else R.string.proj_delete_failed, e.name),
+                        android.widget.Toast.LENGTH_SHORT).show()
+                    reload()
+                }
+            }.show()
+    }
+
     private fun actions(e: ProjectList.Entry): Unit = with(a) {
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += getString(R.string.my_projects_open) to { open(e) }
@@ -177,6 +210,7 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
             }
         }
         items += getString(R.string.copy_path) to { copyToClipboard(e.dir) }
+        if (deletable(e)) items += getString(R.string.proj_delete) to { confirmDelete(e) }
         AlertDialog.Builder(this).setTitle(e.name)
             .setItems(items.map { it.first }.toTypedArray()) { _, w -> items[w].second() }
             .show()

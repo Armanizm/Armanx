@@ -1,8 +1,8 @@
 {
-  "versionCode": 33,
-  "versionName": "4.0.1",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.0.1.apk",
-  "sha256": "34a6dc2cbf6b498b025cc65f9e959cb71b46cb165b48e270faabe0de20e38c0f",
-  "notes_fa": "دکمهٔ تنظیمات بالای صفحه، و نوشتهٔ تب‌های چت/ابزارها/پروژه‌ها وسط کادرشان.",
-  "notes_en": "Settings button at the top, and centred Chat/Tools/Projects tab labels."
+  "versionCode": 34,
+  "versionName": "4.0.2",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.0.2.apk",
+  "sha256": "36d1b0a0a8df605a35c36e07430ff0af37e9bd3786ce2800bddd4f38461c195d",
+  "notes_fa": "حذف پروژه (آیکون سطل کنار هر پروژه)، رفع پنجرهٔ خطای «نسخهٔ OpenCode»، و خروج خودکار چت از پروژهٔ پاک‌شده.",
+  "notes_en": "Delete projects (trash icon), fix the misleading 'OpenCode version' error, chat leaves a deleted project."
 }
