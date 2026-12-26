@@ -47,9 +47,10 @@ object ProjectMode {
     /** Short Persian line for the chip / bar: «پروژه: name · ۱۲۳ فایل». */
     fun files(rt: LinuxRuntime, guestPath: String): Int = runCatching { ProjectFiles.walk(host(rt, guestPath)).size }.getOrDefault(0)
 
-    fun problemText(e: Throwable): String = when (e) {
-        is ZipInspect.ZipGuardException -> ZipInspect.persian(e.problem, e.detail)
-        is ZipInspect.StoppedException -> "باز کردن پروژه متوقف شد؛ چیزی نیمه‌کاره نماند."
-        else -> "باز کردن پروژه ناموفق بود: " + (e.message ?: e.javaClass.simpleName)
+    /** 4.2: in the app's language ([fa] true = Persian). */
+    fun problemText(e: Throwable, fa: Boolean = true): String = when (e) {
+        is ZipInspect.ZipGuardException -> ZipInspect.message(e.problem, e.detail, fa)
+        is ZipInspect.StoppedException -> if (fa) "باز کردن پروژه متوقف شد؛ چیزی نیمه‌کاره نماند." else "Opening the project was stopped; nothing was left half done."
+        else -> (if (fa) "باز کردن پروژه ناموفق بود: " else "Could not open the project: ") + (e.message ?: e.javaClass.simpleName)
     }
 }

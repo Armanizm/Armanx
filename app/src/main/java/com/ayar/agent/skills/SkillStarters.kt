@@ -140,4 +140,25 @@ echo "== uptime"; uptime 2>/dev/null
     )
 
     val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE)
+
+    /** 4.2: English title and description of each starter (the steps stay as written: only the model reads them). */
+    val EN: Map<String, Pair<String, String>> = mapOf(
+        SORT_DOWNLOADS.name to ("Sort Downloads" to "Sorts the phone's Download folder into folders by type (images, videos, documents, audio, archives, APKs); shows the plan first."),
+        PDF_SUMMARY.name to ("PDF summary" to "Extracts the text of a PDF (OCR for scanned PDFs), writes a short summary with the main points and saves it."),
+        PHONE_STATUS.name to ("Phone status report" to "A short report of battery, storage, Linux memory and the largest folders on the phone (read only; changes nothing)."),
+        ANALYZE_SOURCE.name to ("Analyze project source" to "Reviews an app's source (a project opened from a zip): structure, languages, build files, entry points and main parts, then writes a short report; changes nothing."),
+        APPLY_CODE_CHANGE.name to ("Apply a code change" to "Makes one specific change in the project source (fix a bug, add a feature, change a text) with small edit_file edits; every step can be undone, and the changes are explained at the end."),
+    )
+
+    /**
+     * 4.2: a starter shown in the app's language. Only an unedited starter (same title and description as shipped,
+     * in either language) is translated; anything the user changed is shown as they wrote it.
+     */
+    fun shown(s: Skill, fa: Boolean): Skill {
+        val base = ALL.firstOrNull { it.name == s.name } ?: return s
+        val en = EN[s.name] ?: return s
+        val pristine = (s.title == base.title || s.title == en.first) && (s.description == base.description || s.description == en.second)
+        if (!pristine) return s
+        return if (fa) s.copy(title = base.title, description = base.description) else s.copy(title = en.first, description = en.second)
+    }
 }

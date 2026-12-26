@@ -77,7 +77,7 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <!-- 3.5 Home «گفتگوها» is the entry; the 2.x session list manages online chats of one folder -->
+        <!-- 4.2: HomeActivity is only the launcher router (wizard / connect / main chat) -->
         <activity
             android:name=".ui.HomeActivity"
             android:exported="true"
@@ -88,7 +88,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ui.SessionsActivity" android:exported="false" />
         <activity android:name=".ui.ConnectActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.ChatActivity"

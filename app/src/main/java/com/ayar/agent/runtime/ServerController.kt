@@ -207,6 +207,29 @@ class ServerController(private val context: Context, private val settings: Setti
         }
     }
 
+    /**
+     * 4.2: re-reads the Tars model list (GET /v1/models, short timeout) when a key is saved and writes opencode.json
+     * when it changed. A failure keeps the last good list. Never logs the key. Blocking; called on the IO thread.
+     */
+    fun refreshTars(timeoutMs: Int = 8_000): Tars.Fetch? {
+        val key = settings.tarsKey
+        if (key.isBlank()) return null
+        val r = Tars.fetchModels(key, timeoutMs)
+        when (r) {
+            is Tars.Fetch.Ok -> {
+                val enc = Tars.encode(r.models)
+                if (enc != settings.tarsModels) {
+                    settings.tarsModels = enc
+                    if (runtime.isInstalled) runCatching { installer.writeOpenCodeConfig(settings.autoApprove) }
+                }
+                log.add("[ayar] Tars: ${r.models.size} models")
+            }
+            Tars.Fetch.BadKey -> log.add("[ayar] Tars: key refused (expired?); keeping the last model list")
+            is Tars.Fetch.Failed -> log.add("[ayar] Tars: model list not refreshed (${r.why}); keeping the last one")
+        }
+        return r
+    }
+
     /** One server lifetime; returns its exit code (null when it never exited, e.g. start timeout). */
     private suspend fun runOnce(): Int? = withContext(Dispatchers.IO) {
         set(ServerStatus.STARTING)
@@ -217,8 +240,9 @@ class ServerController(private val context: Context, private val settings: Setti
             preFailure = StartFailure.Kind.PORT_IN_USE
             return@withContext -1
         }
+        refreshTars() // 4.2: the Tars model list, fresh at every start (the last good one stays on failure)
         val pw = settings.ensureBuiltinPassword()
-        val pb = runtime.processBuilder(GuestSetup.serveCommand(settings.builtinPort), prefs(), GuestSetup.serveEnv(pw, settings.openRouterKey), GuestSetup.PROJECTS)
+        val pb = runtime.processBuilder(GuestSetup.serveCommand(settings.builtinPort), prefs(), GuestSetup.serveEnv(pw, settings.openRouterKey, settings.tarsKey), GuestSetup.PROJECTS)
         log.add("[ayar] starting: opencode serve --hostname 127.0.0.1 --port ${settings.builtinPort}")
         val p = try { pb.start() } catch (e: Exception) {
             log.add("[ayar] start failed: ${e.message}")

@@ -48,15 +48,7 @@ class SessionFilterTest {
         SessionInfo("ses_3", "", null, 1),
     )
 
-    @Test fun search_title_folder_and_words() {
-        assertEquals(listOf("ses_1"), SessionFilter.filter(list, "باگ").map { it.id })
-        assertEquals(listOf("ses_2"), SessionFilter.filter(list, "DARK ayar").map { it.id })
-        assertEquals(listOf("ses_1"), SessionFilter.filter(list, "shop").map { it.id })
-        assertEquals(3, SessionFilter.filter(list, "  ").size)
-        assertTrue(SessionFilter.filter(list, "nothing").isEmpty())
-        // Arabic yeh/kaf typed on another keyboard still match Persian titles
-        assertEquals(listOf("ses_1"), SessionFilter.filter(listOf(SessionInfo("x", "کار", null, 0)).map { it.copy(id = "ses_1") }, "كار").map { it.id })
-    }
+    // 4.2: SessionFilter.filter left with the 2.x session list; the unified history search is HistoryModelTest
 
     @Test fun folder_names() {
         assertEquals("ayar", SessionFilter.folderName("/root/projects/ayar/"))

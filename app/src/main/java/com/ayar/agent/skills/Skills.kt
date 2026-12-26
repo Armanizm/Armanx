@@ -18,7 +18,7 @@ object Skills {
             mirror = m
             SkillStore(File(ctx.applicationContext.filesDir, "skills"), m).also { s ->
                 storeRef = s
-                runCatching { s.seedStarters() }
+                runCatching { s.seedStarters(runCatching { App.hub.settings.language != "en" }.getOrDefault(true)) } // 4.2: in the app language
             }
         }
     }

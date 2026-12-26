@@ -98,6 +98,15 @@ class Settings(context: Context) {
         get() = prefs.getString("or_key", null)?.let { decrypt(it) } ?: ""
         set(v) = prefs.edit().putString("or_key", if (v.isBlank()) null else encrypt(v.trim())).apply()
 
+    /** 4.2: Tars key (paid models); stored encrypted, handed to OpenCode only as TARS_API_KEY in its environment. */
+    var tarsKey: String
+        get() = prefs.getString("tars_key", null)?.let { decrypt(it) } ?: ""
+        set(v) = prefs.edit().putString("tars_key", if (v.isBlank()) null else encrypt(v.trim())).apply()
+    /** 4.2: the last good Tars model list (JSON, see [com.ayar.agent.runtime.Tars.encode]); kept when a refresh fails. */
+    var tarsModels: String
+        get() = prefs.getString("tars_models", "") ?: ""
+        set(v) = prefs.edit().putString("tars_models", v).apply()
+
     var builtinPassword: String
         get() = prefs.getString("builtin_pw", null)?.let { decrypt(it) } ?: ""
         set(v) = prefs.edit().putString("builtin_pw", if (v.isEmpty()) null else encrypt(v)).apply()

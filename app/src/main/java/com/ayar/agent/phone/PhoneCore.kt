@@ -622,7 +622,7 @@ object PhonePrompt {
             if (byAbility.containsKey(Ability.COMMS)) append("compose_sms and dial only OPEN the app with the number/text filled in — the user decides to send or call; never say a message was sent or a call made. ")
             if (byAbility.containsKey(Ability.SCREEN)) append("Screen control: screen_read first, then one screen_act at a time; banking, payment and password apps are blocked; never type passwords. ")
             append("Never read out or store personal data (numbers, messages, location) unless the task asks for it. ")
-            append("If a phone tool says a permission or the ability is off, tell the user in Persian to turn it on in «توانایی‌های گوشی».")
+            append("If a phone tool says a permission or the ability is off, tell the user, in the language they wrote in, to turn it on in Settings → Advanced → Phone abilities («توانایی‌های گوشی»).")
         }
     }
 

@@ -104,7 +104,7 @@ class SelfTestActivity : BaseActivity(), SelfTestRun.Host {
     private fun setupCard(): View {
         val c = card()
         val head = horizontal(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        head.addView(glyphBadge(R.drawable.ic_l_stethoscope, brandColors(), 40).apply { imageTintList = ColorStateList.valueOf(Color.WHITE) },
+        head.addView(glyphBadge(R.drawable.ic_l_stethoscope, brandColors(), 40).apply { imageTintList = monoTint() },
             LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) })
         head.addView(textView(getString(R.string.st_level), 15.5f).medium(), LinearLayout.LayoutParams(0, -2, 1f))
         c.addView(head, matchWrap())

@@ -28,10 +28,10 @@ import com.ayar.agent.text.Bidi
  * agent step timeline. Builds on the 3.1 kit (colours, Vazirmatn, Lucide icons, light/dark from the phone).
  */
 
-private val PROJECT_COLORS = intArrayOf(R.color.proj_0, R.color.proj_1, R.color.proj_2, R.color.proj_3, R.color.proj_4,
-    R.color.proj_5, R.color.proj_6, R.color.proj_7)
 
-fun Context.projectColor(project: String?): Int = color(PROJECT_COLORS[HomeModel.colorSlot(project, PROJECT_COLORS.size)])
+/** 4.2: project dots and badges are one neutral grey (no per-project rainbow). */
+@Suppress("UNUSED_PARAMETER")
+fun Context.projectColor(project: String?): Int = color(R.color.muted)
 
 /** A small filled circle (project dot, status dot). */
 fun Context.dot(colorInt: Int, sizeDp: Int = 8): View = View(this).apply {

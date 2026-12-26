@@ -93,7 +93,7 @@ class PhoneAbilitiesActivity : BaseActivity() {
         val on = choices.on(a)
         val head = horizontal(this).apply { gravity = Gravity.CENTER_VERTICAL }
         head.addView(glyphBadge(PhoneUiText.icon(a), if (on) brandColors() else intArrayOf(color(R.color.muted), color(R.color.muted), color(R.color.muted)), 40).apply {
-            imageTintList = ColorStateList.valueOf(Color.WHITE); if (!on) alpha = 0.55f
+            imageTintList = monoTint(); if (!on) alpha = 0.55f
         }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) })
         val texts = vertical(this)
         texts.addView(textView(getString(PhoneUiText.title(a)), 15.5f).medium(), matchWrap())
@@ -143,7 +143,7 @@ class PhoneAbilitiesActivity : BaseActivity() {
     private fun privacyCard(): View {
         val c = card()
         val head = horizontal(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        head.addView(glyphBadge(R.drawable.ic_l_shield_alert, brandColors(), 36).apply { imageTintList = ColorStateList.valueOf(Color.WHITE) },
+        head.addView(glyphBadge(R.drawable.ic_l_shield_alert, brandColors(), 36).apply { imageTintList = monoTint() },
             LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(10) })
         head.addView(textView(getString(R.string.ph_privacy), 15.5f).medium(), LinearLayout.LayoutParams(0, -2, 1f))
         c.addView(head, matchWrap())

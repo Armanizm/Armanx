@@ -48,6 +48,13 @@ interface OpenCodeApi {
     suspend fun onlineDefault(): ModelInfo? = null
     suspend fun agents(): List<AgentInfo>
     suspend fun projects(): List<ProjectInfo>
+
+    /**
+     * 4.2: forget a project on the server. OpenCode 2.x has no project delete route yet (only GET and PATCH
+     * /api/project; a removed folder is archived by the server itself), so this is best effort: true only when the
+     * server accepted it. Never throws for a missing route.
+     */
+    suspend fun removeProject(id: String): Boolean = false
     suspend fun pendingPermissions(): List<PermissionReq>
     suspend fun replyPermission(req: PermissionReq, decision: PermissionDecision)
 

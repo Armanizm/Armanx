@@ -1,12 +1,12 @@
 ایجنت هوش مصنوعی فارسی روی خود گوشی: مدل آفلاین، لینوکس داخلی و OpenCode
 
-# آرمانکس (Armanx) — نسخهٔ ۴.۱
+# آرمانکس (Armanx) — نسخهٔ ۴.۲
 
 برنامهٔ اندروید فارسی (راست‌به‌چپ، با انگلیسی کامل) که یک لینوکس اوبونتوی داخلی (proot)، سرور **OpenCode** و یک **مدل آفلاین** (llama.cpp) را روی خود گوشی اجرا می‌کند و از آن‌ها یک ایجنت با حافظهٔ مشترک می‌سازد.
 
 - بسته: `com.ayar.agent` (نام قبلی «دستیار کد» / Ayar؛ شناسه و کلید امضا عوض نمی‌شوند)
-- نسخه: **4.1** (versionCode **35**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
-- آزمون‌ها: 834 tests (831 pass, 0 failed, 3 skipped) + 130 Robolectric screen tests
+- نسخه: **4.2** (versionCode **36**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
+- آزمون‌ها: 983 tests (980 pass, 0 failed, 3 skipped)، شامل 128 Robolectric screen tests
 - معماری: لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی گوشی‌های **armeabi-v7a** برنامه نصب می‌شود ولی این دو بخش کار نمی‌کنند.
 
 <p>
@@ -62,15 +62,15 @@
 | `app/` | پروژهٔ Gradle (rootProject هنوز `Ayar`)، سورس، آزمون‌ها، کتابخانه‌های Termux، proot/talloc در `jniLibs/` |
 | `scripts/` | اسکریپت‌های داخل لینوکس (`armanx-mem`، `armanx-wiki`، `armanx-skill`)، تولید رشته‌ها، `fetch_runtime.sh` |
 | `docs/` | یادداشت‌های هر نسخه، عکس‌ها، مجوزها، `BUILDING.md`، `GITHUB-SETUP-fa.md`، راهنمای کامل برنامه `README-app-fa.md` |
-| `CHANGELOG.md` | تاریخچهٔ نسخه‌ها از ۲.۶.۱ تا ۳.۷ |
+| `CHANGELOG.md` | تاریخچهٔ نسخه‌ها از ۲.۶.۱ تا ۴.۲ |
 
 ---
 
 ## English summary
 
 **Armanx** — a Persian AI agent that runs on the phone itself: offline model, built-in Linux and OpenCode.
-Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **4.1** (versionCode 35),
-834 unit tests (831 pass, 0 failed, 3 skipped) plus 130 Robolectric screen tests. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
+Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **4.2** (versionCode 36),
+983 unit tests (980 pass, 0 failed, 3 skipped) including 128 Robolectric screen tests. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
 phone, with an offline agent mode, shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
 terminal, file manager and editor. The built-in Linux and offline model need arm64-v8a; on armeabi-v7a they do not work.
 

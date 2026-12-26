@@ -53,6 +53,7 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
     private val hub get() = a.hub
     private val listBox: LinearLayout = vertical(a)
     private var busy = false
+    private val serverIds = HashMap<String, String>()
     val view: LinearLayout = vertical(a)
 
     init {
@@ -78,7 +79,9 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
                 val api = hub.api ?: if (hub.settings.autoConnect) hub.ensure() else null
                 api?.projects() ?: emptyList()
             } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
-            if (server.isNotEmpty()) render(ProjectList.build(local, server, null))
+            serverIds.clear(); server.forEach { serverIds[ProjectList.norm(it.directory)] = it.id }
+            val visible = server.filter { ProjectList.norm(it.directory) !in removed || local.any { l -> ProjectList.norm(GuestSetup.projectPath(l.name)) == ProjectList.norm(it.directory) } }
+            if (server.isNotEmpty()) render(ProjectList.build(local, visible, null))
         }
     }
 
@@ -146,13 +149,8 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
         onOpened()
     }
 
-    /** Only a real project folder inside /root/projects on this phone, never the projects root itself. */
-    private fun deletable(e: ProjectList.Entry): Boolean {
-        if (!e.local || !builtin()) return false
-        val d = e.dir.trimEnd('/')
-        val root = GuestSetup.PROJECTS.trimEnd('/')
-        return d.startsWith("$root/") && !d.removePrefix("$root/").contains("..") && d.removePrefix("$root/").isNotBlank()
-    }
+    /** 4.2: every project folder of the built-in Linux, local scan or server entry alike ([ProjectList.deletable]). */
+    private fun deletable(e: ProjectList.Entry): Boolean = builtin() && ProjectList.deletable(e.dir)
 
     private fun confirmDelete(e: ProjectList.Entry): Unit = with(a) {
         AlertDialog.Builder(this).setTitle(getString(R.string.proj_delete_title, e.name))
@@ -163,7 +161,15 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
                     val ok = withContext(Dispatchers.IO) {
                         runCatching { App.server.runtime.guest(e.dir).let { f -> !f.exists() || f.deleteRecursively() } }.getOrDefault(false)
                     }
-                    if (ok && hub.settings.activeDirectory.trimEnd('/') == e.dir.trimEnd('/')) hub.settings.activeDirectory = GuestSetup.PROJECTS
+                    if (ok) {
+                        val d = e.dir.trimEnd('/')
+                        if (hub.settings.activeDirectory.trimEnd('/') == d) hub.settings.activeDirectory = GuestSetup.PROJECTS
+                        hub.settings.setProjectSession(d, null); hub.settings.setProjectOfflineChat(d, null)
+                        removed += d
+                        // the server's own entry: removed where OpenCode supports it, else archived by OpenCode once
+                        // it sees the folder is gone; hidden here meanwhile
+                        serverIds[d]?.let { id -> runCatching { hub.api?.removeProject(id) } }
+                    }
                     android.widget.Toast.makeText(a, getString(if (ok) R.string.proj_deleted else R.string.proj_delete_failed, e.name),
                         android.widget.Toast.LENGTH_SHORT).show()
                     reload()
@@ -192,5 +198,10 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
         AlertDialog.Builder(this).setTitle(e.name)
             .setItems(items.map { it.first }.toTypedArray()) { _, w -> items[w].second() }
             .show()
+    }
+
+    companion object {
+        /** 4.2: project folders deleted in this run, hidden from the server's list until OpenCode drops them. */
+        val removed: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet())
     }
 }

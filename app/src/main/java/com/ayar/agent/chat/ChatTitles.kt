@@ -7,8 +7,9 @@ package com.ayar.agent.chat
  * merely ends in a stamp loses the stamp. Pure Kotlin (ChatTitlesTest).
  */
 object ChatTitles {
-    private val ISO = Regex("""\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?""")
-    private val PLACEHOLDER = Regex("""(?i)^\s*(new session|child session|session|untitled|new chat)?\s*[-–—:·]?\s*(${ISO.pattern})?\s*$""")
+    // 4.2: also OpenCode 2's "New session - Fri 2026-12-25 1:22 AM (UTC+03:30)" (one-digit hour, AM/PM, weekday, UTC note)
+    private val ISO = Regex("""\d{4}-\d{2}-\d{2}[T ]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?(\s?[AaPp][Mm])?(Z|[+-]\d{2}:?\d{2}|\s*\(UTC[+-]?[\d:]*\))?""")
+    private val PLACEHOLDER = Regex("""(?i)^\s*(new session|child session|session|untitled|new chat)?\s*[-–—:·]?\s*((mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s+)?(${ISO.pattern})?\s*$""")
 
     /** True for a blank title, OpenCode's "New session - <ISO>" and similar, or a bare timestamp. */
     fun isPlaceholder(t: String?): Boolean = t.isNullOrBlank() || PLACEHOLDER.matches(t)

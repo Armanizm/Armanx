@@ -52,6 +52,17 @@ object ProjectList {
         return out.values.sortedWith(compareByDescending<Entry> { it.modified }.thenBy { it.name.lowercase() })
     }
 
+    /**
+     * 4.2: a project the trash can remove: a folder directly under /root/projects of the built-in Linux, whether it
+     * came from the local scan or from the server's list (server entries pointing there are local folders too).
+     */
+    fun deletable(dir: String, root: String = GuestSetup.PROJECTS): Boolean {
+        val d = norm(dir); val r = norm(root)
+        if (!d.startsWith("$r/")) return false
+        val rest = d.removePrefix("$r/")
+        return rest.isNotBlank() && !rest.contains('/') && rest != "." && rest != ".." && !skip(rest)
+    }
+
     /** Last change of a project folder: the folder itself or one of its direct entries (cheap, no deep walk). */
     fun lastModified(dir: java.io.File): Long {
         var t = dir.lastModified()

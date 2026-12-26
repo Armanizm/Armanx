@@ -16,6 +16,8 @@ import com.ayar.agent.data.ThemeMode
 import com.ayar.agent.data.VoiceLang
 import com.ayar.agent.runtime.ToolchainInstaller
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 
 /**
  * 3.5: a root of categories (مدل‌ها، عامل و تأییدها، مهارت‌ها، اهداف، توانایی‌های گوشی، حافظه، فایل‌ها و لینوکس، ظاهر،
@@ -28,7 +30,7 @@ class SettingsActivity : BaseActivity() {
     companion object {
         const val EXTRA_BRANCH = "settings_branch"
         const val B_MODELS = "models"; const val B_AGENT = "agent"; const val B_FILES = "files"
-        const val B_LOOK = "look"; const val B_DIAG = "diag"; const val B_ABOUT = "about"
+        const val B_LOOK = "look"; const val B_ABOUT = "about"
         const val B_VOICE = "voice"; const val B_ADVANCED = "advanced" // 4.1
     }
 
@@ -44,7 +46,6 @@ class SettingsActivity : BaseActivity() {
             B_AGENT -> { title = getString(R.string.set_agent); buildAgent(root) }
             B_FILES -> { title = getString(R.string.set_files); buildFiles(root) }
             B_LOOK -> { title = getString(R.string.set_look); buildLook(root) }
-            B_DIAG -> { title = getString(R.string.set_diag); buildDiag(root) }
             B_ABOUT -> { title = getString(R.string.set_about); buildAbout(root) }
             B_VOICE -> { title = getString(R.string.pref_voice); buildVoice(root) }
             B_ADVANCED -> { title = getString(R.string.advanced); buildAdvancedList(root) }
@@ -91,26 +92,36 @@ class SettingsActivity : BaseActivity() {
 
     /** 4.1 «پیشرفته»: everything else, as one list of pages. */
     private fun buildAdvancedList(root: LinearLayout) {
+        // 4.2: three short groups instead of one list of 14; «ابزارها» (a second list of the same screens) is gone and
+        // the two diagnostics pages sit here directly (the agent still opens every screen with armanx:// buttons)
         val builtin = hub.settings.mode == ServerMode.BUILTIN
-        val rows = arrayListOf<Triple<Int, Pair<CharSequence, CharSequence?>, () -> Unit>>(
-            Triple(R.drawable.ic_l_shield_check, getString(R.string.set_agent) as CharSequence to getString(R.string.set_agent_sub) as CharSequence?) { open(B_AGENT) },
-            Triple(R.drawable.ic_l_book_open_check, getString(R.string.sk_title) as CharSequence to getString(R.string.sk_sub) as CharSequence?) { open(SkillsActivity::class.java) },
-            Triple(R.drawable.ic_l_target, getString(R.string.goals_title) as CharSequence to getString(R.string.set_goals_sub) as CharSequence?) { open(GoalsActivity::class.java) },
-            Triple(R.drawable.ic_l_clock, getString(R.string.auto_title) as CharSequence to getString(R.string.tools_auto_sub) as CharSequence?) { open(AutomationActivity::class.java) },
-            Triple(R.drawable.ic_l_smartphone, getString(R.string.ph_title) as CharSequence to getString(R.string.ph_sub) as CharSequence?) { open(PhoneAbilitiesActivity::class.java) },
-            Triple(R.drawable.ic_l_brain, getString(R.string.mem_title) as CharSequence to getString(R.string.set_memory_sub) as CharSequence?) { open(MemoryActivity::class.java) },
-            Triple(R.drawable.ic_l_folder_open, getString(R.string.set_files) as CharSequence to getString(R.string.set_files_sub) as CharSequence?) { open(B_FILES) },
-            Triple(R.drawable.ic_l_database, getString(R.string.srv_title) as CharSequence to getString(R.string.tools_linux_sub) as CharSequence?) { open(RuntimeActivity::class.java) },
+        fun row(icon: Int, t: Int, sub: Int, go: () -> Unit) = Triple(icon, getString(t) as CharSequence to getString(sub) as CharSequence?, go)
+        root.addView(section(R.string.adv_agent))
+        linkCard(root, listOf(
+            row(R.drawable.ic_l_shield_check, R.string.set_agent, R.string.set_agent_sub) { open(B_AGENT) },
+            row(R.drawable.ic_l_book_open_check, R.string.sk_title, R.string.sk_sub) { open(SkillsActivity::class.java) },
+            row(R.drawable.ic_l_target, R.string.goals_title, R.string.set_goals_sub) { open(GoalsActivity::class.java) },
+            row(R.drawable.ic_l_clock, R.string.auto_title, R.string.tools_auto_sub) { open(AutomationActivity::class.java) },
+            row(R.drawable.ic_l_smartphone, R.string.ph_title, R.string.ph_sub) { open(PhoneAbilitiesActivity::class.java) },
+            row(R.drawable.ic_l_brain, R.string.mem_title, R.string.set_memory_sub) { open(MemoryActivity::class.java) },
+        ))
+        root.addView(section(R.string.adv_linux))
+        val linux = arrayListOf(
+            row(R.drawable.ic_l_folder_open, R.string.set_files, R.string.set_files_sub) { open(B_FILES) },
+            row(R.drawable.ic_l_database, R.string.srv_title, R.string.tools_linux_sub) { open(RuntimeActivity::class.java) },
         )
         if (builtin) {
-            rows += Triple(R.drawable.ic_l_terminal, getString(R.string.term_title) as CharSequence to getString(R.string.tools_term_sub) as CharSequence?) { open(TerminalActivity::class.java) }
-            rows += Triple(R.drawable.ic_l_hammer, getString(R.string.tc_open) as CharSequence to getString(R.string.tools_tc_sub) as CharSequence?) { open(ToolchainActivity::class.java) }
-            rows += Triple(R.drawable.ic_l_download, getString(R.string.apk_title) as CharSequence to getString(R.string.tools_apk_sub) as CharSequence?) { open(ApkActivity::class.java) }
-            rows += Triple(R.drawable.ic_l_wrench, getString(R.string.tk_title) as CharSequence to getString(R.string.tools_tk_sub) as CharSequence?) { open(ToolkitActivity::class.java) }
+            linux += row(R.drawable.ic_l_terminal, R.string.term_title, R.string.tools_term_sub) { open(TerminalActivity::class.java) }
+            linux += row(R.drawable.ic_l_hammer, R.string.tc_open, R.string.tools_tc_sub) { open(ToolchainActivity::class.java) }
+            linux += row(R.drawable.ic_l_download, R.string.apk_title, R.string.tools_apk_sub) { open(ApkActivity::class.java) }
+            linux += row(R.drawable.ic_l_wrench, R.string.tk_title, R.string.tools_tk_sub) { open(ToolkitActivity::class.java) }
         }
-        rows += Triple(R.drawable.ic_l_layers, getString(R.string.tools_title) as CharSequence to getString(R.string.tools_intro) as CharSequence?) { open(ToolsActivity::class.java) }
-        rows += Triple(R.drawable.ic_l_stethoscope, getString(R.string.set_diag) as CharSequence to getString(R.string.set_diag_sub) as CharSequence?) { open(B_DIAG) }
-        linkCard(root, rows)
+        linkCard(root, linux)
+        root.addView(section(R.string.set_diag))
+        linkCard(root, listOf(
+            row(R.drawable.ic_l_flask_conical, R.string.st_title, R.string.st_sub) { open(SelfTestActivity::class.java) },
+            row(R.drawable.ic_l_bug, R.string.crash_reports, R.string.crash_reports_sub) { open(CrashReportsActivity::class.java) },
+        ))
     }
 
     private fun linkCard(root: LinearLayout, rows: List<Triple<Int, Pair<CharSequence, CharSequence?>, () -> Unit>>) {
@@ -149,8 +160,64 @@ class SettingsActivity : BaseActivity() {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://openrouter.ai/keys"))) }
         })
         root.addView(row, matchWrap())
+        addTars(root)
         root.addView(section(R.string.set_online))
         addConnection(root)
+    }
+
+    /**
+     * 4.2 «کلید تارس» (paid models from tars.chat): kept encrypted, handed to OpenCode only as TARS_API_KEY; saving it
+     * reads the key's model list (GET /v1/models) and writes the `tars` provider into opencode.json.
+     */
+    private fun addTars(root: LinearLayout) {
+        val s = hub.settings
+        root.addView(section(R.string.tars_title))
+        root.addView(hint(getString(R.string.tars_hint)), matchWrap())
+        val field = android.widget.EditText(this).apply {
+            setSingleLine(); hint = getString(R.string.tars_key_hint); tag = "tars-key"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            textDirection = View.TEXT_DIRECTION_LTR
+            if (s.tarsKey.isNotBlank()) setText(s.tarsKey)
+        }
+        root.addView(field, matchWrap())
+        val status = hint(tarsStatus()).apply { tag = "tars-status" }
+        val row = horizontal(this)
+        row.addView(smallButton(getString(R.string.save)) {
+            val v = field.text.toString().trim()
+            s.tarsKey = v
+            if (v.isEmpty()) {
+                s.tarsModels = ""
+                if (App.server.runtime.isInstalled) runCatching { App.server.installer.writeOpenCodeConfig(s.autoApprove) }
+                applyServerEnv()
+                status.text = tarsStatus()
+                android.widget.Toast.makeText(this, R.string.tars_key_removed, android.widget.Toast.LENGTH_LONG).show()
+                return@smallButton
+            }
+            status.text = getString(R.string.tars_checking)
+            hub.scope.launch {
+                val r = withContext(Dispatchers.IO) { App.server.refreshTars(15_000) }
+                applyServerEnv()
+                status.text = tarsStatus()
+                val msg = when (r) {
+                    is com.ayar.agent.runtime.Tars.Fetch.Ok -> getString(R.string.tars_saved_n, r.models.size)
+                    com.ayar.agent.runtime.Tars.Fetch.BadKey -> getString(R.string.tars_key_expired)
+                    else -> getString(R.string.tars_saved_offline)
+                }
+                android.widget.Toast.makeText(this@SettingsActivity, msg, android.widget.Toast.LENGTH_LONG).show()
+            }
+        })
+        row.addView(smallButton(getString(R.string.tars_get_key)) {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(com.ayar.agent.runtime.Tars.KEYS_URL))) }
+        })
+        root.addView(row, matchWrap())
+        root.addView(status, matchWrap())
+    }
+
+    private fun tarsStatus(): String {
+        val s = hub.settings
+        if (s.tarsKey.isBlank()) return getString(R.string.tars_status_none)
+        val n = com.ayar.agent.runtime.Tars.decode(s.tarsModels).size
+        return if (n > 0) getString(R.string.tars_status_n, n) else getString(R.string.tars_status_unknown)
     }
 
     /** 4.1: the OpenRouter key lives in the server's environment: a running built-in server restarts to pick it up. */
@@ -187,11 +254,6 @@ class SettingsActivity : BaseActivity() {
                 .setPositiveButton(R.string.ok) { _, _ -> apply() }.setNegativeButton(R.string.cancel) { _, _ -> recreate() }.show()
             else apply()
         })
-        root.addView(section(R.string.tools_title))
-        linkCard(root, listOf(
-            Triple(R.drawable.ic_l_wrench, getString(R.string.tools_title) as CharSequence to getString(R.string.tools_intro) as CharSequence?) { open(ToolsActivity::class.java) },
-            Triple(R.drawable.ic_l_clock, getString(R.string.auto_title) as CharSequence to getString(R.string.tools_auto_sub) as CharSequence?) { open(AutomationActivity::class.java) },
-        ))
         root.addView(switchRow(getString(R.string.pref_wakelock), getString(R.string.pref_wakelock_hint), s.wakeLock) {
             s.wakeLock = it; com.ayar.agent.AgentService.refresh(this)
         })
@@ -259,17 +321,12 @@ class SettingsActivity : BaseActivity() {
         root.addView(switchRow(getString(R.string.pref_notifications), getString(R.string.pref_notifications_hint), s.notificationsEnabled) { s.notificationsEnabled = it })
     }
 
-    // ---- «خودآزمایی و گزارش خطاها» ----
-    private fun buildDiag(root: LinearLayout) {
-        linkCard(root, listOf(
-            Triple(R.drawable.ic_l_flask_conical, getString(R.string.st_title) as CharSequence to getString(R.string.st_sub) as CharSequence?) { open(SelfTestActivity::class.java) },
-            Triple(R.drawable.ic_l_bug, getString(R.string.crash_reports) as CharSequence to getString(R.string.crash_reports_sub) as CharSequence?) { open(CrashReportsActivity::class.java) },
-        ))
-    }
-
     // ---- «درباره» ----
     private fun buildAbout(root: LinearLayout) {
         root.addView(textView(getString(R.string.version_line, versionName()), 17f).apply { medium() }, matchWrap().apply { topMargin = dp(8) })
+        // 4.2: the installed OpenCode (the online agent), read again every time this page is shown ([refreshAbout])
+        root.addView(textView("", 14.5f, R.color.muted).apply { tag = "about-opencode"; visibility = View.GONE; textDirection = View.TEXT_DIRECTION_LOCALE },
+            matchWrap().apply { topMargin = dp(2) })
         root.addView(textView(getString(R.string.set_about_text), 14.5f), matchWrap().apply { topMargin = dp(8) })
         root.addView(section(R.string.set_whatsnew))
         root.addView(textView(getString(R.string.set_whatsnew_text), 14.5f), matchWrap())
@@ -285,7 +342,33 @@ class SettingsActivity : BaseActivity() {
             val v = App.server.runtime.installedOpenCodeVersion().orEmpty()
             linkCard(root, listOf(Triple(R.drawable.ic_l_cloud, getString(R.string.oc_update_now) as CharSequence to getString(R.string.oc_update_now_sub, v.ifBlank { "?" }) as CharSequence?) {
                 AppLinks.open(this, "armanx://do/update-opencode") }))
+            ocUpdateSub = (root.getChildAt(root.childCount - 1) as? android.view.ViewGroup)?.let { findSub(it, getString(R.string.oc_update_now_sub, v.ifBlank { "?" })) }
             root.addView(switchRow(getString(R.string.oc_auto_update), getString(R.string.oc_auto_update_hint), hub.settings.openCodeAutoUpdate) { hub.settings.openCodeAutoUpdate = it })
+        }
+    }
+
+    private var ocUpdateSub: TextView? = null
+
+    private fun findSub(v: View, text: String): TextView? {
+        if (v is TextView && v.text.toString() == text) return v
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) findSub(v.getChildAt(i), text)?.let { return it }
+        return null
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (intent.getStringExtra(EXTRA_BRANCH) == B_ABOUT) refreshAbout()
+    }
+
+    /** 4.2: «OpenCode 2.x» under the app version, read from the installed runtime now (an update may just have run). */
+    private fun refreshAbout() {
+        val line = window.decorView.findViewWithTag<TextView>("about-opencode") ?: return
+        if (hub.settings.mode != ServerMode.BUILTIN || !App.server.runtime.isInstalled) { line.visibility = View.GONE; return }
+        hub.scope.launch {
+            val v = withContext(Dispatchers.IO) { runCatching { App.server.runtime.installedOpenCodeVersion() }.getOrNull() }.orEmpty()
+            line.text = if (v.isBlank()) getString(R.string.about_opencode_unknown) else getString(R.string.about_opencode, v.removePrefix("v"))
+            line.visibility = View.VISIBLE
+            ocUpdateSub?.text = getString(R.string.oc_update_now_sub, v.ifBlank { "?" })
         }
     }
 

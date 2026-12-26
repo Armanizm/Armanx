@@ -9,22 +9,49 @@ import java.io.File
 
 /** 3.1: the chip row moved into the top ⋮ menu; the model lives in the header chip. */
 class ChatChromeTest {
-    @Test fun menu_starts_with_model_and_new_chat() {
-        val idle = ChatChrome.onlineMenu(busy = false)
-        assertEquals(listOf(Entry.MODEL, Entry.NEW_CHAT, Entry.MORE, Entry.RENAME, Entry.SESSIONS, Entry.SETTINGS), idle)
+    private val on = ChatChrome.MenuCtx(online = true, busy = false, agents = true)
+    private val off = ChatChrome.MenuCtx(online = false, busy = false, thinking = true, memory = true)
+
+    @Test fun top_level_is_short_and_the_same_in_both_modes() {
+        val o = ChatChrome.topLevel(on).map { it.first }
+        val f = ChatChrome.topLevel(off).map { it.first }
+        assertEquals(listOf(ChatChrome.Slot.NEW_CHAT, ChatChrome.Slot.MODEL, ChatChrome.Slot.THIS_CHAT, ChatChrome.Slot.MORE, ChatChrome.Slot.SETTINGS), o)
+        assertEquals("4.2: same order online and offline", o, f)
+        assertTrue(ChatChrome.topLevel(on.copy(busy = true)).size <= 6)
+        assertTrue(ChatChrome.topLevel(off.copy(busy = true)).size <= 6)
     }
 
     @Test fun stop_only_while_working_right_after_new_chat() {
         assertFalse(Entry.STOP in ChatChrome.onlineMenu(busy = false))
-        val busy = ChatChrome.onlineMenu(busy = true)
-        assertEquals(Entry.STOP, busy[2])
-        assertEquals(7, busy.size)
+        for (c in listOf(on, off)) {
+            val busy = ChatChrome.topLevel(c.copy(busy = true)).map { it.first }
+            assertEquals(ChatChrome.Slot.STOP, busy[1])
+        }
     }
 
-    @Test fun every_former_chip_has_a_menu_home() {
-        // 3.0.1 chip row: model, stop, «گفتگوی تازه», «⋯ بیشتر»
-        val all = ChatChrome.onlineMenu(busy = true).toSet()
-        assertTrue(all.containsAll(listOf(Entry.MODEL, Entry.STOP, Entry.NEW_CHAT, Entry.MORE)))
+    @Test fun branches_stay_short_and_shared_entries_keep_their_order() {
+        for (c in listOf(on, off, on.copy(busy = true), off.copy(busy = true))) for ((_, es) in ChatChrome.topLevel(c)) assertTrue(es.size <= 7)
+        val shared = listOf(Entry.NEW_CHAT, Entry.MODEL, Entry.RENAME, Entry.SHARE, Entry.DELETE, Entry.HELP, Entry.SETTINGS)
+        assertEquals(shared, ChatChrome.visible(on).filter { it in shared })
+        assertEquals(shared, ChatChrome.visible(off).filter { it in shared })
+    }
+
+    @Test fun mode_specific_entries_only_where_they_work() {
+        val o = ChatChrome.visible(on); val f = ChatChrome.visible(off)
+        assertTrue(o.containsAll(listOf(Entry.UNDO, Entry.COMPACT, Entry.FILES, Entry.AGENT, Entry.REFRESH)))
+        assertFalse(o.any { it in listOf(Entry.PERSONA, Entry.AGENT_MODE, Entry.THINKING, Entry.PRIVATE, Entry.AGENT_RUNS) })
+        assertTrue(f.containsAll(listOf(Entry.PERSONA, Entry.AGENT_MODE, Entry.THINKING, Entry.PRIVATE, Entry.AGENT_RUNS)))
+        assertFalse(f.any { it in listOf(Entry.UNDO, Entry.COMPACT, Entry.FILES, Entry.AGENT, Entry.REFRESH) })
+        assertFalse(Entry.AGENT in ChatChrome.visible(on.copy(agents = false)))
+        assertFalse(Entry.THINKING in ChatChrome.visible(off.copy(thinking = false)))
+        assertFalse(Entry.PRIVATE in ChatChrome.visible(off.copy(memory = false)))
+    }
+
+    @Test fun no_menu_entries_for_screens_the_tabs_or_the_agent_open() {
+        // 4.2: past chats are the «پروژه‌ها» tab; goals, skills, phone, memory, crash reports are in Settings → «پیشرفته»
+        val names = Entry.entries.map { it.name }
+        for (gone in listOf("SESSIONS", "MORE", "SAVED", "GOALS", "SKILLS", "PHONE", "MEMORY", "CRASH_REPORTS", "PROJECT", "COMMANDS", "COPY", "OFFLINE_CHAT"))
+            assertFalse(gone, gone in names)
     }
 
     @Test fun chip_label_drops_provider_and_keeps_short_names() {
@@ -50,6 +77,6 @@ class ChatChromeTest {
         // 3.5: the model chip lives inside the composer card (spec of 3.5), never in a separate chip row
         assertTrue("model chip only inside the composer card", "Composer35.card(this, input, attachBtn, sh.view, modelChip, micBtn, sendBtn)" in src)
         assertFalse("a second model chip view", Regex("addView\\(modelChip").containsMatchIn(src))
-        assertTrue("⋮ menu uses ChatChrome", "ChatChrome.onlineMenu" in src)
+        assertTrue("⋮ menu uses ChatChrome", "ChatChrome.MenuCtx" in src)
     }
 }

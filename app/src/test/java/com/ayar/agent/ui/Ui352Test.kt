@@ -90,8 +90,9 @@ class Ui352Test {
             // «راهنما» / Help is in the ⋮ menu
             val menu = org.robolectric.fakes.RoboMenu(a)
             a.onCreateOptionsMenu(menu)
-            assertNotNull(menu.findItem(17))
-            assertEquals(a.getString(R.string.ochat_help), menu.findItem(17).title.toString())
+            val help = com.ayar.agent.ui.ChatMenu.id(com.ayar.agent.chat.ChatChrome.Entry.HELP) // 4.2: shared ⋮ ids
+            assertNotNull(menu.findItem(help))
+            assertEquals(a.getString(R.string.ochat_help), menu.findItem(help).title.toString())
         }
         prefs("fa")
     }

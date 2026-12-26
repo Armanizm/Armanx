@@ -284,7 +284,9 @@ abstract class BaseActivity : androidx.activity.ComponentActivity() {
         val nodes = ArrayList<MenuNode>()
         for (b in branches) {
             val kids = b.ids.mapNotNull { id -> used.add(id); node(id) }
-            if (kids.isNotEmpty()) nodes += MenuNode(getString(b.title), b.icon, kids.joinToString(" · ") { it.title }.take(80), children = kids)
+            // 4.2: a category with one entry is that entry, keeping the category's icon (no one-item sub-sheet)
+            if (kids.size == 1) kids[0].let { k -> nodes += MenuNode(k.title, b.icon, checked = k.checked, action = k.action) }
+            else if (kids.isNotEmpty()) nodes += MenuNode(getString(b.title), b.icon, kids.joinToString(" · ") { it.title }.take(80), children = kids)
         }
         val rest = (0 until menu.size()).map { menu.getItem(it).itemId }.filter { it != BRANCH_ID && it !in used }.mapNotNull { node(it) }
         if (rest.isNotEmpty()) nodes += MenuNode(getString(R.string.mn_more), R.drawable.ic_l_layers, rest.joinToString(" · ") { it.title }.take(80), children = rest)

@@ -42,27 +42,19 @@
     <string name="error_title">خطا</string>
 
     <!-- sessions -->
-    <string name="sessions">گفتگوها</string>
     <string name="new_session">گفتگوی تازه</string>
     <string name="rename">تغییر نام</string>
     <string name="delete">حذف</string>
-    <string name="delete_confirm">جلسهٔ «%1$s» حذف شود؟</string>
     <string name="cancel">انصراف</string>
     <string name="ok">تأیید</string>
-    <string name="untitled">بدون عنوان</string>
-    <string name="no_sessions">هنوز جلسه‌ای نیست. با «جلسهٔ جدید» شروع کنید.</string>
     <string name="settings">اتصال به سرور خودم</string>
     <string name="refresh">تازه‌سازی</string>
     <string name="project_dir">پوشه</string>
-    <string name="project_default">پیش‌فرض سرور</string>
     <string name="change">تغییر</string>
     <string name="choose_project">انتخاب پروژه</string>
-    <string name="custom_dir_hint">مسیر کامل، مثلاً /root/projects/app</string>
-    <string name="link_connected">وصل</string>
     <string name="link_connecting">در حال اتصال…</string>
     <string name="link_reconnecting">در حال اتصال دوباره…</string>
     <string name="link_disconnected">قطع</string>
-    <string name="running_badge">در حال کار</string>
 
     <!-- chat -->
     <string name="send">ارسال</string>
@@ -138,10 +130,8 @@
     <string name="undo_done">آخرین تغییر برگردانده شد؛ متن پیام دوباره در کادر نوشتن است.</string>
     <string name="undo_nothing">پیامی برای برگرداندن نیست.</string>
     <string name="files">فایل‌ها</string>
-    <string name="copy_answer">کپی پاسخ</string>
     <string name="share">اشتراک</string>
     <string name="no_answer">هنوز پاسخی نیست.</string>
-    <string name="commands">دستورها</string>
     <string name="help_commands_title">دستورهای چت</string>
     <string name="server_commands">دستورهای سرور</string>
     <string name="server_command">دستور سرور</string>
@@ -200,13 +190,6 @@
     <string name="lang_fa">فارسی</string>
     <string name="lang_en">English</string>
     <string name="app_settings">تنظیمات</string>
-    <string name="search_sessions">جست‌وجوی جلسه‌ها (عنوان یا پوشه)</string>
-    <string name="no_search_results">جلسه‌ای با این جست‌وجو پیدا نشد.</string>
-    <string name="auto_connect_off_hint">اتصال خودکار خاموش است. برای اتصال، فهرست را به پایین بکشید یا «تازه‌سازی» را بزنید.</string>
-    <string name="fork_session">کپی جلسه (fork)</string>
-    <string name="fork_done">از جلسه یک کپی ساخته شد.</string>
-    <string name="share_session">اشتراک‌گذاری لینک جلسه</string>
-    <string name="share_no_url">سرور لینکی برای اشتراک برنگرداند.</string>
     <string name="copy_path">کپی مسیر پوشه</string>
     <string name="notif_open">باز کردن</string>
     <string name="notif_done_perm_text">عامل منتظر اجازهٔ شماست.</string>
@@ -315,7 +298,6 @@
     <string name="save">ذخیره</string>
     <string name="models">مدل‌ها</string>
     <string name="mode_builtin">لینوکس داخلی</string>
-    <string name="mode_builtin_short">روی گوشی</string>
     <string name="mode_external">سرور خودم</string>
     <string name="env_size_calc">حجم محیط: در حال محاسبه…</string>
     <string name="env_size">حجم محیط لینوکس: %1$s، فضای خالی گوشی: %2$s</string>
@@ -500,7 +482,6 @@
     <string name="agent_label">حالت عامل</string>
     <string name="never">هرگز</string>
     <string name="minutes_n">%1$d دقیقه</string>
-    <string name="menu_tools">ابزارها</string>
     <string name="tools_title">ابزارها</string>
     <string name="tools_intro">همهٔ امکانات جانبی در یک جا.</string>
     <string name="tools_linux_sub">روشن و خاموش کردن، گزارش، به‌روزرسانی</string>
@@ -819,14 +800,6 @@
     <string name="ochat_regenerate">جواب دوباره</string>
     <string name="ochat_edit_resend">ویرایش و ارسال دوباره</string>
     <string name="ochat_busy">صبر کنید تا جواب تمام شود (یا ■ را بزنید).</string>
-    <string name="ochat_no_saved">هنوز گفتگوی ذخیره‌شده‌ای نیست.</string>
-    <string name="ochat_untitled">گفتگوی بی‌نام</string>
-    <plurals name="ochat_messages">
-        <item quantity="one">%1$d پیام</item>
-        <item quantity="other">%1$d پیام</item>
-    </plurals>
-    <string name="ochat_saved">گفتگوهای ذخیره‌شده</string>
-    <string name="ochat_new">گفتگوی تازه</string>
     <string name="ochat_delete">حذف این گفتگو</string>
     <string name="ochat_delete_q">این گفتگو برای همیشه پاک شود؟</string>
     <string name="ochat_load_failed">این گفتگو خوانده نشد.</string>
@@ -1167,10 +1140,8 @@
     <string name="agent_storage_missing">عامل به حافظهٔ گوشی (مثل پوشهٔ Download) دسترسی ندارد، چون اجازهٔ «دسترسی به همهٔ فایل‌ها» داده نشده است.</string>
     <string name="agent_storage_grant">اجازهٔ دسترسی به همهٔ فایل‌ها</string>
     <!-- 3.1 -->
-    <string name="more_options">گزینه‌های بیشتر</string>
     <string name="model_chip_desc">مدل: %1$s. برای عوض کردن بزنید</string>
     <string name="menu_model">مدل: %1$s</string>
-    <string name="menu_more">بیشتر…</string>
     <string name="offline_model_chip_desc">مدل آفلاین: %1$s. برای مدیریت مدل‌ها بزنید</string>
     <!-- 3.2 «اهداف» (background goals) -->
     <string name="goals_title">اهداف</string>
@@ -1549,53 +1520,24 @@
     <string name="pj_leave">بستن پروژه</string>
     <string name="pj_left">عامل از حالت پروژه بیرون آمد؛ پوشهٔ پروژه سر جایش می‌ماند.</string>
     <string name="pj_files">فایل‌ها</string>
-    <string name="pj_menu">حالت پروژه</string>
-    <string name="pj_pick_title">کدام پروژه؟</string>
-    <string name="pj_none">هنوز پروژه‌ای نیست. یک زیپ سورس را با ＋ پیوست کنید و «باز کردن به‌عنوان پروژه» را بزنید.</string>
     <string name="pj_diff_title">تغییر کد</string>
     <string name="pj_diff_chip">قابل بازگرداندن</string>
     <string name="pj_diff_error">این تغییر اعمال نمی‌شود: %1$s</string>
-    <string name="h_title">گفتگوها</string>
-    <string name="h_search_hint">جست‌وجو در گفتگوها</string>
-    <string name="h_search">جست‌وجو</string>
-    <string name="h_place_all">همه‌جا</string>
-    <string name="h_place_online">آنلاین</string>
     <string name="h_place_offline">آفلاین · این گوشی</string>
-    <string name="h_place_title">مدل / محل</string>
-    <string name="h_projects_all">همهٔ پروژه‌ها</string>
-    <string name="h_projects_none">هنوز پروژه‌ای در گفتگوها نیست. «پروژه‌های من» را باز کنید.</string>
-    <string name="h_running">در حال اجرا (%1$s)</string>
     <string name="h_now">همین حالا</string>
     <string name="h_recent">اخیر</string>
-    <string name="h_all">همهٔ گفتگوها</string>
     <string name="h_needs_you">منتظر شما</string>
     <string name="h_working">در حال کار</string>
     <string name="h_allow_once">اجازهٔ یک‌بار</string>
     <string name="h_deny">رد</string>
     <string name="h_asks">می‌خواهد اجرا کند: %1$s</string>
-    <string name="h_answered">پاسخ داده شد</string>
-    <string name="h_empty">هنوز گفتگویی نیست. با ＋ یکی را شروع کنید.</string>
-    <string name="h_empty_filter">با این فیلترها چیزی پیدا نشد.</string>
-    <string name="h_new">گفتگوی تازه</string>
-    <string name="h_new_online">گفتگوی آنلاین</string>
-    <string name="h_new_online_sub">مدل‌های OpenCode روی لینوکس داخلی</string>
-    <string name="h_new_offline">گفتگوی آفلاین</string>
-    <string name="h_new_offline_sub">مدل خود گوشی، بدون اینترنت</string>
-    <string name="h_new_project">در یک پروژه</string>
-    <string name="h_new_project_sub">پروژه‌های من، قالب‌ها و زیپ سورس</string>
-    <string name="h_new_goal">هدف تازه</string>
-    <string name="h_new_goal_sub">کار طولانی در پس‌زمینه، در چند جلسه</string>
     <string name="h_kind_online">گفتگوی آنلاین</string>
     <string name="h_kind_offline">گفتگوی آفلاین</string>
     <string name="h_kind_goal">هدف</string>
     <string name="h_kind_project">گفتگوی پروژه</string>
     <string name="h_untitled_offline">گفتگوی آفلاین</string>
-    <string name="h_online_status">آنلاین: %1$s</string>
-    <string name="h_manage_online">گفتگوهای آنلاین و پوشه</string>
     <string name="h_open">باز کردن</string>
     <string name="h_delete_q">«%1$s» حذف شود؟</string>
-    <string name="h_goal_open">باز کردن اهداف</string>
-    <string name="h_settings">تنظیمات</string>
     <string name="set_models">مدل‌ها</string>
     <string name="set_models_sub">مدل آفلاین، اتصال آنلاین، گفتار</string>
     <string name="set_agent">عامل و تأییدها</string>
@@ -1607,7 +1549,6 @@
     <string name="set_look">ظاهر</string>
     <string name="set_look_sub">روشن و تیره، اندازهٔ متن، زبان، اعلان‌ها</string>
     <string name="set_diag">خودآزمایی و گزارش خطاها</string>
-    <string name="set_diag_sub">بررسی همه‌چیز روی همین گوشی</string>
     <string name="set_about">درباره</string>
     <string name="set_about_sub">نسخهٔ %1$s</string>
     <string name="set_online">اتصال آنلاین (OpenCode)</string>
@@ -1617,7 +1558,7 @@
     <string name="set_linux">لینوکس داخلی</string>
     <string name="set_about_text">آرمانکس — یک ذهن با حافظهٔ مشترک و یک رایانهٔ کوچک (لینوکس) روی خود گوشی؛ مدل آفلاین یا آنلاین را هر وقت خواستید عوض کنید.</string>
     <string name="set_whatsnew">تازه‌های نسخهٔ ۳.۵.۲</string>
-    <string name="set_whatsnew_text">۴.۱: ساده و چت‌محور. زبانهٔ ابزارها حذف شد؛ عامل کارها را از خود چت انجام می‌دهد و دکمهٔ صفحه‌ها را در جوابش می‌گذارد. هر پروژه گفتگوی پیوستهٔ خودش را دارد و چت اصلی هیچ‌وقت پروژه‌ای نمی‌شود. تنظیمات به پنج مورد اصلی و یک «پیشرفته» رسید. OpenCode به نسخهٔ ۲ رفت (مدل‌های رایگان دوباره کار می‌کنند)، هفته‌ای یک بار بی‌صدا به‌روز می‌شود و OpenRouter رایگان پشتیبان است.</string>
+    <string name="set_whatsnew_text">۴.۲: همهٔ گفتگوهای قبلی (آنلاین و آفلاین، چت اصلی و پروژه‌ها) در یک فهرست در «پروژه‌ها»، با جستجو و «بیشتر». منوی ⋮ در هر دو حالت یکی و کوتاه شد. هر پروژه سطل زباله دارد. آیکن‌ها خاکستری و یکدست شدند. در حالت انگلیسی همهٔ متن‌ها انگلیسی است. نسخهٔ OpenCode در «درباره» دیده می‌شود.</string>
     <string name="set_credits">ظاهر ۳.۵ با الهام از opencode-mobile-next (مجوز MIT)؛ فقط ایده گرفته شد و کد از خود آرمانکس است. آیکون‌ها: Lucide (ISC).</string>
     <string name="tl_jump">پرش به آخرین</string>
     <string name="tl_toggle">باز و بسته کردن مراحل</string>
@@ -1631,11 +1572,7 @@
     <string name="mn_more">بیشتر</string>
     <string name="mn_desc">گزینه‌ها</string>
     <string name="mn_back">بازگشت</string>
-    <string name="mn_chat">گفتگو</string>
-    <string name="mn_agent">عامل</string>
-    <string name="mn_memory">حافظه و حریم خصوصی</string>
     <string name="mn_model">مدل و پاسخ</string>
-    <string name="mn_pages">صفحه‌های دیگر</string>
     <string name="mn_session">این گفتگو</string>
     <!-- 3.5.1 -->
     <string name="new_chat_title">گفتگوی تازه</string>
@@ -1696,7 +1633,6 @@
     <string name="tpl_starter_academy">AGENTS.md رو بخون و طبق اون معلم من باش. اول ازم بپرس چی می‌خوام یاد بگیرم و برای چی، و هر بار فقط یک سؤال بپرس. به فارسی جواب بده.</string>
     <!-- 4.0: tabs, one ongoing chat, shared memory -->
     <string name="tab_chat">چت</string>
-    <string name="tab_tools">ابزارها</string>
     <string name="tab_projects">پروژه‌ها</string>
     <string name="tab_selected">انتخاب‌شده</string>
     <string name="tab_history">گفتگوهای قبلی</string>
@@ -1748,4 +1684,28 @@
     <string name="or_key_removed">کلید OpenRouter پاک شد</string>
     <string name="or_key_saved">کلید OpenRouter ذخیره شد</string>
     <string name="or_get_key">گرفتن کلید</string>
+    <string name="more_options">گزینه‌های بیشتر</string>
+    <!-- 4.2 -->
+    <string name="history_search_hint">جستجو در گفتگوها</string>
+    <string name="history_more">بیشتر</string>
+    <string name="history_no_match">گفتگویی با این جستجو پیدا نشد.</string>
+    <string name="share_answer">اشتراک آخرین پاسخ</string>
+    <string name="about_opencode">OpenCode %1$s (عامل آنلاین)</string>
+    <string name="about_opencode_unknown">OpenCode: نسخهٔ نصب‌شده معلوم نیست</string>
+    <string name="adv_agent">عامل و خودکارسازی</string>
+    <string name="adv_linux">لینوکس، فایل‌ها و ساخت</string>
+    <string name="tars_title">تارس (مدل‌های پولی)</string>
+    <string name="tars_hint">اگر اشتراک tars.chat داری، کلیدش را اینجا بگذار تا مدل‌های پولی آن در فهرست مدل‌ها بیایند. کلید رمزگذاری‌شده می‌ماند و فقط به OpenCode داده می‌شود. کلیدهای تارس ۳۰ روز اعتبار دارند.</string>
+    <string name="tars_key_hint">کلید تارس</string>
+    <string name="tars_get_key">گرفتن کلید از tars.chat</string>
+    <string name="tars_checking">در حال خواندن فهرست مدل‌های تارس…</string>
+    <string name="tars_saved_n">کلید تارس ذخیره شد · %1$d مدل</string>
+    <string name="tars_saved_offline">کلید ذخیره شد؛ فهرست مدل‌ها خوانده نشد (اینترنت؟). در شروع بعدی سرور دوباره امتحان می‌شود.</string>
+    <string name="tars_key_removed">کلید تارس پاک شد.</string>
+    <string name="tars_key_expired">کلید تارس منقضی شده؛ کلید تازه بساز.</string>
+    <string name="tars_open_settings">تنظیمات کلید</string>
+    <string name="tars_status_none">کلیدی ذخیره نشده.</string>
+    <string name="tars_status_n">%1$d مدل تارس در فهرست مدل‌ها.</string>
+    <string name="tars_status_unknown">کلید ذخیره شده؛ فهرست مدل‌ها هنوز خوانده نشده.</string>
+    <string name="tars_section">Tars · پولی</string>
 </resources>

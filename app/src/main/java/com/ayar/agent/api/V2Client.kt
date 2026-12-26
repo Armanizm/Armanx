@@ -107,6 +107,11 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
         ProjectInfo(p.str("id") ?: d, d, p.str("name"))
     } ?: emptyList()
 
+    override suspend fun removeProject(id: String): Boolean = try {
+        core.call("DELETE", "api/project/" + java.net.URLEncoder.encode(id, "UTF-8"))
+        true
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { false } // 404/405 until the server has the route
+
     override suspend fun pendingPermissions(): List<PermissionReq> =
         Json.listPayload(core.call("GET", "api/permission/request", query = loc()))?.mapNotNull { V2EventMapper.parsePermission(it) } ?: emptyList()
 

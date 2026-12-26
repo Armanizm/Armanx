@@ -43,7 +43,8 @@ object GuestSetup {
      * OpenCode's global config. With [autoApprove] bash/edit/webfetch run without asking (the phone's Linux is the
      * agent's own sandbox); otherwise they ask, and the app shows the approval card. Auto-update is off: Ayar updates it.
      */
-    fun opencodeConfig(autoApprove: Boolean, existing: String? = null, local: LocalLlm.ProviderSpec? = null): String {
+    fun opencodeConfig(autoApprove: Boolean, existing: String? = null, local: LocalLlm.ProviderSpec? = null,
+                       tars: List<Tars.Model> = emptyList(), tarsKey: Boolean = false): String {
         val o = existing?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
         o.put("\$schema", "https://opencode.ai/config.json")
         o.put("autoupdate", false)
@@ -57,6 +58,8 @@ object GuestSetup {
         o.put("permission", perm)
         // 2.2: the on-phone model as an OpenAI-compatible provider + the short-prompt offline agent (removed when none)
         LocalLlm.applyToConfig(o, local)
+        // 4.2: Tars (paid) as an OpenAI-compatible provider; the key stays in the environment ({env:TARS_API_KEY})
+        Tars.applyToConfig(o, tarsKey, tars)
         return o.toString(2) + "\n"
     }
 
@@ -156,7 +159,7 @@ The user talks casually, often in Persian, and expects you to DO things, not to 
     fun serveCommand(port: Int): List<String> =
         listOf("/bin/sh", "-c", "cd $PROJECTS && exec $OPENCODE_BIN serve --hostname 127.0.0.1 --port $port")
 
-    fun serveEnv(password: String, openRouterKey: String = ""): Map<String, String> = buildMap {
+    fun serveEnv(password: String, openRouterKey: String = "", tarsKey: String = ""): Map<String, String> = buildMap {
         // 1.x reads OPENCODE_SERVER_PASSWORD (Basic auth, user "opencode"); 2.x reads OPENCODE_PASSWORD
         put("OPENCODE_SERVER_PASSWORD", password)
         put("OPENCODE_PASSWORD", password)
@@ -164,6 +167,7 @@ The user talks casually, often in Persian, and expects you to DO things, not to 
         // 4.1: the OpenRouter backup key goes only into the server's environment (never into a file in the Linux
         // system); OpenCode 2 turns its openrouter provider on by itself when it sees it (verified with 2.6.7)
         openRouterKey.trim().takeIf { it.isNotEmpty() }?.let { put("OPENROUTER_API_KEY", it) }
+        tarsKey.trim().takeIf { it.isNotEmpty() }?.let { put(Tars.ENV, it) } // 4.2
     }
 
     /** Project folder names: letters (any script), digits, `-`, `_`, `.`; no leading dot; ≤ 64 chars. */

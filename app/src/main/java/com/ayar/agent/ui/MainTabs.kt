@@ -10,7 +10,6 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -19,9 +18,8 @@ import com.ayar.agent.App
 import com.ayar.agent.R
 import com.ayar.agent.api.SessionInfo
 import com.ayar.agent.chat.ChatMode
-import com.ayar.agent.chat.HomeModel
+import com.ayar.agent.chat.HistoryModel
 import com.ayar.agent.chat.OfflineChatStore
-import com.ayar.agent.chat.SessionFilter
 import com.ayar.agent.chat.TabNav
 import com.ayar.agent.chat.TabNav.Tab
 import com.ayar.agent.runtime.MemoryBridge
@@ -230,31 +228,54 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
 }
 
 /**
- * 4.0 «گفتگوهای قبلی» in the «پروژه‌ها» tab: the newest past chats of both modes (offline chats and top-level OpenCode
- * sessions), drawn with the Home rows ([HomeRows]). Tap opens the chat on its own screen (the main thread itself just
- * switches to «چت»); long-press offers «ادامه در چت اصلی» (make it the main thread) and «همهٔ گفتگوها».
+ * 4.2 «گفتگوهای قبلی» in the «پروژه‌ها» tab: ONE list of every past chat ([HistoryModel]): online OpenCode sessions of
+ * the main folder and every project folder plus the offline chats, newest first, each with its mode icon (cloud /
+ * phone) and project badge; a search field and «بیشتر» paging. Tap: the main thread → «چت» tab (switching mode when it
+ * is the other mode's), a project's chat → that project's chat ([ProjectChat]), any other → its own chat page.
+ * Long-press: open, «ادامه در چت اصلی» (plain chats), delete (with confirm). Replaces the 3.5 Home list and the 2.x
+ * session list.
  */
 class HistoryList(private val a: BaseActivity, private val mode: ChatMode, private val showMain: () -> Unit) {
     private val hub get() = a.hub
     val view: LinearLayout = vertical(a)
     private val box: LinearLayout = vertical(a)
+    private val search: android.widget.EditText
+    private val more: View
     private var online: List<SessionInfo> = emptyList()
     private var offline: List<OfflineChatStore.Brief> = emptyList()
+    private var pages = 1
+    private var frozen = false
 
     init {
         with(a) {
+            search = android.widget.EditText(this).apply {
+                tag = "history-search"
+                hint = getString(R.string.history_search_hint)
+                setSingleLine(); textSize = 15f
+                textDirection = View.TEXT_DIRECTION_FIRST_STRONG
+                background = rounded(color(R.color.composer_bg), 999, color(R.color.composer_stroke))
+                setPadding(dp(18), dp(10), dp(18), dp(10))
+                addTextChangedListener(object : android.text.TextWatcher {
+                    override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, aa: Int) = Unit
+                    override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) = Unit
+                    override fun afterTextChanged(e: android.text.Editable?) { pages = 1; render() }
+                })
+            }
+            view.addView(search, matchWrap().apply { bottomMargin = dp(10) })
             view.addView(box, matchWrap())
-            view.addView(filterChip(getString(R.string.h_all) + " ›", null, caret = false) {
-                startActivity(Intent(this, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_ALL, true))
-            }.apply { tag = "history-all" }, wrapWrap().apply { topMargin = dp(10) })
+            more = filterChip(getString(R.string.history_more), null, caret = false) { pages++; render() }.apply { tag = "history-more"; visibility = View.GONE }
+            view.addView(more, wrapWrap().apply { topMargin = dp(10); gravity = Gravity.CENTER_HORIZONTAL })
         }
     }
 
     fun reload() {
+        if (frozen) return
         hub.scope.launch {
-            offline = withContext(Dispatchers.IO) {
+            val off = withContext(Dispatchers.IO) {
                 runCatching { OfflineChatStore.briefs(File(a.filesDir, OfflineChatActivity.CHATS_DIR)) }.getOrDefault(emptyList())
             }
+            if (frozen) return@launch
+            offline = off
             render()
             val api = hub.api
             if (api != null) try {
@@ -265,6 +286,7 @@ class HistoryList(private val a: BaseActivity, private val mode: ChatMode, priva
                     val list = try { api.listSessions(d) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
                     for (si in list) if (si.parentId == null && si.id !in all) all[si.id] = if (si.directory.isNullOrBlank() && d != null) si.copy(directory = d) else si
                 }
+                if (frozen) return@launch
                 online = all.values.toList()
                 render()
             } catch (e: CancellationException) { throw e } catch (_: Exception) { }
@@ -283,81 +305,112 @@ class HistoryList(private val a: BaseActivity, private val mode: ChatMode, priva
         return out.distinct()
     }
 
-    private fun convs(): List<HomeModel.Conv> {
-        val out = ArrayList<HomeModel.Conv>()
-        for (c in offline) {
-            val proj = c.project.takeIf { it.isNotBlank() }?.substringAfterLast('/')
-            out += HomeModel.Conv(c.id, if (proj != null) HomeModel.Kind.PROJECT else HomeModel.Kind.OFFLINE,
-                com.ayar.agent.chat.ChatTitles.display(c.title, a.getString(R.string.h_untitled_offline)), proj, c.lastLine, c.updated)
-        }
-        val defaultDir = com.ayar.agent.runtime.GuestSetup.PROJECTS
-        for (s in online) {
-            val dir = s.directory?.trimEnd('/')
-            val proj = if (dir.isNullOrBlank() || dir == defaultDir) null else SessionFilter.folderName(dir)
-            out += HomeModel.Conv(s.id, HomeModel.Kind.ONLINE, com.ayar.agent.chat.ChatTitles.display(s.title, a.getString(R.string.new_chat_title)), proj, "", s.updated)
-        }
-        return out.sortedByDescending { it.updated }.take(MAX)
-    }
+    private fun items(): List<HistoryModel.Item> =
+        HistoryModel.merge(online, offline, a.getString(R.string.new_chat_title), a.getString(R.string.h_untitled_offline), com.ayar.agent.runtime.GuestSetup.PROJECTS)
 
-    private fun isMainThread(c: HomeModel.Conv): Boolean = when (c.kind) {
-        HomeModel.Kind.ONLINE -> mode == ChatMode.ONLINE && c.id == hub.settings.mainSessionId
-        HomeModel.Kind.OFFLINE, HomeModel.Kind.PROJECT -> mode == ChatMode.OFFLINE && c.id == hub.settings.mainOfflineChatId
-        else -> false
-    }
+    private val mainOnline get() = hub.settings.mainSessionId
+    private val mainOffline get() = hub.settings.mainOfflineChatId
 
     private fun render(): Unit = with(a) {
         box.removeAllViews()
-        val list = convs()
-        if (list.isEmpty()) { box.addView(hint(getString(R.string.tab_history_empty)).apply { setPadding(dp(6), dp(4), dp(6), dp(4)) }, matchWrap()); return }
+        val all = items()
+        val found = HistoryModel.search(all, search.text?.toString().orEmpty())
+        val page = HistoryModel.page(found, pages)
+        more.visibility = if (page.more > 0) View.VISIBLE else View.GONE
+        (more as? LinearLayout)?.findViewWithTag<TextView>("label")?.text =
+            getString(R.string.history_more) + " (" + com.ayar.agent.text.Bidi.toPersianDigitsIf(page.more.toString(), hub.settings.language == "fa") + ")"
+        search.visibility = if (all.isEmpty()) View.GONE else View.VISIBLE
+        if (page.shown.isEmpty()) {
+            box.addView(hint(getString(if (all.isEmpty()) R.string.tab_history_empty else R.string.history_no_match)).apply {
+                tag = "history-empty"; setPadding(dp(6), dp(4), dp(6), dp(4)) }, matchWrap())
+            return
+        }
         val fa = hub.settings.language == "fa"
-        box.addView(HomeRows.card(this, list) { c -> HomeRows.row(this, c, fa, { open(c) }, { actions(c) }) { _, _ -> } }, matchWrap())
+        val byId = page.shown.associateBy { it.id }
+        box.addView(HomeRows.card(this, page.shown.map { HistoryModel.conv(it) }) { c ->
+            val item = byId.getValue(c.id)
+            HomeRows.row(this, c, fa, { open(item) }, { actions(item) }) { _, _ -> }
+        }, matchWrap())
     }
 
-    private fun open(c: HomeModel.Conv) {
-        if (isMainThread(c)) { showMain(); return }
-        when (c.kind) {
-            HomeModel.Kind.ONLINE -> {
-                // 4.1: a project's chat opens as that project's chat (in its folder); others on their own screen
-                val dir = online.firstOrNull { it.id == c.id }?.directory?.trimEnd('/')
-                if (dir != null && com.ayar.agent.chat.ThreadMemory.isProjectDir(dir)) ProjectChat.open(a, dir, c.id, mode = ChatMode.ONLINE)
-                else a.startActivity(Intent(a, ChatPageActivity::class.java).putExtra(ChatActivity.EXTRA_SESSION, c.id).putExtra(ChatActivity.EXTRA_TITLE, c.title)
-                    .apply { if (dir != null) putExtra(ChatActivity.EXTRA_DIRECTORY, dir) })
+    private fun open(i: HistoryModel.Item) {
+        when (HistoryModel.target(i, mainOnline, mainOffline)) {
+            HistoryModel.Target.MAIN -> {
+                val itsMode = if (i.online) ChatMode.ONLINE else ChatMode.OFFLINE
+                if (itsMode == mode) showMain() else { hub.settings.chatMode = itsMode; MainTabs.openMain(a) }
             }
-            HomeModel.Kind.OFFLINE, HomeModel.Kind.PROJECT -> {
-                val proj = offline.firstOrNull { it.id == c.id }?.project?.takeIf { it.isNotBlank() }
-                if (proj != null) ProjectChat.open(a, proj, c.id, mode = ChatMode.OFFLINE)
-                else a.startActivity(Intent(a, OfflineChatActivity::class.java).putExtra(OfflineChatActivity.EXTRA_CHAT_ID, c.id))
-            }
-            HomeModel.Kind.GOAL -> a.startActivity(Intent(a, GoalsActivity::class.java))
+            HistoryModel.Target.PROJECT -> ProjectChat.open(a, i.projectDir!!, i.id, mode = if (i.online) ChatMode.ONLINE else ChatMode.OFFLINE)
+            HistoryModel.Target.PAGE ->
+                if (i.online) a.startActivity(Intent(a, ChatPageActivity::class.java).putExtra(ChatActivity.EXTRA_SESSION, i.id).putExtra(ChatActivity.EXTRA_TITLE, i.title)
+                    .apply { online.firstOrNull { it.id == i.id }?.directory?.trimEnd('/')?.let { putExtra(ChatActivity.EXTRA_DIRECTORY, it) } })
+                else a.startActivity(Intent(a, OfflineChatActivity::class.java).putExtra(OfflineChatActivity.EXTRA_CHAT_ID, i.id))
         }
     }
 
-    private fun actions(c: HomeModel.Conv) {
+    private fun actions(i: HistoryModel.Item) {
         val nodes = ArrayList<MenuNode>()
-        nodes += MenuNode(a.getString(R.string.h_open), R.drawable.ic_l_message_square) { open(c) }
-        if (!isMainThread(c) && (c.kind == HomeModel.Kind.ONLINE && c.project == null || c.kind == HomeModel.Kind.OFFLINE)) { // 4.1: never a project's chat
-            nodes += MenuNode(a.getString(R.string.tab_continue_main), R.drawable.ic_l_message_square, a.getString(R.string.tab_continue_main_sub)) { continueAsMain(c) }
+        nodes += MenuNode(a.getString(R.string.h_open), R.drawable.ic_l_message_square) { open(i) }
+        if (HistoryModel.canContinueAsMain(i, mainOnline, mainOffline)) {
+            nodes += MenuNode(a.getString(R.string.tab_continue_main), R.drawable.ic_l_square_pen, a.getString(R.string.tab_continue_main_sub)) { continueAsMain(i) }
         }
-        nodes += MenuNode(a.getString(R.string.h_all), R.drawable.ic_l_layers) {
-            a.startActivity(Intent(a, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_ALL, true))
-        }
-        BranchMenu.show(a, c.title, nodes)
+        nodes += MenuNode(a.getString(R.string.delete), R.drawable.ic_l_trash) { confirmDelete(i) }
+        BranchMenu.show(a, i.title, nodes)
     }
 
     /** «ادامه در چت اصلی»: the chosen thread becomes the main chat of its mode (the old one stays in the history). */
-    private fun continueAsMain(c: HomeModel.Conv) {
+    private fun continueAsMain(i: HistoryModel.Item) {
         val s = hub.settings
-        if (c.kind == HomeModel.Kind.ONLINE) {
-            s.mainSessionId = c.id
+        if (i.online) {
+            s.mainSessionId = i.id
             if (s.mode != com.ayar.agent.data.ServerMode.BUILTIN) s.mainSessionDir = s.activeDirectory.takeUnless { com.ayar.agent.chat.ThreadMemory.isProjectDir(it) }.orEmpty()
             s.chatMode = ChatMode.ONLINE
         } else {
-            s.mainOfflineChatId = c.id
+            s.mainOfflineChatId = i.id
             s.chatMode = ChatMode.OFFLINE
         }
         MemoryBridge.clearRolling() // another topic: the old rolling summary does not belong to it
         MainTabs.openMain(a)
     }
 
-    companion object { const val MAX = 15; const val MAX_DIRS = 12 }
+    private fun confirmDelete(i: HistoryModel.Item) {
+        android.app.AlertDialog.Builder(a).setMessage(a.getString(R.string.h_delete_q, i.title))
+            .setPositiveButton(R.string.delete) { _, _ -> delete(i) }
+            .setNegativeButton(R.string.cancel, null).show()
+    }
+
+    private fun delete(i: HistoryModel.Item) {
+        val s = hub.settings
+        val wasMain = HistoryModel.isMain(i, mainOnline, mainOffline)
+        hub.scope.launch {
+            try {
+                if (i.online) {
+                    hub.ensure().deleteSession(i.id)
+                    if (s.mainSessionId == i.id) s.mainSessionId = null
+                    if (s.lastSessionId == i.id) s.lastSessionId = null
+                    i.projectDir?.let { d -> if (s.projectSession(d) == i.id) s.setProjectSession(d, null) }
+                    online = online.filter { it.id != i.id }
+                } else {
+                    val running = com.ayar.agent.agent.AgentRunner.let { it.active && it.current?.chat?.id == i.id }
+                    if (running) { android.widget.Toast.makeText(a, R.string.ochat_busy, android.widget.Toast.LENGTH_SHORT).show(); return@launch }
+                    withContext(Dispatchers.IO) {
+                        OfflineChatStore.delete(File(a.filesDir, OfflineChatActivity.CHATS_DIR), i.id)
+                        OfflineChatStore.imagesDir(a.filesDir, i.id).deleteRecursively()
+                    }
+                    if (s.mainOfflineChatId == i.id) s.mainOfflineChatId = null
+                    i.projectDir?.let { d -> if (s.projectOfflineChat(d) == i.id) s.setProjectOfflineChat(d, null) }
+                    offline = offline.filter { it.id != i.id }
+                }
+                render()
+                // the main chat on screen was this one: start it again fresh, staying on «پروژه‌ها»
+                if (wasMain && (if (i.online) ChatMode.ONLINE else ChatMode.OFFLINE) == mode) MainTabs.openMain(a, com.ayar.agent.chat.TabNav.Tab.PROJECTS)
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { a.showError(e) }
+        }
+    }
+
+    /** Tests and screenshots: show these chats without loading anything. */
+    internal fun showForTest(sessions: List<SessionInfo>, chats: List<OfflineChatStore.Brief>) {
+        frozen = true; online = sessions; offline = chats; pages = 1; render()
+    }
+
+    companion object { const val MAX_DIRS = 12 }
 }

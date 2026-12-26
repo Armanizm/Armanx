@@ -44,7 +44,7 @@ object HomeModel {
 
     const val RECENT_MAX = 8
 
-    private fun norm(s: String): String =
+    fun norm(s: String): String =
         Bidi.toAsciiDigits(s).lowercase().replace('ي', 'ی').replace('ك', 'ک').replace('ۀ', 'ه').replace("\u200C", " ").trim()
 
     fun placeOf(c: Conv): Place = if (c.online) Place.ONLINE else Place.OFFLINE

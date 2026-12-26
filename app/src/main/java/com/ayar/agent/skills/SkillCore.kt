@@ -307,14 +307,14 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
     }
 
     /** The starter skills, once per install (deleting them later is respected). */
-    fun seedStarters(): Int = synchronized(lock) {
+    fun seedStarters(fa: Boolean = true): Int = synchronized(lock) {
         val marker = File(root, STARTERS_MARKER)
         if (marker.isFile) return 0
         root.mkdirs()
         var n = 0
         val now = clock()
         for (s in SkillStarters.ALL) if (read(s.name) == null) {
-            val v = s.copy(created = now, updated = now, source = "starter", note = "starter")
+            val v = SkillStarters.shown(s, fa).copy(created = now, updated = now, source = "starter", note = "starter")
             write(v); snapshot(v); n++
         }
         marker.writeText(now.toString())
@@ -395,8 +395,8 @@ object SkillTools {
         }
     }
 
-    /** Persian preview for the approval card: what will be saved, or a line diff for an update. */
-    fun preview(call: ToolCall, existing: Skill?): String {
+    /** Preview for the approval card (4.2: in the app's language, [fa]): what will be saved, or a line diff for an update. */
+    fun preview(call: ToolCall, existing: Skill?, fa: Boolean = true): String {
         val (s, err) = fromCall(call, existing)
         if (s == null) return "⚠ " + (err ?: "?")
         val bad = SkillValidate.check(s)
@@ -405,28 +405,28 @@ object SkillTools {
         if (call.name == SAVE || existing == null) {
             sb.append("«").append(s.title).append("» (").append(s.name).append(")\n")
             sb.append(s.description).append('\n')
-            if (s.trigger.isNotBlank()) sb.append("کی: ").append(s.trigger).append('\n')
+            if (s.trigger.isNotBlank()) sb.append(if (fa) "کی: " else "When: ").append(s.trigger).append('\n')
             sb.append('\n').append(s.steps.take(1500)).append(if (s.steps.length > 1500) "\n…" else "")
-            if (s.scripts.isNotEmpty()) sb.append("\n\nاسکریپت‌ها: ").append(s.scripts.entries.joinToString(" · ") { "${it.key} (${it.value.lines().size} خط)" })
+            if (s.scripts.isNotEmpty()) sb.append(if (fa) "\n\nاسکریپت‌ها: " else "\n\nScripts: ").append(s.scripts.entries.joinToString(" · ") { "${it.key} (${it.value.lines().size}" + (if (fa) " خط)" else " lines)") })
             return sb.toString()
         }
         sb.append("«").append(existing.title).append("» v").append(existing.version).append(" → v").append(existing.version + 1).append('\n')
-        for ((label, a, b) in listOf(Triple("عنوان", existing.title, s.title), Triple("توضیح", existing.description, s.description), Triple("کی", existing.trigger, s.trigger)))
+        for ((label, a, b) in listOf(Triple(if (fa) "عنوان" else "Title", existing.title, s.title), Triple(if (fa) "توضیح" else "Description", existing.description, s.description), Triple(if (fa) "کی" else "When", existing.trigger, s.trigger)))
             if (a != b) sb.append(label).append(": ").append(a).append(" ⟶ ").append(b).append('\n')
-        sb.append(diffText(existing.steps, s.steps))
+        sb.append(diffText(existing.steps, s.steps, fa = fa))
         for (k in (existing.scripts.keys + s.scripts.keys).sorted()) {
             val a = existing.scripts[k]; val b = s.scripts[k]
             if (a == b) continue
-            sb.append("\nscripts/").append(k).append(when { a == null -> " (تازه)"; b == null -> " (حذف)"; else -> "" }).append('\n')
-            sb.append(diffText(a.orEmpty(), b.orEmpty()))
+            sb.append("\nscripts/").append(k).append(when { a == null -> if (fa) " (تازه)" else " (new)"; b == null -> if (fa) " (حذف)" else " (removed)"; else -> "" }).append('\n')
+            sb.append(diffText(a.orEmpty(), b.orEmpty(), fa = fa))
         }
         return sb.toString().trimEnd()
     }
 
     /** "+ line" / "- line" with a few unchanged lines of context, capped. */
-    fun diffText(old: String, new: String, maxLines: Int = 60): String {
+    fun diffText(old: String, new: String, maxLines: Int = 60, fa: Boolean = true): String {
         val d = TextDiff.diff(TextDiff.lines(old), TextDiff.lines(new))
-        if (d.none { it.op != TextDiff.Op.SAME }) return "(بدون تغییر در مراحل)\n"
+        if (d.none { it.op != TextDiff.Op.SAME }) return if (fa) "(بدون تغییر در مراحل)\n" else "(no change in the steps)\n"
         val keep = HashSet<Int>()
         d.forEachIndexed { i, l -> if (l.op != TextDiff.Op.SAME) for (j in (i - 1)..(i + 1)) if (j in d.indices) keep += j }
         val out = StringBuilder(); var shown = 0; var last = -2

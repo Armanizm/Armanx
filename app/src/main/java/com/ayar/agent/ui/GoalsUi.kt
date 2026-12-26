@@ -244,7 +244,7 @@ class GoalsActivity : BaseActivity() {
             val c = card().apply {
                 isClickable = true; isFocusable = true
                 val row = horizontal(this@GoalsActivity).apply { gravity = Gravity.CENTER_VERTICAL }
-                row.addView(glyphBadge(R.drawable.ic_l_target, brandColors(), 40).apply { imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE) },
+                row.addView(glyphBadge(R.drawable.ic_l_target, brandColors(), 40).apply { imageTintList = monoTint() },
                     LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) })
                 val texts = vertical(this@GoalsActivity)
                 texts.addView(textView(getString(t), 15f).medium())

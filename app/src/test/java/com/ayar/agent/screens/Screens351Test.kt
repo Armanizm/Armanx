@@ -21,7 +21,6 @@ import com.ayar.agent.goals.GoalModel
 import com.ayar.agent.goals.GoalState
 import com.ayar.agent.goals.PendingAsk
 import com.ayar.agent.ui.ChatActivity
-import com.ayar.agent.ui.HomeActivity
 import com.ayar.agent.ui.SettingsActivity
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -136,26 +135,7 @@ class Screens351Test {
             pending = if (approval) PendingAsk("move_path", "{\"from\":\"/sdcard/Download/a.pdf\",\"to\":\"/sdcard/Download/PDF/\"}", "outside", "k", now, false) else null),
     )
 
-    private fun home(dark: Boolean, approval: Boolean, lang: String, name: String, bottom: Boolean) {
-        prefs(dark, lang)
-        HomeActivity.filter = com.ayar.agent.chat.HomeModel.Filter()
-        App.hub.pendingPermissions.clear(); App.hub.busySessions.clear()
-        if (approval) {
-            App.hub.pendingPermissions["p1"] = PermissionReq("p1", "s1", "bash", listOf("npm test"), null)
-            App.hub.busySessions.add("s2")
-        }
-        val a = launch(HomeActivity::class.java)
-        a.showForTest(sessions(lang == "fa"), chats(lang == "fa"), goals(approval, lang == "fa"))
-        idle()
-        if (bottom) { layout(a); idle(); layout(a); (tagged(a.window.decorView, "home-scroll").first() as android.widget.ScrollView).scrollTo(0, 100_000); idle() }
-        shot(a, name)
-        App.hub.pendingPermissions.clear(); App.hub.busySessions.clear()
-    }
-
-    @Test fun home_bottom_en_light() = home(false, false, "en", "10-home-bottom-en-light", bottom = true)
-    @Test fun home_bottom_en_dark() = home(true, false, "en", "11-home-bottom-en-dark", bottom = true)
-    @Test fun home_approval_en_light() = home(false, true, "en", "12-home-approval-en-light", bottom = false)
-    @Test fun home_fa_light() = home(false, true, "fa", "13-home-approval-fa-light", bottom = false)
+    // 4.2: the Home list renders (10–13) are gone with HomeActivity's list; see Screens42Test
 
     // ---------------------------------------------------------------- online chat
 

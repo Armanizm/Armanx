@@ -33,7 +33,7 @@ object ProjectUi {
         val body = vertical(a).apply { setPadding(a.dp(20), a.dp(8), a.dp(20), a.dp(4)) }
         val text = if (zip == null || !zip.isFile) a.getString(R.string.zp_gone) else {
             val l = ZipInspect.list(zip)
-            if (l.problem != null) ZipInspect.message(l.problem, l.detail) else ZipInspect.tree(l, 40)
+            if (l.problem != null) ZipInspect.message(l.problem, l.detail, a.resources.configuration.locales[0].language == "fa") else ZipInspect.tree(l, 40)
         }
         body.addView(a.ltrText(text, 12f).apply {
             textDirection = View.TEXT_DIRECTION_LTR; setTextIsSelectable(true)
@@ -55,7 +55,7 @@ object ProjectUi {
         }
         val head = horizontal(a).apply { gravity = Gravity.CENTER_VERTICAL }
         head.addView(a.glyphBadge(R.drawable.ic_l_folder, a.brandColors(), 26).apply {
-            imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE) }, LinearLayout.LayoutParams(a.dp(26), a.dp(26)).apply { marginEnd = a.dp(8) })
+            imageTintList = monoTint() }, LinearLayout.LayoutParams(a.dp(26), a.dp(26)).apply { marginEnd = a.dp(8) })
         val titles = vertical(a)
         titles.addView(a.textView(a.getString(R.string.pj_bar, name), 14f, R.color.text).medium().apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE }, matchWrap())
         titles.addView(a.hint(a.getString(R.string.pj_bar_files, fa(files), fa(undoable))), matchWrap())
@@ -76,7 +76,7 @@ object ProjectUi {
         val box = vertical(a)
         val row = horizontal(a).apply { gravity = Gravity.CENTER_VERTICAL }
         row.addView(a.glyphBadge(R.drawable.ic_l_square_pen, a.brandColors(), 30).apply {
-            imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE) }, LinearLayout.LayoutParams(a.dp(30), a.dp(30)).apply { marginEnd = a.dp(8) })
+            imageTintList = monoTint() }, LinearLayout.LayoutParams(a.dp(30), a.dp(30)).apply { marginEnd = a.dp(8) })
         val path = call.str("path")
         row.addView(a.textView(a.getString(R.string.pj_diff_title) + " · " + path.substringAfterLast('/'), 14f, R.color.text).medium(), LinearLayout.LayoutParams(0, -2, 1f))
         box.addView(row, matchWrap())

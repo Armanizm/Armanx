@@ -21,7 +21,6 @@ import com.ayar.agent.goals.GoalModel
 import com.ayar.agent.goals.GoalState
 import com.ayar.agent.goals.PendingAsk
 import com.ayar.agent.ui.ChatActivity
-import com.ayar.agent.ui.HomeActivity
 import com.ayar.agent.ui.SettingsActivity
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -131,33 +130,7 @@ class Screens35Test {
             pending = if (approval) PendingAsk("move_path", "{\"from\":\"/sdcard/Download/a.pdf\",\"to\":\"/sdcard/Download/PDF/\"}", "outside", "k", now, false) else null),
     )
 
-    @Test fun home_light() = home(false, approval = false)
-    @Test fun home_dark() = home(true, approval = false)
-    @Test fun home_approval_light() = home(false, approval = true)
-    @Test fun home_approval_dark() = home(true, approval = true)
-    private fun home(dark: Boolean, approval: Boolean) {
-        prefs(dark)
-        HomeActivity.filter = com.ayar.agent.chat.HomeModel.Filter()
-        App.hub.pendingPermissions.clear(); App.hub.busySessions.clear()
-        if (approval) {
-            App.hub.pendingPermissions["p1"] = PermissionReq("p1", "s1", "bash", listOf("npm test"), null)
-            App.hub.busySessions.add("s2")
-        }
-        val a = launch(HomeActivity::class.java)
-        a.showForTest(sessions, chats, goals(approval))
-        idle()
-        shot(a, (if (approval) "91-home-approval-" else "90-home-") + mode(dark))
-        if (approval) assertTrue(tagged(a.window.decorView, "allow").size >= 2)
-        if (!approval && !dark) {
-            // the ＋ sheet and «همهٔ گفتگوها»
-            val fab = tagged(a.window.decorView, "home-fab").first(); fab.performClick(); idle()
-            org.robolectric.shadows.ShadowDialog.getLatestDialog()?.let { shotSheet(a, it, "92-home-new-sheet-light"); it.dismiss() }
-            val all = launch(HomeActivity::class.java, Intent(App.instance, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_ALL, true))
-            all.showForTest(sessions, chats, goals(false)); idle()
-            shot(all, "93-home-all-light")
-        }
-        App.hub.pendingPermissions.clear(); App.hub.busySessions.clear()
-    }
+    // 4.2: the Home list screens (90–93) are gone; the unified history is rendered by Screens42Test
 
     // ---------------------------------------------------------------- chat timeline + composer
 

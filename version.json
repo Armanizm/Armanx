@@ -1,8 +1,8 @@
 {
-  "versionCode": 35,
-  "versionName": "4.1",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.1.apk",
-  "sha256": "e453f193a3fa563c939981c77c0fa83e193dad903bd72ea00a300c7e4563ef2c",
-  "notes_fa": "ساده و چت‌محور: بدون زبانهٔ ابزارها، دکمه در پاسخ ایجنت، چت جدا برای هر پروژه، تنظیمات ساده، OpenCode 2. بعد از به‌روزرسانی، OpenCode خودکار به نسخهٔ ۲ می‌رود (دانلود تا حدود ۲۰۰ مگابایت)؛ تاریخچهٔ چت آنلاین نسخهٔ ۱ ممکن است منتقل نشود.",
-  "notes_en": "Chat-first: no Tools tab, agent buttons in answers, per-project chats, simpler settings, OpenCode 2. After updating, OpenCode upgrades to v2 automatically (up to ~200 MB download); old v1 online chat history may not carry over."
+  "versionCode": 36,
+  "versionName": "4.2",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.2.apk",
+  "sha256": "f197f69ff90d1c6e78aa9793bb29dbc3d7cc472bf6806dee229b171678a872b6",
+  "notes_fa": "یک فهرست برای همهٔ گفتگوهای قبلی با جستجو، حذف صفحه‌های قدیمی گفتگوها، منوهای کوتاه و مرتب، آیکن‌های خاکستری، یکدستی زبان، حذف پروژه، و پشتیبانی از کلید تارس (مدل‌های پولی).",
+  "notes_en": "One unified chat history with search, old chat screens removed, tidy menus, grey icons, language consistency, project delete, and Tars key support (paid models)."
 }

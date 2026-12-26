@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.text.InputType
-import android.text.format.DateUtils
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
@@ -20,6 +19,7 @@ import android.widget.Toast
 import com.ayar.agent.App
 import com.ayar.agent.R
 import com.ayar.agent.agent.AgentRunner
+import com.ayar.agent.chat.ChatChrome
 import com.ayar.agent.chat.OfflineAttachment
 import com.ayar.agent.chat.OfflineChat
 import com.ayar.agent.chat.OfflineChatStore
@@ -414,7 +414,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
                 AlertDialog.Builder(this@OfflineChatActivity).setMessage(getString(R.string.pj_opened, g.substringAfterLast('/'), g, n))
                     .setPositiveButton(R.string.ok, null).show()
             }
-            r.onFailure { e -> AlertDialog.Builder(this@OfflineChatActivity).setMessage(com.ayar.agent.project.ProjectMode.problemText(e)).setPositiveButton(R.string.ok, null).show() }
+            r.onFailure { e -> AlertDialog.Builder(this@OfflineChatActivity).setMessage(com.ayar.agent.project.ProjectMode.problemText(e, hub.settings.language == "fa")).setPositiveButton(R.string.ok, null).show() }
         }
     }
 
@@ -460,24 +460,6 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
     }
 
     /** ⋮ «حالت پروژه»: switch this chat to a project already in /root/projects (or leave project mode). */
-    private fun chooseProject() {
-        val rt = App.server.runtime
-        val dirs = runCatching { com.ayar.agent.project.ProjectMode.hostParent(rt).listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") && it.name != "shared" }?.sortedByDescending { it.lastModified() } }
-            .getOrNull().orEmpty()
-        if (dirs.isEmpty()) { AlertDialog.Builder(this).setMessage(R.string.pj_none).setPositiveButton(R.string.ok, null).show(); return }
-        val names = dirs.map { it.name }.toMutableList()
-        if (chat.project.isNotBlank()) names += getString(R.string.pj_leave)
-        AlertDialog.Builder(this).setTitle(R.string.pj_pick_title).setItems(names.toTypedArray()) { _, i ->
-            if (tabs != null && i < dirs.size) { // 4.1: open that project's own chat instead of turning the main chat into it
-                ProjectChat.open(this, com.ayar.agent.project.ProjectMode.guestPath(dirs[i]), mode = com.ayar.agent.chat.ChatMode.OFFLINE)
-                return@setItems
-            }
-            chat.project = if (i < dirs.size) com.ayar.agent.project.ProjectMode.guestPath(dirs[i]) else ""
-            if (chat.project.isNotBlank()) hub.settings.agentMode = true
-            save(); renderState()
-        }.show()
-    }
-
     private fun speedText(s: LocalLlm.Speed): String =
         getString(R.string.llm_speed, s.genPerSec.toInt().coerceAtLeast(0), s.promptPerSec.toInt().coerceAtLeast(0))
 
@@ -922,22 +904,6 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         renderAll()
     }
 
-    private fun showChats() {
-        hub.scope.launch {
-            val all = withContext(Dispatchers.IO) { OfflineChatStore.list(chatsDir) }
-            if (all.isEmpty()) { Toast.makeText(this@OfflineChatActivity, R.string.ochat_no_saved, Toast.LENGTH_SHORT).show(); return@launch }
-            val labels = all.map { s ->
-                val title = com.ayar.agent.chat.ChatTitles.display(s.title, getString(R.string.ochat_untitled))
-                val mark = if (s.id == chat.id) "● " else ""
-                mark + title + "\n" + DateUtils.getRelativeTimeSpanString(s.updated) + " · " + resources.getQuantityString(R.plurals.ochat_messages, s.count, s.count)
-            }.toTypedArray()
-            AlertDialog.Builder(this@OfflineChatActivity).setTitle(R.string.ochat_saved)
-                .setItems(labels) { _, i -> openChat(all[i].id) }
-                .setNeutralButton(R.string.ochat_new) { _, _ -> newChat() }
-                .setNegativeButton(R.string.cancel, null).show()
-        }
-    }
-
     private fun openChat(id: String) {
         if (job?.isActive == true) { Toast.makeText(this, R.string.ochat_busy, Toast.LENGTH_SHORT).show(); return }
         hub.scope.launch {
@@ -988,81 +954,75 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
             }.setNegativeButton(R.string.cancel, null).show()
     }
 
-    /** 3.5: the ⋮ menu as categories (same items and handlers as before). */
-    override fun menuBranches() = listOf(
-        Branch(R.string.mn_chat, R.drawable.ic_l_message_square, listOf(1, 2, 3, 4, 5, 17)),
-        Branch(R.string.mn_agent, R.drawable.ic_l_sparkles, listOf(9, 10, 11, 16)),
-        Branch(R.string.mn_memory, R.drawable.ic_l_brain, listOf(7, 8)),
-        Branch(R.string.mn_model, R.drawable.ic_l_cpu, listOf(6)),
-        Branch(R.string.mn_pages, R.drawable.ic_l_layers, listOf(13, 14, 15, 12)),
-    )
+    /** 4.2: the ⋮ menu shared with the online chat ([ChatMenu]: same order, labels and icons). */
+    override fun menuBranches() = ChatMenu.branches()
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, 1, 0, R.string.ochat_new)
-        menu.add(0, 2, 0, R.string.ochat_saved)
-        menu.add(0, 3, 0, R.string.rename)
-        menu.add(0, 4, 0, R.string.ochat_persona)
-        menu.add(0, 5, 0, R.string.ochat_delete)
-        menu.add(0, 6, 0, R.string.ochat_thinking).apply { isCheckable = true }
-        menu.add(0, 7, 0, R.string.mem_private).apply { isCheckable = true } // 2.9
-        menu.add(0, 8, 0, R.string.mem_title)
-        menu.add(0, 9, 0, R.string.agent_mode).apply { isCheckable = true } // 3.0
-        menu.add(0, 10, 0, R.string.agent_settings)
-        menu.add(0, 11, 0, R.string.agent_runs)
-        menu.add(0, 13, 0, R.string.goals_title) // 3.2
-        menu.add(0, 14, 0, R.string.ph_title) // 3.3
-        menu.add(0, 15, 0, R.string.sk_title) // 3.4
-        menu.add(0, 16, 0, R.string.pj_menu) // 3.4
-        menu.add(0, 12, 0, R.string.crash_reports) // 3.0.1
-        menu.add(0, 17, 0, R.string.ochat_help) // 3.5.2: the old intro paragraph
-        return true
-    }
+    override fun onCreateOptionsMenu(menu: Menu): Boolean { ChatMenu.create(this, menu); return true }
 
     override fun branchMenuShown(): Boolean = tabs?.chatShowing ?: true // 4.0
 
+    private fun working(): Boolean = job?.isActive == true || agentRun()?.state == AgentRunner.State.RUNNING
+
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        menu.findItem(6)?.apply { isVisible = answeringModel().thinking; isChecked = hub.settings.offlineThinking }
-        menu.findItem(7)?.apply { isVisible = memReady(); isChecked = chat.privateMode }
-        menu.findItem(8)?.isVisible = memReady()
-        menu.findItem(9)?.isChecked = hub.settings.agentMode
+        ChatMenu.prepare(this, menu, ChatChrome.MenuCtx(online = false, busy = working(), thinking = answeringModel().thinking, memory = memReady()),
+            answeringModel().title, null) { e ->
+            when (e) {
+                ChatChrome.Entry.AGENT_MODE -> hub.settings.agentMode
+                ChatChrome.Entry.THINKING -> hub.settings.offlineThinking
+                ChatChrome.Entry.PRIVATE -> chat.privateMode
+                else -> false
+            }
+        }
         return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            1 -> newChat()
-            2 -> tabs?.select(com.ayar.agent.chat.TabNav.Tab.PROJECTS) ?: showChats() // 4.0: past chats are in «پروژه‌ها»
-            3 -> renameChat()
-            4 -> editPersona()
-            5 -> deleteChat()
-            7 -> {
+        val e = ChatMenu.entry(item) ?: return super.onOptionsItemSelected(item)
+        when (e) {
+            ChatChrome.Entry.NEW_CHAT -> newChat()
+            ChatChrome.Entry.STOP -> stopNow()
+            ChatChrome.Entry.MODEL -> startActivity(Intent(this, OfflineModelActivity::class.java))
+            ChatChrome.Entry.RENAME -> renameChat()
+            ChatChrome.Entry.PERSONA -> editPersona()
+            ChatChrome.Entry.SHARE -> shareLastAnswer()
+            ChatChrome.Entry.DELETE -> deleteChat()
+            ChatChrome.Entry.AGENT_MODE -> {
+                hub.settings.agentMode = !hub.settings.agentMode
+                Toast.makeText(this, if (hub.settings.agentMode) R.string.agent_mode_on_toast else R.string.agent_mode_off_toast, Toast.LENGTH_LONG).show()
+                renderState()
+            }
+            ChatChrome.Entry.THINKING -> {
+                hub.settings.offlineThinking = !hub.settings.offlineThinking
+                Toast.makeText(this, if (hub.settings.offlineThinking) R.string.ochat_thinking_on_toast else R.string.ochat_thinking_off_toast, Toast.LENGTH_LONG).show()
+                renderState()
+            }
+            ChatChrome.Entry.PRIVATE -> {
                 chat.privateMode = !chat.privateMode
                 if (chat.privateMode) chat.memTurns = chat.userTurns
                 save(); renderState()
                 Toast.makeText(this, if (chat.privateMode) R.string.mem_private_on_toast else R.string.mem_private_off_toast, Toast.LENGTH_LONG).show()
             }
-            8 -> startActivity(Intent(this, MemoryActivity::class.java))
-            12 -> startActivity(Intent(this, CrashReportsActivity::class.java)) // 3.0.1
-            9 -> {
-                hub.settings.agentMode = !hub.settings.agentMode
-                Toast.makeText(this, if (hub.settings.agentMode) R.string.agent_mode_on_toast else R.string.agent_mode_off_toast, Toast.LENGTH_LONG).show()
-                renderState()
-            }
-            10 -> AgentPanel.settingsDialog(this) { renderState() }
-            11 -> AgentPanel.runsDialog(this, chat.id)
-            13 -> startActivity(Intent(this, GoalsActivity::class.java)) // 3.2
-            14 -> startActivity(Intent(this, PhoneAbilitiesActivity::class.java)) // 3.3
-            15 -> startActivity(Intent(this, SkillsActivity::class.java)) // 3.4
-            16 -> chooseProject() // 3.4
-            17 -> showHelp() // 3.5.2
-            6 -> {
-                hub.settings.offlineThinking = !hub.settings.offlineThinking
-                Toast.makeText(this, if (hub.settings.offlineThinking) R.string.ochat_thinking_on_toast else R.string.ochat_thinking_off_toast, Toast.LENGTH_LONG).show()
-                renderState()
-            }
-            else -> return super.onOptionsItemSelected(item)
+            ChatChrome.Entry.AGENT_RUNS -> AgentPanel.runsDialog(this, chat.id)
+            ChatChrome.Entry.HELP -> showHelp()
+            ChatChrome.Entry.SETTINGS -> startActivity(Intent(this, SettingsActivity::class.java))
+            ChatChrome.Entry.UNDO, ChatChrome.Entry.COMPACT, ChatChrome.Entry.FILES, ChatChrome.Entry.AGENT, ChatChrome.Entry.REFRESH -> Unit // online only
         }
         return true
+    }
+
+    /** «توقف»: the same as ■ in the composer (the agent run, or the answer being written). */
+    private fun stopNow() {
+        if (agentRun()?.state == AgentRunner.State.RUNNING) { AgentRunner.stop(); return }
+        if (job?.isActive == true) { stopReason = "user"; call?.cancel(); job?.cancel() }
+    }
+
+    /** «اشتراک آخرین پاسخ». */
+    private fun shareLastAnswer() {
+        val a = chat.messages.lastOrNull { it.role == "assistant" && it.content.isNotBlank() }?.content
+        if (a == null) { Toast.makeText(this, R.string.no_answer, Toast.LENGTH_SHORT).show(); return }
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, if (a.length > 200_000) a.take(200_000) + "\n…" else a)
+        runCatching { startActivity(Intent.createChooser(send, getString(R.string.share))) }
+            .onFailure { Toast.makeText(this, it.message ?: "error", Toast.LENGTH_LONG).show() }
     }
 
     // ---------------------------------------------------------------- attachments
@@ -1232,7 +1192,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
             n to over } }
         if (more) { f.delete(); return Result.failure(AttachProblem(getString(R.string.zp_too_big, p.name, (MAX_ZIP_BYTES / 1048576).toInt()))) }
         val l = com.ayar.agent.files.ZipInspect.list(f)
-        if (l.problem != null) { f.delete(); return Result.failure(AttachProblem("📦 " + p.name + "\n" + com.ayar.agent.files.ZipInspect.message(l.problem, l.detail))) }
+        if (l.problem != null) { f.delete(); return Result.failure(AttachProblem("📦 " + p.name + "\n" + com.ayar.agent.files.ZipInspect.message(l.problem, l.detail, hub.settings.language == "fa"))) }
         val ctx = com.ayar.agent.files.ZipInspect.context(f, p.name, OfflineFiles.MAX_TEXT_CHARS / 2, zipQuery) { b ->
             runCatching { PdfText.extract(b, 40_000).text.takeIf { it.isNotBlank() } }.getOrNull() }
         val text = ctx.text + (if (guest != null) "\n(zip kept at $guest — agent tools zip_list / zip_read read any file in it)" else "")

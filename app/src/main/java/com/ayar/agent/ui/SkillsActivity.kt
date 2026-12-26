@@ -56,7 +56,7 @@ class SkillsActivity : BaseActivity() {
     fun render() {
         if (isFinishing) return
         body.removeAllViews()
-        val all = store.all()
+        val all = store.all().map { com.ayar.agent.skills.SkillStarters.shown(it, hub.settings.language == "fa") } // 4.2: starters in the app language
         body.addView(switchCard(all), matchWrap().apply { topMargin = dp(12) })
         val bar = horizontal(this).apply { setPadding(0, dp(12), 0, 0); isBaselineAligned = false }
         bar.addView(GoalUi.pill(this, R.drawable.ic_l_plus, getString(R.string.sk_new), primary = true) { startActivity(Intent(this, SkillEditActivity::class.java)) }, wrapWrap().apply { marginEnd = dp(8) })
@@ -72,7 +72,7 @@ class SkillsActivity : BaseActivity() {
     private fun switchCard(all: List<Skill>): View {
         val c = card()
         val head = horizontal(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        head.addView(glyphBadge(R.drawable.ic_l_book_open_check, brandColors(), 36).apply { imageTintList = ColorStateList.valueOf(Color.WHITE) },
+        head.addView(glyphBadge(R.drawable.ic_l_book_open_check, brandColors(), 36).apply { imageTintList = monoTint() },
             LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(10) })
         head.addView(textView(getString(R.string.sk_title), 15.5f).medium(), LinearLayout.LayoutParams(0, -2, 1f))
         c.addView(head, matchWrap())
@@ -90,7 +90,7 @@ class SkillsActivity : BaseActivity() {
         val c = card()
         val head = horizontal(this).apply { gravity = Gravity.CENTER_VERTICAL }
         head.addView(glyphBadge(R.drawable.ic_l_book_open_check, if (s.enabled) brandColors() else intArrayOf(color(R.color.muted), color(R.color.muted), color(R.color.muted)), 40).apply {
-            imageTintList = ColorStateList.valueOf(Color.WHITE); if (!s.enabled) alpha = 0.55f
+            imageTintList = monoTint(); if (!s.enabled) alpha = 0.55f
         }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) })
         val texts = vertical(this)
         texts.addView(textView(s.title, 15.5f).medium(), matchWrap())

@@ -93,4 +93,19 @@ class ProjectListTest {
         assertFalse(Toolchain.isOurProjectAgents("# My own notes\n"))
         assertFalse(Toolchain.isOurProjectAgents(null))
     }
+
+    @Test fun trashForEveryProjectFolderIncludingServerEntries() { // 4.2
+        assertTrue(ProjectList.deletable("/root/projects/app"))
+        assertTrue(ProjectList.deletable("/root/projects/app/"))
+        val e = ProjectList.build(emptyList(), listOf(com.ayar.agent.api.ProjectInfo("p1", "/root/projects/gone", null)), null).single()
+        assertFalse(e.local)
+        assertTrue("a server entry pointing into /root/projects gets the trash too", ProjectList.deletable(e.dir))
+        assertFalse(ProjectList.deletable("/root/projects"))
+        assertFalse(ProjectList.deletable("/root/projects/"))
+        assertFalse(ProjectList.deletable("/root/projects/shared"))
+        assertFalse(ProjectList.deletable("/root/projects/.hidden"))
+        assertFalse(ProjectList.deletable("/root/projects/a/b"))
+        assertFalse(ProjectList.deletable("/root/projects/.."))
+        assertFalse(ProjectList.deletable("/home/me/app"))
+    }
 }

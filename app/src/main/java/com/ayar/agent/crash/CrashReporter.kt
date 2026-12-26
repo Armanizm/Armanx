@@ -401,7 +401,8 @@ object CrashReporter {
 
     private fun readSecrets(): List<String> = runCatching {
         val s = com.ayar.agent.App.hub.settings
-        listOfNotNull(runCatching { s.password }.getOrNull(), runCatching { s.builtinPassword }.getOrNull(), runCatching { s.offlineApiKey }.getOrNull())
+        listOfNotNull(runCatching { s.password }.getOrNull(), runCatching { s.builtinPassword }.getOrNull(), runCatching { s.offlineApiKey }.getOrNull(),
+            runCatching { s.openRouterKey }.getOrNull(), runCatching { s.tarsKey }.getOrNull()) // 4.2: API keys too
             .filter { it.length >= 6 }
     }.getOrDefault(emptyList())
 

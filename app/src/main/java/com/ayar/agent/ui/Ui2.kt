@@ -238,15 +238,31 @@ fun Context.emptyState(res: Int, title: CharSequence, sub: CharSequence? = null,
         if (sub != null) addView(textView(sub, 14f, R.color.muted).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER }, matchWrap().apply { topMargin = dp(4) })
     }
 
-/** Gradient circle holding a white glyph: the «ابزارها» tile icon. */
+/** 4.2: the shared grey badge (tools, projects, sections); see below. */
+/**
+ * 4.2: every tool / project / file / section badge is one neutral grey style (Arman: no rainbow tiles). [colors] is
+ * kept for the callers' sake and ignored; new badges inherit the same look in light and dark theme.
+ */
+@Suppress("UNUSED_PARAMETER")
 fun Context.glyphBadge(glyph: Int, colors: IntArray, sizeDp: Int = 46): android.widget.ImageView = android.widget.ImageView(this).apply {
     setImageResource(glyph)
-    background = gradientOval(colors)
+    background = monoBadgeBg()
+    imageTintList = monoTint()
     val p = dp(sizeDp) / 4
     setPadding(p, p, p, p)
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-    glow(R.color.grad_mid, 3)
 }
+
+/** 4.2: the shared grey badge background: a chip-grey circle with a hairline outline. */
+fun Context.monoBadgeBg(): android.graphics.drawable.GradientDrawable = android.graphics.drawable.GradientDrawable().apply {
+    shape = android.graphics.drawable.GradientDrawable.OVAL
+    setColor(color(R.color.chip_bg))
+    setStroke(dp(1), color(R.color.divider))
+}
+
+/** 4.2: the shared grey icon tint (R.color.icon follows the theme). */
+fun View.monoTint(): android.content.res.ColorStateList = android.content.res.ColorStateList.valueOf(context.color(R.color.icon))
+fun Context.monoTint(): android.content.res.ColorStateList = android.content.res.ColorStateList.valueOf(color(R.color.icon))
 
 /** 2.3: a small friendly "unplugged" picture above an error text box (decorative). */
 fun TextView.withErrorArt(): TextView = apply {

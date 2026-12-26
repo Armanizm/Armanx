@@ -48,7 +48,7 @@ class Strings351Test {
         val fa = load("values"); val en = load("values-en")
         val chat = listOf("empty_greeting", "empty_sub", "@chat_suggestions", "cp_hint", "new_chat_title", "model_free_tag", "ctx_fill",
             "ctx_unknown", "session_total", "model_chip_desc", "cp_mode_title", "cp_mode_ask", "cp_mode_auto", "tl_jump", "list_sep",
-            "offline_provider_label", "untitled", "new_session", "compact", "switch_model")
+            "offline_provider_label", "new_session", "compact", "switch_model")
         for (k in chat) {
             assertTrue("$k missing", k in fa && k in en)
             if (k != "list_sep") assertTrue("$k not Persian: ${fa[k]}", persian.containsMatchIn(fa.getValue(k)))

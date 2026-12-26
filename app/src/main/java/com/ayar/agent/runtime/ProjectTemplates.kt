@@ -195,9 +195,9 @@ object ProjectTemplates {
                 appendLine()
                 appendLine("- Build the debug APK: `./build-apk.sh` (runs `./gradlew assembleDebug --console=plain` and copies the APK to")
                 appendLine("  `${SharedLayout.GUEST_APKS}/$name-debug.apk`, i.e. the phone's Download/Armanx/APKs, or `${Toolchain.LOCAL_APK_DIR}/`).")
-                appendLine("- The user installs it from Armanx «APKهای ساخته‌شده». There is no emulator or device: you cannot run the app.")
+                appendLine("- The user installs it from Armanx «APKهای ساخته‌شده» (Built APKs; link: armanx://open/apk). There is no emulator or device: you cannot run the app.")
                 appendLine("- Unit tests: `./gradlew testDebugUnitTest --console=plain` (add JUnit to the build file when you write some).")
-                appendLine("- Needs the APK toolchain (Armanx › ابزارها › ابزار ساخت APK). First build downloads dependencies (5–15 min).")
+                appendLine("- Needs the APK toolchain (Armanx › Settings › Advanced › APK build tools; link: armanx://open/toolchain). First build downloads dependencies (5–15 min).")
                 appendLine("- If Gradle dies (\"Daemon disappeared\", OutOfMemory): `./gradlew --stop` and retry.")
             }
             ProjectTemplate.Family.WEB -> {

@@ -3,6 +3,17 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 4.2 — versionCode 36 — 2026-12-27 — «یک فهرست، منوی کوتاه»
+- همهٔ گفتگوهای قبلی (آنلاین، آفلاین و پروژه‌ها) در یک فهرست در «پروژه‌ها»، تازه‌ترین بالا، با جستجو و آیکن حالت و نشان پروژه.
+- صفحه‌های قدیمی گفتگوها حذف شدند («گفتگوها»ی ۳.۵، «همهٔ گفتگوها»، SessionsActivity).
+- منوی ⋮ یکسان و کوتاه در آنلاین و آفلاین (حداکثر ۶ مورد)؛ تنظیمات ← پیشرفته در سه گروه کوتاه.
+- آیکن‌ها و کاشی‌ها خاکستری و یکدست؛ رنگ برند فقط برای ارسال و کار اصلی.
+- یکدستی زبان: در حالت انگلیسی همه‌چیز انگلیسی است (آزمون تازه برای نبودِ متن فارسی در `values-en`).
+- سطل زباله برای همهٔ پروژه‌های لینوکس داخلی، حتی پروژه‌هایی که فقط OpenCode می‌شناسد.
+- کلید تارس (tars.chat، مدل‌های پولی): در تنظیمات مدل آنلاین؛ کلید رمزگذاری‌شده و فقط به‌صورت `TARS_API_KEY` به OpenCode می‌رسد؛ گروه «Tars · پولی» در انتخاب مدل؛ پیام «کلید تارس منقضی شده» (کلیدها ۳۰ روزه‌اند).
+- آزمون‌ها: 983 tests (980 pass, 0 failed, 3 skipped)، شامل 128 Robolectric screen tests. هنوز روی گوشی واقعی آزمایش نشده. جزئیات: `docs/4.2-notes.md`.
+- EN: one unified chat history with search in «Projects» (online, offline and project chats); old chat-list screens removed; same short ⋮ menu online and offline, Advanced settings in three short groups; grey monochrome icons; English UI fully English; delete for every built-in-Linux project; Tars (tars.chat) paid-model key support with a «Tars · paid» model group and an expired-key message.
+
 ## 4.1 — versionCode 35 — 2026-12-27 — «ساده و چت‌محور»
 - زبانهٔ «ابزارها» حذف شد: فقط «چت · پروژه‌ها». ایجنت کارها را از خود چت انجام می‌دهد و برای صفحه‌ها دکمه در پاسخ می‌گذارد (`armanx://open/...`، `armanx://do/update-all`)؛ ابزارها در «تنظیمات ← پیشرفته».
 - هر پروژه چت پیوستهٔ خودش را در صفحهٔ جدا دارد؛ چت اصلی دیگر داخل پروژه نمی‌رود.

@@ -756,17 +756,6 @@ class FilesActivity : BaseActivity() {
         return parts.joinToString(" · ")
     }
 
-    private fun badgeColors(k: FileKind): IntArray = when (k) {
-        FileKind.FOLDER -> ToolsActivity.TILE_AMBER
-        FileKind.CODE -> ToolsActivity.TILE_VIOLET
-        FileKind.TEXT -> ToolsActivity.TILE_SLATE
-        FileKind.APK -> ToolsActivity.TILE_TEAL
-        FileKind.IMAGE, FileKind.VIDEO -> ToolsActivity.TILE_PINK
-        FileKind.ARCHIVE -> ToolsActivity.TILE_INDIGO
-        FileKind.AUDIO -> ToolsActivity.TILE_ROSE
-        FileKind.PDF -> ToolsActivity.TILE_ROSE
-        FileKind.OTHER -> ToolsActivity.TILE_CYAN
-    }
 
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount() = rows.size
@@ -778,7 +767,7 @@ class FilesActivity : BaseActivity() {
                 isClickable = true; isFocusable = true
             }
             val badge = textView("", 14f, bold = true).apply {
-                gravity = Gravity.CENTER; setTextColor(android.graphics.Color.WHITE); tag = "badge"
+                gravity = Gravity.CENTER; setTextColor(color(R.color.icon)); tag = "badge" // 4.2: grey badge
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             row.addView(badge, LinearLayout.LayoutParams(dp(42), dp(42)))
@@ -810,8 +799,7 @@ class FilesActivity : BaseActivity() {
             v.findViewWithTag<TextView>("badge").apply {
                 text = when { isSel -> "✓"; locked -> "🔒"; else -> FileKinds.glyph(k) }
                 textSize = if (k == FileKind.CODE && !isSel && !locked) 12f else 17f
-                background = gradient(14, android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                    if (isSel) ToolsActivity.TILE_VIOLET else badgeColors(k))
+                background = rounded(color(if (isSel) R.color.accent_soft else R.color.chip_bg), 14, color(R.color.divider)) // 4.2: one grey style
             }
             val name = v.findViewWithTag<TextView>("name")
             // search results show where they are

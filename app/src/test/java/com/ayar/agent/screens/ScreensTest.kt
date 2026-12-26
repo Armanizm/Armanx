@@ -20,7 +20,6 @@ import com.ayar.agent.ui.ChatActivity
 import com.ayar.agent.ui.OfflineModelActivity
 import com.ayar.agent.ui.OnboardingActivity
 import com.ayar.agent.ui.ProgressRing
-import com.ayar.agent.ui.SessionsActivity
 import com.ayar.agent.ui.SettingsActivity
 import com.ayar.agent.ui.ToolchainActivity
 import com.ayar.agent.ui.ToolsActivity
@@ -165,11 +164,7 @@ class ScreensTest {
         call(a, "updateEmptyState")
         idle(800)
         shot(a, "05-chat-conversation-" + mode(dark))
-        // 3.1: «بیشتر…» from the ⋮ menu (the old bottom «⋯ بیشتر» list) as a rounded dialog over the chat
-        call(a, "showMoreActions")
-        idle()
-        val dlg = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
-        if (dlg != null) shotDialog(a, dlg, "50-chat-more-dialog-" + mode(dark))
+        // 4.2: the old «بیشتر…» dialog is now the «بیشتر ›» branch of the shared ⋮ sheet (Screens42Test renders it)
     }
 
     /** 3.1: the activity, the platform dim, and the dialog's own window drawn centred on top. */
@@ -195,23 +190,6 @@ class ScreensTest {
     @Test fun crash_reports_light() { prefs(false); shot(launch(com.ayar.agent.ui.CrashReportsActivity::class.java), "51-crash-reports-light") } // 3.1
     @Test fun crash_reports_dark() { prefs(true); shot(launch(com.ayar.agent.ui.CrashReportsActivity::class.java), "51-crash-reports-dark") }
 
-    @Test fun sessions_light() = sessions(false)
-    @Test fun sessions_dark() = sessions(true)
-    private fun sessions(dark: Boolean) {
-        prefs(dark); App.hub.settings.mode = ServerMode.EXTERNAL
-        App.instance.getSharedPreferences("ayar", Context.MODE_PRIVATE).edit().putBoolean("configured", true).putBoolean("onboarded", true).commit()
-        val a = launch(SessionsActivity::class.java)
-        @Suppress("UNCHECKED_CAST")
-        val all = field(a, "allSessions") as MutableList<SessionInfo>
-        val now = System.currentTimeMillis()
-        all.clear()
-        all += SessionInfo("s1", "اپ یادداشت", "/root/projects/notes", now - 5 * 60_000)
-        all += SessionInfo("s2", "Weather widget", "/root/projects/weather", now - 3 * 3600_000)
-        all += SessionInfo("s3", "رفع خطای ورود", "/root/projects/shop", now - 26 * 3600_000)
-        all += SessionInfo("s4", "بازی حدس عدد", "/root/projects/game", now - 3 * 86400_000)
-        call(a, "applyFilter")
-        shot(a, "06-sessions-" + mode(dark))
-    }
 
     @Test fun settings_light() { prefs(false); shot(launch(SettingsActivity::class.java), "07-settings-light") }
     @Test fun settings_dark() { prefs(true); shot(launch(SettingsActivity::class.java), "07-settings-dark") }

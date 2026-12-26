@@ -826,7 +826,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                 }
                 busySince = 0L
             }
-            is AgentEvent.Failed -> { refreshControls(); maybeFallback(ev.error) }
+            is AgentEvent.Failed -> { refreshControls(); if (!maybeTarsKeyExpired(ev.error)) maybeFallback(ev.error) }
             is AgentEvent.Busy, is AgentEvent.Retry -> refreshControls()
             else -> Unit
         }
@@ -1049,7 +1049,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                 }
                 if (err != null) {
                     state.apply(AgentEvent.Failed(sid, err)); adapter.refresh(); scrollToEnd()
-                    maybeFallback(err)
+                    if (!maybeTarsKeyExpired(err)) maybeFallback(err)
                 } else handleFailure(e)
                 refreshControls()
             }
@@ -1073,24 +1073,6 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             SlashCommands.Builtin.FILES -> openFiles()
             SlashCommands.Builtin.HELP -> showHelp()
         }
-    }
-
-    /** «بیشتر»: the less frequent chat actions as one plain list. */
-    private fun showMoreActions() {
-        val items = ArrayList<Pair<String, () -> Unit>>()
-        if (agents.isNotEmpty()) items += (getString(R.string.agent_label) + ": " + (selectedAgent()?.name ?: getString(R.string.default_agent))) to { pickAgent() }
-        items += getString(R.string.undo) to { confirmUndo() }
-        items += getString(R.string.compact) to { onCompact() }
-        items += getString(R.string.files) to { openFiles() }
-        items += getString(R.string.copy_answer) to { copyLastAnswer() }
-        items += getString(R.string.share) to { shareLastAnswer() }
-        items += getString(R.string.commands) to { input.setText("/"); input.setSelection(1); input.requestFocus() }
-        items += getString(R.string.help_commands_title) to { showHelp() }
-        items += getString(R.string.refresh) to { loadHistory(); loadPickers() }
-        if (App.server.llm.anyReady()) items += getString(R.string.llm_chat_title) to { startActivity(Intent(this, OfflineChatActivity::class.java)) }
-        android.app.AlertDialog.Builder(this)
-            .setItems(items.map { it.first }.toTypedArray()) { _, i -> items[i].second() }
-            .show()
     }
 
     // ---------------------------------------------------------------- 2.2 offline model
@@ -1139,6 +1121,19 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     private var fallbackTriedFor: String? = null
 
     /** An online model failed (quota / network): resend the same message to the offline model, once, with a notice. */
+    /** 4.2: a Tars model refused the key (they expire after 30 days): say so and offer Settings → online model. */
+    private fun maybeTarsKeyExpired(err: ServerError): Boolean {
+        val pid = selectedModel()?.providerId ?: state.lastProviderId
+        if (!com.ayar.agent.runtime.Tars.isKeyError(pid, err.status, err.message)) return false
+        state.addNotice(getString(R.string.tars_key_expired)); adapter.refresh(); scrollToEnd()
+        AlertDialog.Builder(this).setMessage(R.string.tars_key_expired)
+            .setPositiveButton(R.string.tars_open_settings) { _, _ ->
+                startActivity(Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_BRANCH, SettingsActivity.B_MODELS))
+            }
+            .setNegativeButton(R.string.cancel, null).show()
+        return true
+    }
+
     private fun maybeFallback(err: ServerError) {
         val llm = App.server.llm
         val text = state.lastUserText()
@@ -1458,11 +1453,6 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     override fun onActionModeFinished(mode: android.view.ActionMode?) { super.onActionModeFinished(mode); if (actionMode === mode) actionMode = null }
     override fun onBeforeListUpdate() { runCatching { actionMode?.finish() }; actionMode = null }
 
-    private fun copyLastAnswer() {
-        val a = state.lastAnswer()
-        if (a == null) Toast.makeText(this, R.string.no_answer, Toast.LENGTH_SHORT).show() else copyToClipboard(a)
-    }
-
     private fun shareLastAnswer() {
         val a = state.lastAnswer()
         if (a == null) { Toast.makeText(this, R.string.no_answer, Toast.LENGTH_SHORT).show(); return }
@@ -1525,60 +1515,58 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             }.setNegativeButton(R.string.cancel, null).show()
     }
 
-    /** 3.5: the ⋮ menu as categories (same entries and handlers as 3.1). */
-    override fun menuBranches() = listOf(
-        Branch(R.string.mn_session, R.drawable.ic_l_message_square, listOf(Entry.NEW_CHAT, Entry.STOP, Entry.RENAME).map { MENU_BASE + it.ordinal }),
-        Branch(R.string.mn_model, R.drawable.ic_l_cpu, listOf(MENU_BASE + Entry.MODEL.ordinal)),
-        Branch(R.string.mn_agent, R.drawable.ic_l_sparkles, listOf(MENU_BASE + Entry.MORE.ordinal)),
-        Branch(R.string.mn_pages, R.drawable.ic_l_layers, listOf(Entry.SESSIONS, Entry.SETTINGS).map { MENU_BASE + it.ordinal }),
-    )
+    /** 4.2: the ⋮ menu shared with the offline chat ([ChatMenu]: same order, labels and icons). */
+    override fun menuBranches() = ChatMenu.branches()
 
-    /**
-     * 3.1 ⋮ menu (ChatChrome.onlineMenu): model and «گفتگوی تازه» first, «توقف» while working, «بیشتر…» (the old
-     * bottom «⋯ بیشتر» list), then rename / chats / settings as in 3.0.1.
-     */
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        for ((i, e) in Entry.entries.withIndex()) {
-            val title = when (e) {
-                Entry.MODEL -> getString(R.string.switch_model)
-                Entry.NEW_CHAT -> getString(R.string.new_session)
-                Entry.STOP -> getString(R.string.stop)
-                Entry.MORE -> getString(R.string.menu_more)
-                Entry.RENAME -> getString(R.string.rename)
-                Entry.SESSIONS -> getString(R.string.sessions)
-                Entry.SETTINGS -> getString(R.string.app_settings)
-            }
-            menu.add(0, MENU_BASE + e.ordinal, i, title)
-        }
-        return true
-    }
+    override fun onCreateOptionsMenu(menu: Menu): Boolean { ChatMenu.create(this, menu); return true }
 
     override fun branchMenuShown(): Boolean = tabs?.chatShowing ?: true // 4.0
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         val busy = ::state.isInitialized && state.busy
-        val shown = ChatChrome.onlineMenu(busy).toSet()
-        for (e in Entry.entries) menu.findItem(MENU_BASE + e.ordinal)?.isVisible = e in shown
-        menu.findItem(MENU_BASE + Entry.MODEL.ordinal)?.title =
-            getString(R.string.menu_model, selectedModel()?.name ?: getString(R.string.default_model))
+        ChatMenu.prepare(this, menu, ChatChrome.MenuCtx(online = true, busy = busy, agents = agents.isNotEmpty()),
+            selectedModel()?.name ?: getString(R.string.default_model), selectedAgent()?.name ?: getString(R.string.default_agent)) { false }
         return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        val e = Entry.entries.getOrNull(item.itemId - MENU_BASE) ?: return super.onOptionsItemSelected(item)
+        val e = ChatMenu.entry(item) ?: return super.onOptionsItemSelected(item)
         when (e) {
-            Entry.MODEL -> openModelSheet()
             Entry.NEW_CHAT -> onNewSession()
             Entry.STOP -> abort()
-            Entry.MORE -> showMoreActions()
+            Entry.MODEL -> openModelSheet()
             Entry.RENAME -> rename()
+            Entry.UNDO -> confirmUndo()
+            Entry.COMPACT -> onCompact()
+            Entry.FILES -> openFiles()
+            Entry.SHARE -> shareLastAnswer()
+            Entry.DELETE -> confirmDeleteChat()
+            Entry.AGENT -> pickAgent()
+            Entry.REFRESH -> { loadHistory(); loadPickers() }
+            Entry.HELP -> showHelp()
             Entry.SETTINGS -> startActivity(Intent(this, SettingsActivity::class.java))
-            Entry.SESSIONS -> {
-                tabs?.let { it.select(com.ayar.agent.chat.TabNav.Tab.PROJECTS); return true } // 4.0: history is a tab
-                startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)); finish() // 3.5 Home
-            }
+            Entry.PERSONA, Entry.AGENT_MODE, Entry.THINKING, Entry.PRIVATE, Entry.AGENT_RUNS -> Unit // offline only
         }
         return true
+    }
+
+    /** 4.2 «حذف این گفتگو»: deletes this OpenCode session and starts a fresh one in the same place. */
+    private fun confirmDeleteChat() {
+        val sid = sessionId
+        if (sid.isEmpty()) return
+        AlertDialog.Builder(this).setTitle(R.string.delete).setMessage(R.string.ochat_delete_q)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                hub.scope.launch {
+                    try {
+                        hub.ensure().deleteSession(sid)
+                        val s = hub.settings
+                        if (s.mainSessionId == sid) s.mainSessionId = null
+                        if (s.lastSessionId == sid) s.lastSessionId = null
+                        projectDir?.let { d -> if (s.projectSession(d) == sid) s.setProjectSession(d, null) }
+                        if (tabs != null || projectDir != null) onNewSession() else finish()
+                    } catch (ex: CancellationException) { throw ex } catch (ex: Exception) { handleFailure(ex) }
+                }
+            }.setNegativeButton(R.string.cancel, null).show()
     }
 
     companion object {
@@ -1586,7 +1574,6 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         const val EXTRA_TITLE = "title"
         const val EXTRA_DIRECTORY = "directory"
         const val EXTRA_DRAFT = "draft"
-        private const val MENU_BASE = 100
         private const val REQ_ATTACH = 41
         private const val REQ_VOICE = 42
     }

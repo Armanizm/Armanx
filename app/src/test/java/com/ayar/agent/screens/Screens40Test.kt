@@ -97,7 +97,7 @@ class Screens40Test {
         decor.findViewWithTag<View>("tab-projects").performClick(); idle()
         assertEquals(View.VISIBLE, decor.findViewWithTag<View>("tab-projects-panel").visibility)
         assertEquals(View.GONE, chat.visibility)
-        assertNotNull(decor.findViewWithTag<View>("history-all"))
+        assertNotNull("4.2: one history list (empty state or rows)", decor.findViewWithTag<View>("history-more"))
         shot(a, "02-main-projects-fa-light")
 
         (a as androidx.activity.ComponentActivity).onBackPressedDispatcher.onBackPressed(); idle()

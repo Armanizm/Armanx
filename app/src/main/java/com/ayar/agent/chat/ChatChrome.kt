@@ -6,18 +6,64 @@ package com.ayar.agent.chat
  * live here. Pure Kotlin so the order and visibility rules are unit-tested (ChatChromeTest).
  */
 object ChatChrome {
-    enum class Entry { MODEL, NEW_CHAT, STOP, MORE, RENAME, SESSIONS, SETTINGS }
-
     /**
-     * Online chat (ChatActivity) ⋮ menu, top to bottom: the model and «گفتگوی تازه» first (what the chip row had in
-     * front), «توقف» only while the agent works, «بیشتر…» (the old «⋯ بیشتر» list: agent, undo, compact, files, copy,
-     * share, commands, help, refresh, offline chat), then the 3.0.1 essentials.
+     * 4.2: one ⋮ menu for both chats (online ChatActivity, offline OfflineChatActivity), same order and labels. Top
+     * level, at most six: «گفتگوی تازه», «توقف» (only while working), «مدل: …», «این گفتگو ›», «بیشتر ›», «تنظیمات».
+     * What a mode lacks is simply not shown. Past chats are the «پروژه‌ها» tab and tools are opened by the agent
+     * (armanx:// buttons) or from Settings → «پیشرفته», so neither has a menu entry here.
      */
-    fun onlineMenu(busy: Boolean): List<Entry> = buildList {
-        add(Entry.MODEL); add(Entry.NEW_CHAT)
-        if (busy) add(Entry.STOP)
-        add(Entry.MORE); add(Entry.RENAME); add(Entry.SESSIONS); add(Entry.SETTINGS)
+    enum class Entry {
+        NEW_CHAT, STOP, MODEL,
+        // «این گفتگو»
+        RENAME, PERSONA, UNDO, COMPACT, FILES, SHARE, DELETE,
+        // «بیشتر»
+        AGENT, AGENT_MODE, THINKING, PRIVATE, AGENT_RUNS, REFRESH, HELP,
+        SETTINGS,
     }
+
+    /** A top-level slot of the ⋮ sheet: one entry, or a branch («این گفتگو» / «بیشتر») of several. */
+    enum class Slot(val entries: List<Entry>) {
+        NEW_CHAT(listOf(Entry.NEW_CHAT)),
+        STOP(listOf(Entry.STOP)),
+        MODEL(listOf(Entry.MODEL)),
+        THIS_CHAT(listOf(Entry.RENAME, Entry.PERSONA, Entry.UNDO, Entry.COMPACT, Entry.FILES, Entry.SHARE, Entry.DELETE)),
+        MORE(listOf(Entry.AGENT, Entry.AGENT_MODE, Entry.THINKING, Entry.PRIVATE, Entry.AGENT_RUNS, Entry.REFRESH, Entry.HELP)),
+        SETTINGS(listOf(Entry.SETTINGS)),
+    }
+
+    /** What the screen can offer now. */
+    data class MenuCtx(
+        val online: Boolean,
+        val busy: Boolean,
+        /** Online: OpenCode agents to pick from. */
+        val agents: Boolean = false,
+        /** Offline: the answering model can think. */
+        val thinking: Boolean = false,
+        /** Offline: the shared memory is installed (private mode means something). */
+        val memory: Boolean = false,
+    )
+
+    /** The entries shown now, in menu order. */
+    fun visible(c: MenuCtx): List<Entry> = Slot.entries.flatMap { it.entries }.filter { e ->
+        when (e) {
+            Entry.STOP -> c.busy
+            Entry.PERSONA, Entry.AGENT_MODE, Entry.AGENT_RUNS -> !c.online
+            Entry.UNDO, Entry.COMPACT, Entry.FILES, Entry.REFRESH -> c.online
+            Entry.AGENT -> c.online && c.agents
+            Entry.THINKING -> !c.online && c.thinking
+            Entry.PRIVATE -> !c.online && c.memory
+            else -> true
+        }
+    }
+
+    /** The top level as the user sees it: slots that still hold something, with their visible entries. */
+    fun topLevel(c: MenuCtx): List<Pair<Slot, List<Entry>>> {
+        val v = visible(c).toSet()
+        return Slot.entries.map { it to it.entries.filter { e -> e in v } }.filter { it.second.isNotEmpty() }
+    }
+
+    /** 3.1 name kept for the source check in ChatChromeTest: the online chat's visible entries. */
+    fun onlineMenu(busy: Boolean, agents: Boolean = true): List<Entry> = visible(MenuCtx(online = true, busy = busy, agents = agents))
 
     /**
      * Model chip text: drops a "provider/" prefix (the provider shows in the model sheet anyway) and shortens long

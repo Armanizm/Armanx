@@ -143,29 +143,4 @@ class Layout351Test {
         return out
     }
 
-    @Config(qualifiers = "w411dp-h914dp-xxhdpi")
-    @Test fun home_rows_have_no_iso_titles_and_end_above_the_bar() {
-        for (lang in listOf("en", "fa")) {
-            prefs(lang)
-            val now = System.currentTimeMillis()
-            val sessions = (1..14).map { SessionInfo("s$it", if (it % 2 == 0) "New session - 2026-12-24T21:52:58.210Z" else "Chat $it", "/root/projects/app", now - it * 600_000L) }
-            val chats = listOf(OfflineChatStore.Brief("c1", "", now - 86_400_000L, 2, "hi"))
-            val home = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
-            home.showForTest(sessions, chats, emptyList())
-            idle(300)
-            val decor = home.window.decorView
-            val w = home.resources.displayMetrics.widthPixels; val hgt = home.resources.displayMetrics.heightPixels
-            repeat(3) {
-                decor.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(hgt, View.MeasureSpec.EXACTLY))
-                decor.layout(0, 0, w, hgt); idle(50)
-            }
-            val all = texts(decor)
-            assertTrue(all.none { com.ayar.agent.chat.ChatTitles.hasRawStamp(it) })
-            assertTrue(lang, all.contains(home.getString(R.string.new_chat_title)))
-            val bar = decor.findViewWithTag<View>("home-bar")
-            val content = (decor.findViewWithTag<ViewGroup>("home-scroll")).getChildAt(0)
-            assertTrue("$lang: list bottom padding ${content.paddingBottom} < bar ${bar.height}", content.paddingBottom >= bar.height)
-        }
-        prefs("fa")
-    }
 }

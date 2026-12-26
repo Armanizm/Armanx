@@ -183,7 +183,11 @@ class ModelSheet(
                 is Row.Header -> (holder.itemView as TextView).text = when (r.section) {
                     ModelCatalog.Section.RECENT -> ctx.getString(R.string.recent_models)
                     ModelCatalog.Section.STARRED -> ctx.getString(R.string.filter_starred)
-                    ModelCatalog.Section.PROVIDER -> if (r.title == com.ayar.agent.runtime.LocalLlm.PROVIDER_NAME) ctx.getString(R.string.offline_provider_label) else Bidi.ltr(r.title)
+                    ModelCatalog.Section.PROVIDER -> when {
+                        r.title == com.ayar.agent.runtime.LocalLlm.PROVIDER_NAME -> ctx.getString(R.string.offline_provider_label)
+                        r.title.equals(com.ayar.agent.runtime.Tars.PROVIDER_ID, true) -> ctx.getString(R.string.tars_section) // 4.2: «Tars · paid»
+                        else -> Bidi.ltr(r.title)
+                    }
                 }
                 is Row.Item -> {
                     val v = holder.itemView

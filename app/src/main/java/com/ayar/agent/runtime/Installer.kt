@@ -147,7 +147,8 @@ class Installer(private val rt: LinuxRuntime, private val settings: Settings) {
     fun writeOpenCodeConfig(autoApprove: Boolean) {
         val f = rt.guest(GuestSetup.CONFIG_PATH)
         f.parentFile?.mkdirs()
-        f.writeText(GuestSetup.opencodeConfig(autoApprove, f.takeIf { it.isFile }?.readText(), runCatching { localSpec() }.getOrNull()))
+        f.writeText(GuestSetup.opencodeConfig(autoApprove, f.takeIf { it.isFile }?.readText(), runCatching { localSpec() }.getOrNull(),
+            Tars.decode(settings.tarsModels), settings.tarsKey.isNotBlank()))
     }
 
     // ---- OpenCode ----

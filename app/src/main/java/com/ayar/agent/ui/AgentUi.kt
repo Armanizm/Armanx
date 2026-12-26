@@ -222,7 +222,7 @@ class AgentPanel(private val a: Activity) {
         val box = vertical(a)
         val row = horizontal(a).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
         row.addView(a.glyphBadge(com.ayar.agent.phone.PhoneUiText.icon(t.ability), a.brandColors(), 30).apply {
-            imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE) }, LinearLayout.LayoutParams(a.dp(30), a.dp(30)).apply { marginEnd = a.dp(8) })
+            imageTintList = monoTint() }, LinearLayout.LayoutParams(a.dp(30), a.dp(30)).apply { marginEnd = a.dp(8) })
         row.addView(a.textView(com.ayar.agent.phone.PhoneUiText.describe(a, call), 14f, R.color.text).medium(), LinearLayout.LayoutParams(0, -2, 1f))
         box.addView(row, matchWrap())
         // two short rows so the pills never squeeze on a narrow phone
@@ -261,7 +261,7 @@ class AgentPanel(private val a: Activity) {
             val save = call.name == com.ayar.agent.skills.SkillTools.SAVE
             val row = horizontal(a).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
             row.addView(a.glyphBadge(R.drawable.ic_l_book_open_check, a.brandColors(), 30).apply {
-                imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE) }, LinearLayout.LayoutParams(a.dp(30), a.dp(30)).apply { marginEnd = a.dp(8) })
+                imageTintList = monoTint() }, LinearLayout.LayoutParams(a.dp(30), a.dp(30)).apply { marginEnd = a.dp(8) })
             row.addView(a.textView(a.getString(if (save) R.string.sk_approval_save else R.string.sk_approval_update) + " · " + call.str("title").ifBlank { call.str("name") }, 14f, R.color.text).medium(),
                 LinearLayout.LayoutParams(0, -2, 1f))
             box.addView(row, matchWrap())
@@ -269,7 +269,7 @@ class AgentPanel(private val a: Activity) {
                 background = a.rounded(a.color(R.color.goal_failed_bg), 999); setPadding(a.dp(9), a.dp(3), a.dp(9), a.dp(3)); maxLines = 1; isSingleLine = true
             }, wrapWrap().apply { topMargin = a.dp(8) })
             val existing = runCatching { com.ayar.agent.skills.Skills.store(a).get(call.str("name").trim()) }.getOrNull()
-            box.addView(a.ltrText(com.ayar.agent.skills.SkillTools.preview(call, existing), 12.5f).apply {
+            box.addView(a.ltrText(com.ayar.agent.skills.SkillTools.preview(call, existing, App.hub.settings.language == "fa"), 12.5f).apply {
                 setTextIsSelectable(true); textDirection = View.TEXT_DIRECTION_FIRST_STRONG
                 background = a.rounded(a.color(R.color.code_bg), 14); setPadding(a.dp(10), a.dp(8), a.dp(10), a.dp(8))
             }, matchWrap().apply { topMargin = a.dp(8) })
