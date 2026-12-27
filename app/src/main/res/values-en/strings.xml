@@ -1741,4 +1741,30 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="st_clear">Clear</string>
     <string name="oc_rolled_back">OpenCode %1$s did not start correctly; rolled back to the previous version (%2$s).</string>
     <string name="oc_rolled_back_line">Update rolled back; OpenCode %1$s is active (%2$s)</string>
+    <!-- 4.4 -->
+    <string name="mcp_title">Armanx tools for online model</string>
+    <string name="mcp_hint">Offline Wikipedia, memory, OCR, speech to text and text to speech for the online model (through MCP).</string>
+    <string name="mcp_on_toast">Armanx tools for the online model are on</string>
+    <string name="mcp_off_toast">Armanx tools for the online model are off</string>
+    <string name="share_target_label">Armanx</string>
+    <string name="share_title">Send to Armanx</string>
+    <string name="share_sub">A new chat opens with this text. Nothing is sent until you press send.</string>
+    <string name="share_send_to">Which chat?</string>
+    <string name="share_online">Online chat</string>
+    <string name="share_offline">Offline chat (on this phone)</string>
+    <string name="share_preview">Message</string>
+    <string name="share_copying">Copying the files into the built-in Linux…</string>
+    <string name="share_open">Open chat</string>
+    <string name="share_nothing">Nothing to send.</string>
+    <string name="share_no_linux">The built-in Linux is not installed yet; the files were not copied.</string>
+    <string name="share_failed">%1$d file(s) could not be copied.</string>
+    <string name="share_hint_image">Read the text in this image with OCR.</string>
+    <string name="share_hint_images">Read the text in these images with OCR.</string>
+    <string name="share_hint_audio">Transcribe this audio to text.</string>
+    <string name="share_hint_audios">Transcribe these audio files to text.</string>
+    <string name="share_hint_video">Have a look at this video.</string>
+    <string name="share_hint_pdf">Read this PDF and summarize it.</string>
+    <string name="share_hint_text">Read this file.</string>
+    <string name="share_hint_file">Have a look at this file.</string>
+    <string name="share_hint_files">Have a look at these files.</string>
 </resources>

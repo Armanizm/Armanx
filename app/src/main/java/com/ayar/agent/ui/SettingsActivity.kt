@@ -110,6 +110,10 @@ class SettingsActivity : BaseActivity() {
             row(R.drawable.ic_l_smartphone, R.string.ph_title, R.string.ph_sub) { open(PhoneAbilitiesActivity::class.java) },
             row(R.drawable.ic_l_brain, R.string.mem_title, R.string.set_memory_sub) { open(MemoryActivity::class.java) },
         ))
+        // 4.4: Armanx tools (offline Wikipedia, memory, OCR, speech) for the online model through a local MCP server
+        root.addView(switchRow(getString(R.string.mcp_title), getString(R.string.mcp_hint), hub.settings.armanxTools) { on ->
+            if (on != hub.settings.armanxTools) setArmanxTools(on)
+        }.apply { tag = "armanx-tools-switch" }, matchWrap().apply { topMargin = dp(10) })
         root.addView(section(R.string.adv_linux))
         // 4.2.1: one row; Built-in Linux, Terminal, APK builds, built apps and the toolkit all live on that page
         linkCard(root, listOf(
@@ -121,6 +125,17 @@ class SettingsActivity : BaseActivity() {
             row(R.drawable.ic_l_flask_conical, R.string.st_title, R.string.st_sub) { open(SelfTestActivity::class.java) },
             row(R.drawable.ic_l_bug, R.string.crash_reports, R.string.crash_reports_sub) { open(CrashReportsActivity::class.java) },
         ))
+    }
+
+    /** 4.4: rewrites OpenCode's config with or without the Armanx MCP server and restarts an idle server. */
+    private fun setArmanxTools(on: Boolean) {
+        hub.settings.armanxTools = on
+        val server = App.server
+        if (server.runtime.isInstalled) {
+            runCatching { server.installer.writeOpenCodeConfig(hub.settings.autoApprove) }
+            if (server.isRunning && hub.busySessions.isEmpty()) hub.scope.launch { server.restart() }
+        }
+        android.widget.Toast.makeText(this, if (on) R.string.mcp_on_toast else R.string.mcp_off_toast, android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private fun linkCard(root: LinearLayout, rows: List<Triple<Int, Pair<CharSequence, CharSequence?>, () -> Unit>>) {

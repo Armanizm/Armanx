@@ -1762,4 +1762,30 @@
     <string name="st_clear">پاک کن</string>
     <string name="oc_rolled_back">OpenCode %1$s سالم بالا نیامد؛ به نسخهٔ قبلی (%2$s) برگشت.</string>
     <string name="oc_rolled_back_line">به‌روزرسانی برگردانده شد؛ OpenCode %1$s فعال است (%2$s)</string>
+    <!-- 4.4 -->
+    <string name="mcp_title">ابزارهای آرمانکس برای مدل آنلاین</string>
+    <string name="mcp_hint">ویکی‌پدیای آفلاین، حافظه، OCR، تبدیل گفتار به متن و متن به گفتار برای مدل آنلاین (از راه MCP).</string>
+    <string name="mcp_on_toast">ابزارهای آرمانکس برای مدل آنلاین روشن شد</string>
+    <string name="mcp_off_toast">ابزارهای آرمانکس برای مدل آنلاین خاموش شد</string>
+    <string name="share_target_label">آرمانکس</string>
+    <string name="share_title">فرستادن به آرمانکس</string>
+    <string name="share_sub">یک گفتگوی تازه با این متن باز می‌شود. تا شما نفرستید چیزی فرستاده نمی‌شود.</string>
+    <string name="share_send_to">کدام گفتگو؟</string>
+    <string name="share_online">گفتگوی آنلاین</string>
+    <string name="share_offline">گفتگوی آفلاین (روی گوشی)</string>
+    <string name="share_preview">متن پیام</string>
+    <string name="share_copying">در حال کپی فایل‌ها به لینوکس داخلی…</string>
+    <string name="share_open">باز کردن گفتگو</string>
+    <string name="share_nothing">چیزی برای فرستادن نیست.</string>
+    <string name="share_no_linux">لینوکس داخلی هنوز نصب نیست؛ فایل‌ها کپی نشدند.</string>
+    <string name="share_failed">%1$d فایل کپی نشد.</string>
+    <string name="share_hint_image">متن این تصویر را با OCR بخوان.</string>
+    <string name="share_hint_images">متن این تصویرها را با OCR بخوان.</string>
+    <string name="share_hint_audio">این صدا را به متن تبدیل کن.</string>
+    <string name="share_hint_audios">این صداها را به متن تبدیل کن.</string>
+    <string name="share_hint_video">این ویدیو را بررسی کن.</string>
+    <string name="share_hint_pdf">این PDF را بخوان و خلاصه کن.</string>
+    <string name="share_hint_text">این فایل را بخوان.</string>
+    <string name="share_hint_file">این فایل را بررسی کن.</string>
+    <string name="share_hint_files">این فایل‌ها را بررسی کن.</string>
 </resources>

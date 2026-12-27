@@ -229,6 +229,8 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         if (vm.streaming) attachStream()
         val anchor = vm.scrollAnchor
         if (anchor >= 0) scroll.post { scroll.scrollTo(0, anchor) }
+        // 4.4 «اشتراک با آرمانکس»: a shared item starts a new chat (the user presses send)
+        if (intent.getBooleanExtra(EXTRA_NEW_CHAT, false)) { intent.removeExtra(EXTRA_NEW_CHAT); if (!chat.isEmpty) newChat() }
         handleFiles(intent)
         draftFrom(intent)
         if (tabs != null) MainTabs.entryCreate(this) // 4.0: what the 3.5 Home did as the app's entry

@@ -1,0 +1,1 @@
+{"tools": ["armanx_memory_save", "armanx_memory_search", "armanx_ocr_image", "armanx_speak_text", "armanx_transcribe_audio", "armanx_wiki_read", "armanx_wiki_search", "edit", "glob", "grep", "read", "shell", "skill", "subagent", "webfetch", "websearch", "write", "execute"], "last": {"role": "tool", 

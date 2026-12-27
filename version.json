@@ -1,8 +1,8 @@
 {
-  "versionCode": 38,
-  "versionName": "4.3",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.3.apk",
-  "sha256": "cf9c09bfd9cd9231010a2814650c8733bfb9fd6dec8518c82da7bd6553e2711f",
-  "notes_fa": "جایگزین خودکار مدل: اگر مدل آنلاین جواب ندهد، همان پیام با مدل بعدی فرستاده می‌شود. حالت خصوصی برای محافظت از عکس‌ها و پوشه‌های شخصی. به‌روزرسانی امن OpenCode با برگشت خودکار. صفحهٔ فضای ذخیره‌سازی با حذف ویکی‌پدیای آفلاین.",
-  "notes_en": "Automatic model fallback: if the online model fails, the same message goes to the next model. Private mode protects photos and personal folders. Safe OpenCode updates with automatic rollback. Storage page with offline Wikipedia delete."
+  "versionCode": 39,
+  "versionName": "4.4",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.4.apk",
+  "sha256": "6b0081dfb17b30094d84ed574dd24147ca8ab5950c28a64510424af16bdcaa54",
+  "notes_fa": "مدل آنلاین حالا از ابزارهای خود آرمانکس استفاده می‌کند: ویکی‌پدیای آفلاین، حافظهٔ مشترک، OCR تصویر، تبدیل صدا به متن و متن به گفتار. اشتراک با آرمانکس: متن، عکس، صدا یا فایل را از هر برنامه به آرمانکس بفرستید؛ بدون ارسال خودکار.",
+  "notes_en": "The online model can now use Armanx's own tools: offline Wikipedia, shared memory, image OCR, speech to text and text to speech. Share to Armanx: send text, images, audio or files from any app to Armanx; nothing is sent automatically."
 }

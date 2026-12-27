@@ -1,0 +1,19 @@
+{
+ "mcp": {
+  "armanx": {
+   "type": "local",
+   "command": [
+    "python3",
+    "/tmp/mcpt/armanx-mcp.py"
+   ],
+   "enabled": true,
+   "environment": {
+    "ARMANX_BIN": "/tmp/mcpt/bin",
+    "ARMANX_PRIVATE": "1",
+    "ARMANX_PRIVATE_ROOTS": "/tmp/mcpt/sd"
+   },
+   "codemode": false,
+   "timeout": 900000
+  }
+ }
+}

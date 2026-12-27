@@ -44,7 +44,8 @@ object GuestSetup {
      * agent's own sandbox); otherwise they ask, and the app shows the approval card. Auto-update is off: Ayar updates it.
      */
     fun opencodeConfig(autoApprove: Boolean, existing: String? = null, local: LocalLlm.ProviderSpec? = null,
-                       tars: List<Tars.Model> = emptyList(), tarsKey: Boolean = false, privateMode: Boolean = false): String {
+                       tars: List<Tars.Model> = emptyList(), tarsKey: Boolean = false, privateMode: Boolean = false,
+                       armanxTools: Boolean = false): String {
         val o = existing?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
         o.put("\$schema", "https://opencode.ai/config.json")
         o.put("autoupdate", false)
@@ -63,6 +64,8 @@ object GuestSetup {
         PrivateMode.applyToOfflineAgents(o, privateMode, a) // 4.3: the offline model is not affected
         // 4.2: Tars (paid) as an OpenAI-compatible provider; the key stays in the environment ({env:TARS_API_KEY})
         Tars.applyToConfig(o, tarsKey, tars)
+        // 4.4: Armanx tools (wiki, memory, OCR, speech) for the online model as a local MCP server
+        McpTools.applyToConfig(o, armanxTools, privateMode)
         return o.toString(2) + "\n"
     }
 

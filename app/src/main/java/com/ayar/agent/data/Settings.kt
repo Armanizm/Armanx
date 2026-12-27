@@ -297,6 +297,10 @@ class Settings(context: Context) {
     var privateMode: Boolean
         get() = prefs.getBoolean("private_mode", false)
         set(v) = prefs.edit().putBoolean("private_mode", v).apply()
+    /** 4.4: Armanx tools (wiki, memory, OCR, speech) offered to the online model through MCP (on by default). */
+    var armanxTools: Boolean
+        get() = prefs.getBoolean("armanx_tools", true)
+        set(v) = prefs.edit().putBoolean("armanx_tools", v).apply()
     /** Use the short-prompt agent with the offline model (≈2 700 instead of ≈7 200 prompt tokens). */
     var offlineShortPrompt: Boolean
         get() = prefs.getBoolean("llm_short", true)

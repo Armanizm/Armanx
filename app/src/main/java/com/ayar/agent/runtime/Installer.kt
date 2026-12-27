@@ -144,11 +144,22 @@ class Installer(private val rt: LinuxRuntime, private val settings: Settings) {
     /** 2.2: the offline model's provider block (set by [ServerController]; null = no offline model installed). */
     var localSpec: () -> LocalLlm.ProviderSpec? = { null }
 
+    /** 4.4: writes the Armanx MCP server when the setting is on and Python 3 is there; true = register it. */
+    private fun writeMcpScript(): Boolean {
+        if (!settings.armanxTools || !rt.guest(McpTools.PYTHON).exists()) return false
+        return runCatching {
+            val f = rt.guest(McpTools.SCRIPT_PATH)
+            f.parentFile?.mkdirs()
+            if (!f.isFile || f.readText() != McpTools.SCRIPT) f.writeText(McpTools.SCRIPT)
+            true
+        }.getOrDefault(false)
+    }
+
     fun writeOpenCodeConfig(autoApprove: Boolean) {
         val f = rt.guest(GuestSetup.CONFIG_PATH)
         f.parentFile?.mkdirs()
         f.writeText(GuestSetup.opencodeConfig(autoApprove, f.takeIf { it.isFile }?.readText(), runCatching { localSpec() }.getOrNull(),
-            Tars.decode(settings.tarsModels), settings.tarsKey.isNotBlank(), settings.privateMode))
+            Tars.decode(settings.tarsModels), settings.tarsKey.isNotBlank(), settings.privateMode, writeMcpScript()))
     }
 
     // ---- OpenCode ----
