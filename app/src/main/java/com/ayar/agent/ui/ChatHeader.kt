@@ -101,6 +101,7 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
         card.addView(title, matchWrap())
         val sub = horizontal(a).apply { gravity = Gravity.CENTER_VERTICAL; tag = "header-subrow" }
         sub.addView(subtitle, LinearLayout.LayoutParams(0, -2, 1f))
+        sub.addView(privateTag, LinearLayout.LayoutParams(-2, -2).apply { marginStart = a.dp(Tok.GAP) })
         sub.addView(usageSlot, LinearLayout.LayoutParams(-2, -2).apply { marginStart = a.dp(Tok.GAP) })
         card.addView(sub, matchWrap().apply { topMargin = a.dp(3) })
         row.addView(card, LinearLayout.LayoutParams(0, -2, 1f))
@@ -114,6 +115,20 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
             ab.setCustomView(tabs, ActionBar.LayoutParams(-1, -2, Gravity.START or Gravity.CENTER_VERTICAL))
             row.setPadding(a.dp(Tok.GAP_L), a.dp(2), a.dp(Tok.GAP_L), a.dp(2))
         } else ab.setCustomView(row, ActionBar.LayoutParams(-1, -2, Gravity.START or Gravity.CENTER_VERTICAL))
+    }
+
+    /** 4.3: «🔒 خصوصی» pill while private mode is on (tap: what it does, turn off). */
+    val privateTag: TextView = a.textView("", 11.5f, R.color.text).apply {
+        tag = "header-private"; visibility = View.GONE; maxLines = 1
+        setPadding(a.dp(8), a.dp(1), a.dp(8), a.dp(1))
+        background = a.rounded(a.color(R.color.accent_soft), Tok.PILL)
+    }
+
+    fun setPrivate(on: Boolean, onTap: () -> Unit) {
+        privateTag.text = "🔒 " + a.getString(R.string.pm_short)
+        privateTag.contentDescription = a.getString(R.string.pm_header_desc)
+        privateTag.visibility = if (on) View.VISIBLE else View.GONE
+        privateTag.setOnClickListener { onTap() }
     }
 
     /** Project / folder part of the subtitle (null = none). */

@@ -158,6 +158,9 @@ class ToolkitInstaller(
         changed()
     }
 
+    /** 4.3: Settings › Storage deleted a file here (AGENTS.md / offline prompt are rewritten by the listener). */
+    fun notifyChanged() = changed()
+
     fun cancel() { job?.cancel() }
 
     private suspend fun doInstall(item: Toolkit.Item, zimId: String?, report: (ToolkitProgress) -> Unit) = withContext(Dispatchers.IO) {

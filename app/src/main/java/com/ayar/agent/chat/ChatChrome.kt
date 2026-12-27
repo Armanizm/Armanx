@@ -15,7 +15,7 @@ object ChatChrome {
     enum class Entry {
         NEW_CHAT, STOP, MODEL,
         // «این گفتگو»
-        RENAME, PERSONA, UNDO, COMPACT, FILES, SHARE, DELETE,
+        RENAME, PERSONA, UNDO, COMPACT, FILES, SHARE, PRIVATE_MODE, DELETE,
         // «بیشتر»
         AGENT, AGENT_MODE, THINKING, PRIVATE, AGENT_RUNS, REFRESH, HELP,
         SETTINGS,
@@ -26,7 +26,8 @@ object ChatChrome {
         NEW_CHAT(listOf(Entry.NEW_CHAT)),
         STOP(listOf(Entry.STOP)),
         MODEL(listOf(Entry.MODEL)),
-        THIS_CHAT(listOf(Entry.RENAME, Entry.PERSONA, Entry.UNDO, Entry.COMPACT, Entry.FILES, Entry.SHARE, Entry.DELETE)),
+        // 4.3: «حالت خصوصی» (online: OpenCode's folder rules; the offline chat has its own «گفتگوی خصوصی» in «بیشتر»)
+        THIS_CHAT(listOf(Entry.RENAME, Entry.PERSONA, Entry.UNDO, Entry.COMPACT, Entry.FILES, Entry.SHARE, Entry.PRIVATE_MODE, Entry.DELETE)),
         MORE(listOf(Entry.AGENT, Entry.AGENT_MODE, Entry.THINKING, Entry.PRIVATE, Entry.AGENT_RUNS, Entry.REFRESH, Entry.HELP)),
         SETTINGS(listOf(Entry.SETTINGS)),
     }
@@ -48,7 +49,7 @@ object ChatChrome {
         when (e) {
             Entry.STOP -> c.busy
             Entry.PERSONA, Entry.AGENT_MODE, Entry.AGENT_RUNS -> !c.online
-            Entry.UNDO, Entry.COMPACT, Entry.FILES, Entry.REFRESH -> c.online
+            Entry.UNDO, Entry.COMPACT, Entry.FILES, Entry.REFRESH, Entry.PRIVATE_MODE -> c.online
             Entry.AGENT -> c.online && c.agents
             Entry.THINKING -> !c.online && c.thinking
             Entry.PRIVATE -> !c.online && c.memory

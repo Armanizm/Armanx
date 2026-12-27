@@ -32,6 +32,7 @@ class SettingsActivity : BaseActivity() {
         const val B_MODELS = "models"; const val B_AGENT = "agent"; const val B_FILES = "files"
         const val B_LOOK = "look"; const val B_ABOUT = "about"
         const val B_VOICE = "voice"; const val B_ADVANCED = "advanced" // 4.1
+        const val B_PRIVACY = "privacy"; const val B_FALLBACK = "fallback"; const val B_STORAGE = "storage" // 4.3
     }
 
     private var saveMirrors: (() -> Unit)? = null
@@ -49,6 +50,9 @@ class SettingsActivity : BaseActivity() {
             B_ABOUT -> { title = getString(R.string.set_about); buildAbout(root) }
             B_VOICE -> { title = getString(R.string.pref_voice); buildVoice(root) }
             B_ADVANCED -> { title = getString(R.string.advanced); buildAdvancedList(root) }
+            B_PRIVACY -> { title = getString(R.string.set_privacy); buildPrivacy(root) }
+            B_FALLBACK -> { title = getString(R.string.fb_title); buildFallback(root) }
+            B_STORAGE -> { title = getString(R.string.st_storage_title); buildStorage(root) }
             else -> buildRoot(root)
         }
         setContentView(ScrollView(this).apply { addView(root); isFillViewport = true })
@@ -98,6 +102,8 @@ class SettingsActivity : BaseActivity() {
         root.addView(section(R.string.adv_agent))
         linkCard(root, listOf(
             row(R.drawable.ic_l_shield_check, R.string.set_agent, R.string.set_agent_sub) { open(B_AGENT) },
+            row(R.drawable.ic_l_shield, R.string.set_privacy, R.string.set_privacy_sub) { open(B_PRIVACY) }, // 4.3
+            row(R.drawable.ic_l_list_checks, R.string.fb_title, R.string.fb_sub) { open(B_FALLBACK) }, // 4.3
             row(R.drawable.ic_l_book_open_check, R.string.sk_title, R.string.sk_sub) { open(SkillsActivity::class.java) },
             row(R.drawable.ic_l_target, R.string.goals_title, R.string.set_goals_sub) { open(GoalsActivity::class.java) },
             row(R.drawable.ic_l_clock, R.string.auto_title, R.string.tools_auto_sub) { open(AutomationActivity::class.java) },
@@ -106,7 +112,10 @@ class SettingsActivity : BaseActivity() {
         ))
         root.addView(section(R.string.adv_linux))
         // 4.2.1: one row; Built-in Linux, Terminal, APK builds, built apps and the toolkit all live on that page
-        linkCard(root, listOf(row(R.drawable.ic_l_folder_open, R.string.set_files, R.string.set_files_sub) { open(B_FILES) }))
+        linkCard(root, listOf(
+            row(R.drawable.ic_l_folder_open, R.string.set_files, R.string.set_files_sub) { open(B_FILES) },
+            row(R.drawable.ic_l_database, R.string.st_storage_title, R.string.st_storage_sub) { open(B_STORAGE) }, // 4.3
+        ))
         root.addView(section(R.string.set_diag))
         linkCard(root, listOf(
             row(R.drawable.ic_l_flask_conical, R.string.st_title, R.string.st_sub) { open(SelfTestActivity::class.java) },
@@ -214,6 +223,133 @@ class SettingsActivity : BaseActivity() {
     private fun applyServerEnv() {
         val server = App.server
         if (hub.settings.mode == ServerMode.BUILTIN && server.isRunning) hub.scope.launch { server.restart(); hub.disconnect(); hub.autoConnect() }
+    }
+
+    // ---- 4.3 «حریم خصوصی» ----
+    private fun buildPrivacy(root: LinearLayout) {
+        val s = hub.settings
+        root.addView(textView(getString(R.string.privacy_note), 14.5f).apply { tag = "privacy-note" }, matchWrap().apply { topMargin = dp(6) })
+        root.addView(section(R.string.pm_title))
+        root.addView(switchRow(getString(R.string.pm_title), getString(R.string.pm_hint), s.privateMode) { on ->
+            if (on != s.privateMode) PrivateModeUi.set(this, on)
+        }.apply { tag = "private-mode-switch" })
+        root.addView(hint(getString(R.string.pm_explain)), matchWrap().apply { topMargin = dp(4) })
+    }
+
+    // ---- 4.3 «زنجیرهٔ مدل جایگزین» ----
+    private fun buildFallback(root: LinearLayout) {
+        val s = hub.settings
+        root.addView(hint(getString(R.string.fb_intro)), matchWrap())
+        root.addView(switchRow(getString(R.string.fb_switch), getString(R.string.fb_switch_hint), s.fallbackChain) { s.fallbackChain = it }
+            .apply { tag = "fb-switch" })
+        root.addView(section(R.string.fb_order))
+        val list = vertical(this).apply { tag = "fb-order" }
+        root.addView(list, matchWrap())
+        fun render() {
+            list.removeAllViews()
+            val order = com.ayar.agent.chat.ModelFallback.parseOrder(s.fallbackOrder)
+            val card = groupCard()
+            order.forEachIndexed { i, g ->
+                if (i > 0) card.addView(divider())
+                val trailing = horizontal(this).apply {
+                    addView(iconButton(R.drawable.ic_l_arrow_up, getString(R.string.fb_up)) {
+                        s.fallbackOrder = com.ayar.agent.chat.ModelFallback.encodeOrder(com.ayar.agent.chat.ModelFallback.move(order, g, -1)); render()
+                    }.apply { isEnabled = i > 0; alpha = if (i > 0) 1f else 0.3f })
+                    addView(iconButton(R.drawable.ic_l_arrow_down, getString(R.string.fb_down)) {
+                        s.fallbackOrder = com.ayar.agent.chat.ModelFallback.encodeOrder(com.ayar.agent.chat.ModelFallback.move(order, g, +1)); render()
+                    }.apply { isEnabled = i < order.size - 1; alpha = if (i < order.size - 1) 1f else 0.3f })
+                }
+                card.addView(categoryRow(null, (i + 1).let { n -> (if (s.language == "fa") com.ayar.agent.runtime.Sizes.toPersianDigits(n.toString()) else n.toString()) + ". " + groupTitle(g) },
+                    groupSub(g), trailing, chevron = false) {}.apply { tag = "fb-" + g.id }, matchWrap())
+            }
+            list.addView(card, matchWrap().apply { topMargin = dp(6) })
+        }
+        render()
+        root.addView(hint(getString(R.string.fb_never)), matchWrap().apply { topMargin = dp(10) })
+    }
+
+    private fun iconButton(res: Int, desc: String, onClick: () -> Unit) = android.widget.ImageButton(this).apply {
+        setImageResource(res); contentDescription = desc
+        imageTintList = android.content.res.ColorStateList.valueOf(color(R.color.icon))
+        background = null; setPadding(dp(10), dp(10), dp(10), dp(10))
+        setOnClickListener { onClick() }
+    }
+
+    private fun groupTitle(g: com.ayar.agent.chat.ModelFallback.Group): String = getString(when (g) {
+        com.ayar.agent.chat.ModelFallback.Group.ZEN -> R.string.fb_g_zen
+        com.ayar.agent.chat.ModelFallback.Group.OPENROUTER -> R.string.fb_g_openrouter
+        com.ayar.agent.chat.ModelFallback.Group.TARS -> R.string.fb_g_tars
+        com.ayar.agent.chat.ModelFallback.Group.OFFLINE -> R.string.fb_g_offline
+    })
+
+    private fun groupSub(g: com.ayar.agent.chat.ModelFallback.Group): String {
+        val s = hub.settings
+        return when (g) {
+            com.ayar.agent.chat.ModelFallback.Group.ZEN -> getString(R.string.fb_g_zen_sub)
+            com.ayar.agent.chat.ModelFallback.Group.OPENROUTER -> getString(if (s.openRouterKey.isNotBlank()) R.string.fb_g_ready else R.string.fb_g_needs_key)
+            com.ayar.agent.chat.ModelFallback.Group.TARS -> getString(if (s.tarsKey.isNotBlank()) R.string.fb_g_ready else R.string.fb_g_needs_key)
+            com.ayar.agent.chat.ModelFallback.Group.OFFLINE -> getString(if (runCatching { App.server.llm.anyReady() }.getOrDefault(false)) R.string.fb_g_ready else R.string.fb_g_not_installed)
+        }
+    }
+
+    // ---- 4.3 «فضای ذخیره‌سازی» ----
+    private fun buildStorage(root: LinearLayout) {
+        val server = App.server
+        val sizeText = textView(getString(R.string.env_size_calc), 14f).apply { tag = "storage-size" }
+        root.addView(sizeText, matchWrap().apply { topMargin = dp(6) })
+        root.addView(section(R.string.st_wiki))
+        val wiki = vertical(this).apply { tag = "storage-wiki" }
+        root.addView(wiki, matchWrap())
+        root.addView(section(R.string.st_caches))
+        root.addView(hint(getString(R.string.st_caches_hint)), matchWrap())
+        fun refresh() {
+            hub.scope.launch(Dispatchers.IO) {
+                val used = runCatching { com.ayar.agent.runtime.treeSize(server.runtime.baseDir) }.getOrDefault(0L)
+                val free = runCatching { server.runtime.freeBytes() }.getOrDefault(0L)
+                val zims = runCatching { com.ayar.agent.runtime.StorageInfo.zims(server.runtime.guest(com.ayar.agent.runtime.Toolkit.ZIM_DIR)) }.getOrDefault(emptyList())
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    sizeText.text = getString(R.string.env_size, size(used), size(free.coerceAtLeast(0)))
+                    renderWiki(wiki, zims) { refresh() }
+                }
+            }
+        }
+        root.addView(smallButton(getString(R.string.st_clear_caches)) {
+            android.app.AlertDialog.Builder(this).setTitle(R.string.st_clear_caches).setMessage(R.string.st_caches_hint)
+                .setPositiveButton(R.string.st_clear) { _, _ ->
+                    hub.scope.launch(Dispatchers.IO) {
+                        val freed = if (server.installing) 0L else runCatching { server.installer.freeSpace(includeTmp = !server.isRunning) }.getOrDefault(0L)
+                        runOnUiThread {
+                            android.widget.Toast.makeText(this@SettingsActivity, getString(R.string.env_freed, size(freed)), android.widget.Toast.LENGTH_LONG).show()
+                            refresh()
+                        }
+                    }
+                }.setNegativeButton(R.string.cancel, null).show()
+        }.apply { tag = "storage-clear" }, wrapWrap())
+        refresh()
+    }
+
+    private fun renderWiki(box: LinearLayout, zims: List<com.ayar.agent.runtime.StorageInfo.Zim>, after: () -> Unit) {
+        box.removeAllViews()
+        if (zims.isEmpty()) { box.addView(hint(getString(R.string.st_wiki_none)), matchWrap()); return }
+        val card = groupCard()
+        zims.forEachIndexed { i, z ->
+            if (i > 0) card.addView(divider())
+            val lang = getString(when (z.lang) { "fa" -> R.string.st_wiki_fa; "en" -> R.string.st_wiki_en; else -> R.string.st_wiki_other })
+            val del = iconButton(R.drawable.ic_l_trash, getString(R.string.st_delete)) {
+                android.app.AlertDialog.Builder(this).setTitle(R.string.st_delete_title)
+                    .setMessage(getString(R.string.st_delete_msg, lang, size(z.bytes)))
+                    .setPositiveButton(R.string.st_delete) { _, _ ->
+                        hub.scope.launch(Dispatchers.IO) {
+                            com.ayar.agent.runtime.StorageInfo.delete(java.io.File(z.path))
+                            App.server.toolkit.notifyChanged()
+                            runOnUiThread { after() }
+                        }
+                    }.setNegativeButton(R.string.cancel, null).show()
+            }.apply { tag = "zim-delete-" + z.lang }
+            card.addView(categoryRow(R.drawable.ic_l_book_open_check, lang + " · " + size(z.bytes), z.name, del, chevron = false) {}, matchWrap())
+        }
+        box.addView(card, matchWrap().apply { topMargin = dp(6) })
     }
 
     // ---- «صدا» (4.1: its own page) ----

@@ -14,6 +14,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Credentials
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.CopyOnWriteArraySet
@@ -90,10 +92,11 @@ class ServerController(private val context: Context, private val settings: Setti
             val wasRunning = wantRunning
             try {
                 if (update) {
+                    lastRollback = null
                     val v = installer.updateOpenCode { p -> installProgress = p; installChanged() }
                     lastUpdateResult = v ?: ""
-                    // 4.1: also when the app's start skipped the server for this update (first start after 1.x → 2.x)
-                    if (v != null && (wasRunning || wantRunning || settings.autoStartServer)) { stop(); stopJob?.join(); delay(500); start() }
+                    // 4.3: the new OpenCode must pass a health check (it starts the server); a failure brings the backup back
+                    if (v != null) afterUpdate(v, keepRunning = wasRunning || wantRunning || settings.autoStartServer)
                 } else {
                     installer.install { p -> installProgress = p; installChanged() }
                 }
@@ -111,6 +114,80 @@ class ServerController(private val context: Context, private val settings: Setti
     }
 
     fun cancelInstall() { installJob?.cancel() }
+
+    /** 4.3: why the last update was undone ("<step>: <detail>"), null when it was not. */
+    @Volatile var lastRollback: String? = null
+        private set
+
+    /**
+     * 4.3: health check of a freshly updated OpenCode ([SafeUpgrade]); on failure the backup is restored, the server
+     * restarted on the old version and the user told. 4.1: the server also starts when the app's start skipped it for
+     * this update (first start after 1.x → 2.x).
+     */
+    private suspend fun afterUpdate(version: String, keepRunning: Boolean) {
+        val health = healthCheck(version)
+        val verdict = SafeUpgrade.verdict(version, health)
+        if (verdict is SafeUpgrade.Verdict.Failed) {
+            log.add("[ayar] OpenCode $version failed its health check (${SafeUpgrade.describe(verdict)})")
+            if (SafeUpgrade.shouldRollBack(verdict, installer.hasBackup())) {
+                stop(); stopJob?.join()
+                val restored = withContext(Dispatchers.IO) { installer.restoreBackup() }
+                val old = runtime.installedOpenCodeVersion().orEmpty()
+                log.add(if (restored) "[ayar] rolled back to OpenCode $old" else "[ayar] rollback failed: backup could not be restored")
+                if (restored) {
+                    lastRollback = SafeUpgrade.describe(verdict)
+                    lastUpdateResult = null
+                    main.post {
+                        android.widget.Toast.makeText(context, com.ayar.agent.App.localized(context).getString(
+                            com.ayar.agent.R.string.oc_rolled_back, version, old.ifBlank { "?" }), android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }
+                if (keepRunning) { delay(500); start() }
+            }
+            return
+        }
+        log.add("[ayar] OpenCode $version passed the health check")
+        if (!keepRunning) stop()
+    }
+
+    /** The five checks of [SafeUpgrade]; leaves the server running on the new version. */
+    private suspend fun healthCheck(version: String): SafeUpgrade.Health {
+        val bin = runCatching { runtime.run("${GuestSetup.OPENCODE_BIN} --version", prefs()).tail.joinToString("\n") }.getOrNull()
+        if (SafeUpgrade.versionOf(bin) == null) return SafeUpgrade.Health(bin, false, null, false, null)
+        stop(); stopJob?.join(); delay(500)
+        val started = start()
+        if (!started) return SafeUpgrade.Health(bin, false, null, false, null)
+        return withContext(Dispatchers.IO) {
+            val info = runCatching { JSONObjectOrNull(api("GET", "api/info")) }.getOrNull()
+            val apiVersion = info?.optString("version")?.takeIf { it.isNotBlank() }
+            val sid = runCatching {
+                JSONObjectOrNull(api("POST", "api/session", "{\"title\":\"armanx health check\"}"))?.let { o -> (o.optJSONObject("data") ?: o).optString("id") }
+            }.getOrNull()?.takeIf { it.isNotBlank() }
+            sid?.let { runCatching { api("DELETE", "api/session/$it") } }
+            var accepted: Boolean? = null
+            for (i in 0 until 6) { // the agent list can be empty for a moment right after the start
+                accepted = SafeUpgrade.configAccepted(runCatching { api("GET", "api/agent?location%5Bdirectory%5D=" + GuestSetup.PROJECTS) }.getOrNull(), settings.privateMode)
+                if (accepted != null) break
+                delay(1000)
+            }
+            SafeUpgrade.Health(bin, true, apiVersion, sid != null, accepted)
+        }
+    }
+
+    @Suppress("FunctionName")
+    private fun JSONObjectOrNull(s: String?): org.json.JSONObject? = s?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
+
+    /** One authenticated call to the built-in server (health check only); null on a non-2xx answer. */
+    private fun api(method: String, path: String, body: String? = null): String? {
+        val b = Request.Builder().url("http://127.0.0.1:${settings.builtinPort}/$path")
+            .header("Authorization", Credentials.basic("opencode", settings.ensureBuiltinPassword()))
+        val json = "application/json".toMediaType()
+        b.method(method, (body ?: if (method == "POST") "{}" else null)?.toRequestBody(json))
+        return checkHttp.newCall(b.build()).execute().use { r -> if (r.isSuccessful) r.body?.string() else null }
+    }
+
+    private val checkHttp = OkHttpClient.Builder().connectTimeout(3, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build()
+
 
     private fun set(s: ServerStatus) {
         status = s

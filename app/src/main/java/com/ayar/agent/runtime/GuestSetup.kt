@@ -44,7 +44,7 @@ object GuestSetup {
      * agent's own sandbox); otherwise they ask, and the app shows the approval card. Auto-update is off: Ayar updates it.
      */
     fun opencodeConfig(autoApprove: Boolean, existing: String? = null, local: LocalLlm.ProviderSpec? = null,
-                       tars: List<Tars.Model> = emptyList(), tarsKey: Boolean = false): String {
+                       tars: List<Tars.Model> = emptyList(), tarsKey: Boolean = false, privateMode: Boolean = false): String {
         val o = existing?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
         o.put("\$schema", "https://opencode.ai/config.json")
         o.put("autoupdate", false)
@@ -55,9 +55,12 @@ object GuestSetup {
         // 4.1 (OpenCode 2): the interactive «question» tool would wait for an answer the app cannot give; the agent
         // asks in plain text instead
         perm.put("question", "deny")
+        // 4.3 «حالت خصوصی»: online models kept out of the phone's personal folders, deletions always ask
+        PrivateMode.apply(perm, privateMode, a)
         o.put("permission", perm)
         // 2.2: the on-phone model as an OpenAI-compatible provider + the short-prompt offline agent (removed when none)
         LocalLlm.applyToConfig(o, local)
+        PrivateMode.applyToOfflineAgents(o, privateMode, a) // 4.3: the offline model is not affected
         // 4.2: Tars (paid) as an OpenAI-compatible provider; the key stays in the environment ({env:TARS_API_KEY})
         Tars.applyToConfig(o, tarsKey, tars)
         return o.toString(2) + "\n"
@@ -67,7 +70,8 @@ object GuestSetup {
     fun isAutoApprove(config: String?): Boolean? {
         if (config == null) return null
         return try {
-            JSONObject(config).optJSONObject("permission")?.optString("bash")?.let { it == "allow" }
+            // 4.3: in private mode `bash` is a pattern map; its `*` entry is the switch's value
+            JSONObject(config).optJSONObject("permission")?.let { p -> PrivateMode.baseOf(p.opt("bash")) == "allow" }
         } catch (_: Exception) {
             null
         }

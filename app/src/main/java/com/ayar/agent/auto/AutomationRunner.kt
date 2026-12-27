@@ -106,7 +106,7 @@ object AutomationRunner {
                         is AgentEvent.Idle -> if (sent.get()) done.complete(null)
                         is AgentEvent.Failed -> done.complete(ev.error.message)
                         is AgentEvent.PermissionAsked -> if (task.autoApprove) scope.launch {
-                            runCatching { api.replyPermission(ev.request, PermissionDecision.ALWAYS) }
+                            runCatching { api.replyPermission(ev.request, autoDecision(ev.request)) }
                         }
                         else -> Unit
                     }
@@ -124,7 +124,7 @@ object AutomationRunner {
                 while (!done.isCompleted) {
                     delay(5000)
                     if (task.autoApprove) runCatching {
-                        api.pendingPermissions().filter { it.sessionId == session.id }.forEach { api.replyPermission(it, PermissionDecision.ALWAYS) }
+                        api.pendingPermissions().filter { it.sessionId == session.id }.forEach { api.replyPermission(it, autoDecision(it)) }
                     }
                     if (finishedByPoll(api, session.id, streamAlive = events.isActive)) done.complete(null)
                 }
@@ -199,4 +199,12 @@ object AutomationRunner {
         val st = i?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         return st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL
     }
+
+    /**
+     * 4.3: in private mode a deletion always needs the user's approval card; a scheduled task has nobody to ask, so it
+     * is declined (the task's answer says so) instead of auto-approved.
+     */
+    private fun autoDecision(req: com.ayar.agent.api.PermissionReq): PermissionDecision =
+        if (com.ayar.agent.App.hub.settings.privateMode && com.ayar.agent.runtime.PrivateMode.isDeletion(req.action, req.resources))
+            PermissionDecision.REJECT else PermissionDecision.ALWAYS
 }

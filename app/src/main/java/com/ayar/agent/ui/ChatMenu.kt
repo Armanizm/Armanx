@@ -33,13 +33,14 @@ object ChatMenu {
         Entry.AGENT_MODE -> R.string.agent_mode
         Entry.THINKING -> R.string.ochat_thinking
         Entry.PRIVATE -> R.string.mem_private
+        Entry.PRIVATE_MODE -> R.string.pm_title
         Entry.AGENT_RUNS -> R.string.agent_runs
         Entry.REFRESH -> R.string.refresh
         Entry.HELP -> R.string.ochat_help
         Entry.SETTINGS -> R.string.app_settings
     })
 
-    fun checkable(e: Entry) = e == Entry.AGENT_MODE || e == Entry.THINKING || e == Entry.PRIVATE
+    fun checkable(e: Entry) = e == Entry.AGENT_MODE || e == Entry.THINKING || e == Entry.PRIVATE || e == Entry.PRIVATE_MODE
 
     private fun slotTitle(s: Slot) = when (s) {
         Slot.NEW_CHAT -> R.string.new_session

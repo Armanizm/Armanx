@@ -53,6 +53,8 @@ import com.ayar.agent.api.CommandInfo
 import com.ayar.agent.api.ContextUsage
 import com.ayar.agent.api.FailureKind
 import com.ayar.agent.chat.OfflineFallback
+import com.ayar.agent.chat.ModelFallback
+import com.ayar.agent.chat.FallbackCooling
 import com.ayar.agent.runtime.LocalLlm
 import com.ayar.agent.api.ModelInfo
 import com.ayar.agent.api.PermissionDecision
@@ -243,7 +245,11 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             it.install(tabs?.bar) // 4.0: tabs in the bar
             projectDir?.let { d -> it.pinProject(ProjectChat.name(d)) } ?: it.setSubtitle(projectLabel(hub.settings.activeDirectory)) // 4.1
         }
+        renderPrivate()
     }
+
+    /** 4.3: «🔒 خصوصی» in the header while private mode is on (it applies to every online chat). */
+    private fun renderPrivate() { header?.setPrivate(hub.settings.privateMode) { PrivateModeUi.explain(this) { renderPrivate(); invalidateOptionsMenu() } } }
 
     override fun onTitleChanged(title: CharSequence?, color: Int) {
         super.onTitleChanged(title, color)
@@ -500,6 +506,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     override fun onStart() {
         super.onStart()
+        renderPrivate() // 4.3: may have changed in Settings
         tabs?.let { t -> if (stoppedOnce) useMainDirectory(); MainTabs.entryStart(this); t.refresh() } // 4.0
         projectDir?.let { d -> if (stoppedOnce && hub.settings.activeDirectory != d) { hub.settings.activeDirectory = d; hub.disconnect() } } // 4.1
         shield?.refresh() // 3.5
@@ -828,10 +835,13 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                 }
                 busySince = 0L
             }
-            is AgentEvent.Failed -> { refreshControls(); if (!maybeTarsKeyExpired(ev.error)) maybeFallback(ev.error) }
-            is AgentEvent.Busy, is AgentEvent.Retry -> refreshControls()
+            is AgentEvent.Failed -> { refreshControls(); if (!chainSwitch(ev.error, immediate = false) && !maybeTarsKeyExpired(ev.error)) maybeFallback(ev.error) }
+            is AgentEvent.Retry -> { refreshControls(); chainOnRetry(ev) }
+            is AgentEvent.Busy -> refreshControls()
+            is AgentEvent.TextDelta, is AgentEvent.TextSet, is AgentEvent.ReasoningDelta, is AgentEvent.ToolUpdate -> fb.output()
             else -> Unit
         }
+        if (ev is AgentEvent.Idle) fb.pendingTrigger()?.let { t -> fb.clearPending(); doChainSwitch(t) }
         updateEmptyState()
     }
 
@@ -899,7 +909,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         if (sessionId.isEmpty()) { // 4.0: main thread not created yet (server still starting)
             Toast.makeText(this, R.string.link_connecting, Toast.LENGTH_SHORT).show(); createMainSession(); return
         }
-        if (state.busy && text.isEmpty() && attachments.isEmpty()) { abort(); return }
+        if (state.busy && text.isEmpty() && attachments.isEmpty()) { userStop(); return }
         if (text.isEmpty() && attachments.isEmpty()) return
         val history = state.turns() // 4.0: the conversation before this message (for the memory query)
         if (!text.startsWith("/")) ThreadMemory.rememberRequest(text)?.let { rememberNow(it) } // 4.0 «یادت باشه»
@@ -1021,6 +1031,9 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         call: suspend (com.ayar.agent.api.OpenCodeApi) -> Unit,
     ) {
         if (echo) state.addLocalUser(shown)
+        if (echo) fb.newTurn() // 4.3: a new turn starts a new fallback chain
+        fb.sent(model)
+        scheduleTimeoutWatch()
         adapter.refresh()
         updateEmptyState()
         Motion.haptic(sendBtn, done = false)
@@ -1051,7 +1064,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                 }
                 if (err != null) {
                     state.apply(AgentEvent.Failed(sid, err)); adapter.refresh(); scrollToEnd()
-                    if (!maybeTarsKeyExpired(err)) maybeFallback(err)
+                    if (!chainSwitch(err, immediate = true) && !maybeTarsKeyExpired(err)) maybeFallback(err)
                 } else handleFailure(e)
                 refreshControls()
             }
@@ -1134,6 +1147,114 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             }
             .setNegativeButton(R.string.cancel, null).show()
         return true
+    }
+
+    // ---------------------------------------------------------------- 4.3 model fallback chain
+
+    /** Per-screen state of the chain for the current turn (pure decisions live in [ModelFallback]). */
+    private val fb = FallbackTurn()
+
+    private class FallbackTurn {
+        val tried = HashSet<String>()
+        var current: ModelInfo? = null
+        var sentAt = 0L
+        var lastOutputAt = 0L
+        private var pending: ModelFallback.Trigger? = null
+        var stopped = false
+        var watch = 0
+        fun newTurn() { tried.clear(); current = null; pending = null; stopped = false }
+        fun sent(m: ModelInfo?) { current = m; sentAt = System.currentTimeMillis(); lastOutputAt = 0L; watch++ }
+        fun output() { lastOutputAt = System.currentTimeMillis() }
+        fun setPending(t: ModelFallback.Trigger) { pending = t }
+        fun pendingTrigger() = pending
+        fun clearPending() { pending = null }
+    }
+
+    private fun chainOn(): Boolean = hub.settings.fallbackChain && hub.settings.mode == com.ayar.agent.data.ServerMode.BUILTIN
+
+    /** The Stop button (or ⋮ › Stop): the user's stop never triggers a fallback. */
+    private fun userStop() {
+        fb.stopped = true; fb.clearPending()
+        abort()
+    }
+
+    /**
+     * A failed turn: when the chain is on and the error qualifies, the same turn goes to the next model. With
+     * [immediate] (the prompt call itself failed) it switches now, otherwise on the run's Idle (or after 3 s).
+     */
+    private fun chainSwitch(err: ServerError, immediate: Boolean): Boolean {
+        if (!chainOn() || fb.stopped) return false
+        val t = ModelFallback.trigger(err) ?: return false
+        if (isLocal(fb.current ?: selectedModel())) return false // the on-phone model is the end of the chain
+        if (immediate) { doChainSwitch(t); return true }
+        fb.setPending(t)
+        val w = fb.watch
+        ui.postDelayed({ if (fb.watch == w && fb.pendingTrigger() == t) { fb.clearPending(); doChainSwitch(t) } }, 3000)
+        return true
+    }
+
+    /** OpenCode retries a rate limit / provider error forever: after a few retries, stop it and move on. */
+    private fun chainOnRetry(ev: AgentEvent.Retry) {
+        if (!chainOn() || fb.stopped || fb.pendingTrigger() != null) return
+        if (isLocal(fb.current ?: selectedModel())) return
+        val t = ModelFallback.retryTrigger(ev.error, ev.attempt) ?: return
+        fb.setPending(t)
+        abort() // → Idle(interrupted) → doChainSwitch
+    }
+
+    /** 4.3: no output long after sending: treat as a timeout (checked every 15 s while busy). */
+    private fun scheduleTimeoutWatch() {
+        val w = fb.watch
+        ui.postDelayed(object : Runnable {
+            override fun run() {
+                if (fb.watch != w || !state.busy || fb.stopped || isDestroyed) return
+                val waiting = hub.pendingPermissions.values.any { it.sessionId == sessionId }
+                if (chainOn() && !isLocal(fb.current ?: selectedModel()) && fb.pendingTrigger() == null &&
+                    ModelFallback.timedOut(fb.sentAt, fb.lastOutputAt, System.currentTimeMillis(), waiting)) {
+                    fb.setPending(ModelFallback.Trigger.TIMEOUT); abort(); return
+                }
+                ui.postDelayed(this, 15_000)
+            }
+        }, 15_000)
+    }
+
+    private fun triggerText(t: ModelFallback.Trigger): String = getString(when (t) {
+        ModelFallback.Trigger.QUOTA -> R.string.fb_why_quota
+        ModelFallback.Trigger.GONE -> R.string.fb_why_gone
+        ModelFallback.Trigger.PROVIDER -> R.string.fb_why_provider
+        ModelFallback.Trigger.AUTH -> R.string.fb_why_auth
+        ModelFallback.Trigger.TIMEOUT -> R.string.fb_why_timeout
+        ModelFallback.Trigger.NETWORK -> R.string.fb_why_network
+    })
+
+    private fun doChainSwitch(t: ModelFallback.Trigger) {
+        if (fb.stopped) return
+        val text = state.lastUserText() ?: return
+        val sid = sessionId
+        hub.scope.launch {
+            val fresh = try { hub.ensure().models() } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+            if (sid != sessionId || fb.stopped) return@launch
+            if (fresh != null && fresh.isNotEmpty()) models = fresh
+            val now = System.currentTimeMillis()
+            val current = fb.current ?: selectedModel() ?: activeModel() ?: com.ayar.agent.api.V2Client.pickFreeDefault(models)
+            current?.let { fb.tried.add(it.key); if (ModelFallback.cools(t)) FallbackCooling.map[it.key] = now + ModelFallback.COOLDOWN_MS }
+            val llm = App.server.llm
+            val offline = if (llm.anyReady()) runCatching { offlineModelInfo() }.getOrNull() else null
+            val chain = ModelFallback.chain(models, current, ModelFallback.parseOrder(hub.settings.fallbackOrder),
+                hub.settings.openRouterKey.isNotBlank(), hub.settings.tarsKey.isNotBlank(), offline)
+            val next = ModelFallback.next(chain, fb.tried, FallbackCooling.map, now)
+            val from = current?.name?.let { ChatChrome.shortModelName(it) } ?: getString(R.string.default_model)
+            if (next == null) {
+                state.addNotice(getString(R.string.fb_none_left, from, triggerText(t))); adapter.refresh(); scrollToEnd()
+                return@launch
+            }
+            fb.tried.add(next.key)
+            state.clearQuotaError()
+            state.addNotice(getString(R.string.fb_switched, from, triggerText(t), ChatChrome.shortModelName(next.name)))
+            adapter.refresh(); scrollToEnd()
+            // online fallbacks keep the online agent (`build` by default); only the on-phone model gets its own agent
+            sendWith(text, echo = false, model = next) { api -> api.prompt(sessionId, text, next, agentFor(next)) }
+        }
     }
 
     private fun maybeFallback(err: ServerError) {
@@ -1528,7 +1649,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         val busy = ::state.isInitialized && state.busy
         ChatMenu.prepare(this, menu, ChatChrome.MenuCtx(online = true, busy = busy, agents = agents.isNotEmpty()),
-            selectedModel()?.name ?: getString(R.string.default_model), selectedAgent()?.name ?: getString(R.string.default_agent)) { false }
+            selectedModel()?.name ?: getString(R.string.default_model), selectedAgent()?.name ?: getString(R.string.default_agent)) { it == Entry.PRIVATE_MODE && hub.settings.privateMode }
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -1536,7 +1657,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         val e = ChatMenu.entry(item) ?: return super.onOptionsItemSelected(item)
         when (e) {
             Entry.NEW_CHAT -> onNewSession()
-            Entry.STOP -> abort()
+            Entry.STOP -> userStop()
             Entry.MODEL -> openModelSheet()
             Entry.RENAME -> rename()
             Entry.UNDO -> confirmUndo()
@@ -1544,6 +1665,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             Entry.FILES -> openFiles()
             Entry.SHARE -> shareLastAnswer()
             Entry.DELETE -> confirmDeleteChat()
+            Entry.PRIVATE_MODE -> PrivateModeUi.toggle(this, !hub.settings.privateMode) { renderPrivate(); invalidateOptionsMenu() }
             Entry.AGENT -> pickAgent()
             Entry.REFRESH -> { loadHistory(); loadPickers() }
             Entry.HELP -> showHelp()

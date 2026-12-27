@@ -124,7 +124,8 @@ sealed class AgentEvent {
     ) : AgentEvent()
     data class Busy(override val sessionId: String) : AgentEvent()
     data class Idle(override val sessionId: String, val interrupted: Boolean = false) : AgentEvent()
-    data class Retry(override val sessionId: String, val message: String) : AgentEvent()
+    /** 4.3: [attempt] and [error] from OpenCode 2's `session.retry.scheduled` (the fallback chain stops endless retries). */
+    data class Retry(override val sessionId: String, val message: String, val attempt: Int = 0, val error: ServerError? = null) : AgentEvent()
     data class Failed(override val sessionId: String, val error: ServerError) : AgentEvent()
     data class PermissionAsked(val request: PermissionReq) : AgentEvent() {
         override val sessionId: String get() = request.sessionId

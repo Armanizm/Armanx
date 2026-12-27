@@ -62,7 +62,8 @@ class V2EventMapper : EventMapper {
             // not an error (OpenCode's own UI hides it too): session.execution.interrupted brings the «stopped» notice
             "session.step.failed" -> sid?.let { s -> Json.serverError(d.objOrNull("error"))?.takeUnless { isInterruption(it) }?.let { listOf(AgentEvent.Failed(s, it)) } }
             "session.retry.scheduled" -> sid?.let {
-                listOf(AgentEvent.Retry(it, Json.serverError(d.objOrNull("error"))?.message ?: ""))
+                val e = Json.serverError(d.objOrNull("error"))
+                listOf(AgentEvent.Retry(it, e?.message ?: "", d.int("attempt") ?: 0, e))
             }
             "session.status" -> sid?.let { statusEvent(it, d.objOrNull("status")) }
             "session.idle" -> sid?.let { listOf(AgentEvent.Idle(it)) }

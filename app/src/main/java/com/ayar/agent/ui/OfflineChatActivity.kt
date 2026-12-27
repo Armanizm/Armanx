@@ -1005,7 +1005,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
             ChatChrome.Entry.AGENT_RUNS -> AgentPanel.runsDialog(this, chat.id)
             ChatChrome.Entry.HELP -> showHelp()
             ChatChrome.Entry.SETTINGS -> startActivity(Intent(this, SettingsActivity::class.java))
-            ChatChrome.Entry.UNDO, ChatChrome.Entry.COMPACT, ChatChrome.Entry.FILES, ChatChrome.Entry.AGENT, ChatChrome.Entry.REFRESH -> Unit // online only
+            ChatChrome.Entry.UNDO, ChatChrome.Entry.COMPACT, ChatChrome.Entry.FILES, ChatChrome.Entry.AGENT, ChatChrome.Entry.REFRESH, ChatChrome.Entry.PRIVATE_MODE -> Unit // online only
         }
         return true
     }

@@ -151,6 +151,7 @@ class RuntimeActivity : BaseActivity() {
                 stepLabel(p.step) + (p.fraction?.let { " " + percentText((it * 100).toInt()) } ?: "")
             } ?: getString(R.string.srv_updating)
             server.installError != null -> describeInstall(server.installError!!)
+            server.lastRollback != null -> getString(R.string.oc_rolled_back_line, server.runtime.installedOpenCodeVersion().orEmpty().ifBlank { "?" }, server.lastRollback)
             server.lastUpdateResult == "" -> getString(R.string.srv_up_to_date)
             server.lastUpdateResult != null -> getString(R.string.srv_updated, server.lastUpdateResult)
             else -> ""

@@ -47,6 +47,13 @@ class ChatChromeTest {
         assertFalse(Entry.PRIVATE in ChatChrome.visible(off.copy(memory = false)))
     }
 
+    @Test fun private_mode_is_online_only_under_this_chat() {
+        // 4.3 «حالت خصوصی»: OpenCode's folder rules, so only in the online chat, in «این گفتگو»
+        assertTrue(Entry.PRIVATE_MODE in ChatChrome.Slot.THIS_CHAT.entries)
+        assertTrue(Entry.PRIVATE_MODE in ChatChrome.visible(on))
+        assertFalse(Entry.PRIVATE_MODE in ChatChrome.visible(off))
+    }
+
     @Test fun no_menu_entries_for_screens_the_tabs_or_the_agent_open() {
         // 4.2: past chats are the «پروژه‌ها» tab; goals, skills, phone, memory, crash reports are in Settings → «پیشرفته»
         val names = Entry.entries.map { it.name }

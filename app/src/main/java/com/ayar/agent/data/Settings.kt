@@ -285,6 +285,18 @@ class Settings(context: Context) {
     var offlineFallback: Boolean
         get() = prefs.getBoolean("llm_fallback", false)
         set(v) = prefs.edit().putBoolean("llm_fallback", v).apply()
+    /** 4.3 «زنجیرهٔ مدل جایگزین»: a failed online turn is sent again to the next model (on by default). */
+    var fallbackChain: Boolean
+        get() = prefs.getBoolean("fb_chain", true)
+        set(v) = prefs.edit().putBoolean("fb_chain", v).apply()
+    /** 4.3: the chain's order, e.g. "zen,openrouter,tars,offline" ([com.ayar.agent.chat.ModelFallback.parseOrder]). */
+    var fallbackOrder: String
+        get() = prefs.getString("fb_order", "") ?: ""
+        set(v) = prefs.edit().putString("fb_order", v).apply()
+    /** 4.3 «حالت خصوصی»: online models kept out of personal folders, deletions always ask (off by default). */
+    var privateMode: Boolean
+        get() = prefs.getBoolean("private_mode", false)
+        set(v) = prefs.edit().putBoolean("private_mode", v).apply()
     /** Use the short-prompt agent with the offline model (≈2 700 instead of ≈7 200 prompt tokens). */
     var offlineShortPrompt: Boolean
         get() = prefs.getBoolean("llm_short", true)

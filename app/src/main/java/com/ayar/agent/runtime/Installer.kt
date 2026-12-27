@@ -148,7 +148,7 @@ class Installer(private val rt: LinuxRuntime, private val settings: Settings) {
         val f = rt.guest(GuestSetup.CONFIG_PATH)
         f.parentFile?.mkdirs()
         f.writeText(GuestSetup.opencodeConfig(autoApprove, f.takeIf { it.isFile }?.readText(), runCatching { localSpec() }.getOrNull(),
-            Tars.decode(settings.tarsModels), settings.tarsKey.isNotBlank()))
+            Tars.decode(settings.tarsModels), settings.tarsKey.isNotBlank(), settings.privateMode))
     }
 
     // ---- OpenCode ----
@@ -196,10 +196,22 @@ class Installer(private val rt: LinuxRuntime, private val settings: Settings) {
             unmark(InstallStep.DOWNLOAD_OPENCODE); throw InstallException(InstallErrorKind.STORAGE, "download missing")
         }
         val file = File(rt.downloads, lines[0])
-        val ok = file.inputStream().buffered(256 * 1024).use { raw ->
-            GZIPInputStream(raw, 64 * 1024).use { gz -> TarExtractor(AndroidFs).extractSingle(gz, "opencode", rt.guest(GuestSetup.OPENCODE_BIN)) }
+        // 4.3: an update keeps the working binary as the one backup (a rename: no extra space, never two copies)
+        val backedUp = keepBackupOnInstall && backupOpenCode()
+        keepBackupOnInstall = false
+        val ok = try {
+            file.inputStream().buffered(256 * 1024).use { raw ->
+                GZIPInputStream(raw, 64 * 1024).use { gz -> TarExtractor(AndroidFs).extractSingle(gz, "opencode", rt.guest(GuestSetup.OPENCODE_BIN)) }
+            }
+        } catch (e: Exception) {
+            if (backedUp) restoreBackup()
+            throw e
         }
-        if (!ok) { file.delete(); unmark(InstallStep.DOWNLOAD_OPENCODE); throw InstallException(InstallErrorKind.CHECKSUM, "no opencode binary in archive") }
+        if (!ok) {
+            file.delete(); unmark(InstallStep.DOWNLOAD_OPENCODE)
+            if (backedUp) restoreBackup() // 4.3: a broken archive never leaves the phone without OpenCode
+            throw InstallException(InstallErrorKind.CHECKSUM, "no opencode binary in archive")
+        }
         rt.guest(GuestSetup.OPENCODE_VERSION_FILE).writeText(lines.getOrElse(1) { "" })
         val link = rt.guest("/usr/local/bin/opencode")
         link.parentFile?.mkdirs()
@@ -214,9 +226,32 @@ class Installer(private val rt: LinuxRuntime, private val settings: Settings) {
         val rel = latestRelease(abi) ?: throw InstallException(InstallErrorKind.NETWORK, "registry")
         if (!NpmMeta.newer(rel.version, rt.installedOpenCodeVersion())) return@withContext null
         unmark(InstallStep.DOWNLOAD_OPENCODE, InstallStep.INSTALL_OPENCODE)
-        install(onProgress)
+        keepBackupOnInstall = rt.guest(GuestSetup.OPENCODE_BIN).isFile // 4.3: see [installOpenCode]
+        try {
+            install(onProgress)
+        } catch (e: Exception) {
+            // failed after the swap (e.g. VERIFY): the old binary comes back; before the swap nothing changed
+            if (!rt.guest(GuestSetup.OPENCODE_BIN).isFile || e is InstallException && e.kind == InstallErrorKind.COMMAND) restoreBackup()
+            throw e
+        } finally {
+            keepBackupOnInstall = false
+        }
         rel.version
     }
+
+    // ---- 4.3 one backup of the working OpenCode ----
+
+    @Volatile private var keepBackupOnInstall = false
+
+    fun hasBackup(): Boolean = rt.guest(SafeUpgrade.BACKUP_BIN).isFile
+
+    /** Moves the current binary (and its VERSION) to the backup, replacing an older backup ([SafeUpgrade.backup]). */
+    fun backupOpenCode(): Boolean = SafeUpgrade.backup(rt.guest(GuestSetup.OPENCODE_BIN), rt.guest(SafeUpgrade.BACKUP_BIN),
+        rt.guest(GuestSetup.OPENCODE_VERSION_FILE), rt.guest(SafeUpgrade.BACKUP_VERSION))
+
+    /** Puts the backup back (the failed new binary is deleted). False when there is no backup. */
+    fun restoreBackup(): Boolean = SafeUpgrade.restore(rt.guest(GuestSetup.OPENCODE_BIN), rt.guest(SafeUpgrade.BACKUP_BIN),
+        rt.guest(GuestSetup.OPENCODE_VERSION_FILE), rt.guest(SafeUpgrade.BACKUP_VERSION))
 
     /** Deletes the Linux system. With [keepProjects], /root/projects survives and comes back at the next install. */
     fun reset(keepProjects: Boolean) {
