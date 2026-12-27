@@ -1,8 +1,8 @@
 {
-  "versionCode": 39,
-  "versionName": "4.4",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.4.apk",
-  "sha256": "6b0081dfb17b30094d84ed574dd24147ca8ab5950c28a64510424af16bdcaa54",
-  "notes_fa": "مدل آنلاین حالا از ابزارهای خود آرمانکس استفاده می‌کند: ویکی‌پدیای آفلاین، حافظهٔ مشترک، OCR تصویر، تبدیل صدا به متن و متن به گفتار. اشتراک با آرمانکس: متن، عکس، صدا یا فایل را از هر برنامه به آرمانکس بفرستید؛ بدون ارسال خودکار.",
-  "notes_en": "The online model can now use Armanx's own tools: offline Wikipedia, shared memory, image OCR, speech to text and text to speech. Share to Armanx: send text, images, audio or files from any app to Armanx; nothing is sent automatically."
+  "versionCode": 40,
+  "versionName": "4.5",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.5.apk",
+  "sha256": "8fb33fd3cd1e5976a42990dcb4db42acebfa67182e24530bcde2a8499f85d623",
+  "notes_fa": "گفت‌وگوی صوتی بدون دست در چت آنلاین و آفلاین: دکمهٔ موج صدا را بزنید و حرف بزنید؛ آرمانکس با whisper روی گوشی می‌شنود، جواب می‌دهد، جواب را با صدای فارسی می‌خواند و دوباره گوش می‌دهد. برای قطع کردن روی صفحه بزنید. تأییدها همیشه با دکمه‌های بزرگ اجازه/رد. تنظیمات ← صدا: شنیدن خودکار، طول سکوت، سرعت و صدا.",
+  "notes_en": "Hands-free voice conversation in the online and offline chat: tap the sound-wave button and talk; Armanx listens with whisper on the phone, answers, reads the answer aloud and listens again. Tap the screen to interrupt. Approvals always need the big Allow/Deny buttons. Settings → Voice: auto-listen, silence length, speed and voice."
 }

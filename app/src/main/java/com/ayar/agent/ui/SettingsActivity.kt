@@ -370,9 +370,24 @@ class SettingsActivity : BaseActivity() {
     // ---- «صدا» (4.1: its own page) ----
     private fun buildVoice(root: LinearLayout) {
         val s = hub.settings
-        root.addView(section(R.string.pref_voice))
+        root.addView(section(R.string.vc_input_lang))
         root.addView(radios(listOf(R.string.lang_fa, R.string.lang_en), VoiceLang.entries.indexOf(s.voiceLang)) { i -> s.voiceLang = VoiceLang.entries[i] })
         root.addView(hint(getString(R.string.pref_voice_hint)), matchWrap())
+        // 4.5: voice conversation (hands-free)
+        root.addView(section(R.string.vc_settings))
+        root.addView(switchRow(getString(R.string.vc_auto_listen), getString(R.string.vc_auto_listen_hint), s.voiceAutoListen) { s.voiceAutoListen = it })
+        root.addView(section(R.string.vc_silence))
+        val sil = com.ayar.agent.voice.Vad.SILENCE_CHOICES
+        root.addView(radios(listOf(R.string.vc_silence_short, R.string.vc_silence_normal, R.string.vc_silence_long),
+            sil.indexOf(s.voiceSilenceMs).let { if (it < 0) 1 else it }) { i -> s.voiceSilenceMs = sil[i] })
+        root.addView(section(R.string.vc_speed))
+        val sp = com.ayar.agent.voice.VoiceFallback.SPEEDS
+        root.addView(radios(listOf(R.string.vc_speed_slow, R.string.vc_speed_normal, R.string.vc_speed_fast),
+            sp.indexOfFirst { kotlin.math.abs(it - s.voiceSpeed) < 0.01f }.let { if (it < 0) 1 else it }) { i -> s.voiceSpeed = sp[i] })
+        root.addView(section(R.string.vc_voice))
+        val prefs = listOf(com.ayar.agent.voice.VoiceFallback.PREF_AUTO, com.ayar.agent.voice.VoiceFallback.PREF_PHONE)
+        root.addView(radios(listOf(R.string.vc_voice_auto, R.string.vc_voice_phone), prefs.indexOf(s.voiceTts).coerceAtLeast(0)) { i -> s.voiceTts = prefs[i] })
+        root.addView(hint(getString(R.string.vc_voice_hint)), matchWrap())
     }
 
     // ---- «عامل و تأییدها» ----

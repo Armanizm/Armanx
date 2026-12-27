@@ -294,6 +294,26 @@ class Settings(context: Context) {
         get() = prefs.getString("fb_order", "") ?: ""
         set(v) = prefs.edit().putString("fb_order", v).apply()
     /** 4.3 «حالت خصوصی»: online models kept out of personal folders, deletions always ask (off by default). */
+    /** 4.5 voice conversation: listen again by itself after the answer is spoken (on by default). */
+    var voiceAutoListen: Boolean
+        get() = prefs.getBoolean("voice_auto_listen", true)
+        set(v) = prefs.edit().putBoolean("voice_auto_listen", v).apply()
+    /** 4.5: quiet time that ends what the user said (ms). */
+    var voiceSilenceMs: Int
+        get() = prefs.getInt("voice_silence_ms", 1200)
+        set(v) = prefs.edit().putInt("voice_silence_ms", v).apply()
+    /** 4.5: speaking speed (0.85 / 1.0 / 1.2). */
+    var voiceSpeed: Float
+        get() = prefs.getFloat("voice_speed", 1.0f)
+        set(v) = prefs.edit().putFloat("voice_speed", v).apply()
+    /** 4.5: "auto" (piper when installed) or "phone" (Android's text-to-speech). */
+    var voiceTts: String
+        get() = prefs.getString("voice_tts", "auto") ?: "auto"
+        set(v) = prefs.edit().putString("voice_tts", v).apply()
+    /** 4.5: the microphone explanation was shown once before Android's own permission question. */
+    var voiceMicExplained: Boolean
+        get() = prefs.getBoolean("voice_mic_explained", false)
+        set(v) = prefs.edit().putBoolean("voice_mic_explained", v).apply()
     var privateMode: Boolean
         get() = prefs.getBoolean("private_mode", false)
         set(v) = prefs.edit().putBoolean("private_mode", v).apply()

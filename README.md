@@ -5,8 +5,8 @@
 برنامهٔ اندروید فارسی (راست‌به‌چپ، با انگلیسی کامل) که یک لینوکس اوبونتوی داخلی (proot)، سرور **OpenCode** و یک **مدل آفلاین** (llama.cpp) را روی خود گوشی اجرا می‌کند و از آن‌ها یک ایجنت با حافظهٔ مشترک می‌سازد.
 
 - بسته: `com.ayar.agent` (نام قبلی «دستیار کد» / Ayar؛ شناسه و کلید امضا عوض نمی‌شوند)
-- نسخه: **4.4** (versionCode **39**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
-- آزمون‌ها: 1057 tests (1054 pass, 0 failed, 3 skipped)، شامل 147 Robolectric screen tests
+- نسخه: **4.5** (versionCode **40**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
+- آزمون‌ها: 1090 tests (1087 pass, 0 failed, 3 skipped)، شامل 156 Robolectric screen tests
 - معماری: لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی گوشی‌های **armeabi-v7a** برنامه نصب می‌شود ولی این دو بخش کار نمی‌کنند.
 
 <p>
@@ -69,9 +69,9 @@
 ## English summary
 
 **Armanx** — a Persian AI agent that runs on the phone itself: offline model, built-in Linux and OpenCode.
-Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **4.4** (versionCode 39),
-1057 unit tests (1054 pass, 0 failed, 3 skipped) including 147 Robolectric screen tests. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
-phone, with an offline agent mode, shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
+Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **4.5** (versionCode 40),
+1090 unit tests (1087 pass, 0 failed, 3 skipped) including 156 Robolectric screen tests. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
+phone, with an offline agent mode, hands-free voice conversation (4.5), shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
 terminal, file manager and editor. The built-in Linux and offline model need arm64-v8a; on armeabi-v7a they do not work.
 
 The sensitive permissions above (all-files access, exact alarms, package installs, accessibility) are fine for direct APK

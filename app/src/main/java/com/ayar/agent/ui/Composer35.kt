@@ -54,6 +54,14 @@ object Composer35 {
         return card
     }
 
+    /** 4.5: the voice-conversation button, right before the mic in the composer row. */
+    fun addVoice(a: Activity, card: LinearLayout, mic: View, voice: View) {
+        val row = card.findViewWithTag<LinearLayout>("composer-row") ?: return
+        (voice.parent as? android.view.ViewGroup)?.removeView(voice)
+        val at = row.indexOfChild(mic).let { if (it < 0) row.childCount else it }
+        row.addView(voice, at, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)))
+    }
+
     /** The round shield button; [refresh] re-reads the mode (after a change). */
     class Shield(private val a: Activity, private val online: Boolean) {
         val view: ImageView = ImageView(a).apply {

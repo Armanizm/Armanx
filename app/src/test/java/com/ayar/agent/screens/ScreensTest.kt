@@ -217,6 +217,40 @@ class ScreensTest {
         shot(launch(SettingsActivity::class.java, Intent(App.instance, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_BRANCH, SettingsActivity.B_FILES)), "13-files-linux-english-ltr-light")
     }
 
+    // ---- 4.5 voice conversation ----
+    private val fakeVoice = object : com.ayar.agent.ui.VoiceHost {
+        override val voiceOnline = true
+        override fun voiceSend(text: String) = true
+        override fun voiceBusy() = false
+        override fun voiceLastAnswer(): String? = null
+        override fun voiceApproval(): com.ayar.agent.ui.VoiceApproval? = null
+        override fun voiceDecide(id: String, allow: Boolean) = Unit
+    }
+
+    private fun voice(lang: String, st: com.ayar.agent.voice.VState, name: String, dark: Boolean = false) {
+        prefs(dark, lang)
+        val a = launch(SettingsActivity::class.java)
+        val v = com.ayar.agent.ui.VoiceModeView.show(a, fakeVoice, live = false)
+        val fa = lang == "fa"
+        v.preview(st,
+            if (fa) "فردا هوای تهران چطور است؟" else "What's the weather in Tehran tomorrow?",
+            if (st == com.ayar.agent.voice.VState.LISTENING || st == com.ayar.agent.voice.VState.APPROVAL) ""
+            else if (fa) "فردا در تهران هوا آفتابی است و دما حدود ۱۲ درجه خواهد بود. صبح کمی سرد است." else "Tomorrow Tehran will be sunny, around 12 °C. The morning will be a little cold.",
+            approval = if (st == com.ayar.agent.voice.VState.APPROVAL) "bash  rm -rf build/" else null)
+        shot(a, name)
+        v.close()
+    }
+
+    @Test fun voice_listening_fa() = voice("fa", com.ayar.agent.voice.VState.LISTENING, "60-voice-listening-fa-light")
+    @Test fun voice_thinking_fa() = voice("fa", com.ayar.agent.voice.VState.THINKING, "61-voice-thinking-fa-dark", dark = true)
+    @Test fun voice_speaking_fa() = voice("fa", com.ayar.agent.voice.VState.SPEAKING, "62-voice-speaking-fa-light")
+    @Test fun voice_approval_fa() = voice("fa", com.ayar.agent.voice.VState.APPROVAL, "63-voice-approval-fa-light")
+    @Test fun voice_listening_en() = voice("en", com.ayar.agent.voice.VState.LISTENING, "64-voice-listening-en-light")
+    @Test fun voice_speaking_en() = voice("en", com.ayar.agent.voice.VState.SPEAKING, "65-voice-speaking-en-dark", dark = true)
+    @Test fun voice_approval_en() = voice("en", com.ayar.agent.voice.VState.APPROVAL, "66-voice-approval-en-light")
+    @Test fun voice_settings_fa() { prefs(false); shot(launch(SettingsActivity::class.java, Intent(App.instance, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_BRANCH, SettingsActivity.B_VOICE)), "67-voice-settings-fa-light") }
+    @Test fun voice_settings_en() { prefs(false, "en"); shot(launch(SettingsActivity::class.java, Intent(App.instance, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_BRANCH, SettingsActivity.B_VOICE)), "68-voice-settings-en-light") }
+
     @Test fun material_you() {
         prefs(false); App.hub.settings.mode = ServerMode.BUILTIN
         App.instance.getSharedPreferences("ayar", Context.MODE_PRIVATE).edit().putBoolean("dynamic_color", true).commit()

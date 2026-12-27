@@ -190,7 +190,10 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         }
         micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { onMic() }
         shield = Composer35.Shield(this, online = false)
-        row.addView(Composer35.card(this, input, attachBtn, shield!!.view, header?.chip ?: View(this), micBtn, sendBtn), matchWrap())
+        val composer = Composer35.card(this, input, attachBtn, shield!!.view, header?.chip ?: View(this), micBtn, sendBtn)
+        row.addView(composer, matchWrap())
+        // 4.5: hands-free voice conversation
+        Composer35.addVoice(this, composer, micBtn, iconButton(R.drawable.ic_l_audio_lines, getString(R.string.vc_open)) { VoiceModeView.open(this, voiceHost) })
         root.addView(row, matchWrap())
         setContentView(tabs?.wrap(root) ?: root) // 4.0
 
@@ -323,7 +326,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         AgentRunner.addListener(onAgent); AgentRunner.visibleChat = chat.id; renderAgent()
     }
     override fun onStop() {
-        super.onStop(); llm.removeListener(onChange)
+        super.onStop(); VoiceModeView.closeFor(this); llm.removeListener(onChange)
         AgentRunner.removeListener(onAgent); AgentRunner.visibleChat = null; list.removeCallbacks(agentTick); if (recorder?.recording == true) stopRecording(transcribe = false)
         maybeRemember(chat, leaving = true) // 2.9: summary + new memories when the chat is left
     }
@@ -700,6 +703,32 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         selectText(t)
     }
 
+    // ---------------------------------------------------------------- 4.5 voice conversation
+
+    private val voiceHost = object : VoiceHost {
+        override val voiceOnline = false
+        override fun voiceSend(text: String): Boolean {
+            if (working() || readJob?.isActive == true) return false
+            val draft = input.text.toString()
+            input.setText(text)
+            onSend()
+            if (input.text.isNullOrEmpty() && draft.isNotEmpty()) input.setText(draft)
+            return true
+        }
+        override fun voiceBusy(): Boolean = working()
+        override fun voiceLastAnswer(): String? = chat.messages.lastOrNull { it.role == "assistant" }?.text
+        override fun voiceApproval(): VoiceApproval? = agentRun()?.pending?.let { p ->
+            val d = if (com.ayar.agent.phone.PhoneTools.isPhone(p.call.name)) com.ayar.agent.phone.PhoneUiText.describe(this@OfflineChatActivity, p.call)
+                else (p.call.name + " " + com.ayar.agent.agent.AgentLoop.argsText(p.call).take(160)).trim()
+            VoiceApproval(System.identityHashCode(p).toString(), d)
+        }
+        override fun voiceDecide(id: String, allow: Boolean) {
+            val p = agentRun()?.pending ?: return
+            if (System.identityHashCode(p).toString() != id) return
+            AgentRunner.decide(com.ayar.agent.agent.Decision(allow))
+        }
+    }
+
     // ---------------------------------------------------------------- 2.8 voice notes
 
     private var recorder: VoiceRecorder? = null
@@ -715,6 +744,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (VoiceModeView.onPermission(this, requestCode, grantResults)) return // 4.5
         if (requestCode != REQ_MIC) return
         if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startRecording()
         else { Toast.makeText(this, R.string.ochat_mic_denied, Toast.LENGTH_LONG).show(); androidSpeech() }

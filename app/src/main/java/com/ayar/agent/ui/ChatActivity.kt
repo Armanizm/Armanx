@@ -381,7 +381,10 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         micBtn.setOnLongClickListener { chooseVoiceLanguage(); true }
         val sh = Composer35.Shield(this, online = true).also { shield = it }
         val modelChip = header?.chip ?: View(this)
-        inputRow.addView(Composer35.card(this, input, attachBtn, sh.view, modelChip, micBtn, sendBtn), matchWrap())
+        val composer = Composer35.card(this, input, attachBtn, sh.view, modelChip, micBtn, sendBtn)
+        inputRow.addView(composer, matchWrap())
+        // 4.5: hands-free voice conversation
+        Composer35.addVoice(this, composer, micBtn, iconButton(R.drawable.ic_l_audio_lines, getString(R.string.vc_open)) { VoiceModeView.open(this, voiceHost) })
         root.addView(inputRow, matchWrap())
         setContentView(tabs?.wrap(root) ?: root) // 4.0
     }
@@ -524,6 +527,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     override fun onStop() {
         super.onStop()
+        VoiceModeView.closeFor(this) // 4.5: nothing listens in the background
         hub.removeListener(onEvent)
         hub.removeLinkListener(onLink)
         popup?.dismiss()
@@ -1585,6 +1589,34 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, if (a.length > 200_000) a.take(200_000) + "\n…" else a)
         runCatching { startActivity(Intent.createChooser(send, getString(R.string.share))) }
             .onFailure { Toast.makeText(this, it.message ?: "error", Toast.LENGTH_LONG).show() }
+    }
+
+    // ---------------------------------------------------------------- 4.5 voice conversation
+
+    private val voiceHost = object : VoiceHost {
+        override val voiceOnline = true
+        override fun voiceSend(text: String): Boolean {
+            if (sessionId.isEmpty() || !::state.isInitialized || state.busy) return false
+            val draft = input.text.toString()
+            input.setText(text)
+            onSendOrStop()
+            if (input.text.isNullOrEmpty() && draft.isNotEmpty()) input.setText(draft)
+            return true
+        }
+        override fun voiceBusy(): Boolean = ::state.isInitialized && state.busy
+        override fun voiceLastAnswer(): String? = if (::state.isInitialized) state.lastAnswer() else null
+        override fun voiceApproval(): VoiceApproval? = hub.pendingPermissions.values.firstOrNull { it.sessionId == sessionId }?.let { r ->
+            VoiceApproval(r.id, r.message?.takeIf { it.isNotBlank() } ?: (r.action + " " + r.resources.take(2).joinToString(" ")).trim())
+        }
+        override fun voiceDecide(id: String, allow: Boolean) {
+            val r = hub.pendingPermissions[id] ?: return
+            onPermission(r, if (allow) PermissionDecision.ONCE else PermissionDecision.REJECT)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        VoiceModeView.onPermission(this, requestCode, grantResults)
     }
 
     override fun onPermission(req: PermissionReq, decision: PermissionDecision) {
