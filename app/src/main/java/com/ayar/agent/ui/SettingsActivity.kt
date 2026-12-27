@@ -94,7 +94,6 @@ class SettingsActivity : BaseActivity() {
     private fun buildAdvancedList(root: LinearLayout) {
         // 4.2: three short groups instead of one list of 14; «ابزارها» (a second list of the same screens) is gone and
         // the two diagnostics pages sit here directly (the agent still opens every screen with armanx:// buttons)
-        val builtin = hub.settings.mode == ServerMode.BUILTIN
         fun row(icon: Int, t: Int, sub: Int, go: () -> Unit) = Triple(icon, getString(t) as CharSequence to getString(sub) as CharSequence?, go)
         root.addView(section(R.string.adv_agent))
         linkCard(root, listOf(
@@ -106,17 +105,8 @@ class SettingsActivity : BaseActivity() {
             row(R.drawable.ic_l_brain, R.string.mem_title, R.string.set_memory_sub) { open(MemoryActivity::class.java) },
         ))
         root.addView(section(R.string.adv_linux))
-        val linux = arrayListOf(
-            row(R.drawable.ic_l_folder_open, R.string.set_files, R.string.set_files_sub) { open(B_FILES) },
-            row(R.drawable.ic_l_database, R.string.srv_title, R.string.tools_linux_sub) { open(RuntimeActivity::class.java) },
-        )
-        if (builtin) {
-            linux += row(R.drawable.ic_l_terminal, R.string.term_title, R.string.tools_term_sub) { open(TerminalActivity::class.java) }
-            linux += row(R.drawable.ic_l_hammer, R.string.tc_open, R.string.tools_tc_sub) { open(ToolchainActivity::class.java) }
-            linux += row(R.drawable.ic_l_download, R.string.apk_title, R.string.tools_apk_sub) { open(ApkActivity::class.java) }
-            linux += row(R.drawable.ic_l_wrench, R.string.tk_title, R.string.tools_tk_sub) { open(ToolkitActivity::class.java) }
-        }
-        linkCard(root, linux)
+        // 4.2.1: one row; Built-in Linux, Terminal, APK builds, built apps and the toolkit all live on that page
+        linkCard(root, listOf(row(R.drawable.ic_l_folder_open, R.string.set_files, R.string.set_files_sub) { open(B_FILES) }))
         root.addView(section(R.string.set_diag))
         linkCard(root, listOf(
             row(R.drawable.ic_l_flask_conical, R.string.st_title, R.string.st_sub) { open(SelfTestActivity::class.java) },
@@ -267,9 +257,7 @@ class SettingsActivity : BaseActivity() {
         card.addView(sharedRow, matchWrap())
         card.addView(divider())
         card.addView(categoryRow(R.drawable.ic_l_folder, getString(R.string.files_title), getString(R.string.tools_files_sub)) { open(FilesActivity::class.java) }, matchWrap())
-        if (builtin) {
-            card.addView(divider())
-            card.addView(categoryRow(R.drawable.ic_l_folder_git_2, getString(R.string.my_projects), getString(R.string.tools_myproj_sub)) { open(ProjectsActivity::class.java) }, matchWrap())
+        if (builtin) { // 4.2.1: «My projects» is the Projects tab
             card.addView(divider())
             card.addView(categoryRow(R.drawable.ic_l_terminal, getString(R.string.term_title), getString(R.string.tools_term_sub)) { open(TerminalActivity::class.java) }, matchWrap())
         }

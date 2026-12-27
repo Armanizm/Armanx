@@ -76,9 +76,19 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
             val m = JSONObject().put("id", model.modelId).put("providerID", model.providerId)
             core.call("POST", "api/session/$sessionId/model", JSONObject().put("model", m).toString())
         }
-        if (agent != null) core.call("POST", "api/session/$sessionId/agent", JSONObject().put("agent", agent.id).toString())
+        selectAgent(sessionId, agent)
         // 4.0: no per-turn system field in v2: the context rides in front of the text (hidden again by parseMessages)
         core.call("POST", "api/session/$sessionId/prompt", promptBody(HiddenContext.wrap(system, text), files).toString())
+    }
+
+    /**
+     * 4.2.1: in OpenCode 2 the agent is sticky session state. A turn on the on-phone model switches the session to the
+     * offline agent (tools off: shell/webfetch denied), and a later online turn that sent no agent stayed on it, so the
+     * online model's shell and web requests were refused ("Permission denied: shell"). Every turn now names its agent;
+     * «پیش‌فرض» = OpenCode's default agent `build`.
+     */
+    private suspend fun selectAgent(sessionId: String, agent: AgentInfo?) {
+        core.call("POST", "api/session/$sessionId/agent", agentBody(agent).toString())
     }
 
     override suspend fun abort(sessionId: String) {
@@ -159,7 +169,7 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
             val m = JSONObject().put("id", model.modelId).put("providerID", model.providerId)
             core.call("POST", "api/session/$sessionId/model", JSONObject().put("model", m).toString())
         }
-        if (agent != null) core.call("POST", "api/session/$sessionId/agent", JSONObject().put("agent", agent.id).toString())
+        selectAgent(sessionId, agent)
         core.call("POST", "api/session/$sessionId/command", JSONObject().put("name", name).put("text", args).toString())
     }
 
@@ -167,6 +177,12 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
     override fun newMapper(): EventMapper = V2EventMapper()
 
     companion object {
+        /** OpenCode's built-in default agent (all tools, permissions from the config). */
+        const val DEFAULT_AGENT = "build"
+
+        /** Body of `POST /api/session/{id}/agent`: the chosen agent, else [DEFAULT_AGENT] (never left to the session). */
+        fun agentBody(agent: AgentInfo?): JSONObject = JSONObject().put("agent", agent?.id?.takeIf { it.isNotBlank() } ?: DEFAULT_AGENT)
+
         fun parseInfo(body: String): ServerInfo {
             val o = Json.obj(body) ?: throw ApiException(FailureKind.BAD_RESPONSE, body.take(200))
             val v = o.str("version") ?: throw ApiException(FailureKind.NOT_OPENCODE, body.take(200))
@@ -212,7 +228,8 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
                 val created = (m.objOrNull("time")?.num("created") ?: 0.0).toLong()
                 when (m.str("type")) {
                     "user" -> HistoryItem.User(id, HiddenContext.strip(m.str("text") ?: "")) // 4.0
-                    "assistant" -> HistoryItem.Assistant(id, parseContent(m.arrOrNull("content")), Json.serverError(m.objOrNull("error")), usage(m))
+                    "assistant" -> HistoryItem.Assistant(id, parseContent(m.arrOrNull("content")),
+                        Json.serverError(m.objOrNull("error"))?.takeUnless { V2EventMapper.isInterruption(it) }, usage(m))
                     "shell" -> HistoryItem.Assistant(id, listOf(Block.Tool(id, "shell", shellStatus(m.str("status")), m.str("command"), m.str("output"))), null)
                     else -> null
                 }?.also { it.time = created }

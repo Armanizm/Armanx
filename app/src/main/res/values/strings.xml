@@ -1555,7 +1555,7 @@
     <string name="set_offline_agent">عامل آفلاین</string>
     <string name="set_offline_agent_sub">حالت تأیید، تعداد گام و مهلت هر گام</string>
     <string name="set_online_agent">عامل آنلاین</string>
-    <string name="set_linux">لینوکس داخلی</string>
+    <string name="set_linux">ابزارهای لینوکس</string>
     <string name="set_about_text">آرمانکس — یک ذهن با حافظهٔ مشترک و یک رایانهٔ کوچک (لینوکس) روی خود گوشی؛ مدل آفلاین یا آنلاین را هر وقت خواستید عوض کنید.</string>
     <string name="set_whatsnew">تازه‌های نسخهٔ ۳.۵.۲</string>
     <string name="set_whatsnew_text">۴.۲: همهٔ گفتگوهای قبلی (آنلاین و آفلاین، چت اصلی و پروژه‌ها) در یک فهرست در «پروژه‌ها»، با جستجو و «بیشتر». منوی ⋮ در هر دو حالت یکی و کوتاه شد. هر پروژه سطل زباله دارد. آیکن‌ها خاکستری و یکدست شدند. در حالت انگلیسی همهٔ متن‌ها انگلیسی است. نسخهٔ OpenCode در «درباره» دیده می‌شود.</string>

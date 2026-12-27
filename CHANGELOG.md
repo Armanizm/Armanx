@@ -3,6 +3,14 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 4.2.1 — versionCode 37 — 2026-12-27 — «ایجنت دوباره کار می‌کند»
+- رفع اشکال: در چت آنلاین (OpenCode 2) درخواست وب و دستورهای لینوکس رد می‌شد و «Step interrupted» می‌آمد. علت: در OpenCode 2 «ایجنت» جزو وضعیت گفتگوست؛ بعد از یک نوبت با مدل آفلاین (یا جایگزینی خودکار آفلاین)، گفتگو روی ایجنت آفلاینِ بی‌ابزار می‌ماند. حالا هر پیام آنلاین ایجنت خودش را (پیش‌فرض `build`) می‌فرستد.
+- «Step interrupted» (رد کردن یک کار یا توقف) دیگر خطا نشان داده نمی‌شود؛ فقط «متوقف شد».
+- تنظیمات بدون تکرار: در «پیشرفته» فقط یک ردیف «فایل‌ها و لینوکس»؛ «پروژه‌های من» از آن صفحه حذف شد؛ سرفصل «ابزارهای لینوکس».
+- صفحهٔ قدیمی ابزارها حذف شد؛ دکمه‌های armanx:// مستقیم صفحهٔ هر بخش را باز می‌کنند.
+- آزمون‌ها: 998 tests (995 pass, 0 failed, 3 skipped)، شامل 133 Robolectric screen tests. هنوز روی گوشی واقعی آزمایش نشده. جزئیات: `docs/4.2.1-notes.md`.
+- EN: fix: online chat (OpenCode 2) refused web requests and shell commands with "Step interrupted" — after an offline turn the session stayed on the tool-less offline agent; every online prompt now names its agent (default `build`). "Step interrupted" is no longer shown as an error. Settings without duplicates (one «Files & Linux» row, no «My projects» there, «Linux tools» header); old Tools screen removed, armanx:// links open screens directly.
+
 ## 4.2 — versionCode 36 — 2026-12-27 — «یک فهرست، منوی کوتاه»
 - همهٔ گفتگوهای قبلی (آنلاین، آفلاین و پروژه‌ها) در یک فهرست در «پروژه‌ها»، تازه‌ترین بالا، با جستجو و آیکن حالت و نشان پروژه.
 - صفحه‌های قدیمی گفتگوها حذف شدند («گفتگوها»ی ۳.۵، «همهٔ گفتگوها»، SessionsActivity).

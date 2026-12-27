@@ -22,7 +22,6 @@ import com.ayar.agent.ui.OnboardingActivity
 import com.ayar.agent.ui.ProgressRing
 import com.ayar.agent.ui.SettingsActivity
 import com.ayar.agent.ui.ToolchainActivity
-import com.ayar.agent.ui.ToolsActivity
 import com.ayar.agent.ui.TerminalActivity
 import com.ayar.agent.ui.FilesActivity
 import com.ayar.agent.ui.EditorActivity
@@ -136,7 +135,7 @@ class ScreensTest {
     @Test fun tools_dark() = tools(true)
     private fun tools(dark: Boolean) {
         prefs(dark); App.hub.settings.mode = ServerMode.BUILTIN
-        shot(launch(ToolsActivity::class.java), "04-tools-" + mode(dark))
+        shot(launch(SettingsActivity::class.java, Intent(App.instance, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_BRANCH, SettingsActivity.B_FILES)), "04-files-linux-" + mode(dark)) // 4.2.1: the old tools screen is gone
     }
 
     @Test fun chat_light() = chat(false)
@@ -207,7 +206,7 @@ class ScreensTest {
 
     @Test fun celebration() {
         prefs(false); App.hub.settings.mode = ServerMode.BUILTIN
-        val a = launch(ToolsActivity::class.java)
+        val a = launch(SettingsActivity::class.java, Intent(App.instance, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_BRANCH, SettingsActivity.B_FILES))
         Celebrate.burst(a, "done")
         idle(450)
         shot(a, "12-celebration-light")
@@ -215,7 +214,7 @@ class ScreensTest {
 
     @Test fun tools_english_ltr() {
         prefs(false, "en"); App.hub.settings.mode = ServerMode.BUILTIN
-        shot(launch(ToolsActivity::class.java), "13-tools-english-ltr-light")
+        shot(launch(SettingsActivity::class.java, Intent(App.instance, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_BRANCH, SettingsActivity.B_FILES)), "13-files-linux-english-ltr-light")
     }
 
     @Test fun material_you() {

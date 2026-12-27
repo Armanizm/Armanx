@@ -64,11 +64,11 @@ class V13ApiTest {
         api.prompt("ses_1", "new", null, null)                  // staged undo becomes permanent first
         val calls = nonGet().map { it.method + " " + it.requestUrl!!.encodedPath }
         assertEquals(listOf(
-            "POST /api/session/ses_1/revert/stage", "DELETE /api/session/ses_1/revert", "POST /api/session/ses_1/prompt",
-            "POST /api/session/ses_1/revert/stage", "POST /api/session/ses_1/revert/commit", "POST /api/session/ses_1/prompt",
+            "POST /api/session/ses_1/revert/stage", "DELETE /api/session/ses_1/revert", "POST /api/session/ses_1/agent", "POST /api/session/ses_1/prompt",
+            "POST /api/session/ses_1/revert/stage", "POST /api/session/ses_1/revert/commit", "POST /api/session/ses_1/agent", "POST /api/session/ses_1/prompt",
         ), calls)
         assertJson("""{"messageID":"msg_5","files":true}""", nonGet()[0].body.readUtf8())
-        assertTrue(nonGet()[2].body.readUtf8().contains("\"files\""))
+        assertTrue(nonGet()[3].body.readUtf8().contains("\"files\""))
     }
 
     @Test fun v2_history_hides_staged_revert_and_fork() = runBlocking {

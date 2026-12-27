@@ -75,7 +75,7 @@ class ApkActivity : BaseActivity() {
         for (e in apks) {
             val c = card()
             val head = horizontal(this)
-            head.addView(glyphBadge(R.drawable.ic_t_apk, ToolsActivity.TILE_CYAN, 40), LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) })
+            head.addView(glyphBadge(R.drawable.ic_t_apk, Tiles.CYAN, 40), LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) })
             head.addView(ltrText(e.name, 14f, R.color.text).apply { setTypeface(typeface, android.graphics.Typeface.BOLD) }, LinearLayout.LayoutParams(0, -2, 1f))
             c.addView(head, matchWrap())
             val ago = DateUtils.getRelativeTimeSpanString(e.modified, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)

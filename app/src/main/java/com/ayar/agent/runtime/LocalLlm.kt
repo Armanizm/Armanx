@@ -252,6 +252,9 @@ object LocalLlm {
     fun modelKey(m: LocalModel): String = "$PROVIDER_ID/${m.id}"
     fun isLocalProvider(providerId: String?): Boolean = providerId == PROVIDER_ID
 
+    /** 4.2.1: the on-phone model's own agents (few or no tools); never used for an online model. */
+    fun isOfflineAgent(id: String?): Boolean = id == AGENT_ID || id == CHAT_AGENT_ID
+
     // ---- space and memory ----
     const val MARGIN = 300_000_000L
     fun requiredSpace(m: LocalModel?, needEngine: Boolean): Long =

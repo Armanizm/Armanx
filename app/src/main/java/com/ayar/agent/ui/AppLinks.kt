@@ -58,7 +58,8 @@ object AppLinks {
             "memory" -> go(MemoryActivity::class.java)
             "skills" -> go(SkillsActivity::class.java)
             "phone" -> go(PhoneAbilitiesActivity::class.java)
-            "tools" -> go(ToolsActivity::class.java)
+            // 4.2.1: the old tools screen is gone; its screens are on «Files & Linux»
+            "tools" -> go(SettingsActivity::class.java) { putExtra(SettingsActivity.EXTRA_BRANCH, SettingsActivity.B_FILES) }
             "settings" -> go(SettingsActivity::class.java)
             "advanced" -> go(SettingsActivity::class.java) { putExtra(SettingsActivity.EXTRA_BRANCH, SettingsActivity.B_ADVANCED) }
             "models" -> go(SettingsActivity::class.java) { putExtra(SettingsActivity.EXTRA_BRANCH, SettingsActivity.B_MODELS) }

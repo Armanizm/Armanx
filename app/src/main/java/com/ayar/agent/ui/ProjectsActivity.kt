@@ -109,7 +109,7 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
         }
         val t = e.template
         box.addView(glyphBadge(t?.let { NewProjectActivity.glyphOf(it) } ?: R.drawable.ic_t_files,
-            t?.let { NewProjectActivity.colorsOf(it) } ?: ToolsActivity.TILE_SLATE, 44),
+            t?.let { NewProjectActivity.colorsOf(it) } ?: Tiles.SLATE, 44),
             LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(12) })
         val texts = vertical(this)
         texts.addView(textView(e.name, 16f, bold = true).apply {

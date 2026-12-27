@@ -636,7 +636,9 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     private fun selectedModel(): ModelInfo? = hub.settings.modelKey?.let { k -> models.firstOrNull { it.key == k } }
     /** 2.6.1: «پیش‌فرض» (no model picked) goes to the online default, never silently to the on-phone model. */
     private suspend fun sendModel(api: com.ayar.agent.api.OpenCodeApi): ModelInfo? = selectedModel() ?: api.onlineDefault()
-    private fun selectedAgent(): AgentInfo? = hub.settings.agentId?.let { k -> agents.firstOrNull { it.id == k } }
+    /** 4.2.1: the user's agent for online models; the offline agents (tools off) are never picked for them. */
+    private fun selectedAgent(): AgentInfo? = hub.settings.agentId?.takeUnless { LocalLlm.isOfflineAgent(it) }
+        ?.let { k -> agents.firstOrNull { it.id == k } }
 
     /** Model the conversation actually uses: last reply's model, else the chosen one. */
     private fun activeModel(): ModelInfo? {
@@ -1494,6 +1496,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         if (agents.isEmpty()) { loadPickers(); return }
         val labels = ArrayList<CharSequence>()
         labels.add(getString(R.string.default_agent))
+        val agents = agents.filterNot { LocalLlm.isOfflineAgent(it.id) } // 4.2.1
         agents.forEach { a -> labels.add(a.name + (a.description?.let { "\n" + it.take(90) } ?: "")) }
         val cur = hub.settings.agentId?.let { id -> agents.indexOfFirst { it.id == id } + 1 } ?: 0
         AlertDialog.Builder(this).setTitle(R.string.agent)

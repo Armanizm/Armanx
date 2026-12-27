@@ -1,8 +1,8 @@
 {
-  "versionCode": 36,
-  "versionName": "4.2",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.2.apk",
-  "sha256": "f197f69ff90d1c6e78aa9793bb29dbc3d7cc472bf6806dee229b171678a872b6",
-  "notes_fa": "یک فهرست برای همهٔ گفتگوهای قبلی با جستجو، حذف صفحه‌های قدیمی گفتگوها، منوهای کوتاه و مرتب، آیکن‌های خاکستری، یکدستی زبان، حذف پروژه، و پشتیبانی از کلید تارس (مدل‌های پولی).",
-  "notes_en": "One unified chat history with search, old chat screens removed, tidy menus, grey icons, language consistency, project delete, and Tars key support (paid models)."
+  "versionCode": 37,
+  "versionName": "4.2.1",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.2.1.apk",
+  "sha256": "ec911acfe5d88590d7864b0217063f0e458db1afff216864faaf23b21b934ac4",
+  "notes_fa": "رفع اشکال مهم: در چت آنلاین، درخواست وب و دستورهای لینوکس دیگر رد نمی‌شوند و خطای «Step interrupted» نمی‌آید. تنظیمات بدون ردیف‌های تکراری و دکمه‌های داخل چت مستقیم صفحهٔ هر بخش را باز می‌کنند.",
+  "notes_en": "Important fix: online chat no longer refuses web requests and shell commands, and no more \"Step interrupted\" error. Settings without duplicate rows; in-chat buttons open each screen directly."
 }

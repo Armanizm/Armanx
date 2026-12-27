@@ -50,7 +50,7 @@ class V2EventMapper : EventMapper {
             "session.execution.interrupted" -> sid?.let { listOf(AgentEvent.Idle(it, interrupted = true)) }
             "session.execution.failed" -> sid?.let {
                 val e = Json.serverError(d.objOrNull("error")) ?: ServerError("Error", "execution failed")
-                listOf(AgentEvent.Failed(it, e), AgentEvent.Idle(it))
+                if (isInterruption(e)) listOf(AgentEvent.Idle(it, interrupted = true)) else listOf(AgentEvent.Failed(it, e), AgentEvent.Idle(it))
             }
             "session.step.ended" -> sid?.let { s ->
                 Json.tokens(d.objOrNull("tokens"))?.let { t ->
@@ -58,7 +58,9 @@ class V2EventMapper : EventMapper {
                 }
             }
             "session.compaction.ended", "session.revert.committed", "session.revert.cleared" -> sid?.let { listOf(AgentEvent.HistoryChanged(it)) }
-            "session.step.failed" -> sid?.let { s -> Json.serverError(d.objOrNull("error"))?.let { listOf(AgentEvent.Failed(s, it)) } }
+            // 4.2.1: a declined tool call or Stop ends the step with {type:"aborted", message:"Step interrupted"}; that is
+            // not an error (OpenCode's own UI hides it too): session.execution.interrupted brings the «stopped» notice
+            "session.step.failed" -> sid?.let { s -> Json.serverError(d.objOrNull("error"))?.takeUnless { isInterruption(it) }?.let { listOf(AgentEvent.Failed(s, it)) } }
             "session.retry.scheduled" -> sid?.let {
                 listOf(AgentEvent.Retry(it, Json.serverError(d.objOrNull("error"))?.message ?: ""))
             }
@@ -81,6 +83,10 @@ class V2EventMapper : EventMapper {
     }
 
     companion object {
+        /** v2 step error for an interrupted step (declined permission, Stop, steering): `{type:"aborted"}`. */
+        fun isInterruption(e: ServerError): Boolean =
+            e.type == "aborted" || e.message == "Step interrupted"
+
         fun toolContent(d: JSONObject): String? {
             val items = d.arrOrNull("content")?.objects() ?: return null
             val s = items.joinToString("\n") { c ->

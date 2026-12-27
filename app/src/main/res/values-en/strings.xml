@@ -1534,7 +1534,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="set_offline_agent">Offline agent</string>
     <string name="set_offline_agent_sub">Approval mode, steps and step time limit</string>
     <string name="set_online_agent">Online agent</string>
-    <string name="set_linux">Built-in Linux</string>
+    <string name="set_linux">Linux tools</string>
     <string name="set_about_text">Armanx: one mind with a shared memory and a small computer (Linux) on the phone itself; switch between the offline and online models whenever you like.</string>
     <string name="set_whatsnew">What\'s new in 3.5.2</string>
     <string name="set_whatsnew_text">4.2: every past chat (online and offline, main chat and projects) in one list under «Projects», with search and «More». The ⋮ menu is the same and shorter in both modes. Every project has a delete button. Icons are one calm grey. With English selected, all texts are English. «About» shows the installed OpenCode version.</string>

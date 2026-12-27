@@ -117,7 +117,6 @@
         <activity android:name=".ui.ToolchainActivity" android:exported="false" />
         <activity android:name=".ui.ApkActivity" android:exported="false" android:launchMode="singleTop" />
         <!-- 2.2 -->
-        <activity android:name=".ui.ToolsActivity" android:exported="false" />
         <activity android:name=".ui.ProjectsActivity" android:exported="false" /> <!-- 2.6.1 -->
         <activity android:name=".ui.NewProjectActivity" android:exported="false" android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity android:name=".ui.OfflineModelActivity" android:exported="false" />

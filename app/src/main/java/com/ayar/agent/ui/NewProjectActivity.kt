@@ -272,15 +272,15 @@ class NewProjectActivity : BaseActivity() {
             ProjectTemplate.ACADEMY -> R.drawable.ic_t_notes
         }
         fun colorsOf(t: ProjectTemplate) = when (t) {
-            ProjectTemplate.EMPTY -> ToolsActivity.TILE_FILES
-            ProjectTemplate.ANDROID -> ToolsActivity.TILE_TEAL
-            ProjectTemplate.ANDROID_TABS -> ToolsActivity.TILE_CYAN
-            ProjectTemplate.ANDROID_NOTES -> ToolsActivity.TILE_AMBER
-            ProjectTemplate.ANDROID_SETTINGS -> ToolsActivity.TILE_VIOLET
-            ProjectTemplate.WEB -> ToolsActivity.TILE_ROSE
-            ProjectTemplate.WEB_GAME -> ToolsActivity.TILE_PINK
-            ProjectTemplate.PYTHON -> ToolsActivity.TILE_INDIGO
-            ProjectTemplate.ACADEMY -> ToolsActivity.TILE_AMBER
+            ProjectTemplate.EMPTY -> Tiles.FILES
+            ProjectTemplate.ANDROID -> Tiles.TEAL
+            ProjectTemplate.ANDROID_TABS -> Tiles.CYAN
+            ProjectTemplate.ANDROID_NOTES -> Tiles.AMBER
+            ProjectTemplate.ANDROID_SETTINGS -> Tiles.VIOLET
+            ProjectTemplate.WEB -> Tiles.ROSE
+            ProjectTemplate.WEB_GAME -> Tiles.PINK
+            ProjectTemplate.PYTHON -> Tiles.INDIGO
+            ProjectTemplate.ACADEMY -> Tiles.AMBER
         }
         fun problemText(p: ProjectTemplates.NameProblem) = when (p) {
             ProjectTemplates.NameProblem.EMPTY -> R.string.tpl_name_empty
