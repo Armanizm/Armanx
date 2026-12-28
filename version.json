@@ -1,8 +1,8 @@
 {
-  "versionCode": 53,
-  "versionName": "5.7",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.7.apk",
-  "sha256": "d06fc233bf7f8c28aed55224a1312afb1b2687a7816d082c886749642584512c",
-  "notes_fa": "5.7: نوا زنده شد: چهرهٔ تازهٔ سه‌بعدی نرم با انیمیشن هر حالت و حالت‌های گوش‌دادن و حرف‌زدن. آواتارش بالای چت بزرگ‌تر و داخل دایرهٔ کامل تیره نشست و گزینهٔ بی‌کارایی رنگ‌های تصویر زمینه حذف شد.",
-  "notes_en": "5.7: Nova is alive: new soft-3D face with an animation per state, listening and speaking faces, a larger header avatar inside a complete dark circle, and the useless wallpaper-colours setting removed."
+  "versionCode": 54,
+  "versionName": "5.8",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.8.apk",
+  "sha256": "db1fd8d4685c63ce52e30f5f5cec5df5e79bdf932df4e8d048250b5df0d0d461",
+  "notes_fa": "5.8: مرکز ارائه‌دهنده‌های رایگان: Gemini، Groq، Cloudflare، Z.ai، NVIDIA NIM، Cohere، SambaNova و Requesty با کلید ساده، و Kilo Gateway و LLM7.io حتی بدون کلید؛ هرکدام کارت جدا، آزمایش اتصال و جایگزینی خودکار هنگام تمام‌شدن سهمیه، کنار OpenRouter و تارس.",
+  "notes_en": "5.8: Free-provider hub: Gemini, Groq, Cloudflare, Z.ai, NVIDIA NIM, Cohere, SambaNova and Requesty with a simple key, plus Kilo Gateway and LLM7.io with no key at all; each with its own card, connection test and automatic fallback when a quota runs out, beside OpenRouter and Tars."
 }
