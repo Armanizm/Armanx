@@ -322,6 +322,10 @@ class ServerController(private val context: Context, private val settings: Setti
             return@withContext -1
         }
         refreshTars() // 4.2: the Tars model list, fresh at every start (the last good one stays on failure)
+        // 5.5: rewrite opencode.json at every start, before the server reads it. It used to be written only on
+        // install/settings changes, so after an app update the server kept the old config and a plain chat
+        // routed to the new armanx-fast agent failed with «Agent not found: "armanx-fast"» on the phone.
+        if (runtime.isInstalled) runCatching { installer.writeOpenCodeConfig(settings.autoApprove) }
         val pw = settings.ensureBuiltinPassword()
         val pb = runtime.processBuilder(GuestSetup.serveCommand(settings.builtinPort), prefs(), GuestSetup.serveEnv(pw, settings.openRouterKey, settings.tarsKey,
                 FreeProviders.Provider.entries.associateWith { settings.freeProviderKey(it) }), GuestSetup.PROJECTS)
