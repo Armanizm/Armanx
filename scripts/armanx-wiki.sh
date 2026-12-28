@@ -43,8 +43,8 @@ if [ -n "$rd" ]; then
     for z in $Zs; do b=$(basename "$z" .zim); h=$(curl -sf "http://127.0.0.1:$PORT/content/$b/$p") && [ -n "$h" ] && break; done
   fi
   [ -z "$h" ] && { echo "armanx-wiki: article not found: $rd" >&2; exit 4; }
-  if command -v w3m >/dev/null 2>&1; then printf %s "$h" | w3m -dump -T text/html -cols 100 | head -n "${ARMANX_WIKI_LINES:-200}"
-  else printf %s "$h" | tr '\n' ' ' | sed 's#</p>#\n#g; s#<br[^>]*>#\n#g' | strip | sed '/^[[:space:]]*$/d' | head -n "${ARMANX_WIKI_LINES:-120}"; fi
+  if command -v w3m >/dev/null 2>&1; then printf %s "$h" | w3m -dump -T text/html -cols 100 | head -n "${ARMANX_WIKI_LINES:-80}"
+  else printf %s "$h" | tr '\n' ' ' | sed 's#</p>#\n#g; s#<br[^>]*>#\n#g' | strip | sed '/^[[:space:]]*$/d' | head -n "${ARMANX_WIKI_LINES:-80}"; fi
   exit 0
 fi
 found=0
@@ -53,7 +53,7 @@ for z in $Zs; do
   out=$(curl -s "http://127.0.0.1:$PORT/search?books.name=$b&format=xml&pageLength=$n&pattern=$(enc "$q")" | tr '\n' ' ' | sed 's#<item>#\n<item>#g' | grep -a '^<item>' | while IFS= read -r it; do
     t=$(printf %s "$it" | sed -n 's#^<item> *<title>\([^<]*\)</title>.*#\1#p' | strip)
     k=$(printf %s "$it" | sed -n 's#.*<link>\([^<]*\)</link>.*#\1#p' | sed "s#^/*content/##")
-    d=$(printf %s "$it" | sed -n 's#.*<description>\(.*\)</description>.*#\1#p' | strip | sed 's/  */ /g' | cut -c1-600 | sed 's/ [^ ]*$/…/')
+    d=$(printf %s "$it" | sed -n 's#.*<description>\(.*\)</description>.*#\1#p' | strip | sed 's/  */ /g' | cut -c1-300 | sed 's/ [^ ]*$/…/')
     printf '## [%s] %s\npath: %s\n%s\n\n' "$l" "$t" "$k" "$d"
   done)
   if [ -n "$out" ]; then printf '%s\n\n' "$out"; found=1; fi

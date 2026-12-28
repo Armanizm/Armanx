@@ -1156,15 +1156,18 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     /**
      * The agent for one turn. Offline model: the short-prompt offline agent when the setting is on. Online:
      * the user's own pick always wins; with no pick, plain conversation ([text] given, no attachments, not a
-     * project chat) goes to the light fast agent and real work stays on the full default agent (5.3, FastMode).
-     * Calls without [text] (retry, continue, fallback resend) keep the full agent, so nothing loses capability.
+     * project chat) goes to the light fast agent (5.3, FastMode); real work in the main chat goes to the lean
+     * main agent (5.5), while project chats and schedule/media requests keep the full default agent. Calls
+     * without [text] (retry, continue, fallback resend) follow the same main/project split.
      */
     private fun agentFor(m: ModelInfo?, text: String? = null, hasAttachments: Boolean = false): AgentInfo? {
         if (!isLocal(m)) {
             selectedAgent()?.let { return it }
-            if (text != null && FastMode.route(text, hasAttachments, ThreadMemory.isProjectDir(chatDirectory())) == FastMode.Route.FAST)
+            val inProject = ThreadMemory.isProjectDir(chatDirectory())
+            if (text != null && FastMode.route(text, hasAttachments, inProject) == FastMode.Route.FAST)
                 return AgentInfo(FastMode.AGENT_ID, "fast", null)
-            return null
+            if (inProject || (text != null && FastMode.needsFullTools(text))) return null
+            return AgentInfo(FastMode.MAIN_AGENT_ID, "main", null)
         }
         // 2.4.1: the Coder models cannot run tools (they print the tool JSON as text and loop): chat-only agent, always
         val lm = LocalLlm.model(m?.modelId)

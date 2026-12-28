@@ -68,6 +68,9 @@ object GuestSetup {
         McpTools.applyToConfig(o, armanxTools, privateMode)
         // 5.3 «پاسخ سریع»: the light chat agent (short prompt, web tools only) the app routes plain conversation to
         applyFastAgent(o)
+        // 5.5 «کم‌مصرف»: lean main-chat agent + tool-output/compaction caps + cheap title model (docs/5.5-notes.md)
+        applyLeanMainAgent(o)
+        applyLowTokenCore(o)
         return o.toString(2) + "\n"
     }
 
@@ -100,6 +103,61 @@ object GuestSetup {
             .put("tools", tools))
         o.put("agent", agents)
     }
+
+    /**
+     * 5.5 «کم‌مصرف»: `armanx-main`, the lean agent for real work in the main chat. Same base prompt and core tools
+     * as the full `build` agent (no prompt of its own), but the rarely used built-ins (subagent task, todo, lsp,
+     * codesearch, internal skill) and the media/schedule MCP tools are off, so their schemas are not paid for on
+     * every request (~1.5–2.5K tokens). Project chats keep the full `build` agent, and the app routes schedule /
+     * media requests in the main chat to `build` too (chat/FastMode.needsFullTools), so nothing loses capability.
+     * Hidden from the picker: it is a routing target, not a user choice.
+     */
+    fun applyLeanMainAgent(o: JSONObject) {
+        val agents = o.optJSONObject("agent") ?: JSONObject()
+        val tools = JSONObject()
+        LEAN_DISABLED_TOOLS.forEach { tools.put(it, false) }
+        agents.put(com.ayar.agent.chat.FastMode.MAIN_AGENT_ID, JSONObject()
+            .put("description", "Nova main chat: full work tools, lean schema set")
+            .put("mode", "primary")
+            .put("hidden", true)
+            .put("tools", tools))
+        o.put("agent", agents)
+    }
+
+    /** Built-ins + MCP tools hidden from the lean main agent (kept in project chats / the full agent). */
+    val LEAN_DISABLED_TOOLS = listOf("task", "todowrite", "todoread", "lsp", "codesearch", "skill") +
+        listOf("ocr_image", "transcribe_audio", "speak_text", "schedule_create", "schedule_list", "schedule_delete")
+            .map { "${McpTools.NAME}_$it" }
+
+    /**
+     * 5.5 «کم‌مصرف» config caps (OpenCode 2 keys, checked against opencode.ai/docs/config + /compaction):
+     * - `tool_output`: one big tool result is capped at 8 KiB / 400 lines instead of the 50 KiB / 2000-line
+     *   default; the full text stays in its file for the model to read in slices.
+     * - `compaction.keep.tokens` 5000 (default 15000) so a compacted thread stays light, and
+     *   `compaction.background` off so no summary is written (and paid for) that may never be used.
+     * - `small_model` (the V1 shape this config already uses; OpenCode 2 maps it to `agents.title.model`):
+     *   session titles go to a fast free model instead of the session's model. The compaction model is
+     *   deliberately not changed (it would lose the session model's prompt cache).
+     */
+    fun applyLowTokenCore(o: JSONObject) {
+        val toolOutput = o.optJSONObject("tool_output") ?: JSONObject()
+        toolOutput.put("max_bytes", TOOL_OUTPUT_MAX_BYTES)
+        toolOutput.put("max_lines", TOOL_OUTPUT_MAX_LINES)
+        o.put("tool_output", toolOutput)
+        val compaction = o.optJSONObject("compaction") ?: JSONObject()
+        val keep = compaction.optJSONObject("keep") ?: JSONObject()
+        keep.put("tokens", COMPACTION_KEEP_TOKENS)
+        compaction.put("keep", keep)
+        compaction.put("background", false)
+        o.put("compaction", compaction)
+        o.put("small_model", TITLE_MODEL)
+    }
+
+    const val TOOL_OUTPUT_MAX_BYTES = 8192
+    const val TOOL_OUTPUT_MAX_LINES = 400
+    const val COMPACTION_KEEP_TOKENS = 5000
+    /** Fast free model for session titles (one of V2Client.PREFERRED_FREE; titles only, never the chat itself). */
+    const val TITLE_MODEL = "opencode/deepseek-v4.1-flash-free"
 
     const val FAST_PROMPT = """تو نوا هستی، جغد هوشمند، دستیار شخصی کاربر روی گوشی خودش. فارسی و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد.
 این حالت «پاسخ سریع» است: برای گفت‌وگو، سؤال، نظر و مقایسه. کوتاه و مستقیم جواب بده و بی‌دلیل طولانی نکن.
