@@ -1,23 +1,34 @@
 ایجنت هوش مصنوعی فارسی روی خود گوشی: مدل آفلاین، لینوکس داخلی و OpenCode
 
-# نوا (Nova) — نسخهٔ ۵.۴
+# نوا (Nova) — نسخهٔ ۵.۸
 
 > Nova (formerly Armanx, originally Ayar) — نوا (پیش‌تر آرمانکس، در آغاز ایار). از ۵.۴ نام برنامه **Nova** و آیکونش جغد نواست؛ شناسهٔ بسته و کلید امضا عوض نشده‌اند، پس به‌روزرسانی درجا و داده‌ها سر جایشان می‌مانند.
 
 برنامهٔ اندروید فارسی (راست‌به‌چپ، با انگلیسی کامل) که یک لینوکس اوبونتوی داخلی (proot)، سرور **OpenCode** و یک **مدل آفلاین** (llama.cpp) را روی خود گوشی اجرا می‌کند و از آن‌ها یک ایجنت با حافظهٔ مشترک می‌سازد.
 
-- بسته: `com.ayar.agent` (شناسه و کلید امضا عوض نمی‌شوند تا آپدیت درجا سالم بماند)
-- نسخه: **5.4** (versionCode **50**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
+- نسخه: **5.8** (versionCode **54**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
 - آزمون‌ها: 1124 tests (1121 pass, 0 failed, 3 skipped)، شامل 161 Robolectric screen tests
 - معماری: لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی گوشی‌های **armeabi-v7a** برنامه نصب می‌شود ولی این دو بخش کار نمی‌کنند.
 
 <p>
-<img src="docs/screens-3.7-phone/01-settings.jpg" width="200" alt="Settings">
-<img src="docs/screens-3.7-phone/03-agent-toolkit.jpg" width="200" alt="Agent toolkit">
-<img src="docs/screens-3.7-phone/04-scheduled-tasks.jpg" width="200" alt="Scheduled tasks">
-<img src="docs/screens-3.7-phone/05-offline-chat.jpg" width="200" alt="Offline chat (Qwen3.5 4B)">
-<img src="docs/screens-3.7-phone/06-about.jpg" width="200" alt="About">
+<img src="docs/screens-5.8/01-chat-home.jpg" width="200" alt="گفتگوی تازه / New chat">
+<img src="docs/screens-5.8/02-chat-tools.jpg" width="200" alt="چت آنلاین / Online chat">
+<img src="docs/screens-5.8/03-offline-chat.jpg" width="200" alt="چت آفلاین (Qwen3.5 4B) / Offline chat">
+<img src="docs/screens-5.8/04-free-providers.jpg" width="200" alt="ارائه‌دهنده‌های رایگان / Free providers">
+<img src="docs/screens-5.8/05-settings.jpg" width="200" alt="تنظیمات / Settings">
+<img src="docs/screens-5.8/06-phone-abilities.jpg" width="200" alt="توانایی‌های گوشی / Phone abilities">
+<img src="docs/screens-5.8/07-skills.jpg" width="200" alt="مهارت‌ها / Skills">
 </p>
+
+## تازه‌ها / What's new (5.0 – 5.8)
+
+- **۵.۸ مرکز ارائه‌دهنده‌های رایگان:** در «مدل آنلاین و کلید API» هر ارائه‌دهندهٔ رایگان کارت خودش را دارد (Google Gemini، Groq، Cloudflare Workers AI، Z.ai، NVIDIA NIM، Cohere، SambaNova، Requesty؛ و بدون کلید: Kilo Gateway و LLM7) با «آزمایش اتصال»؛ کلیدها رمزنگاری‌شده روی گوشی می‌مانند. زنجیرهٔ جایگزین بزرگ‌تر شد تا اگر مدلی به سقف سهمیه خورد، نوا خودکار سراغ بعدی برود.
+- **۵.۷ آواتار زندهٔ نوا:** طرح تازهٔ جغد با انیمیشن برای هر حالت (انتظار، فکر، کار، موفق، خطا) و حالت‌های گوش‌دادن و حرف‌زدن در گفت‌وگوی صوتی.
+- **۵.۶ تم مشکی واقعی:** پس‌زمینهٔ `#000000`، رنگ فیروزه‌ای نوا به‌جای بنفش، و کارت جدا برای هر تنظیم.
+- **۵.۵ کم‌مصرف:** سقف خروجی ابزارها، فشرده‌سازی سبک‌تر و ایجنت لاغرتر برای چت اصلی، تا توکن کمتری مصرف شود.
+- **۵.۳ پاسخ سریع:** پیام‌های چتی و سؤال‌ها به ایجنت سبک می‌روند و کارهای واقعی (فایل، کد، ترمینال، پروژه) روی ایجنت کامل می‌مانند.
+- **۵.۰–۵.۴ نوا:** نام برنامه Nova و آیکونش جغد نوا شد، و نوا بالای وسط چت نشست.
+- EN: free-provider hub with a longer automatic fallback chain (5.8), living animated avatar (5.7), true-black theme (5.6), low-token core (5.5), fast replies (5.3), Nova rebrand (5.0–5.4).
 
 ## امکانات / Features
 
@@ -30,6 +41,8 @@
 | اهداف | کارهای پس‌زمینه با بودجه، زمان‌بندی، شرط و نقطهٔ بازگشت | Background goals |
 | توانایی‌های گوشی | ۱۲ توانایی اختیاری (اعلان، هشدار، تقویم، مخاطبان، مکان، «کنترل صفحه»…)، همه پیش‌فرض خاموش | Opt-in phone abilities |
 | مهارت‌ها و حالت پروژه | مهارت‌های آماده، پروژهٔ سورس با جست‌وجوی کد، ویرایش با diff و بازگردانی | Skills, source-project mode |
+| ارائه‌دهنده‌های رایگان | کارت جدا برای Gemini، Groq، Cloudflare، Kilo و…، با زنجیرهٔ جایگزین خودکار وقتی سهمیهٔ مدلی تمام شود | Free online providers with automatic fallback |
+| پاسخ سریع و کم‌مصرف | چت ساده با ایجنت سبک، کارهای واقعی با ایجنت کامل؛ خروجی ابزارها و حافظه سبک‌تر | Fast mode and low-token core |
 | کار از داخل چت | ایجنت کارها را از چت انجام می‌دهد و برای صفحه‌ها دکمه می‌گذارد (`armanx://`)؛ ترمینال، فایل‌ها، ابزار ساخت APK و… در «تنظیمات ← پیشرفته» | Chat-first: the agent acts from the chat and adds screen buttons; terminal, files, APK toolchain etc. under Settings → Advanced |
 
 ## مجوزهای حساس / Sensitive permissions
@@ -64,16 +77,16 @@
 | `app/` | پروژهٔ Gradle (rootProject هنوز `Ayar`)، سورس، آزمون‌ها، کتابخانه‌های Termux، proot/talloc در `jniLibs/` |
 | `scripts/` | اسکریپت‌های داخل لینوکس (`armanx-mem`، `armanx-wiki`، `armanx-skill`)، تولید رشته‌ها، `fetch_runtime.sh` |
 | `docs/` | یادداشت‌های هر نسخه، عکس‌ها، مجوزها، `BUILDING.md`، `GITHUB-SETUP-fa.md`، راهنمای کامل برنامه `README-app-fa.md` |
-| `CHANGELOG.md` | تاریخچهٔ نسخه‌ها از ۲.۶.۱ تا ۴.۷ |
+| `CHANGELOG.md` | تاریخچهٔ نسخه‌ها از ۲.۶.۱ تا ۵.۸ |
 
 ---
 
 ## English summary
 
 **Nova** — a Persian AI agent that runs on the phone itself: offline model, built-in Linux and OpenCode.
-Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **5.0** (versionCode 46),
+Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **5.8** (versionCode 54),
 1124 tests (1121 pass, 0 failed, 3 skipped) including 161 Robolectric screen tests. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
-phone, with an offline agent mode, hands-free voice conversation (4.5), scheduled jobs created from chat with a confirmation card (4.6), shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
+phone, with an offline agent mode, hands-free voice conversation (4.5), scheduled jobs created from chat with a confirmation card (4.6), fast replies and a low-token core (5.3–5.5), a living Nova avatar (5.7), a hub of free online providers with automatic fallback (5.8), shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
 terminal, file manager and editor. The built-in Linux and offline model need arm64-v8a; on armeabi-v7a they do not work.
 
 The sensitive permissions above (all-files access, exact alarms, package installs, accessibility) are fine for direct APK
