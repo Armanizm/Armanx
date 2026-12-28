@@ -83,7 +83,7 @@ object PhoneTools {
             listOf(p("text", "what to remind"), p("at", "YYYY-MM-DD HH:MM", r = false), p("in_minutes", "minutes from now", "integer", false))),
             Ability.ALARMS, setOf(PhonePerm.POST_NOTIFICATIONS)),
         PhoneTool(spec(LIST_REMINDERS, "List the pending Nova reminders with their ids.", emptyList(), ro = true), Ability.ALARMS, NONE),
-        PhoneTool(spec(CANCEL_REMINDER, "Cancel an Nova reminder by id.", listOf(p("id", "reminder id"))), Ability.ALARMS, NONE),
+        PhoneTool(spec(CANCEL_REMINDER, "Cancel a Nova reminder by id.", listOf(p("id", "reminder id"))), Ability.ALARMS, NONE),
 
         PhoneTool(spec(CAL_LIST, "List the phone's calendars (id, name, account, writable).", emptyList(), ro = true), Ability.CALENDAR, setOf(PhonePerm.READ_CALENDAR)),
         PhoneTool(spec(CAL_EVENTS, "Events between two dates (default: today + 7 days).", listOf(p("from", "YYYY-MM-DD[ HH:MM]", r = false),

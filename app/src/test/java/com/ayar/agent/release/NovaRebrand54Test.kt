@@ -9,7 +9,8 @@ import java.io.File
  *  in-place updates and data intact must not move. */
 class NovaRebrand54Test {
     private val main = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
-    private val appDir = main.parentFile.parentFile
+    // absolute first: with the app module as working dir, File("src/main").parentFile.parentFile is null
+    private val appDir = main.absoluteFile.parentFile.parentFile
 
     private fun read(path: String) = File(main, path).readText()
 

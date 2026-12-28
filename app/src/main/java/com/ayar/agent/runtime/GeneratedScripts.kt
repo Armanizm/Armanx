@@ -706,7 +706,7 @@ def do_import(db, src, replace=False):
         with open(src, encoding='utf-8') as f:
             data = json.load(f)
     if data.get('format') != 'armanx-memory':
-        raise ValueError('not an Nova memory export')
+        raise ValueError('not a Nova memory export')
     if replace:
         clear(db)
     added = dup = 0

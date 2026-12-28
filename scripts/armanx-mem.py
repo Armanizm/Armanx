@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# armanx-mem: Armanx shared long-term memory ("one mind, many bodies"). Armanx 2.9.
+# armanx-mem: Nova shared long-term memory ("one mind, many bodies"). Nova 2.9.
 # Every model (offline Qwen/Gemma, online OpenCode models) reads and writes the same store:
 #   ~/.armanx/memory/profile.md      user facts and preferences (plain text, editable)
 #   ~/.armanx/memory/memory.sqlite   items, conversation summaries, indexed file chunks (+ FTS5, + embeddings)
@@ -19,7 +19,7 @@ KINDS = ('fact', 'preference', 'project', 'event', 'note')
 RRF_K = 60
 PROFILE_TEMPLATE = (
     '# Profile\n'
-    '<!-- Armanx memory: facts and preferences every model should know about the user. Edit freely, keep it short. -->\n'
+    '<!-- Nova memory: facts and preferences every model should know about the user. Edit freely, keep it short. -->\n'
     '- Language: Persian (فارسی)\n'
 )
 TEXT_EXT = ('.txt', '.md', '.markdown', '.rst', '.csv', '.tsv', '.json', '.yaml', '.yml', '.toml', '.ini', '.xml', '.html', '.htm',
@@ -635,7 +635,7 @@ def do_import(db, src, replace=False):
         with open(src, encoding='utf-8') as f:
             data = json.load(f)
     if data.get('format') != 'armanx-memory':
-        raise ValueError('not an Armanx memory export')
+        raise ValueError('not a Nova memory export')
     if replace:
         clear(db)
     added = dup = 0
@@ -686,7 +686,7 @@ def read_text(v):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog='armanx-mem', description='Armanx shared long-term memory (local, all models).')
+    p = argparse.ArgumentParser(prog='armanx-mem', description='Nova shared long-term memory (local, all models).')
     p.add_argument('--json', action='store_true', help='JSON output')
     sub = p.add_subparsers(dest='cmd')
     a = sub.add_parser('add', help='remember something');

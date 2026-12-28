@@ -7,7 +7,7 @@ object SkillStarters {
         title = "مرتب‌سازی Download",
         description = "فایل‌های پوشهٔ Download گوشی را بر اساس نوع در پوشه‌های جدا (عکس، ویدیو، سند، صدا، فشرده، APK) مرتب می‌کند؛ اول برنامه را نشان می‌دهد.",
         trigger = "مرتب کردن دانلود download پوشه شلوغ فایل‌ها دسته‌بندی organize sort downloads",
-        steps = """1. با `list_dir` پوشهٔ `/sdcard/Download` را ببین (فقط سطح اول؛ پوشهٔ `Nova` و پوشه‌های موجود را دست نزن).
+        steps = """1. با `list_dir` پوشهٔ `/sdcard/Download` را ببین (فقط سطح اول؛ پوشهٔ `Armanx` و پوشه‌های موجود را دست نزن).
 2. اول بدون جابه‌جایی برنامه بساز: `python3 ~/.armanx/skills/sort-downloads/scripts/plan.py` (فقط خواندن؛ نشان می‌دهد هر فایل به کدام پوشه می‌رود).
 3. برنامه را کوتاه به کاربر بگو (چند فایل به هر پوشه).
 4. اگر کاربر خواسته بود همین حالا مرتب شود: `python3 ~/.armanx/skills/sort-downloads/scripts/organize.py --apply` (جابه‌جایی است، پس اجازه می‌خواهد).

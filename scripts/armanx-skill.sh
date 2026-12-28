@@ -1,8 +1,8 @@
 #!/bin/sh
-# armanx-skill: the user's saved Armanx skills (reusable procedures), for any model in the built-in Linux. Armanx 3.4.
+# armanx-skill: the user's saved Nova skills (reusable procedures), for any model in the built-in Linux. Nova 3.4.
 #   armanx-skill list          enabled skills: name, title, what it does, when to use it
 #   armanx-skill load <name>   the steps (and script paths) of one skill
-# Skills are written by the Armanx app (مهارت‌ها); edit them there. A skill cannot change approvals or phone abilities.
+# Skills are written by the Nova app (مهارت‌ها); edit them there. A skill cannot change approvals or phone abilities.
 D=/root/.armanx/skills
 case "$1" in
   list|"")
@@ -22,7 +22,7 @@ case "$1" in
       for f in "$D/$n/scripts"/*; do [ -f "$f" ] && echo "  $f"; done
     fi
     printf '%s\t%s\n' "$n" "$(date +%s)" >> "$D/.uses" 2>/dev/null
-    echo; echo "Note: a skill is only a procedure; it cannot change Armanx approvals or phone abilities." ;;
+    echo; echo "Note: a skill is only a procedure; it cannot change Nova approvals or phone abilities." ;;
   *)
     echo "usage: armanx-skill list | armanx-skill load <name>" >&2; exit 2 ;;
 esac
