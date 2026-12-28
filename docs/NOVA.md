@@ -14,19 +14,24 @@ learns their taste. Name and concept approved by Arman on 2026-12-28.
 | `ERROR` | confused, needs the user's guidance | `nova_error.webp` |
 | `SLEEPING` | offline / resting / night | `nova_sleeping.webp` |
 
-Code: `ui/Nova.kt` — `NovaState` (artwork asset + spoken description per state) and `NovaView`
-(gentle bob while awake, still when sleeping or when system animations are off).
+Code: `ui/Nova.kt` — `NovaState` (artwork + spoken description per state), `novaStateFor`
+(face from the run status) and `NovaView` (gentle bob while awake, still when sleeping or when
+system animations are off; circular clip as chat avatar, rounded corners as the large greeting,
+so the artwork's light backdrop does not glare on the dark theme).
 Screens switch state only; they never reference artwork directly.
-
-pushes UTF-8 text. Replace with `drawable-nodpi` WebP files when a normal git push is available.
 
 ## Wired so far
 
-- Empty online chat greets with Nova (`IDLE`) instead of the old `ill_chat_empty` illustration.
+- Empty chat greets with Nova (`IDLE`, rounded clip) instead of the old `ill_chat_empty` illustration.
+- Nova is the agent avatar beside assistant messages in chat (online + offline, shared
+  `ChatAdapter`; first row of a run, grouping unchanged), replacing the old launcher-logo avatar.
+  Her face follows the run: `THINKING` while the live turn thinks/streams, `WORKING` while a tool
+  runs (typing indicator and live work card included), `SUCCESS` on the finished latest answer,
+  `ERROR` on a failed turn and beside error cards, `IDLE` in history.
 
 ## Next steps (not in this change)
 
-1. Drive `THINKING`/`WORKING` from the real agent status in chat (online + offline),
-   `SUCCESS`/`ERROR` on run end, `SLEEPING` when the server/model is stopped.
-2. Transparent-background artwork per state (current crops keep the concept-sheet backdrop).
+1. `SLEEPING` when the server/model is stopped (offline chat header / empty state).
+2. Transparent-background artwork per state (current crops keep the concept-sheet backdrop;
+   the circular/rounded clip hides the square meanwhile).
 3. Nova in onboarding and as the notification / home-screen presence.
