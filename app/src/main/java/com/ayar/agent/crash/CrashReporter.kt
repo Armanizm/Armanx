@@ -408,8 +408,7 @@ object CrashReporter {
         listOfNotNull(runCatching { s.password }.getOrNull(), runCatching { s.builtinPassword }.getOrNull(), runCatching { s.offlineApiKey }.getOrNull(),
             runCatching { s.openRouterKey }.getOrNull(), runCatching { s.tarsKey }.getOrNull(),
             // 5.8: free-provider keys too
-            *com.ayar.agent.runtime.FreeProviders.Provider.entries.map { runCatching { s.freeProviderKey(it) }.getOrNull() }.toTypedArray(),
-            runCatching { s.anthropicKey }.getOrNull())
+            *com.ayar.agent.runtime.FreeProviders.Provider.entries.map { runCatching { s.freeProviderKey(it) }.getOrNull() }.toTypedArray())
             .filter { it.length >= 6 }
     }.getOrDefault(emptyList())
 

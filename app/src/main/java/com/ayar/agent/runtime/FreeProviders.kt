@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 5.8 «مرکز ارائه‌دهنده‌های رایگان»: Google Gemini, Groq, Cloudflare Workers AI, Z.ai, NVIDIA NIM, Cohere and SambaNova as OpenAI-compatible
+ * 5.8 «مرکز ارائه‌دهنده‌های رایگان»: Google Gemini, Groq, Cloudflare Workers AI, Z.ai, NVIDIA NIM, Cohere, SambaNova, Kilo Gateway, Requesty and LLM7.io as OpenAI-compatible
  * OpenCode providers, beside OpenRouter, Tars and OpenCode's own free models. Keys live encrypted in Settings and
  * reach OpenCode only through the server environment (`{env:…}` in opencode.json, never the key itself) — the same
  * pattern as Tars/OpenRouter. Model ids checked 2026-12-28; each provider also accepts one user-typed extra model
@@ -21,6 +21,7 @@ object FreeProviders {
         val keysUrl: String,
         val models: List<Model>,
         val needsAccountId: Boolean = false,
+        val keyOptional: Boolean = false,
     ) {
         GEMINI(
             "gemini-free", "Google Gemini", "GEMINI_API_KEY",
@@ -94,6 +95,42 @@ object FreeProviders {
                 Model("gpt-oss-120b", "GPT-OSS 120B (Free)", 128_000),
                 Model("gemma-4-31B-it", "Gemma 4 31B (Free)", 128_000),
             ),
+        ),
+        KILO(
+            "kilo-free", "Kilo Gateway", "KILO_API_KEY",
+            "https://ai-gateway.kilo.ai/api/v1",
+            "https://kilo.ai",
+            listOf(
+                Model("kilo-auto/free", "Kilo Auto (Free)", 256_000),
+                Model("nvidia/nemotron-3.5-lightning:free", "Nemotron 3.5 Lightning (Free)", 1_000_000),
+                Model("nvidia/nemotron-3-ultra-550b-a55b:free", "Nemotron 3 Ultra (Free)", 1_000_000),
+                Model("recursive/flint-v1.1:free", "Flint 1.1 (Free)", 262_144),
+                Model("upstage/solar-mini-4-5-free", "Solar Mini 4.5 (Free)", 524_288),
+            ),
+            keyOptional = true,
+        ),
+        REQUESTY(
+            "requesty-free", "Requesty", "REQUESTY_API_KEY",
+            "https://router.requesty.ai/v1",
+            "https://app.requesty.ai",
+            listOf(
+                Model("google/gemma-4-31b-it", "Gemma 4 31B (Free)", 262_144),
+                Model("nvidia/nemotron-3-ultra-550b-a55b", "Nemotron 3 Ultra (Free)", 1_000_000),
+                Model("nvidia/nemotron-3.5-lightning-30b-a3b", "Nemotron 3.5 Lightning (Free)", 262_144),
+                Model("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "Nemotron 3 Nano Omni (Free)", 131_072),
+            ),
+        ),
+        LLM7(
+            "llm7-free", "LLM7.io", "LLM7_API_KEY",
+            "https://api.llm7.io/v1",
+            "https://token.llm7.io",
+            listOf(
+                Model("gpt-oss:20b", "GPT-OSS 20B (Free)", 128_000),
+                Model("gpt-oss:120b", "GPT-OSS 120B (Free)", 128_000),
+                Model("mistral-Nemo-Instruct-2407", "Mistral Nemo (Free)", 128_000),
+                Model("codestral-latest", "Codestral (Free)", 32_000, 8_192),
+            ),
+            keyOptional = true,
         );
 
         fun baseUrl(accountId: String): String = baseUrl.replace("{account}", accountId.trim())
@@ -106,7 +143,7 @@ object FreeProviders {
 
     /** One provider's saved state: key present, Cloudflare account id, optional extra model id. */
     data class Saved(val hasKey: Boolean, val accountId: String = "", val customModel: String = "") {
-        fun active(p: Provider): Boolean = hasKey && (!p.needsAccountId || accountId.isNotBlank())
+        fun active(p: Provider): Boolean = (hasKey || p.keyOptional) && (!p.needsAccountId || accountId.isNotBlank())
     }
 
     fun byId(id: String?): Provider? = Provider.entries.firstOrNull { it.id == id }
@@ -123,10 +160,12 @@ object FreeProviders {
             val m = JSONObject()
             for (x in p.modelsWith(s.customModel)) m.put(x.id, JSONObject().put("name", x.name)
                 .put("limit", JSONObject().put("context", x.context).put("output", x.output)))
+            val options = JSONObject().put("baseURL", p.baseUrl(s.accountId))
+            if (s.hasKey) options.put("apiKey", "{env:${p.env}}")
             providers.put(p.id, JSONObject()
                 .put("npm", "@ai-sdk/openai-compatible")
                 .put("name", p.displayName)
-                .put("options", JSONObject().put("baseURL", p.baseUrl(s.accountId)).put("apiKey", "{env:${p.env}}"))
+                .put("options", options)
                 .put("models", m))
         }
         if (providers.length() > 0) o.put("provider", providers) else o.remove("provider")
@@ -159,13 +198,13 @@ object FreeProviders {
      * what this returns or in any log.
      */
     fun testConnection(p: Provider, key: String, accountId: String = "", customModel: String? = null, timeoutMs: Int = 15_000): Test {
-        if (key.isBlank()) return Test.BadKey
+        if (key.isBlank() && !p.keyOptional) return Test.BadKey
         if (p.needsAccountId && accountId.isBlank()) return Test.Failed("account id missing")
         return try {
             val c = java.net.URL(p.baseUrl(accountId) + "/chat/completions").openConnection() as java.net.HttpURLConnection
             c.connectTimeout = timeoutMs; c.readTimeout = timeoutMs
             c.requestMethod = "POST"
-            c.setRequestProperty("Authorization", "Bearer " + key.trim())
+            if (key.isNotBlank()) c.setRequestProperty("Authorization", "Bearer " + key.trim())
             c.setRequestProperty("Content-Type", "application/json")
             c.setRequestProperty("Accept", "application/json")
             c.doOutput = true

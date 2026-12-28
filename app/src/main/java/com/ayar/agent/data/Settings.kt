@@ -124,11 +124,6 @@ class Settings(context: Context) {
         }
     fun activeFreeProviderIds(): Set<String> =
         freeProvidersSaved().filter { (p, s) -> s.active(p) }.keys.map { it.id }.toSet()
-    /** 5.8: optional Claude (Anthropic) API key — NOT free; works only with bought credit or Max/Ultra/Team
-     *  monthly API credit. Encrypted; reaches OpenCode only as ANTHROPIC_API_KEY in its environment. */
-    var anthropicKey: String
-        get() = prefs.getString("anthropic_key", null)?.let { decrypt(it) } ?: ""
-        set(v) = prefs.edit().putString("anthropic_key", if (v.isBlank()) null else encrypt(v.trim())).apply()
 
     var builtinPassword: String
         get() = prefs.getString("builtin_pw", null)?.let { decrypt(it) } ?: ""

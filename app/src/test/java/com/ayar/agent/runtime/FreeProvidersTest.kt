@@ -53,13 +53,10 @@ class FreeProvidersTest {
         val text = GuestSetup.opencodeConfig(autoApprove = true, freeProviders =
             FreeProviders.Provider.entries.associateWith { FreeProviders.Saved(hasKey = true, accountId = "acc123") })
         assertFalse(text.contains(secret))
-        val env = GuestSetup.serveEnv("pw", freeKeys =
-            mapOf(FreeProviders.Provider.GROQ to secret), anthropicKey = "sk-ant-test-123456")
+        val env = GuestSetup.serveEnv("pw", freeKeys = mapOf(FreeProviders.Provider.GROQ to secret))
         assertEquals(secret, env["GROQ_API_KEY"])
-        assertEquals("sk-ant-test-123456", env["ANTHROPIC_API_KEY"])
         // blank keys stay out of the environment entirely
         assertFalse(GuestSetup.serveEnv("pw", freeKeys = mapOf(FreeProviders.Provider.GROQ to "  ")).containsKey("GROQ_API_KEY"))
-        assertFalse(GuestSetup.serveEnv("pw").containsKey("ANTHROPIC_API_KEY"))
     }
 
     @Test fun probeBodyAndClassification() {
@@ -76,11 +73,28 @@ class FreeProvidersTest {
         assertTrue(FreeProviders.testConnection(FreeProviders.Provider.CLOUDFLARE, "k") is FreeProviders.Test.Failed)
     }
 
-    @Test fun sevenProvidersWithDistinctIdsAndEnvs() {
-        assertEquals(7, FreeProviders.Provider.entries.size)
-        assertEquals(7, FreeProviders.Provider.entries.map { it.id }.distinct().size)
-        assertEquals(7, FreeProviders.Provider.entries.map { it.env }.distinct().size)
+    @Test fun tenProvidersWithDistinctIdsAndEnvs() {
+        assertEquals(10, FreeProviders.Provider.entries.size)
+        assertEquals(10, FreeProviders.Provider.entries.map { it.id }.distinct().size)
+        assertEquals(10, FreeProviders.Provider.entries.map { it.env }.distinct().size)
         assertEquals(FreeProviders.Provider.NVIDIA, FreeProviders.byId("nvidia-free"))
-        assertEquals(null, FreeProviders.byId("anthropic"))
+        assertEquals(FreeProviders.Provider.KILO, FreeProviders.byId("kilo-free"))
+    }
+
+    @Test fun keylessProvidersActiveWithoutKeyAndSendNoPlaceholderKey() {
+        // Kilo and LLM7 work with no account/key at all; a placeholder Bearer can 401 on anonymous gateways,
+        // so the config carries no apiKey until the user saves one.
+        val o = config(mapOf(
+            FreeProviders.Provider.KILO to FreeProviders.Saved(hasKey = false),
+            FreeProviders.Provider.LLM7 to FreeProviders.Saved(hasKey = false),
+            FreeProviders.Provider.GEMINI to FreeProviders.Saved(hasKey = false),
+        ))
+        val providers = o.getJSONObject("provider")
+        assertTrue(providers.has("kilo-free")); assertTrue(providers.has("llm7-free"))
+        assertFalse(providers.has("gemini-free"))
+        assertFalse(providers.getJSONObject("kilo-free").getJSONObject("options").has("apiKey"))
+        val withKey = config(mapOf(FreeProviders.Provider.KILO to FreeProviders.Saved(hasKey = true)))
+        assertEquals("{env:KILO_API_KEY}",
+            withKey.getJSONObject("provider").getJSONObject("kilo-free").getJSONObject("options").getString("apiKey"))
     }
 }

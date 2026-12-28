@@ -176,7 +176,7 @@ class SettingsActivity : BaseActivity() {
         })
         root.addView(row, matchWrap())
         addTars(root)
-        addFreeProviders(root) // 5.8: Gemini/Groq/Cloudflare/Z.ai/NVIDIA/Cohere/SambaNova + optional Claude key
+        addFreeProviders(root) // 5.8: Gemini/Groq/Cloudflare/Z.ai/NVIDIA/Cohere/SambaNova/Kilo/Requesty/LLM7
         root.addView(section(R.string.set_online))
         addConnection(root)
     }
@@ -290,7 +290,6 @@ class SettingsActivity : BaseActivity() {
             root.addView(row, matchWrap())
             root.addView(status, matchWrap())
         }
-        addClaude(root)
     }
 
     private fun sectionText(label: String): TextView = textView(label, 13.5f, R.color.muted, bold = true).apply {
@@ -320,37 +319,16 @@ class SettingsActivity : BaseActivity() {
         com.ayar.agent.runtime.FreeProviders.Provider.NVIDIA -> R.string.fp_hint_nvidia
         com.ayar.agent.runtime.FreeProviders.Provider.COHERE -> R.string.fp_hint_cohere
         com.ayar.agent.runtime.FreeProviders.Provider.SAMBANOVA -> R.string.fp_hint_sambanova
+        com.ayar.agent.runtime.FreeProviders.Provider.KILO -> R.string.fp_hint_kilo
+        com.ayar.agent.runtime.FreeProviders.Provider.REQUESTY -> R.string.fp_hint_requesty
+        com.ayar.agent.runtime.FreeProviders.Provider.LLM7 -> R.string.fp_hint_llm7
     }
 
     private fun providerStatus(p: com.ayar.agent.runtime.FreeProviders.Provider): String {
         val saved = hub.settings.freeProvidersSaved()[p]
-        return if (saved != null && saved.active(p)) getString(R.string.fp_status_ready, p.models.size)
+        return if (saved != null && saved.active(p)) getString(
+            if (p.keyOptional && !saved.hasKey) R.string.fp_status_keyless else R.string.fp_status_ready, p.models.size)
         else getString(R.string.fp_status_none)
-    }
-
-    /**
-     * 5.8 Claude (Anthropic): an information card with an optional key. The Claude API has no free tier and no
-     * signup credit; the free/Pro app is a separate wallet. A key works only with bought credit or the monthly
-     * API credit of Max/Ultra/Team plans. No unofficial proxies or app bypasses.
-     */
-    private fun addClaude(root: LinearLayout) {
-        val s = hub.settings
-        root.addView(section(R.string.claude_title))
-        root.addView(hint(getString(R.string.claude_hint)), matchWrap())
-        val field = passwordField(getString(R.string.claude_key_hint), "claude-key", s.anthropicKey)
-        root.addView(field, matchWrap())
-        val row = horizontal(this)
-        row.addView(smallButton(getString(R.string.save)) {
-            s.anthropicKey = field.text.toString()
-            applyServerEnv()
-            android.widget.Toast.makeText(this, if (field.text.isBlank()) R.string.fp_key_removed else R.string.fp_key_saved,
-                android.widget.Toast.LENGTH_LONG).show()
-        })
-        row.addView(smallButton(getString(R.string.fp_show_key)) { togglePassword(field) })
-        row.addView(smallButton(getString(R.string.fp_get_key)) {
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://platform.claude.com/keys/api-keys"))) }
-        })
-        root.addView(row, matchWrap())
     }
 
     private fun tarsStatus(): String {
@@ -418,12 +396,15 @@ class SettingsActivity : BaseActivity() {
 
     private fun groupTitle(g: com.ayar.agent.chat.ModelFallback.Group): String = getString(when (g) {
         com.ayar.agent.chat.ModelFallback.Group.ZEN -> R.string.fb_g_zen
+        com.ayar.agent.chat.ModelFallback.Group.KILO -> R.string.fb_g_kilo
         com.ayar.agent.chat.ModelFallback.Group.GEMINI -> R.string.fb_g_gemini
         com.ayar.agent.chat.ModelFallback.Group.ZAI -> R.string.fb_g_zai
         com.ayar.agent.chat.ModelFallback.Group.NVIDIA -> R.string.fb_g_nvidia
         com.ayar.agent.chat.ModelFallback.Group.GROQ -> R.string.fb_g_groq
         com.ayar.agent.chat.ModelFallback.Group.CLOUDFLARE -> R.string.fb_g_cloudflare
+        com.ayar.agent.chat.ModelFallback.Group.REQUESTY -> R.string.fb_g_requesty
         com.ayar.agent.chat.ModelFallback.Group.COHERE -> R.string.fb_g_cohere
+        com.ayar.agent.chat.ModelFallback.Group.LLM7 -> R.string.fb_g_llm7
         com.ayar.agent.chat.ModelFallback.Group.SAMBANOVA -> R.string.fb_g_sambanova
         com.ayar.agent.chat.ModelFallback.Group.OPENROUTER -> R.string.fb_g_openrouter
         com.ayar.agent.chat.ModelFallback.Group.TARS -> R.string.fb_g_tars
@@ -434,10 +415,12 @@ class SettingsActivity : BaseActivity() {
         val s = hub.settings
         return when (g) {
             com.ayar.agent.chat.ModelFallback.Group.ZEN -> getString(R.string.fb_g_zen_sub)
-            com.ayar.agent.chat.ModelFallback.Group.GEMINI, com.ayar.agent.chat.ModelFallback.Group.ZAI,
+            com.ayar.agent.chat.ModelFallback.Group.KILO, com.ayar.agent.chat.ModelFallback.Group.GEMINI,
+            com.ayar.agent.chat.ModelFallback.Group.ZAI,
             com.ayar.agent.chat.ModelFallback.Group.NVIDIA, com.ayar.agent.chat.ModelFallback.Group.GROQ,
-            com.ayar.agent.chat.ModelFallback.Group.CLOUDFLARE, com.ayar.agent.chat.ModelFallback.Group.COHERE,
-            com.ayar.agent.chat.ModelFallback.Group.SAMBANOVA ->
+            com.ayar.agent.chat.ModelFallback.Group.CLOUDFLARE, com.ayar.agent.chat.ModelFallback.Group.REQUESTY,
+            com.ayar.agent.chat.ModelFallback.Group.COHERE, com.ayar.agent.chat.ModelFallback.Group.SAMBANOVA,
+            com.ayar.agent.chat.ModelFallback.Group.LLM7 ->
                 getString(if (g.id in s.activeFreeProviderIds()) R.string.fb_g_ready else R.string.fb_g_needs_key)
             com.ayar.agent.chat.ModelFallback.Group.OPENROUTER -> getString(if (s.openRouterKey.isNotBlank()) R.string.fb_g_ready else R.string.fb_g_needs_key)
             com.ayar.agent.chat.ModelFallback.Group.TARS -> getString(if (s.tarsKey.isNotBlank()) R.string.fb_g_ready else R.string.fb_g_needs_key)

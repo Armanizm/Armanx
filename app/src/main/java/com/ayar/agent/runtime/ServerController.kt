@@ -324,7 +324,7 @@ class ServerController(private val context: Context, private val settings: Setti
         refreshTars() // 4.2: the Tars model list, fresh at every start (the last good one stays on failure)
         val pw = settings.ensureBuiltinPassword()
         val pb = runtime.processBuilder(GuestSetup.serveCommand(settings.builtinPort), prefs(), GuestSetup.serveEnv(pw, settings.openRouterKey, settings.tarsKey,
-                FreeProviders.Provider.entries.associateWith { settings.freeProviderKey(it) }, settings.anthropicKey), GuestSetup.PROJECTS)
+                FreeProviders.Provider.entries.associateWith { settings.freeProviderKey(it) }), GuestSetup.PROJECTS)
         log.add("[ayar] starting: opencode serve --hostname 127.0.0.1 --port ${settings.builtinPort}")
         val p = try { pb.start() } catch (e: Exception) {
             log.add("[ayar] start failed: ${e.message}")
