@@ -80,6 +80,16 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
     /** Slot for the thin context line (filled by the online chat; GONE while there is nothing to show). */
     val usageSlot: LinearLayout = vertical(a).apply { tag = "header-usage"; visibility = View.GONE }
 
+    /**
+     * 5.1: Nova in the header. In the main chat she sits between the tabs ([MainTabs.nova], top
+     * centre); in any other chat this view joins the header row instead. Either way she is no
+     * longer beside messages.
+     */
+    val nova: NovaView = NovaView(a, circular = true).apply { tag = "header-nova" }
+
+    /** Nova's live face, driven by the chat screen from the run's real status. */
+    fun setNova(state: NovaState) { if (nova.state != state) nova.setState(state) }
+
     private var rawTitle: CharSequence? = null
     private var firstMessage: String? = null
     private var project: String? = null
@@ -104,6 +114,8 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
         sub.addView(privateTag, LinearLayout.LayoutParams(-2, -2).apply { marginStart = a.dp(Tok.GAP) })
         sub.addView(usageSlot, LinearLayout.LayoutParams(-2, -2).apply { marginStart = a.dp(Tok.GAP) })
         card.addView(sub, matchWrap().apply { topMargin = a.dp(3) })
+        // 5.1: outside the main chat (no tabs) Nova joins this row, before the title card
+        if (tabs == null) row.addView(nova, LinearLayout.LayoutParams(a.dp(42), a.dp(42)).apply { marginEnd = a.dp(8) })
         row.addView(card, LinearLayout.LayoutParams(0, -2, 1f))
         val ab = a.actionBar ?: return
         // 3.5.1: the chat's bar is see-through (its list never scrolls under it), so the canvas runs unbroken behind the card

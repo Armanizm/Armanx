@@ -557,16 +557,33 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                 linkLine.visibility = View.VISIBLE; linkLine.text = getString(R.string.link_reconnecting)
             }
             AgentHub.Link.DISCONNECTED -> {
-                linkLine.visibility = View.VISIBLE; linkLine.text = getString(R.string.link_disconnected)
+                linkLine.visibility = View.VISIBLE
+                // 5.1: a start that never came up says why here (non-blocking) instead of a dialog every launch
+                linkLine.text = when (hub.lastStreamError?.kind) {
+                    FailureKind.NOT_OPENCODE -> getString(R.string.err_not_opencode)
+                    FailureKind.VERSION_MISMATCH -> getString(R.string.err_version)
+                    FailureKind.UNAUTHORIZED -> getString(R.string.err_unauthorized)
+                    else -> getString(R.string.link_disconnected)
+                }
             }
         }
+        refreshNova()
     }
 
-    /** Network trouble is shown in the status line and retried automatically; everything else is a dialog. */
+    /**
+     * Network trouble is shown in the status line and retried automatically; everything else is a dialog.
+     * 5.1: while the built-in server is still starting (history not loaded yet) a "not OpenCode" /
+     * version / password answer is that same transient trouble — the port answers before the API is
+     * ready — so it stays in the link pill and auto-connect keeps retrying; the dialog on every
+     * launch is gone. An external server's wrong address still dialogs at once.
+     */
     private fun handleFailure(e: Exception) {
-        if (e is ApiException && e.kind == FailureKind.UNREACHABLE) {
+        val builtin = hub.settings.mode == com.ayar.agent.data.ServerMode.BUILTIN
+        if (e is ApiException && (e.kind == FailureKind.UNREACHABLE ||
+                com.ayar.agent.chat.StartupConnect.quiet(e.kind, builtin, historyLoaded))) {
             hub.autoConnect()
             linkLine.visibility = View.VISIBLE; linkLine.text = getString(R.string.link_reconnecting)
+            refreshNova()
         } else showError(e)
     }
 
@@ -666,8 +683,29 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     }
 
 
+    /** 5.1: Nova's face in the top-centre header, from the run's real status (she left the message rows). */
+    private fun refreshNova() {
+        if (!::state.isInitialized) return
+        val last = state.items.lastOrNull()
+        val toolError = last is com.ayar.agent.chat.ChatItem.Error ||
+            (last as? com.ayar.agent.chat.ChatItem.Assistant)?.blocks?.any {
+                it.kind == com.ayar.agent.chat.LiveBlock.Kind.TOOL && it.toolStatus == com.ayar.agent.api.ToolStatus.ERROR
+            } == true
+        val nova = when {
+            !state.busy && hub.link == AgentHub.Link.DISCONNECTED &&
+                hub.lastStreamError?.kind in setOf(FailureKind.NOT_OPENCODE, FailureKind.VERSION_MISMATCH, FailureKind.UNAUTHORIZED) -> NovaState.ERROR
+            !state.busy && hub.link != AgentHub.Link.CONNECTED -> NovaState.SLEEPING // server still waking / stopped
+            else -> novaStateFor(state.busy, latest = true,
+                runningTool = com.ayar.agent.chat.ChatLook.runningTool(state.items) != null,
+                toolError = toolError,
+                hasAnswer = (last as? com.ayar.agent.chat.ChatItem.Assistant)?.shownAnswer?.isNotEmpty() == true)
+        }
+        tabs?.setNovaState(nova); header?.setNova(nova)
+    }
+
     private fun refreshControls() {
         if (!::state.isInitialized) return
+        refreshNova()
         val m = selectedModel()
         header?.setModel(m?.name ?: getString(R.string.default_model), free = m?.free == true)
         header?.setFirstMessage(state.items.firstOrNull { it is com.ayar.agent.chat.ChatItem.User }?.let { (it as com.ayar.agent.chat.ChatItem.User).text })
@@ -829,6 +867,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             ChatState.Change.Reset -> adapter.refresh()
             ChatState.Change.None -> if (wasBusy != state.busy) { adapter.refresh(); if (atEnd) scrollToEnd() }
         }
+        refreshNova() // 5.1: header Nova follows tool/text deltas too, not only busy/idle edges
         if (state.busy && vm.interrupted != null) { vm.resolveInterrupted(); renderInterrupted() } // 3.6: the run is still going on the server
         if (!wasBusy && state.busy && busySince == 0L) busySince = android.os.SystemClock.elapsedRealtime()
         when (ev) {

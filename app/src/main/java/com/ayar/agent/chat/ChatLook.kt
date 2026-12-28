@@ -1,8 +1,9 @@
 package com.ayar.agent.chat
 
 /**
- * 2.1 "alive" chat: pure decisions behind the messenger look (who a row belongs to, bubble grouping, avatar and
+ * 2.1 "alive" chat: pure decisions behind the messenger look (who a row belongs to, bubble grouping,
  * timestamp placement, typing indicator vs. live work card, what the current tool is doing). Unit tested.
+ * 5.1: no avatar beside messages any more — Nova lives in the top-centre header.
  */
 object ChatLook {
     enum class Side { USER, AGENT, SYSTEM }
@@ -11,8 +12,6 @@ object ChatLook {
     enum class WorkKind { COMMAND, BUILD, INSTALL, EDIT, READ, SEARCH, WEB, TODO, TASK, OTHER }
 
     data class RowLook(val side: Side, val first: Boolean, val last: Boolean) {
-        /** The Armanx avatar sits next to the first bubble of an agent run. */
-        val avatar: Boolean get() = side == Side.AGENT && first
         /** A small time under the last bubble of each run. */
         val time: Boolean get() = side != Side.SYSTEM && last
     }

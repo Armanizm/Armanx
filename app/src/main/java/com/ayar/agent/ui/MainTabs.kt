@@ -51,6 +51,12 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         override fun handleOnBackPressed() { if (nav.back()) apply() }
     }
 
+    /** 5.1: Nova lives at the top centre of the chat (between the tabs), not beside messages. */
+    val nova: NovaView = NovaView(a, circular = true).apply { tag = "header-nova" }
+
+    /** Nova's live face, driven by the chat screen from the run's real status. */
+    fun setNovaState(state: NovaState) { if (nova.state != state) nova.setState(state) }
+
     /** The tab bar (goes into the action bar). */
     val bar: View = buildBar()
 
@@ -63,6 +69,8 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             setPadding(dp(4), dp(4), dp(4), dp(4))
             background = rounded(color(R.color.chip_bg), Tok.PILL, outline())
         }
+        // 5.1: the tabs split around Nova, who sits in the middle of the top bar (like Muse's avatar);
+        // each tab keeps half the remaining width, so the header stays tidy on a small phone
         for ((t, label) in listOf(Tab.CHAT to R.string.tab_chat, Tab.PROJECTS to R.string.tab_projects)) {
             val tv = textView(getString(label), 15f).apply {
                 medium(); gravity = Gravity.CENTER; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
@@ -73,6 +81,9 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             }
             tabLabels[t] = tv
             seg.addView(tv, LinearLayout.LayoutParams(0, -2, 1f))
+            if (t == Tab.CHAT) seg.addView(nova, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
+                marginStart = dp(4); marginEnd = dp(4)
+            })
         }
         // 4.0.1: settings gear at the top (start side: right in Persian, left in English)
         val gear = android.widget.FrameLayout(this).apply {

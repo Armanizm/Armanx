@@ -27,8 +27,7 @@ class ChatLookTest {
         assertEquals(listOf(Side.USER, Side.USER, Side.AGENT, Side.AGENT, Side.SYSTEM, Side.AGENT), looks.map { it.side })
         assertEquals(listOf(true, false, true, false, true, true), looks.map { it.first })
         assertEquals(listOf(false, true, false, true, true, true), looks.map { it.last })
-        // avatar only on the first agent bubble of a run; time only under the last bubble of a run
-        assertEquals(listOf(false, false, true, false, false, true), looks.map { it.avatar })
+        // time only under the last bubble of a run (5.1: no avatar beside messages; Nova is in the header)
         assertEquals(listOf(false, true, false, true, false, true), looks.map { it.time })
     }
 

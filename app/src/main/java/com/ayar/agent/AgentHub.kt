@@ -85,12 +85,16 @@ class AgentHub(private val app: Context) {
 
     /**
      * Connects to the saved server in the background, retrying with backoff (1 s … 15 s) while it is not
-     * reachable yet, e.g. right after launch before `opencode serve` is up. Stops on a wrong password.
+     * reachable yet, e.g. right after launch before `opencode serve` is up. 5.1: for the built-in
+     * server a "not OpenCode / wrong password" answer during the start grace period is transient
+     * (the port answers before the API is ready), so it is retried too ([StartupConnect]); an
+     * external server's wrong address/password still stops at once.
      */
     fun autoConnect() {
         if (api != null || connectJob?.isActive == true || !settings.canConnect) return
         connectJob = scope.launch {
             var backoff = 1000L
+            val startedAt = System.currentTimeMillis()
             while (isActive && api == null) {
                 try {
                     ensure(); return@launch
@@ -98,7 +102,8 @@ class AgentHub(private val app: Context) {
                     throw e
                 } catch (e: ApiException) {
                     lastStreamError = e
-                    if (e.kind == FailureKind.UNAUTHORIZED || e.kind == FailureKind.NOT_OPENCODE || e.kind == FailureKind.VERSION_MISMATCH) {
+                    val builtin = settings.mode == com.ayar.agent.data.ServerMode.BUILTIN
+                    if (!com.ayar.agent.chat.StartupConnect.retry(e.kind, builtin, System.currentTimeMillis() - startedAt)) {
                         setLink(Link.DISCONNECTED); return@launch
                     }
                 } catch (e: Exception) {

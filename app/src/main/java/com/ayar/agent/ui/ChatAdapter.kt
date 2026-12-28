@@ -120,7 +120,7 @@ class ChatAdapter(private val state: ChatState, private val cb: Callbacks, priva
         val newRows = snap.rows
         val newItems = snap.items
         val newLooks = ChatLook.looks(newRows, newItems)
-        val newKeys = IntArray(newRows.size) { renderKey(newRows[it], newLooks[it], newItems) * 31 + novaStateForRow(newRows[it], newItems).ordinal }
+        val newKeys = IntArray(newRows.size) { renderKey(newRows[it], newLooks[it], newItems) }
         (newRows.lastOrNull() as? DisplayRow.Working)?.let { w -> toolStart.getOrPut(w.key) { System.currentTimeMillis() } }
         val oldKeys = keys
         val oldRowKeys = rowKeys
@@ -161,7 +161,7 @@ class ChatAdapter(private val state: ChatState, private val cb: Callbacks, priva
         // streaming: same agent bubble, same structure ⇒ just update the text views
         if (row is DisplayRow.Single && h.rowId == row.id && h.box.childCount > 0) {
             val item = items[row.index]
-            if (item is ChatItem.Assistant && h.structure != null && h.structure == structureOf(item, look, novaStateForRow(row, items))) {
+            if (item is ChatItem.Assistant && h.structure != null && h.structure == structureOf(item, look)) {
                 val segs = Markdown.segments(item.shownAnswer)
                 if (segs.size == h.updaters.size) {
                     segs.forEachIndexed { i, s -> h.updaters[i](s) }
@@ -187,14 +187,14 @@ class ChatAdapter(private val state: ChatState, private val cb: Callbacks, priva
         h.box.setPadding(0, 0, 0, 0)
         val ctx = h.box.context
         when (row) {
-            is DisplayRow.ToolGroup -> agentRow(ctx, h.box, look, bubble = false, nova = novaStateForRow(row, items)) { col -> bindGroup(ctx, col, row) }
-            is DisplayRow.Typing -> agentRow(ctx, h.box, look, bubble = false, nova = NovaState.THINKING) { col -> col.addView(typingBubble(ctx), wrapWrap()) }
-            is DisplayRow.Working -> agentRow(ctx, h.box, look, bubble = false, nova = NovaState.WORKING) { col -> col.addView(workingCard(ctx, row), matchWrap()) }
+            is DisplayRow.ToolGroup -> agentRow(ctx, h.box, look, bubble = false) { col -> bindGroup(ctx, col, row) }
+            is DisplayRow.Typing -> agentRow(ctx, h.box, look, bubble = false) { col -> col.addView(typingBubble(ctx), wrapWrap()) }
+            is DisplayRow.Working -> agentRow(ctx, h.box, look, bubble = false) { col -> col.addView(workingCard(ctx, row), matchWrap()) }
             is DisplayRow.Single -> when (val item = items[row.index]) {
                 is ChatItem.User -> bindUser(ctx, h.box, item, look)
                 is ChatItem.Assistant -> {
-                    agentRow(ctx, h.box, look, bubble = item.shownAnswer.isNotEmpty(), time = item.time, nova = novaStateForRow(row, items)) { col -> h.updaters = bindAssistant(ctx, h.box, col, item) }
-                    h.structure = structureOf(item, look, novaStateForRow(row, items))
+                    agentRow(ctx, h.box, look, bubble = item.shownAnswer.isNotEmpty(), time = item.time) { col -> h.updaters = bindAssistant(ctx, h.box, col, item) }
+                    h.structure = structureOf(item, look)
                 }
                 is ChatItem.Permission -> bindPermission(ctx, h.box, item)
                 is ChatItem.Error -> bindError(ctx, h.box, item)
@@ -251,9 +251,9 @@ class ChatAdapter(private val state: ChatState, private val cb: Callbacks, priva
     }
 
     /** Everything about an agent bubble except the answer's text: steps, expansion, segment kinds, grouping. */
-    private fun structureOf(item: ChatItem.Assistant, look: ChatLook.RowLook, nova: NovaState): String {
+    private fun structureOf(item: ChatItem.Assistant, look: ChatLook.RowLook): String {
         val sb = StringBuilder()
-        sb.append(look.first).append(look.last).append(nova.ordinal).append(item.stableId in expandedItems).append(tlSig(item.stableId))
+        sb.append(look.first).append(look.last).append(item.stableId in expandedItems).append(tlSig(item.stableId))
         for (b in item.steps) sb.append('|').append(blockKey(item.stableId, b))
         sb.append('#')
         for (s in Markdown.segments(item.shownAnswer)) sb.append(when (s) {
@@ -271,25 +271,6 @@ class ChatAdapter(private val state: ChatState, private val cb: Callbacks, priva
         refresh()
     }
 
-    /** Nova's face for a row: thinking/working while the run is live, success/error at its end, idle in history. */
-    private fun novaStateForRow(row: DisplayRow, items: List<ChatItem>): NovaState = when (row) {
-        is DisplayRow.Typing -> NovaState.THINKING
-        is DisplayRow.Working -> NovaState.WORKING
-        is DisplayRow.ToolGroup -> {
-            val blocks = row.indices.flatMap { (items[it] as? ChatItem.Assistant)?.blocks.orEmpty() }
-            novaStateFor(state.busy, row.indices.lastOrNull() == items.lastIndex,
-                blocks.any { ToolGrouping.isRunning(it) },
-                blocks.any { it.kind == LiveBlock.Kind.TOOL && it.toolStatus == ToolStatus.ERROR }, hasAnswer = false)
-        }
-        is DisplayRow.Single -> when (val item = items.getOrNull(row.index)) {
-            is ChatItem.Assistant -> novaStateFor(state.busy, row.index == items.lastIndex,
-                item.blocks.any { ToolGrouping.isRunning(it) },
-                item.blocks.any { it.kind == LiveBlock.Kind.TOOL && it.toolStatus == ToolStatus.ERROR },
-                item.shownAnswer.isNotEmpty())
-            is ChatItem.Error -> NovaState.ERROR
-            else -> NovaState.IDLE
-        }
-    }
 
     // ---- messenger frame ----
 
@@ -317,27 +298,20 @@ class ChatAdapter(private val state: ChatState, private val cb: Callbacks, priva
         else { setColor(ctx.color(R.color.bubble_agent)); setStroke(ctx.dp(1).coerceAtLeast(1) / 2 + 1, ctx.color(R.color.bubble_agent_border)) }
     }
 
-    /** Nova as the agent avatar: circular clip (see [NovaView]), face from the run's real status. */
-    private fun avatar(ctx: Context, nova: NovaState): View = NovaView(ctx, circular = true, animate = nova == NovaState.THINKING || nova == NovaState.WORKING).apply {
-        setState(nova)
-        glow(R.color.grad_mid, 2)
-    }
 
     /**
-     * Agent row: avatar column (Nova on the first row of a run, empty space after) + content column. With [bubble]
-     * the content sits in a rounded card; tool summaries, typing dots and the live card draw their own.
+     * Agent row: content column only (5.1: Nova moved to the top-centre header, so no avatar
+     * column beside messages any more). With [bubble] the content sits in a rounded card; tool
+     * summaries, typing dots and the live card draw their own.
      * The row is laid out left-to-right on purpose (agent left, user right, as asked), while the content column keeps
      * the app's direction so Persian text, buttons and lists still read right-to-left.
      */
-    private fun agentRow(ctx: Context, box: LinearLayout, look: ChatLook.RowLook, bubble: Boolean, time: Long = 0L, nova: NovaState = NovaState.IDLE, fill: (LinearLayout) -> Unit) {
+    private fun agentRow(ctx: Context, box: LinearLayout, look: ChatLook.RowLook, bubble: Boolean, time: Long = 0L, fill: (LinearLayout) -> Unit) {
         val row = horizontal(ctx).apply {
             layoutDirection = View.LAYOUT_DIRECTION_LTR
             gravity = Gravity.TOP
-            setPadding(ctx.dp(8), ctx.dp(if (look.first) 8 else 2), ctx.dp(28), ctx.dp(if (look.last) 4 else 1))
+            setPadding(ctx.dp(10), ctx.dp(if (look.first) 8 else 2), ctx.dp(28), ctx.dp(if (look.last) 4 else 1))
         }
-        val size = ctx.dp(30)
-        if (look.avatar) row.addView(avatar(ctx, nova), LinearLayout.LayoutParams(size, size).apply { marginEnd = ctx.dp(6); topMargin = ctx.dp(2) })
-        else row.addView(View(ctx), LinearLayout.LayoutParams(size, 1).apply { marginEnd = ctx.dp(6) })
         val col = vertical(ctx).apply { layoutDirection = View.LAYOUT_DIRECTION_LOCALE }
         if (bubble) {
             col.background = bubbleBg(ctx, ChatLook.Side.AGENT, look)
@@ -732,7 +706,7 @@ class ChatAdapter(private val state: ChatState, private val cb: Callbacks, priva
             if (overflow) row.addView(ctx.smallButton(ctx.getString(R.string.compact)) { cb.onCompact() })
             card.addView(row, matchWrap())
         }
-        agentRow(ctx, box, ChatLook.RowLook(ChatLook.Side.AGENT, first = true, last = true), bubble = false, nova = NovaState.ERROR) { col ->
+        agentRow(ctx, box, ChatLook.RowLook(ChatLook.Side.AGENT, first = true, last = true), bubble = false) { col ->
             col.addView(card, matchWrap())
         }
     }
