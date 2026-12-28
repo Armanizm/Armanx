@@ -3,6 +3,12 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 5.9 — versionCode 55 — 2026-12-28 — «دربارهٔ سازنده»
+- در صفحهٔ «درباره» خط اعتباری قدیمی ظاهر ۳.۵ حذف شد و کارت سازنده آمد: Arman Zamani، ایمیل arman.zamani68@gmail.com و صفحهٔ گیت‌هاب github.com/Armanizm؛ ایمیل و گیت‌هاب با لمس باز می‌شوند. بخش «مجوزها و اعلان‌ها» سر جایش ماند.
+- تازه‌های نسخه دیگر در پنجرهٔ پیشنهاد به‌روزرسانی داخل برنامه نمی‌آیند؛ یادداشت‌های هر نسخه در گیت‌هاب هستند و پنجرهٔ آپدیت فقط آماده‌بودن نسخهٔ تازه را می‌گوید.
+- آدرس به‌روزرسانی داخل برنامه و کار آمادهٔ بررسی هفتگی به مخزن تازهٔ Armanizm/Nova_AI رفت (گیت‌هاب لینک‌های قدیمی را منتقل می‌کند)؛ شناسهٔ بسته، نام فایل APK و مسیرهای داده عوض نشدند.
+- EN: The About page drops the old 3.5 look credit line and gains a creator card — Arman Zamani, arman.zamani68@gmail.com and github.com/Armanizm, with tappable email and GitHub rows; Licenses & notices stays. Release notes no longer appear in the in-app update dialog (they live on GitHub); the dialog only says a new version is ready. The in-app updater and the weekly update-check job now point at the renamed Armanizm/Nova_AI repository (GitHub redirects the old links); package id, APK filename and data paths are unchanged.
+
 ## 5.8 — versionCode 54 — 2026-12-28 — «مرکز ارائه‌دهنده‌های رایگان»
 - مرکز ارائه‌دهنده‌های رایگان در تنظیمات «مدل آنلاین و کلید API»: هر ارائه‌دهندهٔ بی‌دردسر و رایگان با سهمیهٔ مشخص، کارت جدا دارد؛ کنار OpenRouter، تارس و مدل‌های رایگان خود OpenCode. دیگر محدود به مدل‌های رایگان OpenCode نیستید.
 - با کلید ساده: Google Gemini، Groq، Cloudflare Workers AI (شناسهٔ حساب هم می‌خواهد)، Z.ai، NVIDIA NIM، Cohere، SambaNova و Requesty.
