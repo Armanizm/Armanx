@@ -1,6 +1,6 @@
 # 4.9: single place for dependency and plugin versions (same versions as 4.8; Dependabot proposes updates here).
 [versions]
-agp = "8.13.2"
+agp = "9.5.3"
 kotlin = "2.1.21"
 okhttp = "4.12.0"
 coroutines = "1.8.1"
