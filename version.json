@@ -1,8 +1,8 @@
 {
-  "versionCode": 54,
-  "versionName": "5.8",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.8.apk",
-  "sha256": "db1fd8d4685c63ce52e30f5f5cec5df5e79bdf932df4e8d048250b5df0d0d461",
-  "notes_fa": "5.8: مرکز ارائه‌دهنده‌های رایگان: Gemini، Groq، Cloudflare، Z.ai، NVIDIA NIM، Cohere، SambaNova و Requesty با کلید ساده، و Kilo Gateway و LLM7.io حتی بدون کلید؛ هرکدام کارت جدا، آزمایش اتصال و جایگزینی خودکار هنگام تمام‌شدن سهمیه، کنار OpenRouter و تارس.",
-  "notes_en": "5.8: Free-provider hub: Gemini, Groq, Cloudflare, Z.ai, NVIDIA NIM, Cohere, SambaNova and Requesty with a simple key, plus Kilo Gateway and LLM7.io with no key at all; each with its own card, connection test and automatic fallback when a quota runs out, beside OpenRouter and Tars."
+  "versionCode": 55,
+  "versionName": "5.9",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.9.apk",
+  "sha256": "221a4d579893d05abdce67413cebdc9a34048ae8ae8982311a64e861355cf823",
+  "notes_fa": "5.9: صفحهٔ درباره حالا کارت سازنده دارد (Arman Zamani، ایمیل و گیت‌هاب) و خط اعتباری قدیمی حذف شد؛ تازه‌های نسخه دیگر در پنجرهٔ آپدیت نمی‌آیند و آدرس به‌روزرسانی به مخزن Nova_AI رفت.",
+  "notes_en": "5.9: About now shows a creator card (Arman Zamani, email and GitHub) instead of the old credit line; release notes no longer appear in the update dialog, and the updater points at the Nova_AI repository."
 }
