@@ -1,8 +1,8 @@
 {
-  "versionCode": 48,
-  "versionName": "5.2",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.2.apk",
-  "sha256": "246462d81691da4ac6954f771af92b121735a6f36dd28a9b2ff06517580e1210",
-  "notes_fa": "5.2: نوا بالای چت بزرگ‌تر شد و وسط هدر نشست؛ تنظیمات به لبه چسبید و تب‌ها کشیده شدند تا بیشترین فضا برای آواتار باز شود.",
-  "notes_en": "5.2: Nova at the top of the chat is bigger and centred over the tabs, with the header rearranged to give her the most room."
+  "versionCode": 49,
+  "versionName": "5.3",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.3.apk",
+  "sha256": "56786d0c2df09d5450f06bae3850befd6679df8fb91fb2fe7a46fd247accc772",
+  "notes_fa": "5.3: پاسخ سریع: سؤال و گفت‌وگوی معمولی با ایجنت سبک جواب داده می‌شود و دیگر دقیقه‌ها طول نمی‌کشد؛ کار واقعی با ایجنت کامل می‌ماند. حافظه و کانتکست هم سبک‌تر شدند.",
+  "notes_en": "5.3: Fast mode: everyday questions and chat now answer through a light agent instead of taking minutes; real work stays on the full agent. Memory and context got lighter too."
 }
