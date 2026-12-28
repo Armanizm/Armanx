@@ -1,8 +1,8 @@
 {
-  "versionCode": 56,
-  "versionName": "5.10",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.10.apk",
-  "sha256": "a2144127eeac1ae18cff9bf19791c1a3934d22370a1c550e5e3f10d033d09672",
-  "notes_fa": "5.10: راهنمای کامل راه‌اندازی برای کاربر جدید: خوش‌آمد با نوا، چک‌لیست زندهٔ نصب لینوکس و OpenCode و قدم‌های اختیاری با «انجام بده» و «فعلاً رد کن»؛ از تنظیمات هم می‌شود به آن برگشت.",
-  "notes_en": "5.10: A full setup guide for new users: welcome with Nova, a live Linux and OpenCode install checklist, and optional steps with Do it / Skip for now; reopen it any time from Settings."
+  "versionCode": 57,
+  "versionName": "5.11",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.11.apk",
+  "sha256": "0c19a88f3360fcbc0f1a5e39106d83f2cd8d7b470672da803e6f9f23ab576eb9",
+  "notes_fa": "5.11: LLM7.io حذف شد؛ دیگر رایگان نیست. کارت و مدل‌ها و گروه زنجیره‌اش رفتند، کلید ذخیره‌شده‌اش پاک می‌شود و Kilo همچنان بدون کلید کار می‌کند.",
+  "notes_en": "5.11: LLM7.io is removed — it is no longer free. Its card, models and fallback group are gone, its saved key is deleted, and Kilo still works with no key."
 }
