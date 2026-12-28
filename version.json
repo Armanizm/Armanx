@@ -1,8 +1,8 @@
 {
-  "versionCode": 50,
-  "versionName": "5.4",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.4.apk",
-  "sha256": "ec0afc9b85715c39941b498c9675beb8137eebe9e7eee471454333d8dbf3d722",
-  "notes_fa": "5.4: نوا: برنامه از این نسخه Nova نام دارد و آیکونش جغد نواست. نام و چهره عوض شده‌اند؛ داده‌ها، تنظیمات و به‌روزرسانی درجا مثل قبل سر جایشان‌اند.",
-  "notes_en": "5.4: Nova: the app is now called Nova with the Nova owl as its icon. The name and face changed; data, settings and in-place updates stay as they were."
+  "versionCode": 51,
+  "versionName": "5.5",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.5.apk",
+  "sha256": "1a486ab16cad9d274cb157c6013ef2b80181e938e30b7d9ae61297eacdc3eccd",
+  "notes_fa": "5.5: نوا کم‌مصرف‌تر شد و خطای «Agent not found: armanx-fast» رفع شد: کانفیگ در هر شروع سرور تازه نوشته می‌شود و اگر سرور ایجنت را نشناسد، اپ خودکار با ایجنت کامل ادامه می‌دهد. خروجی ابزارها و ویکی سقف گرفت و عنوان گفت‌وگو با مدل رایگان سریع ساخته می‌شود.",
+  "notes_en": "5.5: Nova uses fewer tokens and the «Agent not found: armanx-fast» error is fixed: the config is rewritten at every server start, with an automatic full-agent fallback. Capped tool/wiki output and fast free titles included."
 }
