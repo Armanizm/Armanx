@@ -31,6 +31,10 @@ Screens switch state only; they never reference artwork directly.
   failed turn or a server that never came up, `SLEEPING` while the built-in server / offline
   model is stopped or still waking, `IDLE` otherwise.
 
+- 5.2: header Nova is as big as the bar can hold — 72dp centred over the tabs in the main chat
+  (gear at the edge, tabs stretched to both sides, Nova overlaying a Nova-sized gap), 56dp in
+  other chats' header row.
+
 ## Next steps (not in this change)
 
 1. Nova in the empty offline chat greeting too (today only the online empty chat greets with her).

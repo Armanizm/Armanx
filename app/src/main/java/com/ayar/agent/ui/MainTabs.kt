@@ -63,27 +63,33 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     init { a.onBackPressedDispatcher.addCallback(a, back) }
 
     private fun buildBar(): View = with(a) {
-        val outer = horizontal(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(Tok.GAP_L), dp(6), dp(Tok.GAP_L), dp(6)); tag = "main-tabs" }
+        // 5.2: Arman asked for the biggest Nova the header can hold. The gear goes to the very
+        // edge (start side), the tabs stretch to both edges, and Nova overlays the centre at
+        // 72dp — taller than the tab pill, so she grows without the header growing as much.
+        val outer = horizontal(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(2), dp(8), dp(2)); tag = "main-tabs" }
         val seg = horizontal(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(4), dp(4), dp(4), dp(4))
             background = rounded(color(R.color.chip_bg), Tok.PILL, outline())
         }
-        // 5.1: the tabs split around Nova, who sits in the middle of the top bar (like Muse's avatar);
-        // each tab keeps half the remaining width, so the header stays tidy on a small phone
+        // the tabs split around a Nova-sized gap; each tab keeps half the remaining width,
+        // so «چت» stretches toward the gear and «پروژه‌ها» takes the far side
         for ((t, label) in listOf(Tab.CHAT to R.string.tab_chat, Tab.PROJECTS to R.string.tab_projects)) {
             val tv = textView(getString(label), 15f).apply {
                 medium(); gravity = Gravity.CENTER; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
                 textAlignment = View.TEXT_ALIGNMENT_CENTER // 4.0.1: textView() sets TEXT_START, which beat gravity
-                setPadding(dp(8), dp(8), dp(8), dp(8)); minHeight = dp(40)
+                setPadding(dp(6), dp(10), dp(6), dp(10)); minHeight = dp(44)
                 isClickable = true; isFocusable = true; tag = "tab-" + t.key
                 setOnClickListener { select(t) }
             }
             tabLabels[t] = tv
             seg.addView(tv, LinearLayout.LayoutParams(0, -2, 1f))
-            if (t == Tab.CHAT) seg.addView(nova, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
-                marginStart = dp(4); marginEnd = dp(4)
-            })
+            if (t == Tab.CHAT) seg.addView(View(this).apply { tag = "nova-gap" },
+                LinearLayout.LayoutParams(dp(NOVA_HEADER_DP), dp(1)))
+        }
+        val segWrap = FrameLayout(this).apply {
+            addView(seg, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
+            addView(nova, FrameLayout.LayoutParams(dp(NOVA_HEADER_DP), dp(NOVA_HEADER_DP), Gravity.CENTER))
         }
         // 4.0.1: settings gear at the top (start side: right in Persian, left in English)
         val gear = android.widget.FrameLayout(this).apply {
@@ -94,8 +100,8 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             addView(lucide(R.drawable.ic_l_settings, 20), android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             setOnClickListener { startActivity(android.content.Intent(this@with, SettingsActivity::class.java)) }
         }
-        outer.addView(gear, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) })
-        outer.addView(seg, LinearLayout.LayoutParams(0, -2, 1f))
+        outer.addView(gear, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(6) })
+        outer.addView(segWrap, LinearLayout.LayoutParams(0, -2, 1f))
         styleTabs()
         outer
     }
@@ -189,6 +195,9 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     }
 
     companion object {
+        /** 5.2: Nova's size in the main header — as big as the bar can hold (was 42dp in 5.1). */
+        const val NOVA_HEADER_DP = 72
+
         /** The main chat of its mode (tabs, one ongoing thread). */
         const val EXTRA_MAIN = "main_chat"
         const val EXTRA_TAB = "main_tab"
