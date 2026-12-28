@@ -11,7 +11,7 @@ import com.ayar.agent.runtime.Tars
  * 4.3 «زنجیرهٔ جایگزین»: when the online model of a turn fails (quota / rate limit, model removed, provider error, key
  * rejected, no answer, network), the same turn is sent again to the next model of the chain:
  *   other free OpenCode Zen models (read from the server's current list, never hard-coded) → the free providers with
- *   a saved key (Kilo → Gemini → Z.ai → NVIDIA → Groq → Cloudflare → Requesty → Cohere → SambaNova → LLM7, 5.8) → OpenRouter free (with the backup key) → Tars (with its
+ *   a saved key (Kilo → Gemini → Z.ai → NVIDIA → Groq → Cloudflare → Requesty → Cohere → SambaNova, 5.8) → OpenRouter free (with the backup key) → Tars (with its
  *   key) → the on-phone model.
  * The user can turn it off and reorder the groups (Settings → Advanced → «زنجیرهٔ مدل جایگزین»).
  * Never on Stop or a declined permission (those end the step as "interrupted", which is not a failure).
@@ -25,13 +25,12 @@ object ModelFallback {
     enum class Group(val id: String) {
         ZEN("zen"), KILO("kilo-free"), GEMINI("gemini-free"), ZAI("zai-free"), NVIDIA("nvidia-free"), GROQ("groq-free"),
         CLOUDFLARE("cloudflare-free"), REQUESTY("requesty-free"), COHERE("cohere-free"), SAMBANOVA("sambanova-free"),
-        LLM7("llm7-free"),
         OPENROUTER("openrouter"), TARS("tars"), OFFLINE("offline");
 
         companion object { fun of(id: String): Group? = entries.firstOrNull { it.id == id.trim().lowercase() } }
     }
 
-    val DEFAULT_ORDER = listOf(Group.ZEN, Group.KILO, Group.GEMINI, Group.ZAI, Group.NVIDIA, Group.GROQ, Group.CLOUDFLARE, Group.REQUESTY, Group.COHERE, Group.SAMBANOVA, Group.LLM7, Group.OPENROUTER, Group.TARS, Group.OFFLINE)
+    val DEFAULT_ORDER = listOf(Group.ZEN, Group.KILO, Group.GEMINI, Group.ZAI, Group.NVIDIA, Group.GROQ, Group.CLOUDFLARE, Group.REQUESTY, Group.COHERE, Group.SAMBANOVA, Group.OPENROUTER, Group.TARS, Group.OFFLINE)
 
     /** No first output for this long after sending → [Trigger.TIMEOUT]. */
     const val TIMEOUT_MS = 150_000L
@@ -159,7 +158,7 @@ object ModelFallback {
         for (g in parseOrder(encodeOrder(order))) when (g) {
             Group.ZEN -> out += zenFree(models)
             Group.KILO, Group.GEMINI, Group.ZAI, Group.NVIDIA, Group.GROQ, Group.CLOUDFLARE, Group.REQUESTY,
-            Group.COHERE, Group.SAMBANOVA, Group.LLM7 ->
+            Group.COHERE, Group.SAMBANOVA ->
                 if (g.id in activeFreeProviders) out += freeProviderModels(models, g.id)
             Group.OPENROUTER -> if (openRouterKey) V2Client.openRouterBackup(models)?.let { out += it }
             Group.TARS -> if (tarsKey) models.firstOrNull { it.providerId == Tars.PROVIDER_ID }?.let { out += it }

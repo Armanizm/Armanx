@@ -73,28 +73,43 @@ class FreeProvidersTest {
         assertTrue(FreeProviders.testConnection(FreeProviders.Provider.CLOUDFLARE, "k") is FreeProviders.Test.Failed)
     }
 
-    @Test fun tenProvidersWithDistinctIdsAndEnvs() {
-        assertEquals(10, FreeProviders.Provider.entries.size)
-        assertEquals(10, FreeProviders.Provider.entries.map { it.id }.distinct().size)
-        assertEquals(10, FreeProviders.Provider.entries.map { it.env }.distinct().size)
+    @Test fun nineProvidersWithDistinctIdsAndEnvs() {
+        assertEquals(9, FreeProviders.Provider.entries.size)
+        assertEquals(9, FreeProviders.Provider.entries.map { it.id }.distinct().size)
+        assertEquals(9, FreeProviders.Provider.entries.map { it.env }.distinct().size)
         assertEquals(FreeProviders.Provider.NVIDIA, FreeProviders.byId("nvidia-free"))
         assertEquals(FreeProviders.Provider.KILO, FreeProviders.byId("kilo-free"))
     }
 
     @Test fun keylessProvidersActiveWithoutKeyAndSendNoPlaceholderKey() {
-        // Kilo and LLM7 work with no account/key at all; a placeholder Bearer can 401 on anonymous gateways,
+        // Kilo works with no account/key at all; a placeholder Bearer can 401 on anonymous gateways,
         // so the config carries no apiKey until the user saves one.
         val o = config(mapOf(
             FreeProviders.Provider.KILO to FreeProviders.Saved(hasKey = false),
-            FreeProviders.Provider.LLM7 to FreeProviders.Saved(hasKey = false),
             FreeProviders.Provider.GEMINI to FreeProviders.Saved(hasKey = false),
         ))
         val providers = o.getJSONObject("provider")
-        assertTrue(providers.has("kilo-free")); assertTrue(providers.has("llm7-free"))
+        assertTrue(providers.has("kilo-free"))
         assertFalse(providers.has("gemini-free"))
         assertFalse(providers.getJSONObject("kilo-free").getJSONObject("options").has("apiKey"))
         val withKey = config(mapOf(FreeProviders.Provider.KILO to FreeProviders.Saved(hasKey = true)))
         assertEquals("{env:KILO_API_KEY}",
             withKey.getJSONObject("provider").getJSONObject("kilo-free").getJSONObject("options").getString("apiKey"))
+    }
+
+    @Test fun droppedProviderLeavesExistingConfig() {
+        // 5.11 migration: a provider removed from the catalogue is pruned from an existing
+        // opencode.json on the next config write, key reference and all; known providers stay.
+        val existing = JSONObject().put("provider", JSONObject()
+            .put("dropped-free", JSONObject().put("name", "Dropped")
+                .put("options", JSONObject().put("apiKey", "{env:DROPPED_API_KEY}")))
+            .put("my-custom", JSONObject().put("name", "Mine")))
+        val o = JSONObject(GuestSetup.opencodeConfig(autoApprove = true, existing = existing.toString(),
+            freeProviders = mapOf(FreeProviders.Provider.KILO to FreeProviders.Saved(hasKey = false))))
+        val providers = o.getJSONObject("provider")
+        assertFalse(providers.has("dropped-free"))
+        assertTrue(providers.has("kilo-free"))
+        assertTrue("a user's own provider is untouched", providers.has("my-custom"))
+        assertFalse(o.toString().contains("DROPPED_API_KEY"))
     }
 }

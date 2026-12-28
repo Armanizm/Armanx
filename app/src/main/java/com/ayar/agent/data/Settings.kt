@@ -19,6 +19,18 @@ import javax.crypto.spec.GCMParameterSpec
 class Settings(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("ayar", Context.MODE_PRIVATE)
 
+    init {
+        // 5.11 migration: a free provider dropped from the catalogue leaves its saved key and custom
+        // model behind in prefs; delete any fp_key_/fp_model_ entry whose provider id no longer exists,
+        // so the key is gone and never reaches the server environment or opencode.json again.
+        val known = com.ayar.agent.runtime.FreeProviders.Provider.entries.map { it.id }.toSet()
+        val stale = prefs.all.keys.filter { k ->
+            (k.startsWith("fp_key_") || k.startsWith("fp_model_")) &&
+                k.removePrefix("fp_key_").removePrefix("fp_model_") !in known
+        }
+        if (stale.isNotEmpty()) prefs.edit().apply { stale.forEach { remove(it) } }.apply()
+    }
+
     var host: String
         get() = prefs.getString("host", DEFAULT_HOST) ?: DEFAULT_HOST
         set(v) = prefs.edit().putString("host", v).apply()

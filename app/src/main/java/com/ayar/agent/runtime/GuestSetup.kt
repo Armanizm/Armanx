@@ -65,7 +65,7 @@ object GuestSetup {
         PrivateMode.applyToOfflineAgents(o, privateMode, a) // 4.3: the offline model is not affected
         // 4.2: Tars (paid) as an OpenAI-compatible provider; the key stays in the environment ({env:TARS_API_KEY})
         Tars.applyToConfig(o, tarsKey, tars)
-        // 5.8: free providers (Gemini/Groq/Cloudflare/Z.ai/NVIDIA/Cohere/SambaNova/Kilo/Requesty/LLM7); keys only as {env:…}, never in the file
+        // 5.8: free providers (Gemini/Groq/Cloudflare/Z.ai/NVIDIA/Cohere/SambaNova/Kilo/Requesty); keys only as {env:…}, never in the file
         FreeProviders.applyToConfig(o, freeProviders)
         // 4.4: Nova tools (wiki, memory, OCR, speech) for the online model as a local MCP server
         McpTools.applyToConfig(o, armanxTools, privateMode)
