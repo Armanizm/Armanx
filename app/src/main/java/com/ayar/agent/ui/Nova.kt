@@ -3,6 +3,7 @@ package com.ayar.agent.ui
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Outline
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -48,14 +49,22 @@ fun novaStateFor(busy: Boolean, latest: Boolean, runningTool: Boolean, toolError
  * for the header avatar ([circular]), rounded corners for the large greeting. That keeps the
  * light square from glaring on the dark theme.
  */
-class NovaView(context: Context, circular: Boolean = false, private val animate: Boolean = true) : ImageView(context) {
+class NovaView(context: Context, private val circular: Boolean = false, private val animate: Boolean = true) : ImageView(context) {
     var state: NovaState = NovaState.IDLE
         private set
     private var bob: ObjectAnimator? = null
 
     init {
         adjustViewBounds = true
-        scaleType = ScaleType.CENTER_CROP
+        // 5.6: in the circular header frame the whole artwork is fitted with a safe inset, so Nova's
+        // ears and antenna (near the top corners of every state) are never cut by the circle; the
+        // frame behind her keeps the artwork's light backdrop colour. The large greeting keeps crop.
+        scaleType = if (circular) ScaleType.FIT_CENTER else ScaleType.CENTER_CROP
+        if (circular) background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(Color.rgb(238, 247, 249))
+            setStroke(context.dp(1).coerceAtLeast(1), Color.rgb(45, 212, 191))
+        }
         clipToOutline = true
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
@@ -85,6 +94,14 @@ class NovaView(context: Context, circular: Boolean = false, private val animate:
             repeatCount = ObjectAnimator.INFINITE
             interpolator = AccelerateDecelerateInterpolator()
             start()
+        }
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (circular && w > 0 && h > 0) {
+            val inset = (minOf(w, h) * 0.10f).toInt() // worst state (working/error ears) stays inside the circle
+            if (paddingLeft != inset) setPadding(inset, inset, inset, inset)
         }
     }
 

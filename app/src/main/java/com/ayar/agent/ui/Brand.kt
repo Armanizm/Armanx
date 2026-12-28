@@ -26,7 +26,7 @@ import com.ayar.agent.R
 import com.ayar.agent.data.Look
 
 /**
- * 2.3 visual identity (3.1: Hark-like light/dark canvas, frosted surfaces, line icons): the indigo → violet → teal gradient, Material You (optional, Android 12+), the bundled
+ * 2.3 visual identity (3.1: Hark-like light/dark canvas, frosted surfaces, line icons): the Nova teal/cyan gradient in dark theme (true-black canvas), Material You (optional, Android 12+), the bundled
  * Vazirmatn font, glassy surfaces and soft coloured shadows. Every colour in the app goes through [color], so the
  * dynamic palette reaches every screen without touching them one by one.
  */
@@ -43,7 +43,9 @@ object Brand {
         (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
     fun color(ctx: Context, id: Int): Int {
-        if (dynamic && Build.VERSION.SDK_INT >= 31) {
+        // 5.6: dark theme is always Nova black + teal; Material You dynamic colours apply to the light theme only,
+        // so a system purple palette can never bring back the old navy/purple dark look.
+        if (dynamic && Build.VERSION.SDK_INT >= 31 && !isNight(ctx)) {
             // 3.1: the canvas, header and composer follow the dynamic neutrals too
             if (id == R.color.header_bg) return withAlpha(dynamicColor(ctx, R.color.bg) ?: ContextCompat.getColor(ctx, id), 0xF2)
             if (id == R.color.accent_soft) return withAlpha(dynamicColor(ctx, R.color.accent) ?: 0, if (isNight(ctx)) 0x33 else 0x26)
@@ -91,7 +93,7 @@ object Brand {
     fun decorate(a: Activity) {
         val w = a.window
         val night = isNight(a)
-        // 3.1 (Hark-like): the whole screen is one soft vertical gradient (bg_top → bg → bg_bottom) with a faint glow
+        // 5.6: dark canvas is true black (all stops #000000) with only a faint teal glow; light keeps its soft gradient
         // near the top; the header is the same colour as the top of the canvas, so title and content read as one sheet.
         w.setBackgroundDrawable(SoftCanvas(a.color(R.color.bg_top), a.color(R.color.bg), a.color(R.color.bg_bottom),
             a.color(R.color.bg_glow), a.isRtl()))

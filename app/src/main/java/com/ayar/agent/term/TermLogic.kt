@@ -171,7 +171,7 @@ class TabRegistry<T>(val max: Int = 8) {
 object TermTheme {
     /** Dark: the app's deep navy background, bright readable ANSI colours. */
     val DARK = mapOf(
-        "background" to "#0B1020", "foreground" to "#E5E7EB", "cursor" to "#A78BFA",
+        "background" to "#000000", "foreground" to "#E5E7EB", "cursor" to "#2DD4BF",
         "color0" to "#1F2937", "color1" to "#F87171", "color2" to "#4ADE80", "color3" to "#FACC15",
         "color4" to "#60A5FA", "color5" to "#C084FC", "color6" to "#22D3EE", "color7" to "#D1D5DB",
         "color8" to "#6B7280", "color9" to "#FCA5A5", "color10" to "#86EFAC", "color11" to "#FDE68A",

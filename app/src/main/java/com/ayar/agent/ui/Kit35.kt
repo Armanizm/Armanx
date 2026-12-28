@@ -50,12 +50,14 @@ fun Context.lucide(res: Int, sizeDp: Int = 22, tint: Int = color(R.color.icon)):
 
 /** A rounded group card (rows inside are separated by [divider]s). */
 fun Context.groupCard(): LinearLayout = vertical(this).apply {
+    tag = "group-card"
     background = surfaceCard(Tok.R_L)
     setPadding(0, dp(4), 0, dp(4))
 }
 
 /** Hairline between rows of a group card, inset on the text side like a list. */
 fun Context.divider(insetStartDp: Int = 64): View = View(this).apply {
+    tag = "settings-divider"
     setBackgroundColor(color(R.color.divider))
     layoutParams = LinearLayout.LayoutParams(-1, maxOf(1, dp(1) / 2 + 1)).apply { marginStart = dp(insetStartDp) }
 }

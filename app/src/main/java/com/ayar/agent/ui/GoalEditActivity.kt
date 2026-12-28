@@ -100,12 +100,15 @@ class GoalEditActivity : BaseActivity() {
         root.addView(sectionTitle(getString(R.string.goal_f_conditions)), matchWrap())
         val cond = card()
         cond.addView(switchRow(getString(R.string.goal_f_charging), null, charging) { charging = it }, matchWrap())
+        cond.addView(divider(0), matchWrap())
         cond.addView(switchRow(getString(R.string.goal_f_wifi), null, wifi) { wifi = it }, matchWrap())
+        cond.addView(divider(0), matchWrap())
         cond.addView(switchRow(getString(R.string.goal_f_battery), null, battery) { battery = it; batteryEdit.gone(!it) }, matchWrap())
         batteryEdit = field("50").apply {
             inputType = InputType.TYPE_CLASS_NUMBER; setText((editing?.conditions?.minBattery?.takeIf { it > 0 } ?: 50).toString()); gone(!battery)
         }
         cond.addView(batteryEdit, LinearLayout.LayoutParams(dp(110), -2))
+        cond.addView(divider(0), matchWrap())
         cond.addView(switchRow(getString(R.string.goal_f_idle), getString(R.string.goal_f_idle_hint), idle) { idle = it }, matchWrap())
         root.addView(cond, matchWrap())
         root.addView(hint(getString(R.string.goal_f_guard_hint)), matchWrap().apply { topMargin = dp(8) })

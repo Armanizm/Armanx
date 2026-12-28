@@ -115,8 +115,8 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
         sub.addView(usageSlot, LinearLayout.LayoutParams(-2, -2).apply { marginStart = a.dp(Tok.GAP) })
         card.addView(sub, matchWrap().apply { topMargin = a.dp(3) })
         // 5.1: outside the main chat (no tabs) Nova joins this row, before the title card;
-        // 5.2: as large as the two-line title card allows
-        if (tabs == null) row.addView(nova, LinearLayout.LayoutParams(a.dp(56), a.dp(56)).apply { marginEnd = a.dp(8) })
+        // 5.6: larger frame, artwork inset so her ears are not clipped
+        if (tabs == null) row.addView(nova, LinearLayout.LayoutParams(a.dp(64), a.dp(64)).apply { marginEnd = a.dp(8) })
         row.addView(card, LinearLayout.LayoutParams(0, -2, 1f))
         val ab = a.actionBar ?: return
         // 3.5.1: the chat's bar is see-through (its list never scrolls under it), so the canvas runs unbroken behind the card
