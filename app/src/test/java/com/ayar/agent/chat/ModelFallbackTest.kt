@@ -110,6 +110,19 @@ class ModelFallbackTest {
         assertEquals(o, ModelFallback.move(o, ModelFallback.Group.TARS, +1)) // already last
     }
 
+    @Test fun storedOrderWithRemovedGroupParsesAndKeepsEveryCurrentGroup() {
+        // 5.11: an order saved before a provider was dropped still parses; the unknown id is
+        // silently skipped and every current group stays, in the user's own ordering.
+        val o = ModelFallback.parseOrder("llm7,zen")
+        assertEquals(ModelFallback.Group.ZEN, o.first())
+        assertEquals(ModelFallback.DEFAULT_ORDER.toSet(), o.toSet())
+        assertEquals(ModelFallback.DEFAULT_ORDER.size, o.size)
+        val o2 = ModelFallback.parseOrder("offline,llm7-free,zen")
+        assertEquals(ModelFallback.Group.OFFLINE, o2.first())
+        assertEquals(ModelFallback.Group.ZEN, o2[1])
+        assertEquals(ModelFallback.DEFAULT_ORDER.toSet(), o2.toSet())
+    }
+
     @Test fun defaultChainZenFromTheServerListThenOpenRouterTarsOffline() {
         val c = ModelFallback.chain(all, deepseek, ModelFallback.DEFAULT_ORDER, openRouterKey = true, tarsKey = true, offline = offline)
         // the current model is not in it; preferred free models first, then any other free Zen model the server lists now

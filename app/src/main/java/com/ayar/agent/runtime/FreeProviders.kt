@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 5.8 «مرکز ارائه‌دهنده‌های رایگان»: Google Gemini, Groq, Cloudflare Workers AI, Z.ai, NVIDIA NIM, Cohere, SambaNova, Kilo Gateway, Requesty and LLM7.io as OpenAI-compatible
+ * 5.8 «مرکز ارائه‌دهنده‌های رایگان»: Google Gemini, Groq, Cloudflare Workers AI, Z.ai, NVIDIA NIM, Cohere, SambaNova, Kilo Gateway and Requesty as OpenAI-compatible
  * OpenCode providers, beside OpenRouter, Tars and OpenCode's own free models. Keys live encrypted in Settings and
  * reach OpenCode only through the server environment (`{env:…}` in opencode.json, never the key itself) — the same
  * pattern as Tars/OpenRouter. Model ids checked 2026-12-28; each provider also accepts one user-typed extra model
@@ -119,18 +119,6 @@ object FreeProviders {
                 Model("nvidia/nemotron-3.5-lightning-30b-a3b", "Nemotron 3.5 Lightning (Free)", 262_144),
                 Model("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "Nemotron 3 Nano Omni (Free)", 131_072),
             ),
-        ),
-        LLM7(
-            "llm7-free", "LLM7.io", "LLM7_API_KEY",
-            "https://api.llm7.io/v1",
-            "https://token.llm7.io",
-            listOf(
-                Model("gpt-oss:20b", "GPT-OSS 20B (Free)", 128_000),
-                Model("gpt-oss:120b", "GPT-OSS 120B (Free)", 128_000),
-                Model("mistral-Nemo-Instruct-2407", "Mistral Nemo (Free)", 128_000),
-                Model("codestral-latest", "Codestral (Free)", 32_000, 8_192),
-            ),
-            keyOptional = true,
         );
 
         fun baseUrl(accountId: String): String = baseUrl.replace("{account}", accountId.trim())
@@ -149,11 +137,16 @@ object FreeProviders {
     fun byId(id: String?): Provider? = Provider.entries.firstOrNull { it.id == id }
 
     /**
-     * Writes/removes the four providers in opencode.json. Only active providers (key saved; Cloudflare also needs
-     * its account id) are present. The key itself never enters the file: `{env:…}` only.
+     * Writes/removes the free providers in opencode.json. Only active providers (key saved; Cloudflare also needs
+     * its account id) are present. The key itself never enters the file: `{env:…}` only. A provider dropped from
+     * the catalogue (5.11) leaves an existing config too: app-managed ids end in "-free", so any such id that is
+     * no longer in [Provider] is pruned instead of being carried over with its saved key reference.
      */
     fun applyToConfig(o: JSONObject, saved: Map<Provider, Saved>) {
         val providers = o.optJSONObject("provider") ?: JSONObject()
+        val known = Provider.entries.map { it.id }.toSet()
+        providers.keys().asSequence().filter { it.endsWith("-free") && it !in known }.toList()
+            .forEach { providers.remove(it) }
         for (p in Provider.entries) {
             val s = saved[p]
             if (s == null || !s.active(p)) { providers.remove(p.id); continue }
