@@ -399,6 +399,14 @@ You can use an external server.</string>
     <string name="typing_desc">Armanx is typing</string>
     <string name="empty_greeting">Hi! What shall we build today?</string>
     <string name="empty_sub">Describe your idea; Armanx writes the code, runs commands and shows you the result.</string>
+    <!-- Nova, the Armanx owl -->
+    <string name="nova_name">Nova</string>
+    <string name="nova_state_idle">Nova, the Armanx owl, is waiting</string>
+    <string name="nova_state_thinking">Nova is thinking</string>
+    <string name="nova_state_working">Nova is working</string>
+    <string name="nova_state_success">Nova finished the job</string>
+    <string name="nova_state_error">Nova is confused and needs guidance</string>
+    <string name="nova_state_sleeping">Nova is asleep</string>
     <string-array name="chat_suggestions">
         <item>Build a simple Android app</item>
         <item>Explain this project</item>

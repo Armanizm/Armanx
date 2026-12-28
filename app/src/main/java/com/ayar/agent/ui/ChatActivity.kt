@@ -392,8 +392,9 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     /** Greeting + tappable suggestions shown while a chat has no messages yet. */
     private fun buildEmptyState(): View {
         val box = vertical(this).apply { gravity = Gravity.CENTER_HORIZONTAL; visibility = View.GONE; setPadding(dp(Tok.GAP_L), dp(24), dp(Tok.GAP_L), dp(Tok.GAP_L)) }
-        // 2.3: a cheerful illustration instead of the bare logo; suggestions become frosted pills over the aurora
-        box.addView(illustration(R.drawable.ill_chat_empty, 140), illustrationParams(this, 140))
+        // Nova greets the user in an empty chat (was: ill_chat_empty illustration); square so her
+        // rounded clip hugs the artwork instead of the full-width row
+        box.addView(NovaView(this), LinearLayout.LayoutParams(dp(140), dp(140)).apply { gravity = Gravity.CENTER_HORIZONTAL })
         box.addView(textView(getString(R.string.empty_greeting), 21f, bold = true).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER },
             matchWrap().apply { topMargin = dp(Tok.GAP_L) })
         box.addView(textView(getString(R.string.empty_sub), 14f, R.color.muted).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER },
