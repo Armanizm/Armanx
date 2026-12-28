@@ -1,8 +1,8 @@
 {
-  "versionCode": 44,
-  "versionName": "4.9",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.9.apk",
-  "sha256": "65240bbe92e0d3b71e095dae98a540035bc50857a1317cc6dcbb879fd95018ef",
-  "notes_fa": "۴.۹ نسخهٔ نگهداری: نسخهٔ کتابخانه‌ها در یک فهرست واحد Gradle نگه‌داری می‌شود و هر هفته خودکار بررسی می‌شود (هیچ نسخه‌ای عوض نشده و برنامه مثل قبل کار می‌کند)؛ قالب پروژهٔ «آکادمی» در ساخت از مخزن عمومی دوباره کامل است.",
-  "notes_en": "4.9 maintenance: dependency versions now live in one Gradle version catalog with weekly automatic update checks (no versions changed, the app behaves the same); the Academy project template is complete again in builds from the public repository."
+  "versionCode": 46,
+  "versionName": "5.0",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.0.apk",
+  "sha256": "504490f48a3a3f2a6f9cd6ac314d049e4fd7b1d414875d0e433188dc7821c791",
+  "notes_fa": "۵.۰ «نوا»: نوا، جغد آرمانکس، با شش حالت آمد؛ در گفت‌وگوی خالی سلام می‌دهد و کنار پیام‌های دستیار نشان می‌دهد در حال فکر، کار، موفق یا گیج است.",
+  "notes_en": "5.0 \"Nova\": Nova, the Armanx owl, arrives with six states; she greets you in an empty chat and shows beside assistant messages whether she is thinking, working, done, or confused."
 }
