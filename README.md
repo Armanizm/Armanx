@@ -1,11 +1,13 @@
 ایجنت هوش مصنوعی فارسی روی خود گوشی: مدل آفلاین، لینوکس داخلی و OpenCode
 
-# آرمانکس (Armanx) — نسخهٔ ۴.۹
+# نوا (Nova) — نسخهٔ ۵.۴
+
+> Nova (formerly Armanx, originally Ayar) — نوا (پیش‌تر آرمانکس، در آغاز ایار). از ۵.۴ نام برنامه **Nova** و آیکونش جغد نواست؛ شناسهٔ بسته و کلید امضا عوض نشده‌اند، پس به‌روزرسانی درجا و داده‌ها سر جایشان می‌مانند.
 
 برنامهٔ اندروید فارسی (راست‌به‌چپ، با انگلیسی کامل) که یک لینوکس اوبونتوی داخلی (proot)، سرور **OpenCode** و یک **مدل آفلاین** (llama.cpp) را روی خود گوشی اجرا می‌کند و از آن‌ها یک ایجنت با حافظهٔ مشترک می‌سازد.
 
-- بسته: `com.ayar.agent` (نام قبلی «دستیار کد» / Ayar؛ شناسه و کلید امضا عوض نمی‌شوند)
-- نسخه: **5.0** (versionCode **46**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
+- بسته: `com.ayar.agent` (شناسه و کلید امضا عوض نمی‌شوند تا آپدیت درجا سالم بماند)
+- نسخه: **5.4** (versionCode **50**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
 - آزمون‌ها: 1124 tests (1121 pass, 0 failed, 3 skipped)، شامل 161 Robolectric screen tests
 - معماری: لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی گوشی‌های **armeabi-v7a** برنامه نصب می‌شود ولی این دو بخش کار نمی‌کنند.
 
@@ -34,7 +36,7 @@
 
 این مجوزها برای **توزیع مستقیم APK** (نصب دستی، GitHub Releases) مشکلی ندارند، چون کاربر خودش برنامه را نصب و هر کدام را جدا فعال می‌کند؛ ولی **Google Play** آن‌ها را برای چنین برنامه‌ای (که کار اصلی‌اش مدیر فایل، ساعت زنگ‌دار، فروشگاه یا ابزار دسترس‌پذیری نیست) معمولاً رد می‌کند.
 
-| مجوز | چرا در آرمانکس | چرا Google Play رد می‌کند | Why (EN) |
+| مجوز | چرا در نوا | چرا Google Play رد می‌کند | Why (EN) |
 |---|---|---|---|
 | `MANAGE_EXTERNAL_STORAGE` | مدیر فایل کل گوشی و دسترسی ایجنت به «دانلودها» و حافظه | فقط برای مدیر فایل، پشتیبان‌گیر، آنتی‌ویروس و… با فرم اعلام مجاز است | All-files access for the file manager and the agent; Play allows it only for core file-manager-type apps |
 | `USE_EXACT_ALARM` | زمان‌بندی دقیق «اهداف» و یادآورها | فقط برای برنامه‌هایی که کار اصلی‌شان ساعت زنگ‌دار یا تقویم است | Exact timing for goals/reminders; Play restricts it to alarm/calendar apps |
@@ -45,7 +47,7 @@
 
 راهنمای کامل: [`docs/BUILDING.md`](docs/BUILDING.md) (JDK 17، Android SDK 36، `ANDROID_HOME`، ساختن `keystore.properties`، `./gradlew assembleRelease` از پوشهٔ `app/`).
 
-**کلیدهای امضا در این مخزن نیستند و هرگز commit نمی‌شوند**؛ فقط در پشتیبان آفلاین‌اند. بدون `app/keystore.properties` نسخهٔ release با کلید debug امضا می‌شود (یا با `-PunsignedRelease` بدون امضا) و روی آرمانکس نصب‌شده به‌روزرسانی نمی‌شود. راه‌اندازی گیت‌هاب: [`docs/GITHUB-SETUP-fa.md`](docs/GITHUB-SETUP-fa.md).
+**کلیدهای امضا در این مخزن نیستند و هرگز commit نمی‌شوند**؛ فقط در پشتیبان آفلاین‌اند. بدون `app/keystore.properties` نسخهٔ release با کلید debug امضا می‌شود (یا با `-PunsignedRelease` بدون امضا) و روی نوا نصب‌شده به‌روزرسانی نمی‌شود. راه‌اندازی گیت‌هاب: [`docs/GITHUB-SETUP-fa.md`](docs/GITHUB-SETUP-fa.md).
 
 ## انتشار / Releases
 
@@ -68,7 +70,7 @@
 
 ## English summary
 
-**Armanx** — a Persian AI agent that runs on the phone itself: offline model, built-in Linux and OpenCode.
+**Nova** — a Persian AI agent that runs on the phone itself: offline model, built-in Linux and OpenCode.
 Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **5.0** (versionCode 46),
 1124 tests (1121 pass, 0 failed, 3 skipped) including 161 Robolectric screen tests. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
 phone, with an offline agent mode, hands-free voice conversation (4.5), scheduled jobs created from chat with a confirmation card (4.6), shared long-term memory, background goals, opt-in phone abilities, skills, project mode,

@@ -3,7 +3,7 @@ package com.ayar.agent.share
 import java.time.LocalDate
 
 /**
- * 4.4 «اشتراک با آرمانکس» (Share to Armanx): what another app shared (ACTION_SEND / ACTION_SEND_MULTIPLE) turned into
+ * 4.4 «اشتراک با نوا» (Share to Nova): what another app shared (ACTION_SEND / ACTION_SEND_MULTIPLE) turned into
  * the text of a new chat's composer. Files are copied into the built-in Linux under `/root/armanx/inbox/<date>/` (the
  * folder the online model may read even in private mode) and named in the composer with a hint of what to do with them.
  * Nothing is sent by itself. Pure; unit-tested (ShareIntakeTest).

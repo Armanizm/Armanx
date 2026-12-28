@@ -1,4 +1,4 @@
-# Releasing Armanx
+# Releasing Nova
 
 Releases are automatic (`.github/workflows/auto-release.yml`). No manual GitHub step is needed.
 

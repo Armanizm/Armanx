@@ -7,13 +7,13 @@ object SkillStarters {
         title = "مرتب‌سازی Download",
         description = "فایل‌های پوشهٔ Download گوشی را بر اساس نوع در پوشه‌های جدا (عکس، ویدیو، سند، صدا، فشرده، APK) مرتب می‌کند؛ اول برنامه را نشان می‌دهد.",
         trigger = "مرتب کردن دانلود download پوشه شلوغ فایل‌ها دسته‌بندی organize sort downloads",
-        steps = """1. با `list_dir` پوشهٔ `/sdcard/Download` را ببین (فقط سطح اول؛ پوشهٔ `Armanx` و پوشه‌های موجود را دست نزن).
+        steps = """1. با `list_dir` پوشهٔ `/sdcard/Download` را ببین (فقط سطح اول؛ پوشهٔ `Nova` و پوشه‌های موجود را دست نزن).
 2. اول بدون جابه‌جایی برنامه بساز: `python3 ~/.armanx/skills/sort-downloads/scripts/plan.py` (فقط خواندن؛ نشان می‌دهد هر فایل به کدام پوشه می‌رود).
 3. برنامه را کوتاه به کاربر بگو (چند فایل به هر پوشه).
 4. اگر کاربر خواسته بود همین حالا مرتب شود: `python3 ~/.armanx/skills/sort-downloads/scripts/organize.py --apply` (جابه‌جایی است، پس اجازه می‌خواهد).
 5. با `list_dir` نتیجه را بررسی کن و در پایان بگو چند فایل به کجا رفت. هیچ فایلی را پاک نکن.""",
         scripts = mapOf("plan.py" to """#!/usr/bin/env python3
-# Armanx starter skill: read-only plan for sorting /sdcard/Download by file type (moves nothing).
+# Nova starter skill: read-only plan for sorting /sdcard/Download by file type (moves nothing).
 import os, sys
 SRC = sys.argv[sys.argv.index('--dir') + 1] if '--dir' in sys.argv else '/sdcard/Download'
 GROUPS = {
@@ -37,7 +37,7 @@ for g, files in counts.items():
     print('%s/ <- %d file(s): %s' % (g, len(files), ', '.join(files[:5]) + (' ...' if len(files) > 5 else '')))
 print('nothing to sort' if not counts else 'plan only, nothing moved')
 """, "organize.py" to """#!/usr/bin/env python3
-# Armanx starter skill: sort /sdcard/Download by file type. Dry run by default; --apply moves files (never deletes).
+# Nova starter skill: sort /sdcard/Download by file type. Dry run by default; --apply moves files (never deletes).
 import os, shutil, sys
 SRC = sys.argv[sys.argv.index('--dir') + 1] if '--dir' in sys.argv else '/sdcard/Download'
 APPLY = '--apply' in sys.argv
@@ -103,7 +103,7 @@ print('moved' if APPLY else 'dry run (add --apply to move)')
 3. گزارش فارسی بنویس: باتری، فضای آزاد گوشی، پنج پوشهٔ بزرگ در `/sdcard`، فضای لینوکس، و یک پیشنهاد کوتاه اگر فضا کم است (چیزی را پاک نکن).
 4. گزارش را با `write_file` در `phone-status.md` (در پوشهٔ کار) ذخیره کن و مسیرش را بگو.""",
         scripts = mapOf("status.sh" to """#!/bin/sh
-# Armanx starter skill: read-only phone/Linux status (no changes).
+# Nova starter skill: read-only phone/Linux status (no changes).
 echo "== date"; date
 echo "== phone storage"; df -h /sdcard 2>/dev/null | tail -1
 echo "== largest folders in /sdcard (MB)"; du -sm /sdcard/* 2>/dev/null | sort -rn | head -5

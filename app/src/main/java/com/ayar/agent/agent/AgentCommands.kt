@@ -35,6 +35,6 @@ object AgentCommands {
     fun stt(path: String, lang: String) = "timeout 900 armanx-stt ${q(path)} " + (lang.trim().lowercase().takeIf { it in setOf("fa", "en", "auto") } ?: "auto") + " 2>&1"
 
     fun validUrl(u: String) = Regex("^https?://[^\\s'\"]+$").matches(u.trim())
-    fun fetch(url: String) = "timeout 60 curl -sSL --max-time 45 --max-filesize 5000000 -A 'Armanx/3.0' ${q(url.trim())} | head -c 600000 | " +
+    fun fetch(url: String) = "timeout 60 curl -sSL --max-time 45 --max-filesize 5000000 -A 'Nova/3.0' ${q(url.trim())} | head -c 600000 | " +
         "(if command -v w3m >/dev/null 2>&1; then w3m -dump -T text/html -cols 100; else sed -e 's/<[^>]*>//g' | tr -s ' \\n'; fi)"
 }

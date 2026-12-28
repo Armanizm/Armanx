@@ -144,7 +144,7 @@ class Installer(private val rt: LinuxRuntime, private val settings: Settings) {
     /** 2.2: the offline model's provider block (set by [ServerController]; null = no offline model installed). */
     var localSpec: () -> LocalLlm.ProviderSpec? = { null }
 
-    /** 4.4: writes the Armanx MCP server when the setting is on and Python 3 is there; true = register it. */
+    /** 4.4: writes the Nova MCP server when the setting is on and Python 3 is there; true = register it. */
     private fun writeMcpScript(): Boolean {
         if (!settings.armanxTools || !rt.guest(McpTools.PYTHON).exists()) return false
         return runCatching {

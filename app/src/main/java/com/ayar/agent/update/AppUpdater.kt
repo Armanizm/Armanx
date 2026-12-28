@@ -164,7 +164,7 @@ object AppUpdater {
         }
         thread(name = "armanx-update-dl", isDaemon = true) {
             val dir = File(a.cacheDir, "apks").apply { mkdirs() }
-            val out = File(dir, "Armanx-update.apk")
+            val out = File(dir, "Nova-update.apk")
             val r = runCatching {
                 val c = (URL(info.apk).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 15_000; readTimeout = 30_000; instanceFollowRedirects = true

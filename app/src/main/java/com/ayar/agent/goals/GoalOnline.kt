@@ -28,7 +28,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 object GoalOnline {
     /** 3.3: [phone] = names of the phone tools online models may use through `armanx-phone` (empty = none / switch off). */
     fun prompt(g: Goal, ck: Checkpoint?, lastCycle: String?, session: Int, phone: List<String> = emptyList()): String = buildString {
-        append("[Armanx background goal — session ").append(session).append(" of at most ").append(g.budget.maxSessions)
+        append("[Nova background goal — session ").append(session).append(" of at most ").append(g.budget.maxSessions)
         append(". Nobody can answer questions now. Work step by step; keep notes in ").append(GoalPrompt.folder(g.id)).append(".]\n\n")
         append(GoalPrompt.task(g, ck, lastCycle))
         if (phone.isNotEmpty()) append("\nPhone abilities you may use (the user allowed them): `armanx-phone list` shows the schemas, `armanx-phone call <tool> '<json>'` runs one: ")

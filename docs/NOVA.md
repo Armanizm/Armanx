@@ -1,7 +1,6 @@
-# Nova (نوا) — the Armanx owl
+# Nova (نوا) — the owl
 
-Nova is Armanx's character: an independent, capable owl agent that remembers its user and
-learns their taste. Name and concept approved by Arman on 2026-12-28.
+Nova is the app itself since 5.4 (formerly Armanx, originally Ayar): an independent, capable owl agent that remembers its user and learns their taste. Name and concept approved by Arman on 2026-12-28.
 
 ## States
 

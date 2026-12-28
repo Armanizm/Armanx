@@ -340,7 +340,7 @@ object Toolkit {
     fun agentsSection(commands: List<String>): String {
         val lines = commands.mapNotNull { HELP[it] }
         if (lines.isEmpty()) return ""
-        return "\n## Armanx toolkit (installed offline tools; use them with bash)\n\n" + lines.joinToString("") { "- $it\n" }
+        return "\n## Nova toolkit (installed offline tools; use them with bash)\n\n" + lines.joinToString("") { "- $it\n" }
     }
 
     /** One line for the offline agent's system prompt. */
@@ -362,7 +362,7 @@ object ToolkitScripts {
     // ---------------------------------------------------------------- wrappers (POSIX sh; verified in the sandbox)
 
     const val OCR_SCRIPT = """#!/bin/sh
-# armanx-ocr <image|pdf> [lang]: text of a picture or a PDF (tesseract; default Persian + English). Armanx 2.8.
+# armanx-ocr <image|pdf> [lang]: text of a picture or a PDF (tesseract; default Persian + English). Nova 2.8.
 # Page layout: ARMANX_OCR_PSM (default 6 = one block of text; 3 = automatic, for multi-column pages).
 f="${'$'}1"; lang="${'$'}{2:-fas+eng}"; psm="${'$'}{ARMANX_OCR_PSM:-6}"
 if [ -z "${'$'}f" ] || [ ! -f "${'$'}f" ]; then echo "usage: armanx-ocr <image|pdf> [fas+eng]" >&2; exit 2; fi
@@ -380,7 +380,7 @@ esac
 """
 
     const val STT_SCRIPT = """#!/bin/sh
-# armanx-stt <audio> [fa|en|auto]: speech to text with whisper.cpp (small, offline). Armanx 2.8.
+# armanx-stt <audio> [fa|en|auto]: speech to text with whisper.cpp (small, offline). Nova 2.8.
 W=/opt/armanx-toolkit/whisper; M=/opt/armanx-toolkit/models/ggml-small-q5_1.bin
 f="${'$'}1"; lang="${'$'}{2:-fa}"
 if [ -z "${'$'}f" ] || [ ! -f "${'$'}f" ]; then echo "usage: armanx-stt <audio.wav|mp3|flac|ogg|m4a> [fa|en|auto]" >&2; exit 2; fi
@@ -397,7 +397,7 @@ LD_LIBRARY_PATH="${'$'}W" "${'$'}W/whisper-cli" -m "${'$'}M" -l "${'$'}lang" -t 
 """
 
     const val TTS_SCRIPT = """#!/bin/sh
-# armanx-tts "text" [out.wav]: Persian text to speech with piper (fa_IR gyro). "-" reads the text from stdin. Armanx 2.8.
+# armanx-tts "text" [out.wav]: Persian text to speech with piper (fa_IR gyro). "-" reads the text from stdin. Nova 2.8.
 P=/opt/armanx-toolkit/piper; V=/opt/armanx-toolkit/voices/fa_IR-gyro-medium.onnx
 text="${'$'}1"; out="${'$'}{2:-armanx-tts.wav}"
 if [ -z "${'$'}text" ]; then echo "usage: armanx-tts \"text\" [out.wav]" >&2; exit 2; fi
@@ -415,7 +415,7 @@ rm -f "${'$'}e"
     /** 2.9: shared memory; the Python program is generated from scripts/armanx-mem.py, this wrapper runs it. */
     const val MEM_PY = GeneratedScripts.MEM
     const val MEM_SCRIPT = """#!/bin/sh
-# armanx-mem: the user's shared long-term memory (usage: armanx-mem --help). Armanx 2.9.
+# armanx-mem: the user's shared long-term memory (usage: armanx-mem --help). Nova 2.9.
 exec python3 /usr/local/lib/armanx/armanx_mem.py "${'$'}@"
 """
 

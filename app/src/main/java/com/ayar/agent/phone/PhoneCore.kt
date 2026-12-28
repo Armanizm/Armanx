@@ -79,11 +79,11 @@ object PhoneTools {
             p("label", "alarm label", r = false), p("days", "repeat days, e.g. sat,sun,mon (empty = once)", r = false))), Ability.ALARMS, NONE),
         PhoneTool(spec(SET_TIMER, "Start a countdown timer in the Clock app.", listOf(p("seconds", "1-86400", "integer"), p("label", "timer label", r = false))),
             Ability.ALARMS, NONE),
-        PhoneTool(spec(SET_REMINDER, "Armanx reminder: a notification at a time. Give at (YYYY-MM-DD HH:MM, phone time) or in_minutes.",
+        PhoneTool(spec(SET_REMINDER, "Nova reminder: a notification at a time. Give at (YYYY-MM-DD HH:MM, phone time) or in_minutes.",
             listOf(p("text", "what to remind"), p("at", "YYYY-MM-DD HH:MM", r = false), p("in_minutes", "minutes from now", "integer", false))),
             Ability.ALARMS, setOf(PhonePerm.POST_NOTIFICATIONS)),
-        PhoneTool(spec(LIST_REMINDERS, "List the pending Armanx reminders with their ids.", emptyList(), ro = true), Ability.ALARMS, NONE),
-        PhoneTool(spec(CANCEL_REMINDER, "Cancel an Armanx reminder by id.", listOf(p("id", "reminder id"))), Ability.ALARMS, NONE),
+        PhoneTool(spec(LIST_REMINDERS, "List the pending Nova reminders with their ids.", emptyList(), ro = true), Ability.ALARMS, NONE),
+        PhoneTool(spec(CANCEL_REMINDER, "Cancel an Nova reminder by id.", listOf(p("id", "reminder id"))), Ability.ALARMS, NONE),
 
         PhoneTool(spec(CAL_LIST, "List the phone's calendars (id, name, account, writable).", emptyList(), ro = true), Ability.CALENDAR, setOf(PhonePerm.READ_CALENDAR)),
         PhoneTool(spec(CAL_EVENTS, "Events between two dates (default: today + 7 days).", listOf(p("from", "YYYY-MM-DD[ HH:MM]", r = false),
@@ -107,7 +107,7 @@ object PhoneTools {
         PhoneTool(spec(DIAL, "Open the Phone app with the number filled in. The USER presses call.", listOf(p("number", "phone number"))),
             Ability.COMMS, NONE, sensitive = true, alwaysAsk = true, personalArgs = setOf("number")),
 
-        PhoneTool(spec(CLIP_READ, "Read the text on the clipboard (works only while Armanx is on screen).", emptyList(), ro = true),
+        PhoneTool(spec(CLIP_READ, "Read the text on the clipboard (works only while Nova is on screen).", emptyList(), ro = true),
             Ability.APPS, NONE, sensitive = true, personalResult = true),
         PhoneTool(spec(CLIP_WRITE, "Copy text to the clipboard.", listOf(p("text", "text to copy"))), Ability.APPS, NONE, personalArgs = setOf("text")),
         PhoneTool(spec(SHARE, "Open Android's share sheet with a text or a file (the user picks the app).", listOf(p("text", "text to share", r = false),
@@ -421,7 +421,7 @@ object PhoneArgs {
 
 // ------------------------------------------------------------------------------------------------ screen control
 
-/** Apps the screen control never reads or touches: banking/payment, wallets, password managers, authenticators, Armanx. */
+/** Apps the screen control never reads or touches: banking/payment, wallets, password managers, authenticators, Nova. */
 object ScreenGuard {
     const val SELF = "com.ayar.agent"
     val BUILT_IN = setOf(
@@ -495,7 +495,7 @@ data class SeenNotification(val pkg: String, val app: String, val title: String,
 
 object NotifFilter {
     const val MAX_KEEP = 100
-    /** Whether a posted notification may be kept for read_notifications: ability on, app chosen, never Armanx's own. */
+    /** Whether a posted notification may be kept for read_notifications: ability on, app chosen, never Nova's own. */
     fun keep(pkg: String, c: PhoneChoices): Boolean = c.on(Ability.NOTIF_READ) && pkg != ScreenGuard.SELF && pkg in c.notifApps
 
     fun add(buf: MutableList<SeenNotification>, n: SeenNotification) {
@@ -516,7 +516,7 @@ data class Reminder(val id: String, val text: String, val at: Long, val created:
     companion object { fun from(o: org.json.JSONObject) = Reminder(o.optString("id"), o.optString("text"), o.optLong("at"), o.optLong("created")) }
 }
 
-/** Armanx's own reminders (pure list operations; the store keeps them in filesDir/reminders.json). */
+/** Nova's own reminders (pure list operations; the store keeps them in filesDir/reminders.json). */
 object ReminderBook {
     const val MAX = 200
     fun add(list: List<Reminder>, r: Reminder): List<Reminder> = (list.filter { it.id != r.id } + r).sortedBy { it.at }.takeLast(MAX)
@@ -630,7 +630,7 @@ object PhonePrompt {
     fun agentsSection(tools: List<ToolSpec>): String {
         if (tools.isEmpty()) return ""
         return buildString {
-            append("\n## Phone abilities (Armanx, allowed by the user for online models)\n\n")
+            append("\n## Phone abilities (Nova, allowed by the user for online models)\n\n")
             append("Run `armanx-phone list` to see the enabled tools with their JSON schemas, and `armanx-phone call <tool> '<json args>'` to use one,\n")
             append("e.g. `armanx-phone call device_status '{}'`. Some calls wait for the user's approval on the phone. compose_sms / dial only open the app\n")
             append("with the text filled in; the user presses send / call. Use them only when the user's task needs them.\n\n")

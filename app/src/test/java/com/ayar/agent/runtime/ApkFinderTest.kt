@@ -60,6 +60,6 @@ class ApkFinderTest {
     @Test fun agentsGuideCarriesToolchainSection() {
         assertFalse(GuestSetup.agentsMd(false).contains("aapt2FromMavenOverride"))
         assertTrue(GuestSetup.agentsMd(true).contains("aapt2FromMavenOverride"))
-        assertTrue(GuestSetup.agentsMd(true).startsWith("# Environment (written by the Armanx app)"))
+        assertTrue(GuestSetup.agentsMd(true).startsWith("# Environment (written by the Nova app)"))
     }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Armanx</string>
+    <string name="app_name">Nova</string>
     <string name="ch_run">Running task</string>
     <string name="ch_alert">Task finished and permission requests</string>
     <string name="connect_title">Connect to OpenCode</string>
@@ -75,7 +75,7 @@
     <string name="file_added">added</string>
     <string name="file_deleted">deleted</string>
     <string name="file_modified">modified</string>
-    <string name="notif_running_title">Armanx is working</string>
+    <string name="notif_running_title">Nova is working</string>
     <plurals name="notif_running_text">
         <item quantity="one">%1$d session running</item>
         <item quantity="other">%1$d sessions running</item>
@@ -195,10 +195,10 @@
     <string name="pref_auto_connect_hint">Connect to the server and reopen the last session when the app opens</string>
     <string name="pref_voice">Voice</string>
     <string name="pref_voice_hint">You can also long-press 🎤 in the chat to switch.</string>
-    <string name="version_line">Armanx · version %1$s</string>
-    <!-- Armanx 2.0 -->
-    <string name="onb_title">Set up Armanx</string>
-    <string name="onb_welcome">Welcome to Armanx</string>
+    <string name="version_line">Nova · version %1$s</string>
+    <!-- Nova 2.0 -->
+    <string name="onb_title">Set up Nova</string>
+    <string name="onb_welcome">Welcome to Nova</string>
     <string name="onb_free_now">Free space now: %1$s</string>
     <string name="onb_mirrors">Download sources and proxy</string>
     <string name="onb_use_external">Use an external server instead</string>
@@ -269,14 +269,14 @@ You can use an external server.</string>
     <string name="srv_reset_keep">Keep projects (/root/projects)</string>
     <string name="srv_reset_confirm">Delete</string>
     <string name="srv_phantom_hint">Tip: if the server gets closed in the background, enable “Disable child process restrictions” in Developer options and set battery to Unrestricted for the app (on Xiaomi: App settings → Battery saver → No restrictions, and enable Autostart).</string>
-    <string name="srv_notif_title">Armanx</string>
+    <string name="srv_notif_title">Nova</string>
     <string name="srv_notif_running">OpenCode server is running</string>
     <string name="srv_notif_starting">Starting the server…</string>
     <string name="srv_notif_restarting">Server restarting…</string>
     <string name="unreachable_builtin_title">Built-in server not reachable</string>
     <string name="unreachable_builtin_body">The app\'s own OpenCode server is off or still starting.</string>
     <string name="battery_title">Allow background work</string>
-    <string name="battery_body">So the OpenCode server and scheduled tasks are not killed when the screen is off, let Android turn off battery optimisation for Armanx. It only uses battery while the server is on or a task runs.</string>
+    <string name="battery_body">So the OpenCode server and scheduled tasks are not killed when the screen is off, let Android turn off battery optimisation for Nova. It only uses battery while the server is on or a task runs.</string>
     <string name="battery_short">Keeps the server from being killed in the background.</string>
     <string name="battery_allow">Allow</string>
     <string name="later">Later</string>
@@ -295,7 +295,7 @@ You can use an external server.</string>
     <string name="pref_autostart_hint">Get the agent ready when the app opens.</string>
     <string name="pref_wakelock">Keep working with the screen off</string>
     <string name="pref_wakelock_hint">Keep the CPU awake while the server runs (long work with the screen off; uses more battery).</string>
-    <string name="pref_shared">Armanx folder in Download</string>
+    <string name="pref_shared">Nova folder in Download</string>
     <string name="pref_shared_hint">The phone\'s Download/Armanx folder, seen inside Linux at /root/projects/shared and /root/armanx.</string>
     <string name="shared_explain">To create and use Download/Armanx (projects, APKs, scheduled-task reports), Android must grant “All files access”. The agent only sees that one folder. Note: file permissions and links are limited on that folder.</string>
     <string name="shared_grant">Grant</string>
@@ -312,7 +312,7 @@ You can use an external server.</string>
     <string name="term_title">Terminal</string>
     <string name="term_not_installed">The built-in Linux is not installed yet.</string>
     <string name="auto_title">Scheduled jobs</string>
-    <string name="auto_intro">Jobs Armanx runs on its own at set times in a fresh session, with a notification of the result. In the online chat just say \"every night at 11 check the phone storage and report\"; a confirmation card appears and nothing is saved until you tap Confirm.</string>
+    <string name="auto_intro">Jobs Nova runs on its own at set times in a fresh session, with a notification of the result. In the online chat just say \"every night at 11 check the phone storage and report\"; a confirmation card appears and nothing is saved until you tap Confirm.</string>
     <string name="auto_new">New job</string>
     <string name="auto_edit">Edit</string>
     <string name="auto_empty">No scheduled jobs yet.</string>
@@ -395,13 +395,13 @@ You can use an external server.</string>
         <item>Fr</item>
     </string-array>
 
-    <!-- Armanx 2.1: chat -->
-    <string name="typing_desc">Armanx is typing</string>
+    <!-- Nova 2.1: chat -->
+    <string name="typing_desc">Nova is typing</string>
     <string name="empty_greeting">Hi! What shall we build today?</string>
-    <string name="empty_sub">Describe your idea; Armanx writes the code, runs commands and shows you the result.</string>
-    <!-- Nova, the Armanx owl -->
+    <string name="empty_sub">Describe your idea; Nova writes the code, runs commands and shows you the result.</string>
+    <!-- Nova the owl -->
     <string name="nova_name">Nova</string>
-    <string name="nova_state_idle">Nova, the Armanx owl, is waiting</string>
+    <string name="nova_state_idle">Nova is waiting</string>
     <string name="nova_state_thinking">Nova is thinking</string>
     <string name="nova_state_working">Nova is working</string>
     <string name="nova_state_success">Nova finished the job</string>
@@ -423,7 +423,7 @@ You can use an external server.</string>
     <string name="work_todo">Planning tasks…</string>
     <string name="work_task">A sub-agent is working…</string>
     <string name="work_other">Running a tool…</string>
-    <!-- Armanx 2.1: APK build toolchain -->
+    <!-- Nova 2.1: APK build toolchain -->
     <string name="tc_title">Android app build tools</string>
     <string name="tc_intro">With these tools the agent can build Android apps (APKs) on this phone: JDK 17, Android SDK (platforms 35 and 36, build-tools 35), arm64 builds of aapt2/aapt/zipalign and Gradle 8.11.1. Every file is checked against a pinned SHA-256.</string>
     <string name="tc_sizes">Download: %1$s · space needed: %2$s · free: %3$s</string>
@@ -459,13 +459,13 @@ You can use an external server.</string>
     <string name="mirror_maven">Maven mirror for builds (aliyun or a repository URL)</string>
     <string name="mirror_presets">Presets</string>
     <string name="mirror_build_hint">From Iran dl.google.com and maven.google.com usually answer 403. Set a proxy or a mirror. SDK files are always checked against pinned checksums, so a mirror cannot swap them.</string>
-    <!-- Armanx 2.1: APKs -->
+    <!-- Nova 2.1: APKs -->
     <string name="apk_title">Built apps</string>
     <string name="apk_empty">No APK in the projects folder yet. Ask the agent to build an Android app.</string>
     <string name="apk_install">Install</string>
     <string name="apk_share">Share</string>
     <string name="apk_unknown_title">Allow app installs</string>
-    <string name="apk_unknown_body">To install APKs the agent built, Android must allow Armanx to “install unknown apps”. On the next screen turn on “Allow from this source”, then come back. On Xiaomi/Redmi phones MIUI/HyperOS may also show a security scan; tap “Install”.</string>
+    <string name="apk_unknown_body">To install APKs the agent built, Android must allow Nova to “install unknown apps”. On the next screen turn on “Allow from this source”, then come back. On Xiaomi/Redmi phones MIUI/HyperOS may also show a security scan; tap “Install”.</string>
     <string name="apk_open_settings">Open settings</string>
     <string name="apk_new_title">New APK built</string>
     <string name="apk_new_text">%1$s — tap to install</string>
@@ -479,7 +479,7 @@ You can use an external server.</string>
     <string name="tools_intro">Everything beyond chat, in one place.</string>
     <string name="tools_linux_sub">Start / stop, log, updates</string>
     <string name="tools_term_sub">Full Linux terminal with tabs (vim, nano, htop)</string>
-    <string name="tools_auto_sub">Jobs Armanx runs on its own at set times</string>
+    <string name="tools_auto_sub">Jobs Nova runs on its own at set times</string>
     <string name="tools_tc_sub">So the agent can build Android apps here</string>
     <string name="tools_apk_sub">Install or share the apps the agent built</string>
     <string name="tools_llm_sub">A small model on the phone, no internet needed</string>
@@ -558,7 +558,7 @@ You can use an external server.</string>
     <string name="fallback_network">The online model could not be reached; this message was resent to the offline model (weaker and slower).</string>
     <string name="onb_step">Step %1$d of 3</string>
     <string name="onb_start">Start</string>
-    <string name="onb_simple_intro">Armanx is a coding assistant that runs on this phone. Tap Start and everything installs by itself (about %1$s to download).</string>
+    <string name="onb_simple_intro">Nova is a coding assistant that runs on this phone. Tap Start and everything installs by itself (about %1$s to download).</string>
     <string name="onb_have_server">I have my own OpenCode server</string>
     <string name="onb_ready_title">All set</string>
     <string name="onb_ready_body">Now just type what you need. For answers without internet, get a small model later from Tools › Offline model.</string>
@@ -569,12 +569,12 @@ You can use an external server.</string>
     <string name="pref_storage">Storage</string>
     <string name="tc_intro_simple">With these tools the agent can build Android apps (APK) right on this phone. Installed once; takes about 1 GB.</string>
     <string name="pref_dynamic">Colours from wallpaper</string>
-    <string name="pref_dynamic_hint">Match the app to your wallpaper (Material You). Off: the Armanx colours.</string>
+    <string name="pref_dynamic_hint">Match the app to your wallpaper (Material You). Off: the Nova colours.</string>
     <string name="celebrate_task">All done! 🎉</string>
     <string name="celebrate_model">The offline model is ready! 🎉</string>
     <string name="celebrate_apk">A new app was built! 🎉</string>
     <!-- 2.3.1: shared folder in Download/Armanx -->
-    <string name="shared_folder_title">Armanx folder</string>
+    <string name="shared_folder_title">Nova folder</string>
     <string name="shared_layout">Projects: %1$s\nBuilt APKs: %2$s\nScheduled-task reports: %3$s</string>
     <string name="shared_open">Open folder</string>
     <string name="shared_change">Change path</string>
@@ -582,8 +582,8 @@ You can use an external server.</string>
     <string name="shared_path_hint">Full folder path in phone storage. Default: %1$s\nFiles in the previous path are not moved automatically.</string>
     <string name="shared_path_bad">That path cannot be used. Enter a folder inside phone storage (e.g. /storage/emulated/0/Download/Armanx), not the storage root or the Android folder.</string>
     <string name="shared_open_failed">No file manager opened. Path copied: %1$s</string>
-    <string name="shared_moved_title">The Armanx folder moved</string>
-    <string name="shared_moved_body">From this version the shared Armanx folder is in the phone\'s Downloads, easy to find in any file manager:\n%1$s</string>
+    <string name="shared_moved_title">The Nova folder moved</string>
+    <string name="shared_moved_body">From this version the shared Nova folder is in the phone\'s Downloads, easy to find in any file manager:\n%1$s</string>
     <plurals name="shared_moved_files">
         <item quantity="one">%1$d file from the old folder (/sdcard/Armanx or /sdcard/Ayar) was moved here and verified.</item>
         <item quantity="other">%1$d files from the old folder (/sdcard/Armanx or /sdcard/Ayar) were moved here and verified.</item>
@@ -610,8 +610,8 @@ You can use an external server.</string>
     </plurals>
     <string name="term_tabs_mark">open: %1$d</string>
     <string name="files_title">Files</string>
-    <string name="tools_files_sub">Whole phone storage, the Armanx folder and Linux projects; copy, move, zip</string>
-    <string name="files_root_shared">Armanx (Downloads)</string>
+    <string name="tools_files_sub">Whole phone storage, the Nova folder and Linux projects; copy, move, zip</string>
+    <string name="files_root_shared">Nova (Downloads)</string>
     <string name="files_root_linux">Linux projects</string>
     <string name="files_search_hint">Search file names…</string>
     <string name="files_sort">Sort</string>
@@ -626,7 +626,7 @@ You can use an external server.</string>
     <string name="files_new_file">New file</string>
     <string name="files_empty">This folder is empty.</string>
     <string name="files_no_results">Nothing found.</string>
-    <string name="files_need_permission">Permission needed to show the Armanx folder</string>
+    <string name="files_need_permission">Permission needed to show the Nova folder</string>
     <string name="files_need_permission_sub">Android asks for \"All files access\" to show the phone\'s folders.</string>
     <string name="files_grant">Grant access</string>
     <string name="files_open">Open</string>
@@ -649,7 +649,7 @@ You can use an external server.</string>
     <string name="files_bad_name">This name cannot be used (empty, \"/\" or too long).</string>
     <string name="files_exists">A file or folder with this name already exists.</string>
     <string name="files_into_itself">A folder cannot be copied or moved into itself.</string>
-    <string name="files_outside">This path is outside the Armanx folders.</string>
+    <string name="files_outside">This path is outside the Nova folders.</string>
     <string name="files_not_found">The file no longer exists.</string>
     <string name="files_failed">Failed: %1$s</string>
     <string name="files_no_app">No app can open this file.</string>
@@ -693,7 +693,7 @@ You can use an external server.</string>
     <string name="review_open">Review, accept or revert changes</string>
     <string name="review_git_mode">Compared with the last accepted version in git (accept = git add)</string>
     <string name="review_snapshot_mode">Compared with the snapshot taken %1$s</string>
-    <string name="review_no_snapshot">This project has no git and no snapshot yet. Armanx takes one before the first message to the agent in each project; you can take one now.</string>
+    <string name="review_no_snapshot">This project has no git and no snapshot yet. Nova takes one before the first message to the agent in each project; you can take one now.</string>
     <string name="review_take_snapshot">Take snapshot</string>
     <string name="review_none">No changes to review.</string>
     <plurals name="review_count">
@@ -726,7 +726,7 @@ You can use an external server.</string>
     <string name="llm_chat_server_gone">The offline model stopped mid-answer (probably low RAM). Send again to restart it.</string>
     <string name="llm_badge_light">fast and light, for simple English/code questions (weak in Persian)</string>
     <string name="llm_chat_only_notice">%1$s can only chat: it cannot read or write files or run commands. For file work pick “%2$s” in Offline model.</string>
-    <!-- Armanx 2.5: project templates -->
+    <!-- Nova 2.5: project templates -->
     <string name="tools_newproj_sub">From a template: Android app, website, Python or empty</string>
     <string name="tpl_intro">Pick a template. The project is created in /root/projects with a README and git.</string>
     <string name="tpl_empty">Empty</string>
@@ -788,7 +788,7 @@ You can use an external server.</string>
     <!-- 2.7: offline chat -->
     <string name="ochat_attach">Attach a file</string>
     <string name="ochat_attach_phone">From phone storage (Android picker)</string>
-    <string name="ochat_attach_armanx">From Armanx files</string>
+    <string name="ochat_attach_armanx">From Nova files</string>
     <string name="ochat_select">Select text</string>
     <string name="ochat_regenerate">Regenerate answer</string>
     <string name="ochat_edit_resend">Edit and resend</string>
@@ -812,7 +812,7 @@ You can use an external server.</string>
     <string name="ochat_pdf_encrypted">\"%1$s\" is password-protected; its text cannot be read.</string>
     <string name="ochat_pdf_bad">\"%1$s\" is not a valid PDF.</string>
     <string name="ochat_pdf_no_text">No text found in \"%1$s\"; its pages are probably scans or images.</string>
-    <string name="ochat_pdf_tip_linux">For harder PDFs, run \"apt install poppler-utils\" in the built-in Linux terminal and Armanx will use pdftotext.</string>
+    <string name="ochat_pdf_tip_linux">For harder PDFs, run \"apt install poppler-utils\" in the built-in Linux terminal and Nova will use pdftotext.</string>
     <string name="ochat_remove_file">Remove %1$s</string>
     <string name="ochat_cut_note">[… the rest of \"%1$s\" was not sent because of the model\'s context limit; about %2$d%% of the file is included.]</string>
     <string name="ochat_cut_toast">The file was larger than the model\'s memory; only its first part was sent.</string>
@@ -826,10 +826,10 @@ You can use an external server.</string>
     <string name="files_q_documents">Documents</string>
     <string name="files_q_music">Music</string>
     <string name="files_q_movies">Movies</string>
-    <string name="files_q_armanx">Armanx folder</string>
+    <string name="files_q_armanx">Nova folder</string>
     <string name="files_q_linux">Linux projects</string>
     <string name="files_need_permission_phone">Permission needed to see the phone storage</string>
-    <string name="files_restricted">Android hides Android/data and Android/obb from every app (even with \"All files access\"); Armanx cannot see them and never writes there.</string>
+    <string name="files_restricted">Android hides Android/data and Android/obb from every app (even with \"All files access\"); Nova cannot see them and never writes there.</string>
     <string name="files_restricted_short">Locked by Android — not visible</string>
     <string name="files_select">Select</string>
     <string name="files_select_all">Select all</string>
@@ -1117,8 +1117,8 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="crash_delete_all_q">Delete all error reports?</string>
     <string name="crash_failed">Could not build the report</string>
     <string name="crash_dialog_title">The app closed unexpectedly</string>
-    <string name="crash_dialog_msg">Armanx closed suddenly last time. A report was saved; please copy or share it so the problem can be found and fixed.</string>
-    <string name="crash_dialog_memory">Android closed Armanx last time to free memory (RAM); the offline model and other work probably used too much together. A report was saved; please copy or share it.</string>
+    <string name="crash_dialog_msg">Nova closed suddenly last time. A report was saved; please copy or share it so the problem can be found and fixed.</string>
+    <string name="crash_dialog_memory">Android closed Nova last time to free memory (RAM); the offline model and other work probably used too much together. A report was saved; please copy or share it.</string>
     <string name="crash_copy">Copy report</string>
     <string name="crash_share">Share</string>
     <string name="crash_kind_crash">Crash (app error)</string>
@@ -1195,7 +1195,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="goal_cond_network">internet</string>
     <string name="goal_ask_title">“%1$s” asks for approval</string>
     <string name="goal_ask_late">The session closed to free RAM; with “Allow” the next session does this.</string>
-    <string name="goal_bg_card">So goals run on time and with the screen off, allow Armanx “unrestricted battery”.</string>
+    <string name="goal_bg_card">So goals run on time and with the screen off, allow Nova “unrestricted battery”.</string>
     <string name="goal_bg_allow">Allow</string>
     <string name="goal_f_title">Goal name</string>
     <string name="goal_f_title_hint">e.g. Tidy downloads</string>
@@ -1290,7 +1290,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="ph_a_notif_read">Read notifications</string>
     <string name="ph_a_notif_read_d">Reads the title and text of new notifications only from apps you choose. Kept in memory only, never on disk, hidden in logs.</string>
     <string name="ph_a_alarms">Alarms, timers, reminders</string>
-    <string name="ph_a_alarms_d">Sets alarms and timers in the Clock app and shows Armanx\'s own reminders on time.</string>
+    <string name="ph_a_alarms_d">Sets alarms and timers in the Clock app and shows Nova\'s own reminders on time.</string>
     <string name="ph_a_calendar">Calendar</string>
     <string name="ph_a_calendar_d">Reads the phone\'s calendar events. Creating or changing an event is sensitive and asks you.</string>
     <string name="ph_a_contacts">Contacts</string>
@@ -1304,11 +1304,11 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="ph_a_media">Photos, videos, music</string>
     <string name="ph_a_media_d">Finds photos, videos and audio by name, date and size, opens the camera (you take the picture) and plays or pauses media.</string>
     <string name="ph_a_location">Location</string>
-    <string name="ph_a_location_d">Reads the phone\'s current location (only while Armanx is open). Sensitive; asks you.</string>
+    <string name="ph_a_location_d">Reads the phone\'s current location (only while Nova is open). Sensitive; asks you.</string>
     <string name="ph_a_speak">Speak and vibrate</string>
     <string name="ph_a_speak_d">Reads text aloud with the toolkit\'s Persian voice (piper) or the phone\'s TTS, and vibrates.</string>
     <string name="ph_a_screen">Screen control</string>
-    <string name="ph_a_screen_d">Reads the screen and taps, scrolls, types or goes back on your request. Every action asks you. Banking, payment, password apps and Armanx itself are blocked.</string>
+    <string name="ph_a_screen_d">Reads the screen and taps, scrolls, types or goes back on your request. Every action asks you. Banking, payment, password apps and Nova itself are blocked.</string>
     <string name="ph_notif_apps">Choose apps</string>
     <plurals name="ph_notif_apps_n">
         <item quantity="one">%1$d app chosen</item>
@@ -1316,24 +1316,24 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     </plurals>
     <string name="ph_notif_apps_none">No app chosen yet; nothing is read until you choose.</string>
     <string name="ph_excluded">Excluded apps</string>
-    <string name="ph_excluded_hint">Banks, payment, wallets, password managers, authenticators, Android permission screens and Armanx are always blocked. You can add more apps.</string>
+    <string name="ph_excluded_hint">Banks, payment, wallets, password managers, authenticators, Android permission screens and Nova are always blocked. You can add more apps.</string>
     <string name="ph_screen_stop">Stop</string>
     <string name="ph_screen_stop_now">Stop screen control now</string>
     <string name="ph_screen_active">Screen control is on</string>
     <string name="ph_screen_warn_title">Serious warning: screen control</string>
-    <string name="ph_screen_warn">With this ability the agent sees everything on the screen (messages, e-mail, photos…) and can tap and type for you. One model mistake could send a message or delete something.\n\n• Every action asks you, even in «Auto» mode.\n• Banking, payment, wallet, password apps and Armanx itself are blocked; password fields are never read.\n• While it is on, a red indicator stays at the top of the screen; ✕ or «Stop» in the notification turns it off at once.\n\nAfter confirming, turn on «Armanx — screen control» in Android\'s accessibility settings.</string>
+    <string name="ph_screen_warn">With this ability the agent sees everything on the screen (messages, e-mail, photos…) and can tap and type for you. One model mistake could send a message or delete something.\n\n• Every action asks you, even in «Auto» mode.\n• Banking, payment, wallet, password apps and Nova itself are blocked; password fields are never read.\n• While it is on, a red indicator stays at the top of the screen; ✕ or «Stop» in the notification turns it off at once.\n\nAfter confirming, turn on «Nova — screen control» in Android\'s accessibility settings.</string>
     <string name="ph_screen_ack">I understand the risks and want to turn it on</string>
     <string name="ph_screen_go">Open accessibility settings</string>
-    <string name="ph_screen_service_desc">Armanx — screen control: reads the screen and taps, scrolls or types only when the Armanx agent asks and you approve that action. Banking, payment and password apps are blocked; password fields are never read.</string>
-    <string name="ph_screen_service_label">Armanx — screen control</string>
-    <string name="ph_screen_pill">● Armanx controls the screen</string>
-    <string name="ph_screen_note_title">Armanx screen control is on</string>
+    <string name="ph_screen_service_desc">Nova — screen control: reads the screen and taps, scrolls or types only when the Nova agent asks and you approve that action. Banking, payment and password apps are blocked; password fields are never read.</string>
+    <string name="ph_screen_service_label">Nova — screen control</string>
+    <string name="ph_screen_pill">● Nova controls the screen</string>
+    <string name="ph_screen_note_title">Nova screen control is on</string>
     <string name="ph_screen_note_text">Tap «Stop» to turn it off at once.</string>
     <string name="ph_ch_agent">Agent messages and reminders</string>
     <string name="ph_ch_ask">Approvals and opening apps</string>
     <string name="ph_ch_screen">Screen control</string>
-    <string name="ph_reminder_title">Armanx reminder</string>
-    <string name="ph_tap_to_open_title">Armanx: tap to open</string>
+    <string name="ph_reminder_title">Nova reminder</string>
+    <string name="ph_tap_to_open_title">Nova: tap to open</string>
     <string name="ph_open_url_what">Open the link %1$s</string>
     <string name="ph_alarm_what">Set an alarm for %1$s</string>
     <string name="ph_timer_what">A %1$d-second timer</string>
@@ -1378,7 +1378,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="ph_approval_phone">Phone ability</string>
     <string name="st_title">Self-test</string>
     <string name="st_sub">Checks every part of the app on this phone and writes a report for fixing problems</string>
-    <string name="st_intro">Armanx tests its parts one by one on this phone. Every check is isolated and cannot close the app. Test files are made only in Download/Armanx/selftest and removed at the end. The report contains no personal data.</string>
+    <string name="st_intro">Nova tests its parts one by one on this phone. Every check is isolated and cannot close the app. Test files are made only in Download/Armanx/selftest and removed at the end. The report contains no personal data.</string>
     <string name="st_kind">Self-test</string>
     <string name="st_level">Test level</string>
     <string name="st_level_quick">Quick · about 1 min</string>
@@ -1489,7 +1489,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="zp_open_project">Open as project</string>
     <string name="zp_remove">Remove</string>
     <string name="zp_close">Close</string>
-    <string name="zp_no_linux">Project mode needs Armanx\'s built-in Linux («Settings» › «Linux»).</string>
+    <string name="zp_no_linux">Project mode needs Nova\'s built-in Linux («Settings» › «Linux»).</string>
     <string name="zp_gone">The kept copy of this zip is gone; attach it again.</string>
     <string name="pj_opening">Opening the project…</string>
     <string name="pj_opened">Project «%1$s» opened in %2$s (files: %3$d). The agent now works on this project.</string>
@@ -1543,13 +1543,13 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="set_offline_agent_sub">Approval mode, steps and step time limit</string>
     <string name="set_online_agent">Online agent</string>
     <string name="set_linux">Linux tools</string>
-    <string name="set_about_text">Armanx: one mind with a shared memory and a small computer (Linux) on the phone itself; switch between the offline and online models whenever you like.</string>
+    <string name="set_about_text">Nova: one mind with a shared memory and a small computer (Linux) on the phone itself; switch between the offline and online models whenever you like.</string>
     <string name="set_whatsnew">What\'s new in 3.5.2</string>
-    <string name="set_whatsnew_text">4.9 maintenance: dependency versions now live in one Gradle version catalog with weekly automatic update checks (no version changes, the app behaves the same); the Academy project template again includes its tools/ notes in builds made from the public repository. 4.8 hardening: unpacking the Linux archive can no longer write through a symlink outside its folder and has size and file-count limits; 32-bit-only phones get a clear screen (Linux and the offline model need 64-bit, remote-server chat still works); silent errors are now recorded in the local crash log; sharing a big file shows a progress bar instead of freezing. 4.7 hardening: in-app updates only from https GitHub, SHA-256 required, 200 MB cap and signing-certificate check before install; phone-bridge token file owner-only (600); file Open with / Share now goes through a copy in cache (narrower access); Android auto-backup off (use the in-app backup); https:// server addresses are kept and http to a non-local server shows a warning. 4.6: scheduled jobs: say it in plain words in the online chat (e.g. \"every night at 11 check the phone storage and report\"); a confirmation card appears and the job is saved only when you tap Confirm. The Scheduled jobs screen (Settings → Advanced): new-job form, three ready-made jobs, run now, on/off, last result. Jobs never delete anything and ask you by notification for any new permission. 4.5: hands-free voice conversation: the sound-wave button in the online and offline chat; speak, Armanx listens with whisper, answers, reads it out and listens again. Approvals always need the Allow/Deny buttons. 4.3: if the online model fails, the same message goes to the next model automatically and the chat says which model answered (Settings → Advanced → Model fallback chain). «Private mode» keeps online models away from your photos, downloads and personal folders and asks before every file deletion. OpenCode updates now keep the previous version and roll back by themselves if the new one does not start correctly. A «Storage» page shows the offline Wikipedia size with delete buttons.</string>
-    <string name="set_credits">The 3.5 look is inspired by opencode-mobile-next (MIT); only ideas were taken, the code is Armanx\'s own. Icons: Lucide (ISC).</string>
+    <string name="set_whatsnew_text">5.4 Nova: the app is now called Nova (formerly Armanx, originally Ayar) with the Nova owl as its icon; the name and face changed, while data, settings and in-place updates stay as they were. 5.3 fast mode for everyday chat and 5.2 a bigger Nova at the top of the chat. 4.9 maintenance: dependency versions now live in one Gradle version catalog with weekly automatic update checks (no version changes, the app behaves the same); the Academy project template again includes its tools/ notes in builds made from the public repository. 4.8 hardening: unpacking the Linux archive can no longer write through a symlink outside its folder and has size and file-count limits; 32-bit-only phones get a clear screen (Linux and the offline model need 64-bit, remote-server chat still works); silent errors are now recorded in the local crash log; sharing a big file shows a progress bar instead of freezing. 4.7 hardening: in-app updates only from https GitHub, SHA-256 required, 200 MB cap and signing-certificate check before install; phone-bridge token file owner-only (600); file Open with / Share now goes through a copy in cache (narrower access); Android auto-backup off (use the in-app backup); https:// server addresses are kept and http to a non-local server shows a warning. 4.6: scheduled jobs: say it in plain words in the online chat (e.g. \"every night at 11 check the phone storage and report\"); a confirmation card appears and the job is saved only when you tap Confirm. The Scheduled jobs screen (Settings → Advanced): new-job form, three ready-made jobs, run now, on/off, last result. Jobs never delete anything and ask you by notification for any new permission. 4.5: hands-free voice conversation: the sound-wave button in the online and offline chat; speak, Nova listens with whisper, answers, reads it out and listens again. Approvals always need the Allow/Deny buttons. 4.3: if the online model fails, the same message goes to the next model automatically and the chat says which model answered (Settings → Advanced → Model fallback chain). «Private mode» keeps online models away from your photos, downloads and personal folders and asks before every file deletion. OpenCode updates now keep the previous version and roll back by themselves if the new one does not start correctly. A «Storage» page shows the offline Wikipedia size with delete buttons.</string>
+    <string name="set_credits">The 3.5 look is inspired by opencode-mobile-next (MIT); only ideas were taken, the code is Nova\'s own. Icons: Lucide (ISC).</string>
     <string name="tl_jump">Jump to latest</string>
     <string name="tl_toggle">Show or hide the steps</string>
-    <string name="cp_hint">Ask Armanx…</string>
+    <string name="cp_hint">Ask Nova…</string>
     <string name="cp_mode_title">Approval mode</string>
     <string name="cp_mode_desc">Approval mode: %1$s</string>
     <string name="cp_mode_ask">Always ask</string>
@@ -1587,7 +1587,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="guard_src_image">text in a picture</string>
     <string name="lic_title">Licenses &amp; notices</string>
     <string name="lic_sub">Third-party code, models and data</string>
-    <string name="lic_intro">Armanx uses this software and data. Tap a row for its licence or source.</string>
+    <string name="lic_intro">Nova uses this software and data. Tap a row for its licence or source.</string>
     <string name="lic_code">Code in the app</string>
     <string name="lic_models">Models and data (downloaded only when you ask)</string>
     <string name="lic_source">Source:</string>
@@ -1595,8 +1595,8 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="te_date_btn">📅 %1$s</string>
     <string name="te_time_btn">🕘 %1$s</string>
     <string name="vm_interrupted_title">The answer was cut off</string>
-    <string name="vm_interrupted_body">Android closed Armanx in the middle of the answer. Continue from where it stopped, or ask again.</string>
-    <string name="vm_interrupted_online">Android closed Armanx while the agent was working. If it did not finish, continue or send the last message again.</string>
+    <string name="vm_interrupted_body">Android closed Nova in the middle of the answer. Continue from where it stopped, or ask again.</string>
+    <string name="vm_interrupted_online">Android closed Nova while the agent was working. If it did not finish, continue or send the last message again.</string>
     <string name="vm_interrupted_mark">Interrupted</string>
     <string name="vm_continue">Continue</string>
     <string name="vm_retry">Retry</string>
@@ -1606,13 +1606,13 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="upd_checking">Checking for updates…</string>
     <string name="upd_latest">You have the latest version.</string>
     <string name="upd_title">New version: %1$s</string>
-    <string name="upd_body">A new Armanx version is ready. Your data and settings stay.</string>
+    <string name="upd_body">A new Nova version is ready. Your data and settings stay.</string>
     <string name="upd_install">Download &amp; install</string>
     <string name="upd_later">Later</string>
     <string name="upd_downloading">Downloading… %1$d%%</string>
     <string name="upd_bad_source">Invalid update info (only https from GitHub with a SHA-256 is accepted).</string>
     <string name="upd_too_big">The update file is too large (over 200 MB).</string>
-    <string name="upd_bad_cert">The downloaded file is not signed with Armanx\'s key; not installed.</string>
+    <string name="upd_bad_cert">The downloaded file is not signed with Nova\'s key; not installed.</string>
     <string name="conn_cleartext_warn">Warning: http to this server is unencrypted; use it only on a trusted network or type https://.</string>
     <string name="upd_bad_hash">The downloaded file is damaged (SHA-256 mismatch).</string>
     <string name="upd_failed">Update failed: %1$s</string>
@@ -1729,7 +1729,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="pm_short">Private</string>
     <string name="pm_header_desc">Private mode is on</string>
     <string name="pm_hint">Online models cannot reach the phone\'s personal folders; deleting files always asks.</string>
-    <string name="pm_explain">When on, online models cannot read or list DCIM, Pictures, Download, Documents, WhatsApp and Telegram media, or Android/data, and every file deletion (rm and the like) shows the approval card, even with «Run actions without asking» on. Armanx\'s own folders (/root/armanx and your projects) stay available. The offline model is not affected. It applies to every online chat.</string>
+    <string name="pm_explain">When on, online models cannot read or list DCIM, Pictures, Download, Documents, WhatsApp and Telegram media, or Android/data, and every file deletion (rm and the like) shows the approval card, even with «Run actions without asking» on. Nova\'s own folders (/root/armanx and your projects) stay available. The offline model is not affected. It applies to every online chat.</string>
     <string name="pm_turn_on">Turn on</string>
     <string name="pm_turn_off">Turn off</string>
     <string name="pm_on_toast">Private mode is on</string>
@@ -1754,12 +1754,12 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="oc_rolled_back">OpenCode %1$s did not start correctly; rolled back to the previous version (%2$s).</string>
     <string name="oc_rolled_back_line">Update rolled back; OpenCode %1$s is active (%2$s)</string>
     <!-- 4.4 -->
-    <string name="mcp_title">Armanx tools for online model</string>
+    <string name="mcp_title">Nova tools for online model</string>
     <string name="mcp_hint">Offline Wikipedia, memory, OCR, speech to text and text to speech for the online model (through MCP).</string>
-    <string name="mcp_on_toast">Armanx tools for the online model are on</string>
-    <string name="mcp_off_toast">Armanx tools for the online model are off</string>
-    <string name="share_target_label">Armanx</string>
-    <string name="share_title">Send to Armanx</string>
+    <string name="mcp_on_toast">Nova tools for the online model are on</string>
+    <string name="mcp_off_toast">Nova tools for the online model are off</string>
+    <string name="share_target_label">Nova</string>
+    <string name="share_title">Send to Nova</string>
     <string name="share_sub">A new chat opens with this text. Nothing is sent until you press send.</string>
     <string name="share_send_to">Which chat?</string>
     <string name="share_online">Online chat</string>
@@ -1788,8 +1788,8 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="vc_close">Close voice conversation</string>
     <string name="vc_circle_desc">Microphone; tap to finish speaking or to interrupt</string>
     <string name="vc_you">You</string>
-    <string name="vc_armanx">Armanx</string>
-    <string name="vc_approval_title">Armanx asks for permission</string>
+    <string name="vc_armanx">Nova</string>
+    <string name="vc_approval_title">Nova asks for permission</string>
     <string name="vc_allow">Allow</string>
     <string name="vc_deny">Deny</string>
     <string name="vc_stop">End conversation</string>
@@ -1806,18 +1806,18 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="vc_hint_idle">Tap the circle to talk.</string>
     <string name="vc_code_phrase">The code is shown on screen.</string>
     <string name="vc_no_answer">No answer came. Details are in the chat.</string>
-    <string name="vc_approval_spoken">Armanx needs your permission for a step. Tap Allow or Deny.</string>
+    <string name="vc_approval_spoken">Nova needs your permission for a step. Tap Allow or Deny.</string>
     <string name="vc_err_busy">The chat is still busy with the previous answer.</string>
     <string name="vc_err_stt">Speech to text failed. Tap the circle to try again.</string>
     <string name="vc_no_stt">For voice conversation, install Speech to text in Settings &gt; Advanced &gt; Agent toolkit (on the phone, no internet needed). Android\'s speech recognition service was not found on this phone either.</string>
     <string name="vc_open_toolkit">Open toolkit</string>
     <string name="vc_mic_title">Microphone permission</string>
-    <string name="vc_mic_why">For voice conversation Armanx needs to hear you. Your voice is turned into text on this phone (or by Android\'s speech service when Speech to text is not installed) and is not saved; only the text of what you said is sent to the chat like a normal message.</string>
+    <string name="vc_mic_why">For voice conversation Nova needs to hear you. Your voice is turned into text on this phone (or by Android\'s speech service when Speech to text is not installed) and is not saved; only the text of what you said is sent to the chat like a normal message.</string>
     <string name="vc_mic_continue">Continue</string>
     <string name="vc_mic_denied">Voice conversation needs the microphone permission. You can allow it in Android settings.</string>
     <string name="vc_settings">Voice conversation</string>
     <string name="vc_auto_listen">Listen again after the answer</string>
-    <string name="vc_auto_listen_hint">When the answer has been read out, Armanx listens again by itself.</string>
+    <string name="vc_auto_listen_hint">When the answer has been read out, Nova listens again by itself.</string>
     <string name="vc_silence">Silence that ends your turn</string>
     <string name="vc_silence_short">Short</string>
     <string name="vc_silence_normal">Normal</string>
@@ -1844,7 +1844,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="job_perm_edit">edit files</string>
     <string name="job_perm_bash">run commands</string>
     <string name="job_perm_web">web access</string>
-    <string name="job_perm_tools">Armanx tools</string>
+    <string name="job_perm_tools">Nova tools</string>
     <string name="job_perm_none">nothing (everything asks)</string>
     <string name="job_needs_approval">\"%1$s\" needs your approval</string>
     <string name="job_paused_hint">The scheduled job is paused until you answer (at most 30 minutes, then it is cancelled).</string>
@@ -1854,7 +1854,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="job_f_offline">Run with the offline model (on the phone)</string>
     <string name="job_f_perms">Allowed without asking</string>
     <string name="job_perms_hint">Anything else asks you by notification while it runs. Scheduled jobs never delete files.</string>
-    <string name="job_battery_hint">On some phones battery optimisation runs scheduled jobs late. Optional: exclude Armanx from battery optimisation.</string>
+    <string name="job_battery_hint">On some phones battery optimisation runs scheduled jobs late. Optional: exclude Nova from battery optimisation.</string>
     <string name="job_battery_btn">Battery settings</string>
     <string name="job_templates">Ready-made (one tap)</string>
     <string name="job_list_title">My jobs</string>

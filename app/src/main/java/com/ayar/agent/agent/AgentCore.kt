@@ -548,14 +548,14 @@ object AgentPrompt {
             "Use list_dir/read_file/move_path/copy_path/delete_path or run_shell (ls, find, du) there.\n"
         else "Phone storage (/sdcard, Downloads = /sdcard/Download) is NOT accessible right now: the app lacks Android's " +
             "\"All files access\" permission. If the task needs phone files, say in Persian that the user must tap " +
-            "«اجازهٔ دسترسی به همهٔ فایل‌ها» and allow Armanx, then try again. Do not pretend you looked.\n"
+            "«اجازهٔ دسترسی به همهٔ فایل‌ها» and allow Nova, then try again. Do not pretend you looked.\n"
 
     /** 3.3: phone local time for the phone-abilities block ("2026-12-23 23:10 Wed, Asia/Tehran"). */
     fun phoneNow(): String = java.time.ZonedDateTime.now().let { it.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm EEE", java.util.Locale.US)) + ", " + it.zone.id }
 
     fun system(tools: List<ToolSpec>, workspace: String, maxSteps: Int, memoryBlock: String?, persona: String = "", phoneStorage: Boolean = true,
                now: String = phoneNow(), skills: String? = null, project: String? = null): String = buildString {
-        append("You are Armanx, an autonomous agent running fully offline on the user's Android phone. ")
+        append("You are Nova, an autonomous agent running fully offline on the user's Android phone. ")
         append("You control a private Ubuntu arm64 Linux (proot, no root) through tools. Your workspace is $workspace (relative paths go there). ")
         append(storageLine(phoneStorage))
         append("How to work:\n")

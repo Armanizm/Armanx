@@ -154,7 +154,7 @@ class ReportDoc(val kind: ReportKind, val time: Long, val headline: String) {
      */
     fun compact(cap: Int = ReportText.COMPACT_CAP): String {
         val head = StringBuilder()
-        head.append("Armanx ").append(kind.key).append(" · ").append(ReportText.stamp(time)).append('\n').append(headline).append('\n')
+        head.append("Nova ").append(kind.key).append(" · ").append(ReportText.stamp(time)).append('\n').append(headline).append('\n')
         val parts = ArrayList<String>()
         for ((t, b) in sections) {
             val body = when {
@@ -315,7 +315,7 @@ object ExitReasons {
     fun alreadyReported(exitTime: Long, reportTimes: List<Long>): Boolean = reportTimes.any { kotlin.math.abs(it - exitTime) < 60_000 }
 
     fun memoryNote(kind: ReportKind, reason: Int): String? = when {
-        kind == ReportKind.MEMORY -> "The system killed Armanx to free memory (reason ${name(reason)}). Likely cause: the offline model " +
+        kind == ReportKind.MEMORY -> "The system killed Nova to free memory (reason ${name(reason)}). Likely cause: the offline model " +
             "(llama-server) + embedding server + the app together used too much RAM. Try a smaller context, fewer threads, or close other apps."
         reason == LOW_MEMORY -> "Killed for low memory while in the background."
         else -> null

@@ -203,7 +203,7 @@ class ToolchainInstaller(private val context: Context, private val rt: LinuxRunt
     }
 
     /**
-     * (Re)writes everything Armanx owns for the toolchain: /etc/profile.d, our block of ~/.gradle/gradle.properties
+     * (Re)writes everything Nova owns for the toolchain: /etc/profile.d, our block of ~/.gradle/gradle.properties
      * (aapt2 override, phone-sized JVM, proxy from Settings), the Maven-mirror init script and the agent guide.
      * Also called when mirrors/proxy change.
      */

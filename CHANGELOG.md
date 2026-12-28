@@ -3,6 +3,11 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 5.4 — versionCode 50 — 2026-12-28 — «نوا»
+- برنامه از این نسخه **Nova (نوا)** نام دارد (پیش‌تر Armanx و در آغاز Ayar) و آیکونش جغد نواست: نام زیر آیکون، عنوان‌ها، اعلان‌ها، راه‌اندازی، متن‌های داخل برنامه، معرفی ایجنت به مدل و مستندات جاری همه نوا شدند و آیکون تطبیقی و اسپلش هم طرح جغد را گرفتند.
+- شناسه‌های زیرین عمداً ثابت ماندند تا به‌روزرسانی درجا و داده‌ها سالم بمانند: `applicationId` ‏(`com.ayar.agent`)، کلید امضا، تنظیمات ذخیره‌شده، مسیرهای لینوکس داخلی و پوشهٔ `Download/Armanx`، نام ابزارهای داخلی و نشانی به‌روزرسان. نام فایل APK در ریلیزها فعلاً همان `Armanx-X.Y.apk` می‌ماند.
+- EN: The app is now Nova (formerly Armanx, originally Ayar) with the Nova owl as its icon: launcher name, titles, notifications, onboarding, in-app text, the agent's self-introduction and current docs all say Nova, and the adaptive icon and splash use the owl artwork. Internal identifiers stay unchanged on purpose so in-place updates and data remain intact: applicationId (com.ayar.agent), signing key, saved settings, built-in Linux paths and the Download/Armanx folder, internal tool names and the updater URL. The release APK file name stays Armanx-X.Y.apk for now.
+
 ## 5.3 — versionCode 49 — 2026-12-28 — «پاسخ سریع»
 - حالت «پاسخ سریع»: پیام‌های چتی، سؤال، نظر و مقایسه به ایجنت سبک تازهٔ `armanx-fast` می‌روند (پرامپت کوتاه فارسی، فقط ابزار وب) و دیگر هزینهٔ پرامپت و اسکیمای همهٔ ابزارهای ایجنت کامل و یک جست‌وجوی بی‌مورد را نمی‌دهند؛ کار واقعی (فایل، کد، ترمینال، پروژه، پیوست، زمان‌بندی) با ایجنت کامل می‌ماند و انتخاب دستی ایجنت همیشه بر مسیریابی مقدم است. قاعدهٔ جست‌وجو: وب فقط برای اطلاعات روز یا نامطمئن، نه نظر و مقایسه و دانش عمومی (در ایجنت سریع و دستورهای ایجنت کامل).
 - بلوک حافظه دیگر هر نوبت انباشته نمی‌شود: بودجهٔ حافظهٔ آنلاین از ۷۰۰ به ۳۰۰ توکن و خلاصهٔ چرخان از ۵۰۰ به ۲۵۰ رسید و بلوکِ بدون تغییر دوباره ارسال نمی‌شود. فشرده‌سازی گفت‌وگوی اصلی هر ۶ نوبت (قبلاً ۱۲) یا با گذشتن کانتکست اندازه‌گیری‌شده از ۲۸ هزار توکن انجام می‌شود تا کانتکست زیر حدود ۳۰K بماند. جزئیات و روش اندازه‌گیری: `docs/5.3-notes.md`.

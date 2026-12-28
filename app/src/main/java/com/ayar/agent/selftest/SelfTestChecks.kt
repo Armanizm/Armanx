@@ -132,7 +132,7 @@ object SelfTestChecks {
         lines += "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.SUPPORTED_ABIS.firstOrNull()}"
         lines += "RAM free ${mb(availRam(ctx))} · app storage free ${mb(rt.freeBytes())}"
         lines += "battery optimization exempt: ${yes(exempt)}"
-        if (xiaomi) lines += "HyperOS/MIUI: «شروع خودکار» (Autostart) cannot be read by apps — turn it on for Armanx in Settings › Apps › Armanx."
+        if (xiaomi) lines += "HyperOS/MIUI: «شروع خودکار» (Autostart) cannot be read by apps — turn it on for Nova in Settings › Apps › Nova."
         if (Build.SUPPORTED_ABIS.firstOrNull() != "arm64-v8a") return@SelfCheck Outcome.warn((lines + "not arm64: the offline model needs arm64-v8a").joinToString("\n"))
         if (!exempt) Outcome.warn((lines + "battery: not «بدون محدودیت» — background goals may be stopped").joinToString("\n")) else Outcome.pass(lines.joinToString("\n"))
     }
@@ -176,7 +176,7 @@ object SelfTestChecks {
     }
 
     /**
-     * 3.4: Android 15/16 rules Armanx depends on, read from the installed package: the foreground service declares a type
+     * 3.4: Android 15/16 rules Nova depends on, read from the installed package: the foreground service declares a type
      * and holds its FOREGROUND_SERVICE_<TYPE> permission (else Android 14+ throws on start), edge-to-edge is enforced for
      * target 35+ (the screens pad for the bars themselves), predictive back (files and editor register OnBackInvokedCallback).
      */
@@ -269,7 +269,7 @@ object SelfTestChecks {
         ensureDir(this)
         val ex = AgentExec(rt, tk, App.hub.settings)
         val probe = "$GUEST_DIR/probe-${System.currentTimeMillis() % 100000}.txt"
-        val text = "Armanx self-test آزمایش ✓ " + System.currentTimeMillis()
+        val text = "Nova self-test آزمایش ✓ " + System.currentTimeMillis()
         val w = ex.run(ToolCall("t1", AgentTools.WRITE, JSONObject().put("path", probe).put("content", text)))
         note("write_file: " + w.output.take(200))
         if (!w.ok) return@SelfCheck Outcome.fail("write_file: " + w.output.take(400))
@@ -335,7 +335,7 @@ object SelfTestChecks {
             val ids = Memory.items(Memory.jsonOf(out)?.optJSONArray("items")).filter { it.text.contains(MEM_TAG) }.map { it.id }
             if (ids.isNotEmpty()) tk.exec(env + Memory.forgetCommand(ids))
         }
-        val add = tk.exec(env + Memory.addCommand("$token: Armanx self-test entry (temporary)", "note", source = "selftest"))
+        val add = tk.exec(env + Memory.addCommand("$token: Nova self-test entry (temporary)", "note", source = "selftest"))
         val id = Memory.jsonOf(add.second)?.optLong("id", -1L) ?: -1L
         if (add.first != 0 || id < 0) return@SelfCheck Outcome.fail("add: exit ${add.first} " + add.second.take(400))
         val found = tk.exec(env + Memory.listCommand(token))
@@ -416,7 +416,7 @@ object SelfTestChecks {
     }
 
     private fun exactAlarm(ctx: Context) = SelfCheck("alarm", "آلارم دقیق (تنظیم، اجرا، لغو)", "Exact alarm (set, fire, cancel)", timeoutMs = 30_000) {
-        if (!com.ayar.agent.auto.AutoScheduler.canExact(ctx)) return@SelfCheck Outcome.warn("exact alarms are not allowed (Settings › Apps › Armanx › Alarms & reminders)")
+        if (!com.ayar.agent.auto.AutoScheduler.canExact(ctx)) return@SelfCheck Outcome.warn("exact alarms are not allowed (Settings › Apps › Nova › Alarms & reminders)")
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return@SelfCheck Outcome.fail("no AlarmManager")
         val prefs = ctx.getSharedPreferences(SelfTestWorker.PREFS, Context.MODE_PRIVATE)
         val before = prefs.getLong(SelfTestWorker.KEY_ALARM, 0)
@@ -452,7 +452,7 @@ object SelfTestChecks {
             return r
         }
         if (Ability.DEVICE in on) call(PhoneTools.DEVICE_STATUS)
-        if (Ability.NOTIFY in on) call(PhoneTools.NOTIFY, JSONObject().put("title", "آرمانکس · خودآزمایی").put("text", "اعلان آزمایشی خودآزمایی — می‌توانید پاکش کنید."))
+        if (Ability.NOTIFY in on) call(PhoneTools.NOTIFY, JSONObject().put("title", "نوا · خودآزمایی").put("text", "اعلان آزمایشی خودآزمایی — می‌توانید پاکش کنید."))
         if (Ability.APPS in on) {
             val cm = ctx.getSystemService(ClipboardManager::class.java)
             val old = withContext(Dispatchers.Main) { runCatching { cm?.primaryClip }.getOrNull() }

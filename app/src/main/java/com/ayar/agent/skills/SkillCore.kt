@@ -244,7 +244,7 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
                 n++
             }
             z.putNextEntry(ZipEntry("skills/README.txt"))
-            z.write("Armanx skills export (3.4). Import in Armanx › مهارت‌ها › ورود. Imported skills stay off until reviewed.\n".toByteArray())
+            z.write("Nova skills export (3.4). Import in Nova › مهارت‌ها › ورود. Imported skills stay off until reviewed.\n".toByteArray())
             z.closeEntry()
         }
         return n

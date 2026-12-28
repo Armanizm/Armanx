@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Armanx</string>
+    <string name="app_name">Nova</string>
     <string name="ch_run">کار در حال اجرا</string>
     <string name="ch_alert">پایان کار و درخواست اجازه</string>
 
@@ -89,7 +89,7 @@
     <string name="file_modified">تغییرکرده</string>
 
     <!-- notifications -->
-    <string name="notif_running_title">Armanx در حال کار است</string>
+    <string name="notif_running_title">Nova در حال کار است</string>
     <plurals name="notif_running_text">
         <item quantity="one">%1$d جلسه در حال اجرا</item>
         <item quantity="other">%1$d جلسه در حال اجرا</item>
@@ -210,10 +210,10 @@
     <string name="pref_auto_connect_hint">هنگام باز شدن برنامه به سرور وصل شو و آخرین جلسه را باز کن</string>
     <string name="pref_voice">صدا</string>
     <string name="pref_voice_hint">با نگه‌داشتن دکمهٔ 🎤 در چت هم می‌توانید زبان را عوض کنید.</string>
-    <string name="version_line">Armanx، نسخهٔ %1$s</string>
-    <!-- Armanx 2.0 -->
-    <string name="onb_title">راه‌اندازی Armanx</string>
-    <string name="onb_welcome">به Armanx (آرمانکس) خوش آمدید</string>
+    <string name="version_line">Nova، نسخهٔ %1$s</string>
+    <!-- Nova 2.0 -->
+    <string name="onb_title">راه‌اندازی Nova</string>
+    <string name="onb_welcome">به نوا خوش آمدید</string>
     <string name="onb_free_now">فضای خالی فعلی گوشی: %1$s</string>
     <string name="onb_mirrors">منبع دانلود و پراکسی</string>
     <string name="onb_use_external">به جای آن از سرور خارجی استفاده کن</string>
@@ -284,14 +284,14 @@
     <string name="srv_reset_keep">پروژه‌ها (/root/projects) نگه داشته شوند</string>
     <string name="srv_reset_confirm">پاک کن</string>
     <string name="srv_phantom_hint">نکته: اگر سرور در پس‌زمینه بسته می‌شود، در «گزینه‌های توسعه‌دهنده» گزینهٔ «غیرفعال کردن محدودیت‌های فرایند فرزند» را روشن کنید و برای برنامه «بدون محدودیت باتری» را بگذارید (در شیائومی: تنظیمات برنامه ← صرفه‌جویی باتری ← بدون محدودیت، و «شروع خودکار» را روشن کنید).</string>
-    <string name="srv_notif_title">Armanx</string>
+    <string name="srv_notif_title">Nova</string>
     <string name="srv_notif_running">سرور OpenCode روشن است</string>
     <string name="srv_notif_starting">در حال روشن کردن سرور…</string>
     <string name="srv_notif_restarting">سرور در حال راه‌اندازی دوباره…</string>
     <string name="unreachable_builtin_title">سرور داخلی در دسترس نیست</string>
     <string name="unreachable_builtin_body">سرور OpenCode داخل برنامه خاموش است یا هنوز در حال روشن شدن است.</string>
     <string name="battery_title">اجازهٔ کار در پس‌زمینه</string>
-    <string name="battery_body">برای اینکه سرور OpenCode و کارهای زمان‌بندی‌شده وقتی صفحه خاموش است بسته نشوند، اجازه دهید اندروید «بهینه‌سازی باتری» را برای Armanx خاموش کند. این فقط وقتی سرور روشن است یا کاری در حال اجراست باتری مصرف می‌کند.</string>
+    <string name="battery_body">برای اینکه سرور OpenCode و کارهای زمان‌بندی‌شده وقتی صفحه خاموش است بسته نشوند، اجازه دهید اندروید «بهینه‌سازی باتری» را برای Nova خاموش کند. این فقط وقتی سرور روشن است یا کاری در حال اجراست باتری مصرف می‌کند.</string>
     <string name="battery_short">برای جلوگیری از بسته شدن سرور در پس‌زمینه.</string>
     <string name="battery_allow">اجازه دادن</string>
     <string name="later">بعداً</string>
@@ -310,7 +310,7 @@
     <string name="pref_autostart_hint">با باز شدن برنامه، عامل آماده شود.</string>
     <string name="pref_wakelock">کار با صفحهٔ خاموش</string>
     <string name="pref_wakelock_hint">وقتی سرور روشن است پردازنده نخوابد (کار طولانی با صفحهٔ خاموش؛ باتری بیشتری مصرف می‌کند).</string>
-    <string name="pref_shared">پوشهٔ آرمانکس در Download</string>
+    <string name="pref_shared">پوشهٔ نوا در Download</string>
     <string name="pref_shared_hint">پوشهٔ Download/Armanx در حافظهٔ گوشی، داخل لینوکس در /root/projects/shared و /root/armanx دیده می‌شود.</string>
     <string name="shared_explain">برای ساختن و دیدن پوشهٔ Download/Armanx (پروژه‌ها، APKها، گزارش کارهای زمان‌دار)، اندروید باید اجازهٔ «دسترسی به همهٔ فایل‌ها» بدهد. عامل فقط همین پوشه را می‌بیند، نه بقیهٔ حافظه. توجه: مجوز فایل‌ها و لینک‌ها روی این پوشه محدود است.</string>
     <string name="shared_grant">دادن اجازه</string>
@@ -327,7 +327,7 @@
     <string name="term_title">ترمینال</string>
     <string name="term_not_installed">لینوکس داخلی هنوز نصب نشده است.</string>
     <string name="auto_title">کارهای زمان‌بندی‌شده</string>
-    <string name="auto_intro">کارهایی که آرمانکس در زمان مشخص خودش در یک گفتگوی تازه انجام می‌دهد و نتیجه را با اعلان خبر می‌دهد. در چت آنلاین بگویید «هر شب ساعت ۱۱ فضای گوشی رو بررسی کن و گزارش بده»؛ کارت تأیید می‌آید و فقط با «تأیید» ذخیره می‌شود.</string>
+    <string name="auto_intro">کارهایی که نوا در زمان مشخص خودش در یک گفتگوی تازه انجام می‌دهد و نتیجه را با اعلان خبر می‌دهد. در چت آنلاین بگویید «هر شب ساعت ۱۱ فضای گوشی رو بررسی کن و گزارش بده»؛ کارت تأیید می‌آید و فقط با «تأیید» ذخیره می‌شود.</string>
     <string name="auto_new">کار تازه</string>
     <string name="auto_edit">ویرایش</string>
     <string name="auto_empty">هنوز کار زمان‌بندی‌شده‌ای ندارید.</string>
@@ -410,13 +410,13 @@
         <item>ج</item>
     </string-array>
 
-    <!-- Armanx 2.1: chat -->
-    <string name="typing_desc">Armanx در حال نوشتن است</string>
+    <!-- Nova 2.1: chat -->
+    <string name="typing_desc">Nova در حال نوشتن است</string>
     <string name="empty_greeting">سلام! امروز چی بسازیم؟</string>
-    <string name="empty_sub">ایده‌ات را بنویس؛ Armanx کد می‌نویسد، دستور اجرا می‌کند و نتیجه را نشان می‌دهد.</string>
-    <!-- Nova, the Armanx owl -->
+    <string name="empty_sub">ایده‌ات را بنویس؛ Nova کد می‌نویسد، دستور اجرا می‌کند و نتیجه را نشان می‌دهد.</string>
+    <!-- Nova the owl -->
     <string name="nova_name">نوا</string>
-    <string name="nova_state_idle">نوا، جغد آرمانکس، منتظر است</string>
+    <string name="nova_state_idle">نوا، منتظر است</string>
     <string name="nova_state_thinking">نوا در حال فکر کردن است</string>
     <string name="nova_state_working">نوا در حال کار است</string>
     <string name="nova_state_success">نوا کار را تمام کرد</string>
@@ -438,7 +438,7 @@
     <string name="work_todo">در حال برنامه‌ریزی کارها…</string>
     <string name="work_task">زیرعامل در حال کار است…</string>
     <string name="work_other">در حال اجرای ابزار…</string>
-    <!-- Armanx 2.1: APK build toolchain -->
+    <!-- Nova 2.1: APK build toolchain -->
     <string name="tc_title">ابزار ساخت اپ اندروید</string>
     <string name="tc_intro">با این ابزارها عامل می‌تواند روی همین گوشی برنامهٔ اندروید (APK) بسازد: JDK 17، Android SDK (پلتفرم ۳۵ و ۳۶، build-tools 35)، نسخه‌های arm64 ابزارهای aapt2/aapt/zipalign و Gradle 8.11.1. همهٔ فایل‌ها با چک‌سام SHA-256 بررسی می‌شوند.</string>
     <string name="tc_sizes">حجم دانلود: %1$s، فضای لازم: %2$s، فضای خالی: %3$s</string>
@@ -474,13 +474,13 @@
     <string name="mirror_maven">آینهٔ Maven برای ساخت (aliyun یا آدرس مخزن)</string>
     <string name="mirror_presets">پیشنهادی‌ها</string>
     <string name="mirror_build_hint">در ایران dl.google.com و maven.google.com معمولاً با خطای ۴۰۳ مسدودند. یا پراکسی بگذارید یا آینه. فایل‌های SDK همیشه با چک‌سام ثابت بررسی می‌شوند، پس آینه نمی‌تواند آن‌ها را عوض کند.</string>
-    <!-- Armanx 2.1: APKs -->
+    <!-- Nova 2.1: APKs -->
     <string name="apk_title">اپ‌های ساخته‌شده</string>
     <string name="apk_empty">هنوز APKای در پوشهٔ پروژه‌ها نیست. از عامل بخواهید یک اپ اندروید بسازد.</string>
     <string name="apk_install">نصب</string>
     <string name="apk_share">اشتراک</string>
     <string name="apk_unknown_title">اجازهٔ نصب برنامه</string>
-    <string name="apk_unknown_body">برای نصب APKهایی که عامل ساخته، اندروید باید به Armanx اجازهٔ «نصب برنامه‌های ناشناس» بدهد. در صفحهٔ بعد «اجازه از این منبع» را روشن کنید و برگردید. در گوشی‌های شیائومی/ردمی ممکن است بررسی امنیتی MIUI/HyperOS هم نشان داده شود؛ «نصب» را بزنید.</string>
+    <string name="apk_unknown_body">برای نصب APKهایی که عامل ساخته، اندروید باید به Nova اجازهٔ «نصب برنامه‌های ناشناس» بدهد. در صفحهٔ بعد «اجازه از این منبع» را روشن کنید و برگردید. در گوشی‌های شیائومی/ردمی ممکن است بررسی امنیتی MIUI/HyperOS هم نشان داده شود؛ «نصب» را بزنید.</string>
     <string name="apk_open_settings">رفتن به تنظیمات</string>
     <string name="apk_new_title">APK جدید ساخته شد</string>
     <string name="apk_new_text">%1$s — برای نصب بزنید</string>
@@ -494,7 +494,7 @@
     <string name="tools_intro">همهٔ امکانات جانبی در یک جا.</string>
     <string name="tools_linux_sub">روشن و خاموش کردن، گزارش، به‌روزرسانی</string>
     <string name="tools_term_sub">ترمینال کامل لینوکس با چند زبانه (vim، nano، htop)</string>
-    <string name="tools_auto_sub">کارهایی که آرمانکس در زمان مشخص خودش انجام می‌دهد</string>
+    <string name="tools_auto_sub">کارهایی که نوا در زمان مشخص خودش انجام می‌دهد</string>
     <string name="tools_tc_sub">تا عامل روی گوشی اپ اندروید بسازد</string>
     <string name="tools_apk_sub">نصب یا اشتراک اپ‌هایی که عامل ساخته</string>
     <string name="tools_llm_sub">مدل کوچک روی خود گوشی، بدون اینترنت</string>
@@ -573,7 +573,7 @@
     <string name="fallback_network">مدل آنلاین در دسترس نبود (شبکه)؛ همین پیام با مدل آفلاین فرستاده شد (ضعیف‌تر و کندتر).</string>
     <string name="onb_step">مرحلهٔ %1$d از ۳</string>
     <string name="onb_start">شروع</string>
-    <string name="onb_simple_intro">Armanx یک دستیار برنامه‌نویسی است که روی همین گوشی کار می‌کند. با «شروع» همه‌چیز خودکار نصب می‌شود (حدود %1$s دانلود).</string>
+    <string name="onb_simple_intro">Nova یک دستیار برنامه‌نویسی است که روی همین گوشی کار می‌کند. با «شروع» همه‌چیز خودکار نصب می‌شود (حدود %1$s دانلود).</string>
     <string name="onb_have_server">سرور OpenCode خودم را دارم</string>
     <string name="onb_ready_title">آماده است</string>
     <string name="onb_ready_body">حالا هر چه می‌خواهید بنویسید. برای جواب گرفتن بدون اینترنت، بعداً از «ابزارها › مدل آفلاین» یک مدل کوچک بگیرید.</string>
@@ -584,12 +584,12 @@
     <string name="pref_storage">فضای ذخیره</string>
     <string name="tc_intro_simple">با نصب این ابزارها، عامل می‌تواند روی همین گوشی اپ اندروید (APK) بسازد. یک بار نصب می‌شود و حدود ۱ گیگابایت جا می‌گیرد.</string>
     <string name="pref_dynamic">رنگ‌ها از تصویر زمینه</string>
-    <string name="pref_dynamic_hint">رنگ برنامه با تصویر زمینهٔ گوشی هماهنگ می‌شود (Material You). خاموش: رنگ‌های خود آرمانکس.</string>
+    <string name="pref_dynamic_hint">رنگ برنامه با تصویر زمینهٔ گوشی هماهنگ می‌شود (Material You). خاموش: رنگ‌های خود نوا.</string>
     <string name="celebrate_task">کار تمام شد! 🎉</string>
     <string name="celebrate_model">مدل آفلاین آماده است! 🎉</string>
     <string name="celebrate_apk">یک اپ تازه ساخته شد! 🎉</string>
     <!-- 2.3.1: shared folder in Download/Armanx -->
-    <string name="shared_folder_title">پوشهٔ آرمانکس</string>
+    <string name="shared_folder_title">پوشهٔ نوا</string>
     <string name="shared_layout">پروژه‌ها: %1$s\nAPKهای ساخته‌شده: %2$s\nگزارش کارهای زمان‌دار: %3$s</string>
     <string name="shared_open">باز کردن پوشه</string>
     <string name="shared_change">تغییر مسیر</string>
@@ -597,8 +597,8 @@
     <string name="shared_path_hint">مسیر کامل پوشه در حافظهٔ گوشی. پیش‌فرض: %1$s\nفایل‌های مسیر قبلی خودکار جابه‌جا نمی‌شوند.</string>
     <string name="shared_path_bad">این مسیر قابل استفاده نیست. یک پوشه داخل حافظهٔ گوشی بنویسید (مثلاً /storage/emulated/0/Download/Armanx)، نه خود ریشه یا پوشهٔ Android.</string>
     <string name="shared_open_failed">برنامهٔ مدیریت فایل باز نشد. مسیر کپی شد: %1$s</string>
-    <string name="shared_moved_title">پوشهٔ آرمانکس جابه‌جا شد</string>
-    <string name="shared_moved_body">از این نسخه پوشهٔ مشترک آرمانکس در پوشهٔ دانلودهای گوشی است و با هر برنامهٔ مدیریت فایل پیدا می‌شود:\n%1$s</string>
+    <string name="shared_moved_title">پوشهٔ نوا جابه‌جا شد</string>
+    <string name="shared_moved_body">از این نسخه پوشهٔ مشترک نوا در پوشهٔ دانلودهای گوشی است و با هر برنامهٔ مدیریت فایل پیدا می‌شود:\n%1$s</string>
     <plurals name="shared_moved_files">
         <item quantity="one">%1$d فایل از پوشهٔ قبلی (/sdcard/Armanx یا /sdcard/Ayar) به اینجا منتقل و بررسی شد.</item>
         <item quantity="other">%1$d فایل از پوشهٔ قبلی (/sdcard/Armanx یا /sdcard/Ayar) به اینجا منتقل و بررسی شد.</item>
@@ -625,8 +625,8 @@
     </plurals>
     <string name="term_tabs_mark">%1$d باز</string>
     <string name="files_title">فایل‌ها</string>
-    <string name="tools_files_sub">کل حافظهٔ گوشی، پوشهٔ آرمانکس و پروژه‌های لینوکس؛ کپی، جابه‌جایی، zip</string>
-    <string name="files_root_shared">آرمانکس (دانلودها)</string>
+    <string name="tools_files_sub">کل حافظهٔ گوشی، پوشهٔ نوا و پروژه‌های لینوکس؛ کپی، جابه‌جایی، zip</string>
+    <string name="files_root_shared">نوا (دانلودها)</string>
     <string name="files_root_linux">پروژه‌های لینوکس</string>
     <string name="files_search_hint">جست‌وجوی نام فایل…</string>
     <string name="files_sort">مرتب‌سازی</string>
@@ -641,7 +641,7 @@
     <string name="files_new_file">فایل تازه</string>
     <string name="files_empty">این پوشه خالی است.</string>
     <string name="files_no_results">چیزی پیدا نشد.</string>
-    <string name="files_need_permission">برای دیدن پوشهٔ آرمانکس اجازه لازم است</string>
+    <string name="files_need_permission">برای دیدن پوشهٔ نوا اجازه لازم است</string>
     <string name="files_need_permission_sub">اندروید برای دیدن پوشه‌های گوشی اجازهٔ «دسترسی به همهٔ فایل‌ها» می‌خواهد.</string>
     <string name="files_grant">دادن اجازه</string>
     <string name="files_open">باز کردن</string>
@@ -664,7 +664,7 @@
     <string name="files_bad_name">این نام قابل استفاده نیست (خالی، «/» یا خیلی بلند).</string>
     <string name="files_exists">فایل یا پوشه‌ای با این نام هست.</string>
     <string name="files_into_itself">یک پوشه را نمی‌شود داخل خودش کپی یا جابه‌جا کرد.</string>
-    <string name="files_outside">این مسیر بیرون از پوشه‌های آرمانکس است.</string>
+    <string name="files_outside">این مسیر بیرون از پوشه‌های نوا است.</string>
     <string name="files_not_found">فایل دیگر وجود ندارد.</string>
     <string name="files_failed">انجام نشد: %1$s</string>
     <string name="files_no_app">برنامه‌ای برای باز کردن این فایل نیست.</string>
@@ -708,7 +708,7 @@
     <string name="review_open">بازبینی، پذیرفتن یا برگرداندن تغییرها</string>
     <string name="review_git_mode">مقایسه با آخرین نسخهٔ پذیرفته‌شده در git (پذیرفتن = git add)</string>
     <string name="review_snapshot_mode">مقایسه با نسخهٔ مرجع گرفته‌شده %1$s</string>
-    <string name="review_no_snapshot">این پروژه git ندارد و هنوز نسخهٔ مرجعی از آن گرفته نشده است. آرمانکس پیش از اولین پیام به عامل در هر پروژه یکی می‌گیرد؛ می‌توانید همین الان هم بگیرید.</string>
+    <string name="review_no_snapshot">این پروژه git ندارد و هنوز نسخهٔ مرجعی از آن گرفته نشده است. نوا پیش از اولین پیام به عامل در هر پروژه یکی می‌گیرد؛ می‌توانید همین الان هم بگیرید.</string>
     <string name="review_take_snapshot">گرفتن نسخهٔ مرجع</string>
     <string name="review_none">تغییری برای بازبینی نیست.</string>
     <plurals name="review_count">
@@ -741,7 +741,7 @@
     <string name="llm_chat_server_gone">مدل آفلاین وسط جواب متوقف شد (احتمالاً کمبود رم). دوباره بفرستید تا روشن شود.</string>
     <string name="llm_badge_light">سریع و سبک، برای پرسش‌های سادهٔ انگلیسی/کد (فارسی‌اش ضعیف است)</string>
     <string name="llm_chat_only_notice">%1$s فقط گفتگو می‌کند و نمی‌تواند فایل بخواند یا بنویسد یا دستور اجرا کند. برای کار با فایل‌ها «%2$s» را از «مدل آفلاین» انتخاب کنید.</string>
-    <!-- Armanx 2.5: project templates («قالب آماده») -->
+    <!-- Nova 2.5: project templates («قالب آماده») -->
     <string name="tools_newproj_sub">از قالب آماده: اپ اندروید، وب‌سایت، پایتون یا خالی</string>
     <string name="tpl_intro">یک قالب انتخاب کنید. پروژه در ⁦/root/projects⁩ ساخته می‌شود، با راهنمای فارسی و git.</string>
     <string name="tpl_empty">خالی</string>
@@ -803,7 +803,7 @@
     <!-- 2.7: offline chat -->
     <string name="ochat_attach">پیوست فایل</string>
     <string name="ochat_attach_phone">از حافظهٔ گوشی (انتخابگر اندروید)</string>
-    <string name="ochat_attach_armanx">از فایل‌های آرمانکس</string>
+    <string name="ochat_attach_armanx">از فایل‌های نوا</string>
     <string name="ochat_select">انتخاب بخشی از متن</string>
     <string name="ochat_regenerate">جواب دوباره</string>
     <string name="ochat_edit_resend">ویرایش و ارسال دوباره</string>
@@ -827,7 +827,7 @@
     <string name="ochat_pdf_encrypted">«%1$s» رمزدار است و متنش خوانده نمی‌شود.</string>
     <string name="ochat_pdf_bad">«%1$s» فایل PDF سالمی نیست.</string>
     <string name="ochat_pdf_no_text">متنی در «%1$s» پیدا نشد؛ احتمالاً صفحه‌ها اسکن یا عکس‌اند.</string>
-    <string name="ochat_pdf_tip_linux">برای PDFهای پیچیده‌تر، در ترمینال لینوکس داخلی «apt install poppler-utils» را اجرا کنید تا آرمانکس از pdftotext استفاده کند.</string>
+    <string name="ochat_pdf_tip_linux">برای PDFهای پیچیده‌تر، در ترمینال لینوکس داخلی «apt install poppler-utils» را اجرا کنید تا نوا از pdftotext استفاده کند.</string>
     <string name="ochat_remove_file">برداشتن %1$s</string>
     <string name="ochat_cut_note">[… بقیهٔ «%1$s» به‌خاطر محدودیت حافظهٔ مدل فرستاده نشد؛ حدود %2$d٪ از فایل آمده است.]</string>
     <string name="ochat_cut_toast">فایل بزرگ‌تر از حافظهٔ مدل بود و فقط بخش اولش فرستاده شد.</string>
@@ -841,10 +841,10 @@
     <string name="files_q_documents">اسناد</string>
     <string name="files_q_music">موسیقی</string>
     <string name="files_q_movies">فیلم‌ها</string>
-    <string name="files_q_armanx">پوشهٔ آرمانکس</string>
+    <string name="files_q_armanx">پوشهٔ نوا</string>
     <string name="files_q_linux">پروژه‌های لینوکس</string>
     <string name="files_need_permission_phone">برای دیدن حافظهٔ گوشی اجازه لازم است</string>
-    <string name="files_restricted">اندروید پوشه‌های Android/data و Android/obb را از همهٔ برنامه‌ها (حتی با «دسترسی به همهٔ فایل‌ها») پنهان می‌کند؛ آرمانکس آن‌ها را نمی‌بیند و در آن‌ها چیزی نمی‌نویسد.</string>
+    <string name="files_restricted">اندروید پوشه‌های Android/data و Android/obb را از همهٔ برنامه‌ها (حتی با «دسترسی به همهٔ فایل‌ها») پنهان می‌کند؛ نوا آن‌ها را نمی‌بیند و در آن‌ها چیزی نمی‌نویسد.</string>
     <string name="files_restricted_short">قفل اندروید — قابل دیدن نیست</string>
     <string name="files_select">انتخاب</string>
     <string name="files_select_all">انتخاب همه</string>
@@ -1132,8 +1132,8 @@
     <string name="crash_delete_all_q">همهٔ گزارش‌های خطا حذف شوند؟</string>
     <string name="crash_failed">ساخت گزارش ممکن نشد</string>
     <string name="crash_dialog_title">برنامه به‌طور غیرمنتظره بسته شد</string>
-    <string name="crash_dialog_msg">آرمانکس دفعهٔ قبل ناگهان بسته شد. گزارش آن ذخیره شده است؛ لطفاً آن را کپی کنید یا بفرستید تا مشکل پیدا و رفع شود.</string>
-    <string name="crash_dialog_memory">اندروید دفعهٔ قبل آرمانکس را برای آزاد کردن حافظه (رم) بست؛ احتمالاً مدل آفلاین و بقیهٔ کارها با هم رم زیادی گرفته بودند. گزارش ذخیره شده است؛ لطفاً آن را کپی کنید یا بفرستید.</string>
+    <string name="crash_dialog_msg">نوا دفعهٔ قبل ناگهان بسته شد. گزارش آن ذخیره شده است؛ لطفاً آن را کپی کنید یا بفرستید تا مشکل پیدا و رفع شود.</string>
+    <string name="crash_dialog_memory">اندروید دفعهٔ قبل نوا را برای آزاد کردن حافظه (رم) بست؛ احتمالاً مدل آفلاین و بقیهٔ کارها با هم رم زیادی گرفته بودند. گزارش ذخیره شده است؛ لطفاً آن را کپی کنید یا بفرستید.</string>
     <string name="crash_copy">کپی گزارش</string>
     <string name="crash_share">اشتراک‌گذاری</string>
     <string name="crash_kind_crash">بسته‌شدن (خطای برنامه)</string>
@@ -1213,7 +1213,7 @@
     <string name="goal_cond_network">اینترنت</string>
     <string name="goal_ask_title">منتظر اجازه برای «%1$s»</string>
     <string name="goal_ask_late">جلسه بسته شد تا رم آزاد شود؛ با «اجازه» جلسهٔ بعد همین کار را انجام می‌دهد.</string>
-    <string name="goal_bg_card">برای این‌که اهداف سر وقت و با صفحهٔ خاموش اجرا شوند، «بدون محدودیت باتری» را برای آرمانکس روشن کنید.</string>
+    <string name="goal_bg_card">برای این‌که اهداف سر وقت و با صفحهٔ خاموش اجرا شوند، «بدون محدودیت باتری» را برای نوا روشن کنید.</string>
     <string name="goal_bg_allow">روشن کردن</string>
     <!-- editor -->
     <string name="goal_f_title">نام هدف</string>
@@ -1311,7 +1311,7 @@
     <string name="ph_a_notif_read">خواندن اعلان‌ها</string>
     <string name="ph_a_notif_read_d">عنوان و متن اعلان‌های تازه را فقط از برنامه‌هایی که خودتان انتخاب می‌کنید می‌خواند. فقط در حافظهٔ برنامه می‌ماند، روی دیسک نوشته نمی‌شود و در گزارش‌ها پنهان است.</string>
     <string name="ph_a_alarms">زنگ، تایمر و یادآوری</string>
-    <string name="ph_a_alarms_d">زنگ هشدار و تایمر را در برنامهٔ ساعت می‌گذارد و یادآوری‌های خود آرمانکس را سر وقت با اعلان یادآوری می‌کند.</string>
+    <string name="ph_a_alarms_d">زنگ هشدار و تایمر را در برنامهٔ ساعت می‌گذارد و یادآوری‌های خود نوا را سر وقت با اعلان یادآوری می‌کند.</string>
     <string name="ph_a_calendar">تقویم</string>
     <string name="ph_a_calendar_d">رویدادهای تقویم گوشی را می‌خواند. ساختن یا تغییر رویداد حساس است و اجازه می‌خواهد.</string>
     <string name="ph_a_contacts">مخاطبان</string>
@@ -1325,11 +1325,11 @@
     <string name="ph_a_media">عکس، ویدیو و موسیقی</string>
     <string name="ph_a_media_d">عکس و ویدیو و صدا را با نام، تاریخ و اندازه پیدا می‌کند، دوربین را باز می‌کند (عکس را خودتان می‌گیرید) و پخش را متوقف یا ادامه می‌دهد.</string>
     <string name="ph_a_location">مکان</string>
-    <string name="ph_a_location_d">مکان فعلی گوشی را می‌خواند (فقط وقتی آرمانکس باز است). حساس است و اجازه می‌خواهد.</string>
+    <string name="ph_a_location_d">مکان فعلی گوشی را می‌خواند (فقط وقتی نوا باز است). حساس است و اجازه می‌خواهد.</string>
     <string name="ph_a_speak">بلند خواندن و لرزش</string>
     <string name="ph_a_speak_d">متن را با صدای فارسی جعبه‌ابزار (piper) یا موتور گفتار گوشی بلند می‌خواند و گوشی را می‌لرزاند.</string>
     <string name="ph_a_screen">کنترل صفحه</string>
-    <string name="ph_a_screen_d">متن صفحه را می‌خواند و به درخواست شما ضربه می‌زند، اسکرول می‌کند، تایپ می‌کند یا برمی‌گردد. هر کار جدا اجازه می‌خواهد. برنامه‌های بانکی، پرداخت، رمزها و خود آرمانکس مسدودند.</string>
+    <string name="ph_a_screen_d">متن صفحه را می‌خواند و به درخواست شما ضربه می‌زند، اسکرول می‌کند، تایپ می‌کند یا برمی‌گردد. هر کار جدا اجازه می‌خواهد. برنامه‌های بانکی، پرداخت، رمزها و خود نوا مسدودند.</string>
     <string name="ph_notif_apps">انتخاب برنامه‌ها</string>
     <plurals name="ph_notif_apps_n">
         <item quantity="one">%1$d برنامه انتخاب شده</item>
@@ -1337,24 +1337,24 @@
     </plurals>
     <string name="ph_notif_apps_none">هنوز برنامه‌ای انتخاب نشده؛ تا انتخاب نکنید چیزی خوانده نمی‌شود.</string>
     <string name="ph_excluded">برنامه‌های مستثنا</string>
-    <string name="ph_excluded_hint">بانک‌ها، پرداخت، کیف پول، رمزها، احرازکننده‌ها، صفحه‌های اجازهٔ اندروید و آرمانکس همیشه مسدودند. برنامه‌های دیگری هم می‌توانید اضافه کنید.</string>
+    <string name="ph_excluded_hint">بانک‌ها، پرداخت، کیف پول، رمزها، احرازکننده‌ها، صفحه‌های اجازهٔ اندروید و نوا همیشه مسدودند. برنامه‌های دیگری هم می‌توانید اضافه کنید.</string>
     <string name="ph_screen_stop">توقف</string>
     <string name="ph_screen_stop_now">توقف فوری کنترل صفحه</string>
     <string name="ph_screen_active">کنترل صفحه روشن است</string>
     <string name="ph_screen_warn_title">هشدار جدی: کنترل صفحه</string>
-    <string name="ph_screen_warn">با این توانایی، عامل هر چیزی را که روی صفحه است می‌بیند (پیام‌ها، ایمیل‌ها، عکس‌ها…) و می‌تواند به جای شما ضربه بزند و تایپ کند. یک اشتباه مدل می‌تواند پیامی بفرستد یا چیزی را پاک کند.\n\n• هر کار جداگانه از شما اجازه می‌خواهد، حتی در حالت «خودکار».\n• برنامه‌های بانکی، پرداخت، کیف پول، رمزها و خود آرمانکس مسدودند و فیلدهای رمز هرگز خوانده نمی‌شوند.\n• تا روشن است، نشانگر قرمز بالای صفحه می‌ماند و با ✕ یا «توقف» در اعلان فوراً خاموش می‌شود.\n\nبعد از تأیید، در تنظیمات دسترس‌پذیری اندروید «آرمانکس — کنترل صفحه» را روشن کنید.</string>
+    <string name="ph_screen_warn">با این توانایی، عامل هر چیزی را که روی صفحه است می‌بیند (پیام‌ها، ایمیل‌ها، عکس‌ها…) و می‌تواند به جای شما ضربه بزند و تایپ کند. یک اشتباه مدل می‌تواند پیامی بفرستد یا چیزی را پاک کند.\n\n• هر کار جداگانه از شما اجازه می‌خواهد، حتی در حالت «خودکار».\n• برنامه‌های بانکی، پرداخت، کیف پول، رمزها و خود نوا مسدودند و فیلدهای رمز هرگز خوانده نمی‌شوند.\n• تا روشن است، نشانگر قرمز بالای صفحه می‌ماند و با ✕ یا «توقف» در اعلان فوراً خاموش می‌شود.\n\nبعد از تأیید، در تنظیمات دسترس‌پذیری اندروید «نوا — کنترل صفحه» را روشن کنید.</string>
     <string name="ph_screen_ack">خطرها را می‌دانم و می‌خواهم روشنش کنم</string>
     <string name="ph_screen_go">رفتن به تنظیمات دسترس‌پذیری</string>
-    <string name="ph_screen_service_desc">آرمانکس — کنترل صفحه: فقط وقتی عامل آرمانکس با اجازهٔ شما بخواهد، متن صفحه را می‌خواند و ضربه می‌زند، اسکرول می‌کند یا تایپ می‌کند. برنامه‌های بانکی، پرداخت و رمزها مسدودند و فیلدهای رمز خوانده نمی‌شوند. هر کار جداگانه اجازه می‌خواهد.</string>
-    <string name="ph_screen_service_label">آرمانکس — کنترل صفحه</string>
-    <string name="ph_screen_pill">● آرمانکس صفحه را کنترل می‌کند</string>
-    <string name="ph_screen_note_title">کنترل صفحهٔ آرمانکس روشن است</string>
+    <string name="ph_screen_service_desc">نوا — کنترل صفحه: فقط وقتی عامل نوا با اجازهٔ شما بخواهد، متن صفحه را می‌خواند و ضربه می‌زند، اسکرول می‌کند یا تایپ می‌کند. برنامه‌های بانکی، پرداخت و رمزها مسدودند و فیلدهای رمز خوانده نمی‌شوند. هر کار جداگانه اجازه می‌خواهد.</string>
+    <string name="ph_screen_service_label">نوا — کنترل صفحه</string>
+    <string name="ph_screen_pill">● نوا صفحه را کنترل می‌کند</string>
+    <string name="ph_screen_note_title">کنترل صفحهٔ نوا روشن است</string>
     <string name="ph_screen_note_text">برای خاموش کردن فوری «توقف» را بزنید.</string>
     <string name="ph_ch_agent">پیام‌ها و یادآوری‌های عامل</string>
     <string name="ph_ch_ask">اجازه‌ها و بازکردن برنامه‌ها</string>
     <string name="ph_ch_screen">کنترل صفحه</string>
-    <string name="ph_reminder_title">یادآوری آرمانکس</string>
-    <string name="ph_tap_to_open_title">آرمانکس: برای باز شدن بزنید</string>
+    <string name="ph_reminder_title">یادآوری نوا</string>
+    <string name="ph_tap_to_open_title">نوا: برای باز شدن بزنید</string>
     <string name="ph_open_url_what">باز کردن لینک %1$s</string>
     <string name="ph_alarm_what">گذاشتن زنگ ساعت %1$s</string>
     <string name="ph_timer_what">تایمر %1$d ثانیه‌ای</string>
@@ -1399,7 +1399,7 @@
     <string name="ph_approval_phone">توانایی گوشی</string>
     <string name="st_title">خودآزمایی</string>
     <string name="st_sub">بررسی خودکار بخش‌های برنامه روی همین گوشی و گزارشی برای رفع مشکل</string>
-    <string name="st_intro">آرمانکس بخش‌هایش را یکی‌یکی روی همین گوشی آزمایش می‌کند. هر بررسی جداست و نمی‌تواند برنامه را ببندد. فایل‌های آزمایشی فقط در Download/Armanx/selftest ساخته و در پایان پاک می‌شوند. گزارش هیچ اطلاعات شخصی ندارد.</string>
+    <string name="st_intro">نوا بخش‌هایش را یکی‌یکی روی همین گوشی آزمایش می‌کند. هر بررسی جداست و نمی‌تواند برنامه را ببندد. فایل‌های آزمایشی فقط در Download/Armanx/selftest ساخته و در پایان پاک می‌شوند. گزارش هیچ اطلاعات شخصی ندارد.</string>
     <string name="st_kind">خودآزمایی</string>
     <string name="st_level">سطح آزمایش</string>
     <string name="st_level_quick">سریع · حدود ۱ دقیقه</string>
@@ -1510,7 +1510,7 @@
     <string name="zp_open_project">باز کردن به‌عنوان پروژه</string>
     <string name="zp_remove">حذف از پیام</string>
     <string name="zp_close">بستن</string>
-    <string name="zp_no_linux">برای حالت پروژه، لینوکس داخلی آرمانکس باید نصب باشد («تنظیمات» › «لینوکس»).</string>
+    <string name="zp_no_linux">برای حالت پروژه، لینوکس داخلی نوا باید نصب باشد («تنظیمات» › «لینوکس»).</string>
     <string name="zp_gone">نسخهٔ نگه‌داشته‌شدهٔ این زیپ دیگر نیست؛ دوباره پیوستش کنید.</string>
     <string name="pj_opening">در حال باز کردن پروژه…</string>
     <string name="pj_opened">پروژهٔ «%1$s» در %2$s باز شد (%3$d فایل). عامل حالا روی همین پروژه کار می‌کند.</string>
@@ -1564,13 +1564,13 @@
     <string name="set_offline_agent_sub">حالت تأیید، تعداد گام و مهلت هر گام</string>
     <string name="set_online_agent">عامل آنلاین</string>
     <string name="set_linux">ابزارهای لینوکس</string>
-    <string name="set_about_text">آرمانکس — یک ذهن با حافظهٔ مشترک و یک رایانهٔ کوچک (لینوکس) روی خود گوشی؛ مدل آفلاین یا آنلاین را هر وقت خواستید عوض کنید.</string>
+    <string name="set_about_text">نوا — یک ذهن با حافظهٔ مشترک و یک رایانهٔ کوچک (لینوکس) روی خود گوشی؛ مدل آفلاین یا آنلاین را هر وقت خواستید عوض کنید.</string>
     <string name="set_whatsnew">تازه‌های نسخهٔ ۳.۵.۲</string>
-    <string name="set_whatsnew_text">۴.۹ نسخهٔ نگهداری: نسخهٔ کتابخانه‌ها حالا در یک فهرست واحد Gradle نگه‌داری می‌شود و هر هفته به‌طور خودکار بررسی می‌شود (هیچ نسخه‌ای عوض نشده و برنامه مثل قبل کار می‌کند)؛ قالب پروژهٔ «آکادمی» در ساخت از مخزن عمومی دوباره یادداشت‌های پوشهٔ tools را دارد. ۴.۸ نسخهٔ ایمن‌سازی دوم: بازکردن بستهٔ لینوکس هرگز از راه پیوند نمادین بیرون از پوشهٔ خودش نمی‌نویسد و سقف حجم و تعداد فایل دارد؛ روی گوشی‌های فقط ۳۲ بیتی صفحهٔ روشنی می‌گوید که لینوکس و مدل آفلاین ممکن نیست و فقط گفت‌وگو با سرور راه دور کار می‌کند؛ خطاهای پنهان حالا در گزارش خطای محلی ثبت می‌شوند؛ اشتراک فایل بزرگ با نوار پیشرفت و بدون گیر کردن صفحه. ۴.۷ نسخهٔ ایمن‌سازی: به‌روزرسانی داخل برنامه فقط از https گیت‌هاب، با SHA-256 الزامی، سقف ۲۰۰ مگابایت و بررسی گواهی امضا پیش از نصب؛ فایل توکن پل گوشی فقط برای مالک (600)؛ «باز کردن با / اشتراک» فایل‌ها حالا از یک کپی در cache (دسترسی محدودتر)؛ پشتیبان خودکار اندروید خاموش (از پشتیبان داخل برنامه استفاده کنید)؛ آدرس https:// سرور حفظ می‌شود و برای http به سرور غیرمحلی هشدار داده می‌شود. ۴.۶: کارهای زمان‌بندی‌شده: در چت آنلاین به زبان ساده بگویید (مثلاً «هر شب ساعت ۱۱ فضای گوشی رو بررسی کن و گزارش بده»)؛ کارت تأیید می‌آید و فقط با «تأیید» ذخیره می‌شود. صفحهٔ «کارهای زمان‌بندی‌شده» (تنظیمات ← پیشرفته): فرم تازه، سه کار آماده، اجرای فوری، روشن/خاموش، نتیجهٔ آخر. کارها هرگز چیزی را حذف نمی‌کنند و برای هر اجازهٔ تازه با اعلان از شما می‌پرسند. ۴.۵: گفت‌وگوی صوتی بدون دست: دکمهٔ موج صدا در چت آنلاین و آفلاین؛ حرف بزنید، آرمانکس با whisper می‌شنود، جواب می‌دهد و با صدای فارسی می‌خواند و دوباره گوش می‌دهد. تأییدها همیشه با دکمهٔ اجازه/رد. ۴.۳: اگر مدل آنلاین جواب ندهد، همان پیام خودکار با مدل بعدی فرستاده می‌شود و چت می‌نویسد کدام مدل جواب داد (تنظیمات ← پیشرفته ← زنجیرهٔ مدل جایگزین). «حالت خصوصی» مدل‌های آنلاین را از عکس‌ها، دانلودها و پوشه‌های شخصی دور نگه می‌دارد و هر حذف فایل را می‌پرسد. به‌روزرسانی OpenCode حالا نسخهٔ قبلی را نگه می‌دارد و اگر نسخهٔ تازه سالم بالا نیاید، خودکار برمی‌گردد. صفحهٔ «فضای ذخیره‌سازی» حجم ویکی‌پدیای آفلاین را با دکمهٔ حذف نشان می‌دهد.</string>
-    <string name="set_credits">ظاهر ۳.۵ با الهام از opencode-mobile-next (مجوز MIT)؛ فقط ایده گرفته شد و کد از خود آرمانکس است. آیکون‌ها: Lucide (ISC).</string>
+    <string name="set_whatsnew_text">۵.۴ نوا: برنامه از این نسخه Nova نام دارد (پیش‌تر Armanx و در آغاز Ayar) و آیکونش جغد نواست؛ نام و چهره عوض شده‌اند ولی داده‌ها، تنظیمات و به‌روزرسانی درجا مثل قبل سر جایشان‌اند. ۵.۳ پاسخ سریع برای گفت‌وگوی معمولی و ۵.۲ نوای بزرگ‌تر بالای چت. ۴.۹ نسخهٔ نگهداری: نسخهٔ کتابخانه‌ها حالا در یک فهرست واحد Gradle نگه‌داری می‌شود و هر هفته به‌طور خودکار بررسی می‌شود (هیچ نسخه‌ای عوض نشده و برنامه مثل قبل کار می‌کند)؛ قالب پروژهٔ «آکادمی» در ساخت از مخزن عمومی دوباره یادداشت‌های پوشهٔ tools را دارد. ۴.۸ نسخهٔ ایمن‌سازی دوم: بازکردن بستهٔ لینوکس هرگز از راه پیوند نمادین بیرون از پوشهٔ خودش نمی‌نویسد و سقف حجم و تعداد فایل دارد؛ روی گوشی‌های فقط ۳۲ بیتی صفحهٔ روشنی می‌گوید که لینوکس و مدل آفلاین ممکن نیست و فقط گفت‌وگو با سرور راه دور کار می‌کند؛ خطاهای پنهان حالا در گزارش خطای محلی ثبت می‌شوند؛ اشتراک فایل بزرگ با نوار پیشرفت و بدون گیر کردن صفحه. ۴.۷ نسخهٔ ایمن‌سازی: به‌روزرسانی داخل برنامه فقط از https گیت‌هاب، با SHA-256 الزامی، سقف ۲۰۰ مگابایت و بررسی گواهی امضا پیش از نصب؛ فایل توکن پل گوشی فقط برای مالک (600)؛ «باز کردن با / اشتراک» فایل‌ها حالا از یک کپی در cache (دسترسی محدودتر)؛ پشتیبان خودکار اندروید خاموش (از پشتیبان داخل برنامه استفاده کنید)؛ آدرس https:// سرور حفظ می‌شود و برای http به سرور غیرمحلی هشدار داده می‌شود. ۴.۶: کارهای زمان‌بندی‌شده: در چت آنلاین به زبان ساده بگویید (مثلاً «هر شب ساعت ۱۱ فضای گوشی رو بررسی کن و گزارش بده»)؛ کارت تأیید می‌آید و فقط با «تأیید» ذخیره می‌شود. صفحهٔ «کارهای زمان‌بندی‌شده» (تنظیمات ← پیشرفته): فرم تازه، سه کار آماده، اجرای فوری، روشن/خاموش، نتیجهٔ آخر. کارها هرگز چیزی را حذف نمی‌کنند و برای هر اجازهٔ تازه با اعلان از شما می‌پرسند. ۴.۵: گفت‌وگوی صوتی بدون دست: دکمهٔ موج صدا در چت آنلاین و آفلاین؛ حرف بزنید، نوا با whisper می‌شنود، جواب می‌دهد و با صدای فارسی می‌خواند و دوباره گوش می‌دهد. تأییدها همیشه با دکمهٔ اجازه/رد. ۴.۳: اگر مدل آنلاین جواب ندهد، همان پیام خودکار با مدل بعدی فرستاده می‌شود و چت می‌نویسد کدام مدل جواب داد (تنظیمات ← پیشرفته ← زنجیرهٔ مدل جایگزین). «حالت خصوصی» مدل‌های آنلاین را از عکس‌ها، دانلودها و پوشه‌های شخصی دور نگه می‌دارد و هر حذف فایل را می‌پرسد. به‌روزرسانی OpenCode حالا نسخهٔ قبلی را نگه می‌دارد و اگر نسخهٔ تازه سالم بالا نیاید، خودکار برمی‌گردد. صفحهٔ «فضای ذخیره‌سازی» حجم ویکی‌پدیای آفلاین را با دکمهٔ حذف نشان می‌دهد.</string>
+    <string name="set_credits">ظاهر ۳.۵ با الهام از opencode-mobile-next (مجوز MIT)؛ فقط ایده گرفته شد و کد از خود نوا است. آیکون‌ها: Lucide (ISC).</string>
     <string name="tl_jump">پرش به آخرین</string>
     <string name="tl_toggle">باز و بسته کردن مراحل</string>
-    <string name="cp_hint">از آرمانکس بپرس…</string>
+    <string name="cp_hint">از نوا بپرس…</string>
     <string name="cp_mode_title">حالت تأیید</string>
     <string name="cp_mode_desc">حالت تأیید: %1$s</string>
     <string name="cp_mode_ask">همیشه بپرس</string>
@@ -1608,7 +1608,7 @@
     <string name="guard_src_image">متن داخل عکس</string>
     <string name="lic_title">مجوزها و اعلان‌ها</string>
     <string name="lic_sub">کد دیگران در برنامه، مدل‌ها و داده‌ها</string>
-    <string name="lic_intro">آرمانکس از این نرم‌افزارها و داده‌ها استفاده می‌کند. برای دیدن مجوز یا کد منبع روی هر سطر بزنید.</string>
+    <string name="lic_intro">نوا از این نرم‌افزارها و داده‌ها استفاده می‌کند. برای دیدن مجوز یا کد منبع روی هر سطر بزنید.</string>
     <string name="lic_code">کد داخل برنامه</string>
     <string name="lic_models">مدل‌ها و داده‌ها (فقط با درخواست شما دانلود می‌شوند)</string>
     <string name="lic_source">کد منبع:</string>
@@ -1627,13 +1627,13 @@
     <string name="upd_checking">در حال بررسی به‌روزرسانی…</string>
     <string name="upd_latest">آخرین نسخه نصب است.</string>
     <string name="upd_title">نسخهٔ تازه: %1$s</string>
-    <string name="upd_body">نسخهٔ تازهٔ آرمانکس آماده است. داده‌ها و تنظیمات می‌مانند.</string>
+    <string name="upd_body">نسخهٔ تازهٔ نوا آماده است. داده‌ها و تنظیمات می‌مانند.</string>
     <string name="upd_install">دریافت و نصب</string>
     <string name="upd_later">بعداً</string>
     <string name="upd_downloading">در حال دریافت… %1$d٪</string>
     <string name="upd_bad_source">اطلاعات به‌روزرسانی نامعتبر است (فقط https از GitHub با SHA-256 پذیرفته می‌شود).</string>
     <string name="upd_too_big">فایل به‌روزرسانی بیش از حد بزرگ است (بیشتر از ۲۰۰ مگابایت).</string>
-    <string name="upd_bad_cert">امضای فایل دریافتی با امضای آرمانکس یکی نیست؛ نصب نشد.</string>
+    <string name="upd_bad_cert">امضای فایل دریافتی با امضای نوا یکی نیست؛ نصب نشد.</string>
     <string name="conn_cleartext_warn">هشدار: اتصال http به این سرور رمزنگاری نشده است؛ فقط در شبکهٔ مورد اعتماد استفاده کنید یا https:// بنویسید.</string>
     <string name="upd_bad_hash">فایل دریافتی خراب است (SHA-256 نمی‌خواند).</string>
     <string name="upd_failed">به‌روزرسانی انجام نشد: %1$s</string>
@@ -1750,7 +1750,7 @@
     <string name="pm_short">خصوصی</string>
     <string name="pm_header_desc">حالت خصوصی روشن است</string>
     <string name="pm_hint">مدل‌های آنلاین به پوشه‌های شخصی گوشی دسترسی ندارند؛ حذف فایل همیشه تأیید می‌خواهد.</string>
-    <string name="pm_explain">وقتی روشن است، مدل‌های آنلاین نمی‌توانند پوشه‌های DCIM، Pictures، Download، Documents، رسانه‌های واتس‌اپ و تلگرام و Android/data را بخوانند یا فهرست کنند، و هر حذف فایل (⁦rm⁩ و مانند آن) کارت تأیید می‌خواهد، حتی اگر «انجام کارها بدون پرسیدن» روشن باشد. پوشه‌های خود آرمانکس (⁦/root/armanx⁩ و پروژه‌ها) در دسترس می‌مانند. مدل آفلاین تغییری نمی‌کند. این حالت برای همهٔ چت‌های آنلاین است.</string>
+    <string name="pm_explain">وقتی روشن است، مدل‌های آنلاین نمی‌توانند پوشه‌های DCIM، Pictures، Download، Documents، رسانه‌های واتس‌اپ و تلگرام و Android/data را بخوانند یا فهرست کنند، و هر حذف فایل (⁦rm⁩ و مانند آن) کارت تأیید می‌خواهد، حتی اگر «انجام کارها بدون پرسیدن» روشن باشد. پوشه‌های خود نوا (⁦/root/armanx⁩ و پروژه‌ها) در دسترس می‌مانند. مدل آفلاین تغییری نمی‌کند. این حالت برای همهٔ چت‌های آنلاین است.</string>
     <string name="pm_turn_on">روشن کن</string>
     <string name="pm_turn_off">خاموش کن</string>
     <string name="pm_on_toast">حالت خصوصی روشن شد</string>
@@ -1775,12 +1775,12 @@
     <string name="oc_rolled_back">OpenCode %1$s سالم بالا نیامد؛ به نسخهٔ قبلی (%2$s) برگشت.</string>
     <string name="oc_rolled_back_line">به‌روزرسانی برگردانده شد؛ OpenCode %1$s فعال است (%2$s)</string>
     <!-- 4.4 -->
-    <string name="mcp_title">ابزارهای آرمانکس برای مدل آنلاین</string>
+    <string name="mcp_title">ابزارهای نوا برای مدل آنلاین</string>
     <string name="mcp_hint">ویکی‌پدیای آفلاین، حافظه، OCR، تبدیل گفتار به متن و متن به گفتار برای مدل آنلاین (از راه MCP).</string>
-    <string name="mcp_on_toast">ابزارهای آرمانکس برای مدل آنلاین روشن شد</string>
-    <string name="mcp_off_toast">ابزارهای آرمانکس برای مدل آنلاین خاموش شد</string>
-    <string name="share_target_label">آرمانکس</string>
-    <string name="share_title">فرستادن به آرمانکس</string>
+    <string name="mcp_on_toast">ابزارهای نوا برای مدل آنلاین روشن شد</string>
+    <string name="mcp_off_toast">ابزارهای نوا برای مدل آنلاین خاموش شد</string>
+    <string name="share_target_label">نوا</string>
+    <string name="share_title">فرستادن به نوا</string>
     <string name="share_sub">یک گفتگوی تازه با این متن باز می‌شود. تا شما نفرستید چیزی فرستاده نمی‌شود.</string>
     <string name="share_send_to">کدام گفتگو؟</string>
     <string name="share_online">گفتگوی آنلاین</string>
@@ -1809,8 +1809,8 @@
     <string name="vc_close">بستن گفت‌وگوی صوتی</string>
     <string name="vc_circle_desc">میکروفون؛ برای تمام کردن حرف یا قطع کردن صحبت بزنید</string>
     <string name="vc_you">شما</string>
-    <string name="vc_armanx">آرمانکس</string>
-    <string name="vc_approval_title">آرمانکس اجازه می‌خواهد</string>
+    <string name="vc_armanx">نوا</string>
+    <string name="vc_approval_title">نوا اجازه می‌خواهد</string>
     <string name="vc_allow">اجازه</string>
     <string name="vc_deny">رد</string>
     <string name="vc_stop">پایان گفت‌وگو</string>
@@ -1827,18 +1827,18 @@
     <string name="vc_hint_idle">برای صحبت، روی دایره بزنید.</string>
     <string name="vc_code_phrase">کد روی صفحه نمایش داده شده است.</string>
     <string name="vc_no_answer">جوابی نیامد. جزئیات در چت است.</string>
-    <string name="vc_approval_spoken">آرمانکس برای یک کار اجازه می‌خواهد. روی اجازه یا رد بزنید.</string>
+    <string name="vc_approval_spoken">نوا برای یک کار اجازه می‌خواهد. روی اجازه یا رد بزنید.</string>
     <string name="vc_err_busy">چت هنوز مشغول جواب قبلی است.</string>
     <string name="vc_err_stt">تبدیل صدا به متن نشد. برای دوباره امتحان کردن، روی دایره بزنید.</string>
     <string name="vc_no_stt">برای گفت‌وگوی صوتی، «گفتار به متن» را از تنظیمات ← پیشرفته ← «جعبه‌ابزار عامل» نصب کنید (روی خود گوشی، بدون اینترنت). سرویس تشخیص گفتار اندروید هم روی این گوشی پیدا نشد.</string>
     <string name="vc_open_toolkit">باز کردن جعبه‌ابزار</string>
     <string name="vc_mic_title">اجازهٔ میکروفون</string>
-    <string name="vc_mic_why">برای گفت‌وگوی صوتی، آرمانکس باید صدای شما را بشنود. صدا فقط روی همین گوشی به متن تبدیل می‌شود (یا با سرویس گفتار اندروید، اگر «گفتار به متن» نصب نباشد) و ذخیره نمی‌شود؛ فقط متن حرفتان مثل یک پیام عادی در چت فرستاده می‌شود.</string>
+    <string name="vc_mic_why">برای گفت‌وگوی صوتی، نوا باید صدای شما را بشنود. صدا فقط روی همین گوشی به متن تبدیل می‌شود (یا با سرویس گفتار اندروید، اگر «گفتار به متن» نصب نباشد) و ذخیره نمی‌شود؛ فقط متن حرفتان مثل یک پیام عادی در چت فرستاده می‌شود.</string>
     <string name="vc_mic_continue">ادامه</string>
     <string name="vc_mic_denied">بدون اجازهٔ میکروفون، گفت‌وگوی صوتی ممکن نیست. می‌توانید از تنظیمات اندروید اجازه بدهید.</string>
     <string name="vc_settings">گفت‌وگوی صوتی</string>
     <string name="vc_auto_listen">شنیدن دوباره بعد از جواب</string>
-    <string name="vc_auto_listen_hint">وقتی جواب خوانده شد، آرمانکس خودش دوباره گوش می‌دهد.</string>
+    <string name="vc_auto_listen_hint">وقتی جواب خوانده شد، نوا خودش دوباره گوش می‌دهد.</string>
     <string name="vc_silence">سکوتِ پایان حرف</string>
     <string name="vc_silence_short">کوتاه</string>
     <string name="vc_silence_normal">معمولی</string>
@@ -1865,7 +1865,7 @@
     <string name="job_perm_edit">ویرایش فایل‌ها</string>
     <string name="job_perm_bash">اجرای دستور</string>
     <string name="job_perm_web">دسترسی به وب</string>
-    <string name="job_perm_tools">ابزارهای آرمانکس</string>
+    <string name="job_perm_tools">ابزارهای نوا</string>
     <string name="job_perm_none">هیچ (همه‌چیز پرسیده می‌شود)</string>
     <string name="job_needs_approval">«%1$s» اجازهٔ شما را لازم دارد</string>
     <string name="job_paused_hint">کار زمان‌بندی‌شده تا جواب شما متوقف است (حداکثر ۳۰ دقیقه، بعد لغو می‌شود).</string>
@@ -1875,7 +1875,7 @@
     <string name="job_f_offline">اجرا با مدل آفلاین (روی گوشی)</string>
     <string name="job_f_perms">بدون پرسیدن مجاز باشد</string>
     <string name="job_perms_hint">هر کار دیگری در حین اجرا با اعلان پرسیده می‌شود. حذف فایل هرگز در کارهای زمان‌بندی‌شده انجام نمی‌شود.</string>
-    <string name="job_battery_hint">در بعضی گوشی‌ها بهینه‌سازی باتری کارهای زمان‌بندی‌شده را دیر اجرا می‌کند. اختیاری: آرمانکس را از بهینه‌سازی باتری خارج کنید.</string>
+    <string name="job_battery_hint">در بعضی گوشی‌ها بهینه‌سازی باتری کارهای زمان‌بندی‌شده را دیر اجرا می‌کند. اختیاری: نوا را از بهینه‌سازی باتری خارج کنید.</string>
     <string name="job_battery_btn">تنظیمات باتری</string>
     <string name="job_templates">آماده (یک لمس)</string>
     <string name="job_list_title">کارهای من</string>

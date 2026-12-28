@@ -30,9 +30,9 @@ import kotlin.coroutines.resume
  * 3.3 «کنترل صفحه» (optional, OFF by default): an accessibility service the user turns on in Android's accessibility
  * settings after a strong warning. It reads the screen's text tree and taps / scrolls / types / goes back or home —
  * only when the agent asks AND the user approved that one action (every action asks, in every approval mode).
- * Banking, payment, wallet, password-manager and authenticator apps, Android's permission screens and Armanx itself
+ * Banking, payment, wallet, password-manager and authenticator apps, Android's permission screens and Nova itself
  * are never read or touched; password fields are never read or typed into. While it is on, a small pill
- * «● آرمانکس صفحه را کنترل می‌کند  ✕» stays on screen and an ongoing notification has «توقف»; either one turns it off at once.
+ * «● نوا صفحه را کنترل می‌کند  ✕» stays on screen and an ongoing notification has «توقف»; either one turns it off at once.
  */
 class ScreenControlService : AccessibilityService() {
     private var overlay: View? = null
@@ -104,7 +104,7 @@ class ScreenControlService : AccessibilityService() {
     }
 
     fun read(max: Int): String {
-        blockedHere()?.let { return "Refused: $it. The screen control never reads or touches banking, payment, password or Armanx screens." }
+        blockedHere()?.let { return "Refused: $it. The screen control never reads or touches banking, payment, password or Nova screens." }
         val root = rootInActiveWindow ?: return "Error: no screen content (the screen may be locked or showing a protected window)."
         val pkg = root.packageName?.toString().orEmpty()
         val nodes = ArrayList<ScreenNode>()
@@ -159,7 +159,7 @@ class ScreenControlService : AccessibilityService() {
             "type" -> {
                 val field = info ?: findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
                 if (field == null) return "Error: no text field (tap one first or give its node number)."
-                if (field.isPassword) return "Refused: Armanx never types into password fields."
+                if (field.isPassword) return "Refused: Nova never types into password fields."
                 if (!field.isEditable) return "Error: that node is not a text field."
                 val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text.orEmpty()) }
                 if (field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) "ok: typed ${text.orEmpty().length} characters" else "Error: typing failed"

@@ -172,7 +172,7 @@ object ProjectExport {
     private fun textBytes(b: ByteArray, name: String) = !ProjectFiles.binaryName(name) && b.size < ProjectFiles.MAX_TEXT && com.ayar.agent.files.FileKinds.looksLikeText(b, minOf(b.size, 4096))
 
     fun changesMarkdown(name: String, s: Summary, date: String): String = buildString {
-        append("# تغییرات «").append(name).append("» با آرمانکس — Armanx changes\n\n")
+        append("# تغییرات «").append(name).append("» با نوا — Nova changes\n\n")
         append("تاریخ / date: ").append(date).append("\n\n")
         if (s.changes.isEmpty()) { append("هیچ تغییری نسبت به زیپ اصلی پیدا نشد. (No changes against the original zip.)\n"); return@buildString }
         val add = s.changes.count { it.kind == Change.Kind.ADDED }; val mod = s.changes.count { it.kind == Change.Kind.MODIFIED }; val del = s.changes.count { it.kind == Change.Kind.DELETED }

@@ -424,7 +424,7 @@ object LocalLlm {
             val tools = JSONObject()
             OFFLINE_DISABLED_TOOLS.forEach { tools.put(it, false) }
             agents.put(AGENT_ID, JSONObject()
-                .put("description", "Armanx offline: short prompt and few tools for the on-phone model")
+                .put("description", "Nova offline: short prompt and few tools for the on-phone model")
                 .put("mode", "primary")
                 .put("prompt", offlinePrompt(spec.toolkit, spec.profile))
                 .put("temperature", 0.7).put("top_p", 0.8)
@@ -432,7 +432,7 @@ object LocalLlm {
             val none = JSONObject()
             ALL_TOOLS.forEach { none.put(it, false) }
             agents.put(CHAT_AGENT_ID, JSONObject()
-                .put("description", "Armanx offline (chat only): small on-phone model, no tools")
+                .put("description", "Nova offline (chat only): small on-phone model, no tools")
                 .put("mode", "primary")
                 .put("prompt", Memory.profileBlock(spec.profile)?.let { CHAT_PROMPT + "\n" + it } ?: CHAT_PROMPT)
                 .put("temperature", 0.7).put("top_p", 0.8)

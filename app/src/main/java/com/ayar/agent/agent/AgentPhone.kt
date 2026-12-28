@@ -27,8 +27,8 @@ object AgentPhone {
     fun mentionsPhone(text: String): Boolean = MENTION.containsMatchIn(text)
 
     fun deniedMessage(path: String): String =
-        "Error: no permission for phone storage ($path). Android's \"All files access\" is not granted to Armanx, so " +
+        "Error: no permission for phone storage ($path). Android's \"All files access\" is not granted to Nova, so " +
             "/sdcard (Downloads = /sdcard/Download) cannot be read or written. Tell the user in Persian: " +
-            "«برای دسترسی به حافظهٔ گوشی (مثل پوشهٔ Download) روی دکمهٔ «اجازهٔ دسترسی به همهٔ فایل‌ها» بزنید و آرمانکس را مجاز کنید، بعد دوباره بخواهید.» " +
+            "«برای دسترسی به حافظهٔ گوشی (مثل پوشهٔ Download) روی دکمهٔ «اجازهٔ دسترسی به همهٔ فایل‌ها» بزنید و نوا را مجاز کنید، بعد دوباره بخواهید.» " +
             "Do not retry phone paths in this run."
 }

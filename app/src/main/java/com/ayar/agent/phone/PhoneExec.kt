@@ -114,7 +114,7 @@ class PhoneExec(private val ctx: Context, private val online: Boolean = false) {
             .setContentTitle(call.str("title").take(120)).setContentText(call.str("text"))
             .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(call.str("text")))
             .setContentIntent(PhoneNotes.openApp(ctx, 3310)).setAutoCancel(true).setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH))
-        return if (ok) ToolResult(true, "notification shown") else ToolResult(false, "Error: notifications are off for Armanx.")
+        return if (ok) ToolResult(true, "notification shown") else ToolResult(false, "Error: notifications are off for Nova.")
     }
 
     private fun readNotifications(call: ToolCall, ch: PhoneChoices): ToolResult {
@@ -293,7 +293,7 @@ class PhoneExec(private val ctx: Context, private val online: Boolean = false) {
         val cm = ctx.getSystemService(ClipboardManager::class.java)
         val clip = runCatching { cm.primaryClip }.getOrNull()
         if (clip == null || clip.itemCount == 0) return ToolResult(true, if (App.foreground) "(the clipboard is empty)"
-            else "(Android lets apps read the clipboard only while they are on screen; Armanx is in the background now)")
+            else "(Android lets apps read the clipboard only while they are on screen; Nova is in the background now)")
         val text = clip.getItemAt(0).coerceToText(ctx)?.toString().orEmpty()
         return ToolResult(true, if (text.isBlank()) "(the clipboard has no text)" else text.take(20_000))
     }
@@ -525,7 +525,7 @@ class PhoneExec(private val ctx: Context, private val online: Boolean = false) {
         }
         var cached = false
         if (loc == null) { loc = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }; cached = loc != null }
-        loc ?: return ToolResult(false, "Error: no location fix" + if (!App.foreground) " (Android gives the location only while Armanx is on screen)." else ".")
+        loc ?: return ToolResult(false, "Error: no location fix" + if (!App.foreground) " (Android gives the location only while Nova is on screen)." else ".")
         val age = (System.currentTimeMillis() - loc.time) / 60_000
         return ToolResult(true, String.format(Locale.US, "lat %.6f, lng %.6f, accuracy ~%.0f m, %s%s", loc.latitude, loc.longitude, loc.accuracy, loc.provider,
             if (cached || age > 2) ", from $age min ago" else ", now"))
@@ -601,13 +601,13 @@ class PhoneExec(private val ctx: Context, private val online: Boolean = false) {
     private fun screenService(): ScreenControlService? = ScreenControlService.instance
 
     private suspend fun screenRead(call: ToolCall): ToolResult {
-        val s = screenService() ?: return ToolResult(false, "Error: «کنترل صفحه» is on in Armanx but its Android accessibility service is not running.")
+        val s = screenService() ?: return ToolResult(false, "Error: «کنترل صفحه» is on in Nova but its Android accessibility service is not running.")
         val r = withContext(Dispatchers.Main) { s.read(call.int("max_nodes", 120).coerceIn(1, 300)) }
         return ToolResult(!r.startsWith("Error") && !r.startsWith("Refused"), r)
     }
 
     private suspend fun screenAct(call: ToolCall): ToolResult {
-        val s = screenService() ?: return ToolResult(false, "Error: «کنترل صفحه» is on in Armanx but its Android accessibility service is not running.")
+        val s = screenService() ?: return ToolResult(false, "Error: «کنترل صفحه» is on in Nova but its Android accessibility service is not running.")
         val a = call.str("action").trim().lowercase()
         fun intOrNull(k: String) = if (call.args.has(k) && call.str(k).isNotBlank()) call.int(k, -1).takeIf { it >= 0 } else null
         val r = withContext(Dispatchers.Main) {

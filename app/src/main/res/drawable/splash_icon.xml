@@ -1,15 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 3.5.1 splash icon (Android 12+): the black and white launcher icon, named groups for splash_icon_anim -->
+<!-- 5.4 Nova splash icon (Android 12+): the Nova owl as a vector, named groups for splash_icon_anim -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FF0B0B0F" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#FFEEF7F9" android:pathData="M0,0h108v108h-108z" />
     <group android:name="mark" android:pivotX="54" android:pivotY="54">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M44,38h20a11,11 0,0 1,11 11v10a11,11 0,0 1,-11 11h-14l-8,7v-7h-2a11,11 0,0 1,-11 -11v-10a11,11 0,0 1,11 -11z" />
-    <path android:fillColor="#00000000" android:strokeColor="#FF0B0B0F" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M47,47.5L40,54L47,60.5M61,47.5L68,54L61,60.5M56.5,45.5L51.5,62.5" />
-    <path android:fillColor="#B3FFFFFF" android:pathData="M32,30Q32.6,33.4 36,34Q32.6,34.6 32,38Q31.4,34.6 28,34Q31.4,33.4 32,30Z" />
+    <!-- head -->
+    <path android:fillColor="#FF35A7C9"
+        android:pathData="M30,26 L40,36 Q54,29 68,36 L78,26 L76,44 Q80,54 76,66 Q70,82 54,82 Q38,82 32,66 Q28,54 32,44 Z" />
+    <!-- ear tufts -->
+    <path android:fillColor="#FF14486B" android:pathData="M30,26 L40,36 L34,42 Q29,35 30,26 Z" />
+    <path android:fillColor="#FF14486B" android:pathData="M78,26 L68,36 L74,42 Q79,35 78,26 Z" />
+    <!-- face -->
+    <path android:fillColor="#FFDFF3F6"
+        android:pathData="M54,42 Q70,42 72,56 Q70,72 54,74 Q38,72 36,56 Q38,42 54,42 Z" />
+    <!-- eyes -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M45,55 m-6.5,0 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M63,55 m-6.5,0 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0" />
+    <path android:fillColor="#FF14486B"
+        android:pathData="M45,55 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" />
+    <path android:fillColor="#FF14486B"
+        android:pathData="M63,55 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" />
+    <!-- beak -->
+    <path android:fillColor="#FFF5B921" android:pathData="M50,62 L58,62 L54,68 Z" />
+    <!-- scarf -->
+    <path android:fillColor="#FF14486B"
+        android:pathData="M36,72 Q54,80 72,72 L72,78 Q54,86 36,78 Z" />
     </group>
-    <group android:name="spark" android:pivotX="74" android:pivotY="32">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M74,26Q74.9,31.1 80,32Q74.9,32.9 74,38Q73.1,32.9 68,32Q73.1,31.1 74,26Z" />
+    <group android:name="spark" android:pivotX="82" android:pivotY="30">
+    <path android:fillColor="#FF35A7C9" android:pathData="M82,24Q82.9,29.1 88,30Q82.9,30.9 82,36Q81.1,30.9 76,30Q81.1,29.1 82,24Z" />
     </group>
 </vector>

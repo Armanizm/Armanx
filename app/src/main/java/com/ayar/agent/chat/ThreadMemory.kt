@@ -209,7 +209,7 @@ object ThreadMemory {
     }
 
     /** The first lines a new notes.md gets. */
-    const val NOTES_HEADER = "# Project notes\n\nThe Armanx app adds one dated line after each chat or agent run; you may add your own notes too.\n\n"
+    const val NOTES_HEADER = "# Project notes\n\nThe Nova app adds one dated line after each chat or agent run; you may add your own notes too.\n\n"
 
     /** Tokens the context block may use in the offline prompt (same share as the memory block). */
     fun offlineBudget(ctx: Int): Int = Memory.budget(ctx)

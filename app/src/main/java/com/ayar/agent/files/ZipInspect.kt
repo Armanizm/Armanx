@@ -44,7 +44,7 @@ object ZipInspect {
     fun message(p: Problem, detail: String = "", fa: Boolean = java.util.Locale.getDefault().language == "fa"): String =
         if (fa) persian(p, detail) else when (p) {
             Problem.NOT_ZIP -> "This file is not a valid zip, or it is damaged."
-            Problem.ENCRYPTED -> "This zip is password-protected. Armanx cannot open encrypted zips; please share a copy without a password."
+            Problem.ENCRYPTED -> "This zip is password-protected. Nova cannot open encrypted zips; please share a copy without a password."
             Problem.TOO_MANY -> "This zip has too many files (more than $MAX_ENTRIES)."
             Problem.TOO_BIG -> "This zip is too large once unpacked. $detail".trim()
             Problem.BOMB -> "This zip looks suspicious (unusual compression ratio; possible \"zip bomb\") and will not be opened."
@@ -54,7 +54,7 @@ object ZipInspect {
     /** Persian message for a problem (shown on the chip / returned to the model as is). */
     fun persian(p: Problem, detail: String = ""): String = when (p) {
         Problem.NOT_ZIP -> "این فایل زیپ سالمی نیست یا خراب است."
-        Problem.ENCRYPTED -> "این زیپ رمز دارد (رمزگذاری‌شده است). آرمانکس زیپ رمزدار را باز نمی‌کند؛ لطفاً نسخهٔ بدون رمز را بدهید."
+        Problem.ENCRYPTED -> "این زیپ رمز دارد (رمزگذاری‌شده است). نوا زیپ رمزدار را باز نمی‌کند؛ لطفاً نسخهٔ بدون رمز را بدهید."
         Problem.TOO_MANY -> "این زیپ بیش از حد فایل دارد (بیشتر از $MAX_ENTRIES)."
         Problem.TOO_BIG -> "حجم بازشدهٔ این زیپ بیش از حد بزرگ است. $detail".trim()
         Problem.BOMB -> "این زیپ مشکوک است (نسبت فشرده‌سازی غیرعادی؛ احتمال «بمب زیپ») و باز نمی‌شود."

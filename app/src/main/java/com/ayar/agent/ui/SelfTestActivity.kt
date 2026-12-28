@@ -329,7 +329,7 @@ class SelfTestActivity : BaseActivity(), SelfTestRun.Host {
             val cx = android.view.ContextThemeWrapper(createConfigurationContext(cfg), R.style.AppTheme)
             val text = cx.color(R.color.text); val muted = cx.color(R.color.muted); val surface = cx.color(R.color.surface); val bg = cx.color(R.color.bg)
             val c1 = Look.contrast(text and 0xFFFFFF, surface and 0xFFFFFF); val c2 = Look.contrast(muted and 0xFFFFFF, surface and 0xFFFFFF)
-            val box = cx.card().apply { addView(cx.textView("آرمانکس · Armanx ✓", 15f).medium(), matchWrap()); addView(cx.hint("خودآزمایی · self-test"), matchWrap()) }
+            val box = cx.card().apply { addView(cx.textView("نوا · Nova ✓", 15f).medium(), matchWrap()); addView(cx.hint("خودآزمایی · self-test"), matchWrap()) }
             val w = dp(320); box.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
             box.layout(0, 0, w, box.measuredHeight.coerceAtLeast(1))
             val bmp = Bitmap.createBitmap(w, box.measuredHeight.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
