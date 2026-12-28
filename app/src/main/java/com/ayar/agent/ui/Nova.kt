@@ -3,29 +3,24 @@ package com.ayar.agent.ui
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.util.Base64
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.ImageView
+import androidx.annotation.DrawableRes
 import com.ayar.agent.R
 
 /**
  * Nova (نوا) — Armanx's owl character: an independent, capable agent that remembers its user.
  * One artwork + one spoken description per state; screens switch state, never artwork directly.
- * Artwork: assets/nova/nova_*.webp.b64 (concept sheet approved by Arman, 2026-12-28).
- * The WebP art is stored base64-encoded because the GitHub connector used to land this change
- * only pushes UTF-8 text; decode once and cache. Replace with drawable-nodpi WebP files when
- * a normal git push is available.
+ * Artwork: res/drawable-nodpi/nova_*.webp, 512x512 (concept sheet approved by Arman, 2026-12-28).
  */
-enum class NovaState(val asset: String, val description: Int) {
-    IDLE("nova/nova_idle.webp.b64", R.string.nova_state_idle),
-    THINKING("nova/nova_thinking.webp.b64", R.string.nova_state_thinking),
-    WORKING("nova/nova_working.webp.b64", R.string.nova_state_working),
-    SUCCESS("nova/nova_success.webp.b64", R.string.nova_state_success),
-    ERROR("nova/nova_error.webp.b64", R.string.nova_state_error),
-    SLEEPING("nova/nova_sleeping.webp.b64", R.string.nova_state_sleeping),
+enum class NovaState(@DrawableRes val art: Int, val description: Int) {
+    IDLE(R.drawable.nova_idle, R.string.nova_state_idle),
+    THINKING(R.drawable.nova_thinking, R.string.nova_state_thinking),
+    WORKING(R.drawable.nova_working, R.string.nova_state_working),
+    SUCCESS(R.drawable.nova_success, R.string.nova_state_success),
+    ERROR(R.drawable.nova_error, R.string.nova_state_error),
+    SLEEPING(R.drawable.nova_sleeping, R.string.nova_state_sleeping),
 }
 
 /**
@@ -47,22 +42,11 @@ class NovaView(context: Context) : ImageView(context) {
 
     fun setState(next: NovaState) {
         state = next
-        setImageBitmap(bitmapFor(next))
+        setImageResource(next.art)
         contentDescription = context.getString(next.description)
         restartBob()
     }
 
-    private fun bitmapFor(state: NovaState): Bitmap? = cache.getOrPut(state) {
-        runCatching {
-            val encoded = context.assets.open(state.asset).bufferedReader().use { it.readText() }
-            val bytes = Base64.decode(encoded, Base64.DEFAULT)
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-        }.getOrNull()
-    }
-
-    private companion object {
-        val cache = mutableMapOf<NovaState, Bitmap?>()
-    }
 
     private fun restartBob() {
         bob?.cancel(); bob = null

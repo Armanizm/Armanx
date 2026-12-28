@@ -7,18 +7,17 @@ learns their taste. Name and concept approved by Arman on 2026-12-28.
 
 | State | Meaning | Artwork |
 |---|---|---|
-| `IDLE` | waiting / greeting | `assets/nova/nova_idle.webp.b64` |
-| `THINKING` | model is reasoning / searching | `nova_thinking.webp.b64` |
-| `WORKING` | tools, terminal, building | `nova_working.webp.b64` |
-| `SUCCESS` | job finished | `nova_success.webp.b64` |
-| `ERROR` | confused, needs the user's guidance | `nova_error.webp.b64` |
-| `SLEEPING` | offline / resting / night | `nova_sleeping.webp.b64` |
+| `IDLE` | waiting / greeting | `res/drawable-nodpi/nova_idle.webp` |
+| `THINKING` | model is reasoning / searching | `nova_thinking.webp` |
+| `WORKING` | tools, terminal, building | `nova_working.webp` |
+| `SUCCESS` | job finished | `nova_success.webp` |
+| `ERROR` | confused, needs the user's guidance | `nova_error.webp` |
+| `SLEEPING` | offline / resting / night | `nova_sleeping.webp` |
 
 Code: `ui/Nova.kt` — `NovaState` (artwork asset + spoken description per state) and `NovaView`
 (gentle bob while awake, still when sleeping or when system animations are off).
 Screens switch state only; they never reference artwork directly.
 
-Artwork is stored base64-encoded because the GitHub connector used to land this change only
 pushes UTF-8 text. Replace with `drawable-nodpi` WebP files when a normal git push is available.
 
 ## Wired so far

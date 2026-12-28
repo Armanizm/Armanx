@@ -11,15 +11,15 @@ class NovaStateTest {
 
     @Test fun sixStatesWithDistinctArtworkAndDescriptions() {
         assertEquals(6, NovaState.entries.size)
-        assertEquals(6, NovaState.entries.map { it.asset }.toSet().size)
+        assertEquals(6, NovaState.entries.map { it.art }.toSet().size)
         assertEquals(6, NovaState.entries.map { it.description }.toSet().size)
     }
 
     @Test fun artworkFilesExistAndAreSmall() {
         for (name in listOf("idle", "thinking", "working", "success", "error", "sleeping")) {
-            val f = File(main, "assets/nova/nova_$name.webp.b64")
+            val f = File(main, "res/drawable-nodpi/nova_$name.webp")
             assertTrue("missing ${f.path}", f.isFile)
-            assertTrue("nova_$name.webp.b64 too large: ${f.length()}", f.length() in 1..110_000)
+            assertTrue("nova_$name.webp too large: ${f.length()}", f.length() in 1..80_000)
         }
     }
 }
