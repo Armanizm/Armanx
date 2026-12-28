@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** 2.3 look: WCAG AA on the real palette files, Material You gating, celebrations, aurora and ring maths. */
+/** 2.3 look: WCAG AA on the real palette files, celebrations, aurora and ring maths. */
 class LookTest {
     private fun palette(dir: String): Map<String, Int> {
         val f = listOf(File("src/main/res/$dir/colors.xml"), File("app/src/main/res/$dir/colors.xml")).first { it.exists() }
@@ -56,11 +56,6 @@ class LookTest {
         assertEquals(0x808080, Look.over(0x80FFFFFF.toInt(), 0x000000))
     }
 
-    @Test fun material_you_needs_android_12() {
-        assertFalse(Look.dynamicActive(true, 30))
-        assertTrue(Look.dynamicActive(true, 31))
-        assertFalse(Look.dynamicActive(false, 35))
-    }
 
     @Test fun celebrations_only_for_long_clean_runs() {
         assertFalse(Look.celebrateRun(5_000, false))

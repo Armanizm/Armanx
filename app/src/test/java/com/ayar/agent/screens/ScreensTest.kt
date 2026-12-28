@@ -253,7 +253,6 @@ class ScreensTest {
 
     @Test fun material_you() {
         prefs(false); App.hub.settings.mode = ServerMode.BUILTIN
-        App.instance.getSharedPreferences("ayar", Context.MODE_PRIVATE).edit().putBoolean("dynamic_color", true).commit()
         val i = Intent(App.instance, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_SESSION, "ses_demo")
         val a = launch(ChatActivity::class.java, i)
         setField(a, "historyLoaded", true); call(a, "updateEmptyState"); idle(800)

@@ -3,6 +3,14 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 5.7 — versionCode 53 — 2026-12-28 — «آواتار زندهٔ نوا»
+- چهرهٔ نوا تازه شد: طرح سه‌بعدی نرم تازه (شیت دوم منتخب آرمان) با چشم‌های درشت‌تر و گوش‌های کامل داخل قاب دایره‌ای، روی تم مشکی و روشن.
+- نوا زنده شد و هر حالت انیمیشن خودش را دارد: پلک‌زدن و نفس‌کشیدن آرام در انتظار، تکان ملایم سر در فکر، حرکت ریتمیک در کار، پرش خوشحالی در موفقیت، تکان سر کوتاه در خطا و حرکت خیلی آرام و کم‌نور در خواب. با «حذف انیمیشن‌ها»ی سیستم ثابت می‌ماند و بیرون از صفحه هیچ حرکتی ندارد.
+- دو حالت تازه: گوش‌دادن و حرف‌زدن در گفت‌وگوی صوتی؛ صورت نوا در صفحهٔ صدا با وضعیت واقعی عوض می‌شود. ضربه روی آواتار هم واکنش دارد: یک پرش کوچک خوشحال.
+- گزینهٔ «رنگ‌ها از تصویر زمینه (Material You)» از تنظیمات ظاهر حذف شد؛ رنگ‌های خود نوا همیشه مبنا هستند و تنظیم بی‌کارایی نماند.
+- آواتار نوا بالای چت بزرگ‌تر شد (۹۶dp) و دورش دایرهٔ کامل مشخص با پس‌زمینهٔ تیرهٔ یکدست و حلقهٔ فیروزه‌ای گرفت تا مثل نشان دایره‌ای کامل بنشیند؛ سلام گفت‌وگوی خالی و چت‌های دیگر هم هماهنگ شدند.
+- EN: Nova got a living avatar: new soft-3D artwork (sheet v2 chosen by Arman) with ears fully inside the circular frame on black and light themes, and an animation per state — blinking and breathing while waiting, a gentle head sway while thinking, a rhythmic bounce while working, a happy jump on success, a short head-shake on error and a slow dim drift while sleeping; still when system animations are off and motionless off-screen. Two new states, listening and speaking, follow the real voice-mode status, and tapping the avatar makes her hop. The useless Material You wallpaper-colours setting was removed (Nova colours are always the base), and the header avatar grew to 96dp inside a complete dark circle with a teal ring.
+
 ## 5.6 — versionCode 52 — 2026-12-28 — «تم مشکی»
 - تم تاریک مشکی واقعی شد: پس‌زمینهٔ کل برنامه (چت، هدر و اسپلش) `#000000` است و کارت‌ها و سطوح با خاکستری خیلی تیره و مرز کم‌رنگ روی آن خوانا می‌مانند؛ تم روشن دست نخورد.
 - بنفش از تم تاریک رفت: دکمهٔ ارسال، دکمهٔ «پروژهٔ جدید»، حباب تصویر خالی پروژه‌ها، تب و تأکیدهای انتخاب‌شده و تصویرهای خالی حالا آبی‌فیروزه‌ای نوا هستند. در تم تاریک، رنگ‌های پویای سیستم هم پالت مشکی و فیروزه‌ای نوا را عوض نمی‌کنند.

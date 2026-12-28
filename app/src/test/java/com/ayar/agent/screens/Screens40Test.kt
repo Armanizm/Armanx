@@ -89,11 +89,11 @@ class Screens40Test {
         assertNotNull("tabs in the bar", decor.findViewWithTag<View>("main-tabs"))
         assertNotNull("online/offline chip", decor.findViewWithTag<View>("mode-chip"))
         assertNotNull("5.1: Nova at the top centre, between the tabs", decor.findViewWithTag<View>("header-nova"))
-        // 5.6: Nova's frame is 84dp, overlaid on the exact centre of the symmetric bar
+        // 5.7: Nova's frame is 96dp, overlaid on the exact centre of the symmetric bar
         val nova = decor.findViewWithTag<View>("header-nova")
         val density = decor.resources.displayMetrics.density
-        assertTrue("5.6: header Nova at least 80dp, was ${nova.layoutParams.width / density}dp",
-            nova.layoutParams.width >= (80 * density).toInt())
+        assertTrue("5.7: header Nova at least 92dp, was ${nova.layoutParams.width / density}dp",
+            nova.layoutParams.width >= (92 * density).toInt())
         assertEquals("nova gap matches her size", nova.layoutParams.width,
             decor.findViewWithTag<View>("nova-gap").layoutParams.width)
         val novaGravity = (nova.layoutParams as android.widget.FrameLayout.LayoutParams).gravity

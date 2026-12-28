@@ -69,6 +69,7 @@ class VoiceModeView(private val a: Activity, private val host: VoiceHost, privat
 
     private val circle = FrameLayout(a)
     private val mic = ImageView(a)
+    private val nova = NovaView(a, circular = true).apply { tag = "voice-nova" }
     private val stateLabel = a.textView("", 20f, R.color.text, bold = true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }
     private val hintLabel = a.textView("", 14f, R.color.muted).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }
     private val youText = a.textView("", 16f, R.color.text)
@@ -114,7 +115,8 @@ class VoiceModeView(private val a: Activity, private val host: VoiceHost, privat
         // the big circle
         circle.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(BLUE) }
         mic.setImageResource(R.drawable.ic_l_mic); mic.setColorFilter(Color.WHITE)
-        circle.addView(mic, LayoutParams(a.dp(72), a.dp(72), Gravity.CENTER))
+        circle.addView(nova, LayoutParams(a.dp(178), a.dp(178), Gravity.CENTER))
+        circle.addView(mic, LayoutParams(a.dp(40), a.dp(40), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = a.dp(10) })
         circle.contentDescription = a.getString(R.string.vc_circle_desc)
         circle.setOnClickListener { dispatch(VEvent.Tap) }
         val circleWrap = FrameLayout(a)
@@ -307,6 +309,8 @@ class VoiceModeView(private val a: Activity, private val host: VoiceHost, privat
         hintLabel.text = errorText ?: a.getString(hint)
         hintLabel.setTextColor(a.color(if (errorText != null && st == VState.IDLE) R.color.error_text else R.color.muted))
         mic.setImageResource(icon)
+        val novaState = novaStateForVoice(st.name)
+        if (nova.state != novaState) nova.setState(novaState)
         (circle.background as? GradientDrawable)?.setColor(colorRes)
         approvalBox.visibility = if (st == VState.APPROVAL) View.VISIBLE else View.GONE
         youLabel.visibility = if (youText.text.isNullOrEmpty()) View.GONE else View.VISIBLE

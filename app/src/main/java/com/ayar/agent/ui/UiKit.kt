@@ -25,7 +25,7 @@ import com.ayar.agent.api.FailureKind
 import com.ayar.agent.api.ServerError
 
 fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
-/** Every colour goes through [Brand] (2.3), so Material You reaches all screens. */
+/** Every colour goes through [Brand], so the Nova palette reaches all screens. */
 fun Context.color(id: Int): Int = Brand.color(this, id)
 
 fun Context.rounded(fill: Int, radiusDp: Int = 14, stroke: Int? = null): GradientDrawable =
@@ -204,12 +204,9 @@ abstract class BaseActivity : androidx.activity.ComponentActivity() {
 
     /** Language, theme and chat font this screen was built with; a change made in Settings rebuilds it on return. */
     private var lookKey: String? = null
-    private fun currentLook(): String = hub.settings.let { it.language + "|" + it.themeMode.key + "|" + it.fontSize.key + "|" + it.dynamicColor }
+    private fun currentLook(): String = hub.settings.let { it.language + "|" + it.themeMode.key + "|" + it.fontSize.key }
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
-        // 2.3: Material You accent for the platform widgets (switches, radios, dialogs) before any view exists
-        Brand.refresh()
-        if (Brand.dynamic) theme.applyStyle(R.style.DynamicAccent, true)
         super.onCreate(savedInstanceState)
         lookKey = currentLook()
         Brand.decorate(this)

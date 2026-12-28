@@ -451,12 +451,6 @@ class SettingsActivity : BaseActivity() {
             val m = ThemeMode.entries[i]
             if (m != s.themeMode) { s.themeMode = m; recreate() }
         })
-        // 2.3: Material You (Android 12+); the Nova gradient palette stays the default
-        if (android.os.Build.VERSION.SDK_INT >= 31) {
-            root.addView(switchRow(getString(R.string.pref_dynamic), getString(R.string.pref_dynamic_hint), s.dynamicColor) { on ->
-                if (on != s.dynamicColor) { s.dynamicColor = on; recreate() }
-            })
-        }
         root.addView(section(R.string.pref_font))
         val preview = textView(MarkdownRenderer.render(this, getString(R.string.font_preview), s.language == "fa"), s.fontSize.sp(15f)).apply {
             background = rounded(color(R.color.bubble_agent), 18, color(R.color.bubble_agent_border))

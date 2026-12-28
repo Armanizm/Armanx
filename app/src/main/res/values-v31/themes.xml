@@ -7,9 +7,4 @@
         <item name="android:windowSplashScreenAnimationDuration">700</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_bg</item>
     </style>
-    <style name="DynamicAccent">
-        <item name="android:colorAccent">@android:color/system_accent1_600</item>
-        <item name="android:colorControlActivated">@android:color/system_accent1_600</item>
-        <item name="android:colorPrimary">@android:color/system_accent1_600</item>
-    </style>
 </resources>

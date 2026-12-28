@@ -69,8 +69,6 @@
         <item name="android:activityCloseEnterAnimation">@anim/screen_close_enter</item>
         <item name="android:activityCloseExitAnimation">@anim/screen_close_exit</item>
     </style>
-    <!-- Material You accent; real values only on Android 12+ (values-v31) -->
-    <style name="DynamicAccent" />
     <style name="SheetAnimation">
         <item name="android:windowEnterAnimation">@anim/sheet_in</item>
         <item name="android:windowExitAnimation">@anim/sheet_out</item>
