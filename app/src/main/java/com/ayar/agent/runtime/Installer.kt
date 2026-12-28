@@ -19,6 +19,8 @@ class Installer(private val rt: LinuxRuntime, private val settings: Settings) {
     private fun unmark(vararg steps: InstallStep) = steps.forEach { File(stateDir, it.marker).delete() }
 
     fun remainingSteps(): List<InstallStep> = InstallStep.remaining(done())
+    /** 5.10: the finished-step markers on disk, for the setup guide's live checklist. */
+    fun doneMarkers(): Set<String> = done()
     fun requiredSpace(): Long = SpaceBudget.required(remainingSteps())
 
     private fun prefs(forceL2s: Boolean = false) =

@@ -202,6 +202,11 @@ class Settings(context: Context) {
     var onboardingDone: Boolean
         get() = prefs.getBoolean("onboarded", false)
         set(v) = prefs.edit().putBoolean("onboarded", v).apply()
+    /** 5.10 setup guide: optional steps the user put off with «بعداً» (guide step keys, see SetupGuide).
+     *  Kept apart from [onboardingDone] so a returning user is never sent back into the wizard. */
+    var guideSkipped: Set<String>
+        get() = prefs.getStringSet("guide_skipped", null)?.toSet() ?: emptySet()
+        set(v) = prefs.edit().putStringSet("guide_skipped", HashSet(v)).apply()
     var terminalHistory: List<String>
         get() = prefs.getString("term_hist", "")?.split('\n')?.filter { it.isNotBlank() } ?: emptyList()
         set(v) = prefs.edit().putString("term_hist", v.takeLast(50).joinToString("\n")).apply()

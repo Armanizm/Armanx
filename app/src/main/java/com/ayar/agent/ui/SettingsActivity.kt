@@ -83,6 +83,10 @@ class SettingsActivity : BaseActivity() {
         title = getString(R.string.app_settings)
         cards(root,
             listOf(
+                // 5.10: back into the setup guide any time; finished steps tick themselves
+                Triple(R.drawable.ic_l_list_checks, R.string.guide_title to getString(R.string.guide_sub)) {
+                    startActivity(Intent(this, OnboardingActivity::class.java).putExtra(OnboardingActivity.EXTRA_GUIDE, true))
+                },
                 Triple(R.drawable.ic_l_cloud, R.string.set_online_model to getString(R.string.set_online_model_sub)) { open(B_MODELS) },
                 Triple(R.drawable.ic_l_smartphone, R.string.llm_title to getString(R.string.tools_llm_sub)) { open(OfflineModelActivity::class.java) },
                 Triple(R.drawable.ic_l_mic, R.string.pref_voice to getString(R.string.set_voice_sub)) { open(B_VOICE) },
