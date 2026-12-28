@@ -45,7 +45,9 @@ class StringsParityTest {
 
     @Test fun persian_strings_are_not_left_in_english() {
         // a sentence of two or more English words with no Persian at all is usually a missed translation
-        val allowed = setOf("pair_hint", "voice_prompt_en")
+        // 5.9: the creator's name, email and GitHub address stay Latin in both languages
+        val allowed = setOf("pair_hint", "voice_prompt_en",
+            "about_creator_name", "about_email_address", "about_github_address")
         val bad = fa.filter { (k, v) -> v != null && k !in allowed && !persian.containsMatchIn(v) && Regex("[A-Za-z]{3,}\\s+[a-z]{3,}\\s+[a-z]{3,}").containsMatchIn(v) }
         assertTrue("English sentences in values (Persian): " + bad.keys, bad.isEmpty())
     }

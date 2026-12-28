@@ -39,7 +39,9 @@ class Strings351Test {
         val enOk = setOf("language_toggle", "lang_fa", "voice_prompt_fa")
         val leftovers = en.filter { (k, v) -> k !in enOk && persian.containsMatchIn(v) }
         assertTrue("Persian in values-en: $leftovers", leftovers.isEmpty())
-        val faOk = setOf("app_name", "srv_notif_title", "pair_hint", "language_toggle", "lang_en", "voice_prompt_en")
+        // 5.9: the creator's name, email and GitHub address stay Latin in both languages
+        val faOk = setOf("app_name", "srv_notif_title", "pair_hint", "language_toggle", "lang_en", "voice_prompt_en",
+            "about_creator_name", "about_email_address", "about_github_address")
         val english = fa.filter { (k, v) -> k !in faOk && !persian.containsMatchIn(v) && latinWord.containsMatchIn(v) }
         assertTrue("English-only text in values (fa): $english", english.isEmpty())
     }
