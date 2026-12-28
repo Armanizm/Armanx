@@ -106,7 +106,8 @@ class ModelFallbackTest {
         assertEquals(ModelFallback.DEFAULT_ORDER.toSet(), o.toSet())
         assertEquals(ModelFallback.DEFAULT_ORDER, ModelFallback.parseOrder("zen,openrouter,tars,offline"))
         assertEquals(o, ModelFallback.move(o, ModelFallback.Group.OFFLINE, -1)) // already first
-        assertEquals(o, ModelFallback.move(o, ModelFallback.Group.TARS, +1).let { ModelFallback.move(it, ModelFallback.Group.TARS, -1) })
+        assertEquals(o, ModelFallback.move(o, ModelFallback.Group.TARS, -1).let { ModelFallback.move(it, ModelFallback.Group.TARS, +1) })
+        assertEquals(o, ModelFallback.move(o, ModelFallback.Group.TARS, +1)) // already last
     }
 
     @Test fun defaultChainZenFromTheServerListThenOpenRouterTarsOffline() {
