@@ -585,8 +585,6 @@
     <string name="pref_downloads">منبع دانلود و پراکسی</string>
     <string name="pref_storage">فضای ذخیره</string>
     <string name="tc_intro_simple">با نصب این ابزارها، عامل می‌تواند روی همین گوشی اپ اندروید (APK) بسازد. یک بار نصب می‌شود و حدود ۱ گیگابایت جا می‌گیرد.</string>
-    <string name="pref_dynamic">رنگ‌ها از تصویر زمینه</string>
-    <string name="pref_dynamic_hint">رنگ برنامه با تصویر زمینهٔ گوشی هماهنگ می‌شود (Material You). خاموش: رنگ‌های خود نوا.</string>
     <string name="celebrate_task">کار تمام شد! 🎉</string>
     <string name="celebrate_model">مدل آفلاین آماده است! 🎉</string>
     <string name="celebrate_apk">یک اپ تازه ساخته شد! 🎉</string>

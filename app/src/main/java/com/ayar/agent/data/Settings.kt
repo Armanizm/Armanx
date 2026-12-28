@@ -62,10 +62,6 @@ class Settings(context: Context) {
     var themeMode: ThemeMode
         get() = ThemeMode.from(prefs.getString("theme", null))
         set(v) = prefs.edit().putString("theme", v.key).apply()
-    /** 2.3: Material You colours from the wallpaper (Android 12+); off = the Nova brand palette. */
-    var dynamicColor: Boolean
-        get() = prefs.getBoolean("dynamic_color", false)
-        set(v) = prefs.edit().putBoolean("dynamic_color", v).apply()
     var fontSize: FontSize
         get() = FontSize.from(prefs.getString("font_size", null))
         set(v) = prefs.edit().putString("font_size", v.key).apply()

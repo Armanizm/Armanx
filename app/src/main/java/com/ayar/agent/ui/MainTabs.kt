@@ -206,8 +206,8 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     }
 
     companion object {
-        /** 5.6: Nova's frame in the main header (72dp in 5.2); the artwork is inset inside it so her ears survive the circular clip. */
-        const val NOVA_HEADER_DP = 84
+        /** 5.7: Nova's frame in the main header (84dp in 5.6); larger, with the artwork inset inside her full dark circle so her ears survive the clip. */
+        const val NOVA_HEADER_DP = 96
 
         /** The main chat of its mode (tabs, one ongoing thread). */
         const val EXTRA_MAIN = "main_chat"

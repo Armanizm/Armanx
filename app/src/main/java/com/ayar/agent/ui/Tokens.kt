@@ -79,7 +79,7 @@ fun Context.styleSwitch(sw: android.widget.Switch): android.widget.Switch = sw.a
 fun Context.percentText(p: Int): String =
     if (resources.configuration.locales[0].language == "fa") com.ayar.agent.text.Bidi.toPersianDigits(p.toString()) + "٪" else "$p%"
 
-/** The one hairline colour (light and dark; follows Material You on Android 12+). */
+/** The one hairline colour (light and dark). */
 fun Context.outline(): Int = color(R.color.outline)
 
 /** Surface card: translucent fill over the canvas, hairline outline, [radius] from the scale. Flat (no shadow). */

@@ -395,7 +395,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         val box = vertical(this).apply { gravity = Gravity.CENTER_HORIZONTAL; visibility = View.GONE; setPadding(dp(Tok.GAP_L), dp(24), dp(Tok.GAP_L), dp(Tok.GAP_L)) }
         // Nova greets the user in an empty chat (was: ill_chat_empty illustration); square so her
         // rounded clip hugs the artwork instead of the full-width row
-        box.addView(NovaView(this), LinearLayout.LayoutParams(dp(140), dp(140)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        box.addView(NovaView(this, circular = true), LinearLayout.LayoutParams(dp(152), dp(152)).apply { gravity = Gravity.CENTER_HORIZONTAL })
         box.addView(textView(getString(R.string.empty_greeting), 21f, bold = true).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER },
             matchWrap().apply { topMargin = dp(Tok.GAP_L) })
         box.addView(textView(getString(R.string.empty_sub), 14f, R.color.muted).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER },
@@ -1156,18 +1156,15 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     /**
      * The agent for one turn. Offline model: the short-prompt offline agent when the setting is on. Online:
      * the user's own pick always wins; with no pick, plain conversation ([text] given, no attachments, not a
-     * project chat) goes to the light fast agent (5.3, FastMode); real work in the main chat goes to the lean
-     * main agent (5.5), while project chats and schedule/media requests keep the full default agent. Calls
-     * without [text] (retry, continue, fallback resend) follow the same main/project split.
+     * project chat) goes to the light fast agent and real work stays on the full default agent (5.3, FastMode).
+     * Calls without [text] (retry, continue, fallback resend) keep the full agent, so nothing loses capability.
      */
     private fun agentFor(m: ModelInfo?, text: String? = null, hasAttachments: Boolean = false): AgentInfo? {
         if (!isLocal(m)) {
             selectedAgent()?.let { return it }
-            val inProject = ThreadMemory.isProjectDir(chatDirectory())
-            if (text != null && FastMode.route(text, hasAttachments, inProject) == FastMode.Route.FAST)
+            if (text != null && FastMode.route(text, hasAttachments, ThreadMemory.isProjectDir(chatDirectory())) == FastMode.Route.FAST)
                 return AgentInfo(FastMode.AGENT_ID, "fast", null)
-            if (inProject || (text != null && FastMode.needsFullTools(text))) return null
-            return AgentInfo(FastMode.MAIN_AGENT_ID, "main", null)
+            return null
         }
         // 2.4.1: the Coder models cannot run tools (they print the tool JSON as text and loop): chat-only agent, always
         val lm = LocalLlm.model(m?.modelId)

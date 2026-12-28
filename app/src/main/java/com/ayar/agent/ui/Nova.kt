@@ -112,16 +112,17 @@ class NovaView(context: Context, private val circular: Boolean = false, private 
         // The new artwork already sits in its own dark circle; fit it whole with a safe inset
         // so ears and antenna are never cut, on black and light themes alike.
         scaleType = ScaleType.FIT_CENTER
-        if (circular) background = android.graphics.drawable.GradientDrawable().apply {
+        // 5.7: a complete, clearly visible circle with a uniform dark backdrop and a teal ring,
+        // so Nova sits like a round badge on black and light themes alike.
+        background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
-            setColor(Color.rgb(10, 18, 28))
-            setStroke(context.dp(1).coerceAtLeast(1), Color.rgb(45, 212, 191))
+            setColor(Color.rgb(8, 15, 24))
+            setStroke(context.dp(2).coerceAtLeast(2), Color.rgb(45, 212, 191))
         }
         clipToOutline = true
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
-                if (circular) outline.setOval(0, 0, view.width, view.height)
-                else outline.setRoundRect(0, 0, view.width, view.height, minOf(view.width, view.height) * 0.22f)
+                outline.setOval(0, 0, view.width, view.height)
             }
         }
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -231,8 +232,8 @@ class NovaView(context: Context, private val circular: Boolean = false, private 
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        if (circular && w > 0 && h > 0) {
-            val inset = (minOf(w, h) * 0.04f).toInt()
+        if (w > 0 && h > 0) {
+            val inset = (minOf(w, h) * 0.06f).toInt()
             if (paddingLeft != inset) setPadding(inset, inset, inset, inset)
         }
     }

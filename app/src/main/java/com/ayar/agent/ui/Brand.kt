@@ -19,63 +19,20 @@ import android.os.Build
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
-import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
-import com.ayar.agent.App
 import com.ayar.agent.R
-import com.ayar.agent.data.Look
 
 /**
- * 2.3 visual identity (3.1: Hark-like light/dark canvas, frosted surfaces, line icons): the Nova teal/cyan gradient in dark theme (true-black canvas), Material You (optional, Android 12+), the bundled
- * Vazirmatn font, glassy surfaces and soft coloured shadows. Every colour in the app goes through [color], so the
- * dynamic palette reaches every screen without touching them one by one.
+ * Visual identity: the Nova teal/cyan palette on a true-black dark canvas (5.6) and a soft
+ * light canvas, the bundled Vazirmatn font, glassy surfaces and soft coloured shadows.
+ * Every colour in the app goes through [color], so the Nova palette reaches every screen.
+ * 5.7: Material You was removed at Arman's request; Nova's own colours are always the base.
  */
 object Brand {
-    /** Material You on (setting on and Android 12+). Refreshed by every screen as it is created. */
-    @Volatile var dynamic = false
-        private set
-
-    fun refresh() {
-        dynamic = Look.dynamicActive(runCatching { App.hub.settings.dynamicColor }.getOrDefault(false), Build.VERSION.SDK_INT)
-    }
-
     fun isNight(ctx: Context): Boolean =
         (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-    fun color(ctx: Context, id: Int): Int {
-        // 5.6: dark theme is always Nova black + teal; Material You dynamic colours apply to the light theme only,
-        // so a system purple palette can never bring back the old navy/purple dark look.
-        if (dynamic && Build.VERSION.SDK_INT >= 31 && !isNight(ctx)) {
-            // 3.1: the canvas, header and composer follow the dynamic neutrals too
-            if (id == R.color.header_bg) return withAlpha(dynamicColor(ctx, R.color.bg) ?: ContextCompat.getColor(ctx, id), 0xF2)
-            if (id == R.color.accent_soft) return withAlpha(dynamicColor(ctx, R.color.accent) ?: 0, if (isNight(ctx)) 0x33 else 0x26)
-            dynamicColor(ctx, id)?.let { return it }
-        }
-        return ContextCompat.getColor(ctx, id)
-    }
-
-    private fun dynamicColor(ctx: Context, id: Int): Int? {
-        if (Build.VERSION.SDK_INT < 31) return null
-        val res = dynamicRes(id, isNight(ctx)) ?: return null
-        return runCatching { ctx.getColor(res) }.getOrNull()
-    }
-
-    @RequiresApi(31)
-    private fun dynamicRes(id: Int, night: Boolean): Int? = when (id) {
-        R.color.accent -> if (night) android.R.color.system_accent1_200 else android.R.color.system_accent1_600
-        R.color.grad_start, R.color.avatar_bg -> if (night) android.R.color.system_accent1_700 else android.R.color.system_accent1_600
-        R.color.grad_mid -> if (night) android.R.color.system_accent3_700 else android.R.color.system_accent3_600
-        R.color.grad_end -> if (night) android.R.color.system_accent2_700 else android.R.color.system_accent2_600
-        R.color.user_bubble, R.color.bubble_user -> if (night) android.R.color.system_accent1_800 else android.R.color.system_accent1_100
-        R.color.bg, R.color.splash_bg, R.color.bg_top, R.color.bg_bottom -> if (night) android.R.color.system_neutral1_900 else android.R.color.system_neutral1_50
-        R.color.surface, R.color.bubble_agent, R.color.composer_bg -> if (night) android.R.color.system_neutral1_800 else android.R.color.system_neutral1_10
-        R.color.border, R.color.bubble_agent_border, R.color.ring_track, R.color.outline, R.color.composer_stroke, R.color.glass_stroke ->
-            if (night) android.R.color.system_neutral2_700 else android.R.color.system_neutral2_100
-        R.color.aurora_1 -> if (night) android.R.color.system_accent1_600 else android.R.color.system_accent1_300
-        R.color.aurora_2 -> if (night) android.R.color.system_accent3_600 else android.R.color.system_accent3_300
-        R.color.aurora_3 -> if (night) android.R.color.system_accent2_600 else android.R.color.system_accent2_300
-        else -> null
-    }
+    fun color(ctx: Context, id: Int): Int = ContextCompat.getColor(ctx, id)
 
     fun withAlpha(c: Int, a: Int): Int = (c and 0x00FFFFFF) or (a shl 24)
 
@@ -176,7 +133,7 @@ object Brand {
 
 fun Context.isRtl(): Boolean = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
 
-/** The three gradient stops (brand, or Material You when on). */
+/** The three Nova gradient stops. */
 fun Context.brandColors(): IntArray = intArrayOf(color(R.color.grad_start), color(R.color.grad_mid), color(R.color.grad_end))
 
 /** Gradient starts on the text side, so titles always sit on the deepest colour. */

@@ -39,13 +39,10 @@ enum class VoiceLang(val tag: String) {
 }
 
 /**
- * 2.3 look decisions kept pure so they are unit tested: WCAG contrast, when Material You applies, when a finished
+ * 2.3 look decisions kept pure so they are unit tested: WCAG contrast, when a finished
  * job earns the small celebration, and the gentle aurora motion path.
  */
 object Look {
-    /** Material You needs Android 12 (API 31) for the system palette. */
-    fun dynamicActive(pref: Boolean, sdk: Int): Boolean = pref && sdk >= 31
-
     /** Relative luminance of an opaque 0xRRGGBB colour (WCAG 2.x). */
     fun luminance(rgb: Int): Double {
         fun ch(v: Int): Double { val c = v / 255.0; return if (c <= 0.03928) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4) }

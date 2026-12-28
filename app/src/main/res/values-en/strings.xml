@@ -570,8 +570,6 @@ You can use an external server.</string>
     <string name="pref_downloads">Download sources and proxy</string>
     <string name="pref_storage">Storage</string>
     <string name="tc_intro_simple">With these tools the agent can build Android apps (APK) right on this phone. Installed once; takes about 1 GB.</string>
-    <string name="pref_dynamic">Colours from wallpaper</string>
-    <string name="pref_dynamic_hint">Match the app to your wallpaper (Material You). Off: the Nova colours.</string>
     <string name="celebrate_task">All done! 🎉</string>
     <string name="celebrate_model">The offline model is ready! 🎉</string>
     <string name="celebrate_apk">A new app was built! 🎉</string>
