@@ -247,8 +247,8 @@ class CodeEditor(ctx: Context, private val palette: Palette) : EditText(ctx) {
             val night = Brand.isNight(ctx)
             fun c(s: String) = android.graphics.Color.parseColor(s)
             return if (night) Palette(
-                gutterBg = c("#111833"), gutterText = c("#6B7390"), currentLine = c("#1A2246"),
-                keyword = c("#C792EA"), type = c("#82AAFF"), string = c("#C3E88D"), number = c("#F78C6C"), comment = c("#7A84A8"),
+                gutterBg = c("#05080A"), gutterText = c("#7D8A94"), currentLine = c("#0D1B22"),
+                keyword = c("#5EEAD4"), type = c("#82AAFF"), string = c("#C3E88D"), number = c("#F78C6C"), comment = c("#7A84A8"),
                 meta = c("#FFCB6B"), tag = c("#F07178"), attr = c("#FFCB6B"), key = c("#89DDFF"), heading = c("#82AAFF"),
             ) else Palette(
                 gutterBg = c("#F1EEFB"), gutterText = c("#8A86A0"), currentLine = c("#F3EEFF"),

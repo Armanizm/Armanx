@@ -77,6 +77,7 @@ class SkillsActivity : BaseActivity() {
         head.addView(textView(getString(R.string.sk_title), 15.5f).medium(), LinearLayout.LayoutParams(0, -2, 1f))
         c.addView(head, matchWrap())
         c.addView(switchRow(getString(R.string.sk_on), getString(R.string.sk_on_hint), Skills.on(this)) { Skills.setOn(this, it) }, matchWrap().apply { topMargin = dp(4) })
+        c.addView(divider(0), matchWrap())
         c.addView(switchRow(getString(R.string.sk_propose), getString(R.string.sk_propose_hint), Skills.proposals(this)) { Skills.setProposals(this, it) }, matchWrap())
         c.addView(hint("🛡  " + getString(R.string.sk_safety)), matchWrap().apply { topMargin = dp(6) })
         return c

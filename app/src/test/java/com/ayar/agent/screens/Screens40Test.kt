@@ -89,13 +89,19 @@ class Screens40Test {
         assertNotNull("tabs in the bar", decor.findViewWithTag<View>("main-tabs"))
         assertNotNull("online/offline chip", decor.findViewWithTag<View>("mode-chip"))
         assertNotNull("5.1: Nova at the top centre, between the tabs", decor.findViewWithTag<View>("header-nova"))
-        // 5.2: Nova is as big as the header can hold (72dp, was 42dp), centred over a Nova-sized gap
+        // 5.6: Nova's frame is 84dp, overlaid on the exact centre of the symmetric bar
         val nova = decor.findViewWithTag<View>("header-nova")
         val density = decor.resources.displayMetrics.density
-        assertTrue("5.2: header Nova at least 68dp, was ${nova.layoutParams.width / density}dp",
-            nova.layoutParams.width >= (68 * density).toInt())
+        assertTrue("5.6: header Nova at least 80dp, was ${nova.layoutParams.width / density}dp",
+            nova.layoutParams.width >= (80 * density).toInt())
         assertEquals("nova gap matches her size", nova.layoutParams.width,
             decor.findViewWithTag<View>("nova-gap").layoutParams.width)
+        val novaGravity = (nova.layoutParams as android.widget.FrameLayout.LayoutParams).gravity
+        assertEquals("Nova centred on the whole bar", android.view.Gravity.CENTER, novaGravity)
+        val gearGravity = (decor.findViewWithTag<View>("tab-settings").layoutParams as android.widget.FrameLayout.LayoutParams).gravity
+        val menuGravity = (decor.findViewWithTag<View>("tab-menu").layoutParams as android.widget.FrameLayout.LayoutParams).gravity
+        assertTrue("settings at the start edge", gearGravity and android.view.Gravity.START != 0)
+        assertTrue("ellipsis at the end edge", menuGravity and android.view.Gravity.END != 0)
         assertEquals("the main thread is remembered", priv<OfflineChatViewModel>(a, "vm").chat.id, App.hub.settings.mainOfflineChatId)
         val frame = decor.findViewWithTag<android.widget.FrameLayout>("main-frame")
         val chat = frame.getChildAt(0)

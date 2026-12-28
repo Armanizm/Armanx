@@ -341,7 +341,7 @@ class VoiceModeView(private val a: Activity, private val host: VoiceHost, privat
     companion object {
         const val REQ_MIC = 4545
         // fixed colours: white text/icons stay readable in light and dark
-        private val BLUE = Color.parseColor("#4F46E5")
+        private val BLUE = Color.parseColor("#0E7490")
         private val TEAL = Color.parseColor("#0F766E")
         private val RED = Color.parseColor("#C62828")
         private val GREY = Color.parseColor("#6B7280")

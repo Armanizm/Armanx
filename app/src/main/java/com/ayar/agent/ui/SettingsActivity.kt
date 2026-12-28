@@ -55,6 +55,7 @@ class SettingsActivity : BaseActivity() {
             B_STORAGE -> { title = getString(R.string.st_storage_title); buildStorage(root) }
             else -> buildRoot(root)
         }
+        separateSettings(root) // 5.6: every setting/group sits in its own card, controls split by hairlines
         setContentView(ScrollView(this).apply { addView(root); isFillViewport = true })
     }
 
@@ -627,11 +628,74 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun section(label: Int): TextView = textView(getString(label), 13.5f, R.color.muted, bold = true).apply {
+        tag = "settings-section"
         setPadding(0, dp(18), 0, dp(4))
     }
 
+    /**
+     * 5.6: separate every setting from the next one. The builders above add a flat list (section label, then its
+     * radios / switches / fields / hints); this regroups that list into cards — one card per section (or per
+     * leading intro block), a hairline between distinct controls inside a card, hints staying with their control.
+     * Existing group cards and the collapsed «پیشرفته» head/content keep their own shape (content is regrouped
+     * recursively), and a section label above an existing group card stays a label above that card.
+     */
+    private fun separateSettings(container: LinearLayout) {
+        val children = (0 until container.childCount).map { container.getChildAt(it) }
+        if (children.any { it.tag == "settings-card" }) return
+        container.removeAllViews()
+        var card: LinearLayout? = null
+        var prev: View? = null
+        fun newCard(): LinearLayout {
+            val c = vertical(this).apply {
+                tag = "settings-card"
+                background = surfaceCard(Tok.R_L)
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+            }
+            container.addView(c, matchWrap().apply { topMargin = dp(if (container.childCount == 0) 4 else 12) })
+            card = c; prev = null
+            return c
+        }
+        fun standalone(v: View) {
+            card = null; prev = null
+            container.addView(v, v.layoutParams as? LinearLayout.LayoutParams ?: matchWrap())
+        }
+        fun needsDivider(before: View, child: View): Boolean {
+            if (before.tag == "settings-section" || child.visibility == View.GONE) return false
+            if (child is TextView && before is RadioGroup) return false // hint/preview belongs to the radios above it
+            if (child.tag == "setting-switch") return before.tag == "setting-switch" || before is RadioGroup
+            if (child is RadioGroup) return before.tag == "setting-switch"
+            if (child is android.widget.EditText || before is android.widget.EditText) return false
+            if (child is TextView && before is TextView) return true
+            if (child is LinearLayout && before !is TextView) return true
+            return false
+        }
+        children.forEachIndexed { i, child ->
+            when {
+                child.tag == "advanced-content" || child.tag == "settings-advanced" -> { separateSettings(child as LinearLayout); standalone(child) }
+                child.tag == "advanced-head" || child.tag == "group-card" -> standalone(child)
+                child.tag == "settings-section" && children.getOrNull(i + 1)?.tag == "group-card" -> {
+                    card = null; prev = null
+                    (child as TextView).setPadding(dp(6), dp(18), dp(6), dp(4))
+                    container.addView(child, matchWrap())
+                }
+                else -> {
+                    if (child.tag == "settings-section" && prev != null) { card = null; prev = null } // each section, its own card
+                    val c = card ?: newCard()
+                    if (child.tag == "settings-section") (child as TextView).setPadding(0, dp(2), 0, dp(8))
+                    val before = prev
+                    if (before != null && needsDivider(before, child)) c.addView(divider(0).apply {
+                        layoutParams = LinearLayout.LayoutParams(-1, maxOf(1, dp(1) / 2 + 1))
+                            .apply { topMargin = dp(8); bottomMargin = dp(8) }
+                    })
+                    c.addView(child, child.layoutParams as? LinearLayout.LayoutParams ?: matchWrap())
+                    if (child.visibility != View.GONE) prev = child
+                }
+            }
+        }
+    }
+
     private fun radios(labels: List<Int>, selected: Int, onPick: (Int) -> Unit): RadioGroup {
-        val g = RadioGroup(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val g = RadioGroup(this).apply { tag = "setting-radios"; orientation = LinearLayout.HORIZONTAL }
         labels.forEachIndexed { i, l ->
             g.addView(RadioButton(this).apply {
                 id = View.generateViewId()

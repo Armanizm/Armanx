@@ -35,7 +35,7 @@ fun Context.card(): LinearLayout = vertical(this, 16).apply {
 fun Context.primaryButton(label: CharSequence, onClick: () -> Unit): Button = mainAction(label, onClick)
 
 fun Context.switchRow(label: CharSequence, hintText: CharSequence?, on: Boolean, onChange: (Boolean) -> Unit): LinearLayout {
-    val row = horizontal(this).apply { setPadding(0, dp(6), 0, dp(6)) }
+    val row = horizontal(this).apply { tag = "setting-switch"; setPadding(0, dp(6), 0, dp(6)) }
     val texts = vertical(this)
     texts.addView(textView(label, 15f))
     if (hintText != null) texts.addView(hint(hintText))
@@ -120,8 +120,9 @@ fun View.gone(g: Boolean) { visibility = if (g) View.GONE else View.VISIBLE }
  * never need (mirrors, proxy, threads, timeouts, emulation switches, logs) goes in here.
  */
 fun Context.advancedSection(parent: LinearLayout, startOpen: Boolean = false): LinearLayout {
-    val content = vertical(this).apply { visibility = if (startOpen) View.VISIBLE else View.GONE; setPadding(0, dp(4), 0, 0) }
+    val content = vertical(this).apply { tag = "advanced-content"; visibility = if (startOpen) View.VISIBLE else View.GONE; setPadding(0, dp(4), 0, 0) }
     val head = textView("", 14.5f, R.color.muted).apply {
+        tag = "advanced-head"
         setPadding(0, dp(14), 0, dp(10))
         isClickable = true; isFocusable = true
         fun label() { setLabel(getString(R.string.advanced) + if (content.visibility == View.VISIBLE) "  ▴" else "  ▾") }

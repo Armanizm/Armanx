@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="DynamicAccent">
-        <item name="android:colorAccent">@android:color/system_accent1_200</item>
-        <item name="android:colorControlActivated">@android:color/system_accent1_200</item>
-        <item name="android:colorPrimary">@android:color/system_accent1_700</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorControlActivated">@color/accent</item>
+        <item name="android:colorPrimary">@color/grad_start</item>
     </style>
 </resources>

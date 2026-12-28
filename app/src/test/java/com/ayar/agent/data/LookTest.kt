@@ -39,10 +39,15 @@ class LookTest {
     @Test fun light_palette_meets_wcag_aa() = checkAA("values")
     @Test fun dark_palette_meets_wcag_aa() = checkAA("values-night")
 
-    @Test fun dark_mode_is_deep_navy_not_black() {
-        val bg = rgb(palette("values-night").getValue("bg"))
-        assertTrue(bg != 0)
-        assertTrue("blue channel leads", (bg and 0xFF) > (bg shr 16 and 0xFF))
+    @Test fun dark_mode_is_true_black_with_nova_teal() {
+        val c = palette("values-night")
+        for (k in listOf("bg", "bg_top", "bg_bottom", "splash_bg")) assertEquals("$k must be true black", 0, rgb(c.getValue(k)))
+        // Nova teal/cyan accents: green and blue lead red, and none of them is purple (red+blue over green)
+        for (k in listOf("accent", "grad_start", "grad_mid", "grad_end", "aurora_1", "aurora_2", "aurora_3", "avatar_bg")) {
+            val v = rgb(c.getValue(k)); val r = v shr 16 and 0xFF; val g = v shr 8 and 0xFF; val b = v and 0xFF
+            assertTrue("$k is teal/cyan", g > r && b > r)
+            assertFalse("$k is not purple", r > g + 30 && b > g + 30)
+        }
     }
 
     @Test fun contrast_math() {

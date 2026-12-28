@@ -47,6 +47,7 @@ class MemoryActivity : BaseActivity() {
         root.addView(statsLine, matchWrap().apply { topMargin = dp(6) })
 
         root.addView(switchRow(getString(R.string.mem_use), getString(R.string.mem_use_sub), hub.settings.memoryUse) { hub.settings.memoryUse = it }, matchWrap())
+        root.addView(divider(0), matchWrap())
         root.addView(switchRow(getString(R.string.mem_auto), getString(R.string.mem_auto_sub), hub.settings.memoryAuto) { hub.settings.memoryAuto = it }, matchWrap())
 
         val row1 = horizontal(this)

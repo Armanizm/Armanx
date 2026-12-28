@@ -149,6 +149,7 @@ class PhoneAbilitiesActivity : BaseActivity() {
         c.addView(head, matchWrap())
         c.addView(textView(getString(R.string.ph_privacy_text), 13.5f), matchWrap().apply { topMargin = dp(8) })
         c.addView(switchRow(getString(R.string.ph_redact), getString(R.string.ph_redact_hint), ps.redactLogs) { ps.redactLogs = it }, matchWrap().apply { topMargin = dp(6) })
+        c.addView(divider(0), matchWrap())
         c.addView(switchRow(getString(R.string.ph_online), getString(R.string.ph_online_hint), ps.allowOnline) { v ->
             if (!v) { ps.allowOnline = false; PhoneBridge.sync(this) }
             else AlertDialog.Builder(this).setTitle(R.string.ph_online_warn_title).setMessage(R.string.ph_online_warn)

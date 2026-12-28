@@ -3,6 +3,13 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 5.6 — versionCode 52 — 2026-12-28 — «تم مشکی»
+- تم تاریک مشکی واقعی شد: پس‌زمینهٔ کل برنامه (چت، هدر و اسپلش) `#000000` است و کارت‌ها و سطوح با خاکستری خیلی تیره و مرز کم‌رنگ روی آن خوانا می‌مانند؛ تم روشن دست نخورد.
+- بنفش از تم تاریک رفت: دکمهٔ ارسال، دکمهٔ «پروژهٔ جدید»، حباب تصویر خالی پروژه‌ها، تب و تأکیدهای انتخاب‌شده و تصویرهای خالی حالا آبی‌فیروزه‌ای نوا هستند. در تم تاریک، رنگ‌های پویای سیستم هم پالت مشکی و فیروزه‌ای نوا را عوض نمی‌کنند.
+- در تنظیمات، هر تنظیم و گروه گزینه از تنظیم بعدی جدا شد: هر بخش کارت خودش را دارد و کنترل‌های داخل کارت با خط جداکنندهٔ ظریف از هم جدا می‌شوند تا مرز هر تنظیم روشن باشد.
+- نوا دقیقاً وسط بالای صفحه، زیر دوربین گوشی نشست: دکمهٔ تنظیمات کامل به لبهٔ راست (در فارسی) و سه‌نقطه به لبهٔ چپ رفت تا هدر متقارن شود و مرکز نوا با مرکز صفحه یکی باشد؛ کادر آواتار بزرگ‌تر شد (۸۴dp) و تصویرش با حاشیهٔ امن داخل دایره می‌نشیند تا گوش‌هایش در هیچ حالتی نصفه بریده نشوند.
+- EN: True-black dark theme: the whole dark canvas (chat, header and splash) is #000000 with very dark grey cards and hairline outlines, and the light theme is unchanged. Purple is gone from dark theme: send, New project, the empty-projects bubble, selected tabs/accents and empty-state art now use Nova teal/cyan, and system dynamic colours no longer override the black/teal dark palette. Settings are separated: each section gets its own card and controls inside a card are split by hairline dividers. Nova now sits at the exact centre of the top bar under the camera (settings gear at the right edge in Persian, ellipsis at the left edge, symmetric header), in a larger 84dp frame with the artwork inset so her ears are never clipped in any state.
+
 ## 5.5 — versionCode 51 — 2026-12-28 — «کم‌مصرف»
 - هستهٔ کم‌مصرف‌کردن توکن: خروجی هر ابزار در کانفیگ OpenCode سقف گرفت (۸KiB و ۴۰۰ خط، به‌جای پیش‌فرض ۵۰KiB و ۲۰۰۰ خط) تا یک خروجی بزرگ هزاران توکن وارد کانتکست نکند و در درخواست‌های بعدی هم خوانده نشود؛ متن کامل در فایلش می‌ماند و مدل می‌تواند تکه‌ای بخواند.
 - فشرده‌سازی سبک‌تر شد: بعد از فشرده‌سازی فقط ۵ هزار توکن تاریخچهٔ اخیر می‌ماند (پیش‌فرض ۱۵ هزار) و خلاصهٔ پس‌زمینه خاموش شد تا برای خلاصه‌ای که شاید هیچ‌وقت استفاده نشود توکن خرج نشود.

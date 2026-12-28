@@ -226,6 +226,12 @@ abstract class BaseActivity : androidx.activity.ComponentActivity() {
     /** 4.0: false while the screen shows something the ⋮ does not belong to (the main chat's other tabs). */
     protected open fun branchMenuShown(): Boolean = true
 
+    /**
+     * 5.6: in the main chat the ⋮ lives inside the custom tab bar (opposite the settings gear), so Nova can sit
+     * at the exact centre of the screen under the camera; the platform action-bar item is hidden there.
+     */
+    protected open fun branchMenuInCustomBar(): Boolean = intent?.getBooleanExtra("main_chat", false) == true
+
     private var branchMenu: android.view.Menu? = null
     private val branchVisible = HashMap<Int, Boolean>()
 
@@ -246,7 +252,7 @@ abstract class BaseActivity : androidx.activity.ComponentActivity() {
         val r = super.onPreparePanel(featureId, view, menu)
         if (featureId == android.view.Window.FEATURE_OPTIONS_PANEL && branchMenu === menu) {
             hideBranchItems(menu)
-            menu.findItem(BRANCH_ID)?.isVisible = branchMenuShown() // 4.0: no chat ⋮ on the «ابزارها» / «پروژه‌ها» tabs
+            menu.findItem(BRANCH_ID)?.isVisible = branchMenuShown() && !branchMenuInCustomBar() // 4.0/5.6: no platform ⋮ on other tabs, nor beside the centred Nova
         }
         return r
     }
