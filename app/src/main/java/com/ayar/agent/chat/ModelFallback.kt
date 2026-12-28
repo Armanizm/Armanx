@@ -47,8 +47,12 @@ object ModelFallback {
     fun parseOrder(s: String?): List<Group> {
         val out = s.orEmpty().split(',').mapNotNull { Group.of(it) }.distinct().toMutableList()
         for (g in DEFAULT_ORDER) if (g !in out) {
-            val at = out.indexOfFirst { DEFAULT_ORDER.indexOf(it) > DEFAULT_ORDER.indexOf(g) }
-            if (at < 0) out += g else out.add(at, g)
+            // Insert right after the nearest preceding group in DEFAULT_ORDER that is already
+            // present (e.g. KILO after ZEN); with none present, at the start. Anchoring to the
+            // predecessor keeps the user's own ordering: "offline,zen" stays offline-first even
+            // though OFFLINE is last in DEFAULT_ORDER.
+            val anchor = DEFAULT_ORDER.subList(0, DEFAULT_ORDER.indexOf(g)).lastOrNull { it in out }
+            if (anchor == null) out.add(0, g) else out.add(out.indexOf(anchor) + 1, g)
         }
         return out
     }
