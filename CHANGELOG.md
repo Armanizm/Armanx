@@ -3,6 +3,11 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 5.1 — versionCode 47 — 2026-12-28 — «نوا بالای چت»
+- نوا از کنار پیام‌های دستیار به بالای وسط چت منتقل شد: در چت اصلی بین تب‌های «چت» و «پروژه‌ها» (آنلاین و آفلاین)، در چت‌های دیگر در ردیف هدر؛ عنوان گفت‌وگو، چیپ آنلاین/آفلاین، تنظیمات و مصرف کانتکست سر جایشان ماندند. صورت نوا با وضعیت واقعی عوض می‌شود (فکر/کار در حین اجرا، موفق یا خطا در پایان، خواب وقتی سرور داخلی یا مدل آفلاین خواب است) و انیمیشن فقط در حالت‌های زنده است.
+- پیام «در این آدرس سرور OpenCode پیدا نشد» که هر بار هنگام باز شدن اپ می‌آمد رفع شد: چت پیش از بالا آمدن سرور داخلی تاریخچه را می‌خواست و پاسخ موقت پورت (پیش از آماده شدن API) خطای قطعی حساب می‌شد. حالا در حالت داخلی این پاسخ‌ها در دورهٔ راه‌اندازی بی‌صدا دوباره تلاش می‌شوند و اگر سرور واقعاً بالا نیامد، دلیلش در نوار وضعیت چت دیده می‌شود، نه دیالوگ هر باره. سرور خارجی مثل قبل همان لحظه گزارش می‌شود.
+- EN: Nova moved from beside assistant messages to the top centre of the chat (between the Chat/Projects tabs in the main online+offline chat, in the header row elsewhere), with live states and animation only while thinking/working. Fixed the OpenCode-not-found dialog on every app open: while the built-in server is still starting, transient port answers are retried quietly and a real failure shows in the link pill instead of a dialog; external servers still report at once.
+
 ## 5.0 — versionCode 46 — 2026-12-28 — «نوا»
 - نوا، جغد آرمانکس، با شش حالت (منتظر، در حال فکر، در حال کار، موفق، گیج، خواب) وارد اپ شد: در گفت‌وگوی خالی سلام می‌دهد و کنار پیام‌های دستیار با حالت زنده (فکر و کار در حین اجرا، موفق یا گیج در پایان) دیده می‌شود. تصویرها WebP در `res/drawable-nodpi`؛ با «حذف انیمیشن‌ها»ی سیستم ثابت می‌ماند.
 - CI تازه (`.github/workflows/ci.yml`): روی هر PR آزمون‌ها اجرا و APK امضاشدهٔ رسمی به‌عنوان artifact ساخته می‌شود (منتشر نمی‌شود).

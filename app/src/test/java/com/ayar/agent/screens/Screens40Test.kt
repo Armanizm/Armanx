@@ -88,6 +88,7 @@ class Screens40Test {
         val decor = a.window.decorView
         assertNotNull("tabs in the bar", decor.findViewWithTag<View>("main-tabs"))
         assertNotNull("online/offline chip", decor.findViewWithTag<View>("mode-chip"))
+        assertNotNull("5.1: Nova at the top centre, between the tabs", decor.findViewWithTag<View>("header-nova"))
         assertEquals("the main thread is remembered", priv<OfflineChatViewModel>(a, "vm").chat.id, App.hub.settings.mainOfflineChatId)
         val frame = decor.findViewWithTag<android.widget.FrameLayout>("main-frame")
         val chat = frame.getChildAt(0)
@@ -131,6 +132,7 @@ class Screens40Test {
         val a = Robolectric.buildActivity(ChatActivity::class.java, i).setup().get(); idle()
         assertFalse(a.isFinishing)
         assertNotNull(a.window.decorView.findViewWithTag<View>("main-tabs"))
+        assertNotNull("5.1: Nova at the top centre, between the tabs", a.window.decorView.findViewWithTag<View>("header-nova"))
         val vm = priv<Any>(a, "vm")
         assertEquals("ses_main_40", vm.javaClass.getMethod("getSessionId").invoke(vm))
         shot(a, "05-main-online-en-light")

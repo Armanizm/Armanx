@@ -349,6 +349,15 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
                 if (working) rounded(color(R.color.stop_bg), 999) else gradientOval(), null)
         }
         header?.setModel(m.title, R.string.offline_model_chip_desc)
+        // 5.1: Nova's face in the top-centre header, from the real offline status
+        val nova = when {
+            agentRun()?.state == AgentRunner.State.RUNNING -> NovaState.WORKING
+            job?.isActive == true || modelLoading() -> NovaState.THINKING
+            !llm.ready() && !llm.anyReady() -> NovaState.SLEEPING // no model awake on the phone
+            chat.messages.lastOrNull()?.role == "assistant" -> NovaState.SUCCESS
+            else -> NovaState.IDLE
+        }
+        tabs?.setNovaState(nova); header?.setNova(nova)
         header?.setSubtitle(chat.project.takeIf { it.isNotBlank() }?.substringAfterLast('/') ?: getString(R.string.h_place_offline))
         title = chat.title.ifBlank { getString(R.string.llm_chat_title) }
         renderProject()
