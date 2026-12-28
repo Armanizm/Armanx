@@ -1,8 +1,8 @@
 {
-  "versionCode": 51,
-  "versionName": "5.5",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.5.apk",
-  "sha256": "1a486ab16cad9d274cb157c6013ef2b80181e938e30b7d9ae61297eacdc3eccd",
-  "notes_fa": "5.5: نوا کم‌مصرف‌تر شد و خطای «Agent not found: armanx-fast» رفع شد: کانفیگ در هر شروع سرور تازه نوشته می‌شود و اگر سرور ایجنت را نشناسد، اپ خودکار با ایجنت کامل ادامه می‌دهد. خروجی ابزارها و ویکی سقف گرفت و عنوان گفت‌وگو با مدل رایگان سریع ساخته می‌شود.",
-  "notes_en": "5.5: Nova uses fewer tokens and the «Agent not found: armanx-fast» error is fixed: the config is rewritten at every server start, with an automatic full-agent fallback. Capped tool/wiki output and fast free titles included."
+  "versionCode": 52,
+  "versionName": "5.6",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.6.apk",
+  "sha256": "01d7c12516695bff447671f07a32092411086469aad8f7882f4b1f47ea0524d4",
+  "notes_fa": "5.6: تم تاریک نوا مشکی واقعی شد و بنفش‌ها به آبی‌فیروزه‌ای نوا برگشتند؛ دکمهٔ ارسال، پروژهٔ جدید و حباب خالی پروژه‌ها هم فیروزه‌ای شدند. در تنظیمات هم هر تنظیم با کارت و خط جداکننده از تنظیم بعدی جدا شد. نوا هم دقیقاً وسط بالای صفحه زیر دوربین نشست و کادرش بزرگ‌تر شد تا گوش‌هایش بریده نشوند.",
+  "notes_en": "5.6: Nova's dark theme is now true black with Nova teal/cyan instead of purple (send, New project and the empty-projects bubble included), and every setting is separated by its own card and hairline dividers. Nova also sits at the exact centre of the top bar under the camera, in a larger frame so her ears are never clipped."
 }
