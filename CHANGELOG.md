@@ -3,6 +3,11 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 5.3 — versionCode 49 — 2026-12-28 — «پاسخ سریع»
+- حالت «پاسخ سریع»: پیام‌های چتی، سؤال، نظر و مقایسه به ایجنت سبک تازهٔ `armanx-fast` می‌روند (پرامپت کوتاه فارسی، فقط ابزار وب) و دیگر هزینهٔ پرامپت و اسکیمای همهٔ ابزارهای ایجنت کامل و یک جست‌وجوی بی‌مورد را نمی‌دهند؛ کار واقعی (فایل، کد، ترمینال، پروژه، پیوست، زمان‌بندی) با ایجنت کامل می‌ماند و انتخاب دستی ایجنت همیشه بر مسیریابی مقدم است. قاعدهٔ جست‌وجو: وب فقط برای اطلاعات روز یا نامطمئن، نه نظر و مقایسه و دانش عمومی (در ایجنت سریع و دستورهای ایجنت کامل).
+- بلوک حافظه دیگر هر نوبت انباشته نمی‌شود: بودجهٔ حافظهٔ آنلاین از ۷۰۰ به ۳۰۰ توکن و خلاصهٔ چرخان از ۵۰۰ به ۲۵۰ رسید و بلوکِ بدون تغییر دوباره ارسال نمی‌شود. فشرده‌سازی گفت‌وگوی اصلی هر ۶ نوبت (قبلاً ۱۲) یا با گذشتن کانتکست اندازه‌گیری‌شده از ۲۸ هزار توکن انجام می‌شود تا کانتکست زیر حدود ۳۰K بماند. جزئیات و روش اندازه‌گیری: `docs/5.3-notes.md`.
+- EN: Fast mode: chat, questions, opinions and comparisons route to a new light `armanx-fast` agent (short Persian prompt, web tools only) instead of paying for the full agent's prompt, every tool schema and an unneeded search; real work (files, code, terminal, projects, attachments, schedules) stays on the full agent, and a manually picked agent always wins. Web search only for current or uncertain information. The memory block no longer piles up every turn (online budget 700→300 tokens, rolling summary 500→250, unchanged block not re-sent), and the main thread compacts every 6 turns (was 12) or when measured context passes 28K tokens.
+
 ## 5.2 — versionCode 48 — 2026-12-28 — «نوای بزرگ‌تر»
 - نوا بالای چت بزرگ‌تر شد: از ۴۲ به ۷۲dp و وسط هدر روی تب‌ها نشست؛ دکمهٔ تنظیمات به لبهٔ راست چسبید، تب «چت» به سمت راست کشیده شد و «پروژه‌ها» فضای سمت چپ را گرفت تا بیشترین فضا برای آواتار باز شود. در چت‌های دیگر هم نوای هدر از ۴۲ به ۵۶dp رسید.
 - EN: Nova at the top of the chat is bigger: 42dp to 72dp, centred over the tabs, with the settings gear pushed to the edge, the Chat tab stretched toward it and Projects taking the far side, so the avatar gets the most room the header can give. In other chats the header Nova grows from 42dp to 56dp.

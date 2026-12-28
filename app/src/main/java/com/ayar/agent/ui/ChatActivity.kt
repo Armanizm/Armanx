@@ -13,6 +13,7 @@ import android.speech.SpeechRecognizer
 import android.widget.ImageView
 import com.ayar.agent.api.FileAttachment
 import com.ayar.agent.chat.Attachments
+import com.ayar.agent.chat.FastMode
 import com.ayar.agent.data.VoiceLang
 import com.ayar.agent.text.SpeechText
 import kotlinx.coroutines.Dispatchers
@@ -970,7 +971,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             sendWith(Attachments.shownText(text, files), onFail = {
                 // nothing was sent: give the files back so the user can retry
                 if (attachments.isEmpty()) { attachments.addAll(kept); renderAttachments() }
-            }) { api -> api.prompt(sessionId, text, sendModel(api), agentFor(selectedModel()), files, turnContext(text, history)) }
+            }) { api -> api.prompt(sessionId, text, sendModel(api), agentFor(selectedModel(), text, hasAttachments = true), files, turnContext(text, history)) }
             return
         }
         when (val cmd = SlashCommands.parse(text, serverCommands.map { it.name })) {
@@ -983,7 +984,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             null -> Unit
         }
         input.setText("")
-        sendWith(text) { api -> api.prompt(sessionId, text, sendModel(api), agentFor(selectedModel()), system = turnContext(text, history)) }
+        sendWith(text) { api -> api.prompt(sessionId, text, sendModel(api), agentFor(selectedModel(), text), system = turnContext(text, history)) }
     }
 
     // ---------------------------------------------------------------- 4.0 shared memory (online)
@@ -994,6 +995,9 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     /** The folder this chat's session lives in. */
     private fun chatDirectory(): String = hub.connectedDirectory?.takeIf { it.isNotBlank() } ?: hub.settings.activeDirectory
 
+    /** 5.3: the last context block sent in this session (hash), so an unchanged block is not re-sent every turn. */
+    private var lastContext: Pair<String, Int>? = null
+
     /**
      * 4.0: the context for this one turn, sent as the message's `system` (OpenCode 1) or hidden text (OpenCode 2): the
      * same profile + relevant memories block the offline chat gets (query = the recent topic, not only this message),
@@ -1002,11 +1006,17 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
      */
     private suspend fun turnContext(text: String, history: List<Pair<String, String>>): String? = try {
         val s = hub.settings
-        val mem = if (s.memoryUse) MemoryBridge.recallBlock(ThreadMemory.buildQuery(text, history), Memory.MAX_BUDGET) else null
+        // 5.3: online budget 300 tokens (was Memory.MAX_BUDGET = 700): the block is stored inside the message and
+        // re-read by every later model call, so its size compounds; the offline chat keeps its own budget.
+        val mem = if (s.memoryUse) MemoryBridge.recallBlock(ThreadMemory.buildQuery(text, history), ThreadMemory.ONLINE_MEMORY_BUDGET) else null
         val rolling = if (mainThread) MemoryBridge.rolling() else null
         val dir = chatDirectory()
         val notes = if (ThreadMemory.isProjectDir(dir) && notesSent.add(sessionId)) MemoryBridge.readNotes(dir) else null
-        ThreadMemory.contextBlock(mem, rolling, notes, dir.substringAfterLast('/'))
+        val block = ThreadMemory.contextBlock(mem, rolling, notes, dir.substringAfterLast('/'))
+        // 5.3: identical to last turn's block = already in the history the model reads; sending it again only
+        // grows the context. A changed block (new memories, new rolling summary) still goes.
+        if (block != null && lastContext == sessionId to block.hashCode()) null
+        else block.also { if (it != null) lastContext = sessionId to it.hashCode() }
     } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
 
     /** «یادت باشه …»: pinned memory at once (the message is still sent). */
@@ -1054,7 +1064,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                 MemoryBridge.summarize(sid, users, chatTitle, "online-chat:" + (model?.key ?: "default"), fresh, main, toMemory, online)
             }
         }
-        if (main && !leaving && ThreadMemory.shouldCompact(users, MemoryBridge.compactedAt(sid))) autoCompact(sid, users)
+        if (main && !leaving && ThreadMemory.shouldCompact(users, MemoryBridge.compactedAt(sid), serverContext?.measured)) autoCompact(sid, users)
     }
 
     /** 4.0: the main thread's own compaction (OpenCode summarises the old turns; the screen keeps showing them). */
@@ -1143,9 +1153,19 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     private fun isLocal(m: ModelInfo?): Boolean = LocalLlm.isLocalProvider(m?.providerId)
 
-    /** The offline agent (short prompt, few tools) when the setting is on and the model is the on-phone one. */
-    private fun agentFor(m: ModelInfo?): AgentInfo? {
-        if (!isLocal(m)) return selectedAgent()
+    /**
+     * The agent for one turn. Offline model: the short-prompt offline agent when the setting is on. Online:
+     * the user's own pick always wins; with no pick, plain conversation ([text] given, no attachments, not a
+     * project chat) goes to the light fast agent and real work stays on the full default agent (5.3, FastMode).
+     * Calls without [text] (retry, continue, fallback resend) keep the full agent, so nothing loses capability.
+     */
+    private fun agentFor(m: ModelInfo?, text: String? = null, hasAttachments: Boolean = false): AgentInfo? {
+        if (!isLocal(m)) {
+            selectedAgent()?.let { return it }
+            if (text != null && FastMode.route(text, hasAttachments, ThreadMemory.isProjectDir(chatDirectory())) == FastMode.Route.FAST)
+                return AgentInfo(FastMode.AGENT_ID, "fast", null)
+            return null
+        }
         // 2.4.1: the Coder models cannot run tools (they print the tool JSON as text and loop): chat-only agent, always
         val lm = LocalLlm.model(m?.modelId)
         if (lm != null && lm.chatOnly) return AgentInfo(LocalLlm.CHAT_AGENT_ID, "offline-chat", null)
