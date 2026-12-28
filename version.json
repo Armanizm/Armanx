@@ -1,8 +1,8 @@
 {
-  "versionCode": 42,
-  "versionName": "4.7",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.7.apk",
-  "sha256": "346edf9dc7b4985cc8de4e015aa08a05621c1ac89db5f46f2547ca943b7ad467",
-  "notes_fa": "۴.۷ نسخهٔ ایمن‌سازی: به‌روزرسانی داخل برنامه فقط از https گیت‌هاب، با SHA-256 الزامی، سقف ۲۰۰ مگابایت و بررسی گواهی امضا پیش از نصب؛ فایل توکن پل گوشی فقط برای مالک (600)؛ «باز کردن با / اشتراک» فایل‌ها حالا از یک کپی در cache (دسترسی محدودتر)؛ پشتیبان خودکار اندروید خاموش (از پشتیبان داخل برنامه استفاده کنید)؛ آدرس https:// سرور حفظ می‌شود و برای http به سرور غیرمحلی هشدار داده می‌شود.",
-  "notes_en": "4.7 hardening: in-app updates only from https GitHub, SHA-256 required, 200 MB cap and signing-certificate check before install; phone-bridge token file owner-only (600); file Open with / Share now goes through a copy in cache (narrower access); Android auto-backup off (use the in-app backup); https:// server addresses are kept and http to a non-local server shows a warning."
+  "versionCode": 43,
+  "versionName": "4.8",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.8.apk",
+  "sha256": "20f5022e1213c58b357ae0b89b45186eb3a9f0039d6db2a4504de304ea377d2d",
+  "notes_fa": "۴.۸ نسخهٔ ایمن‌سازی دوم: بازکردن بستهٔ لینوکس هرگز از راه پیوند نمادین بیرون از پوشهٔ خودش نمی‌نویسد و سقف حجم و تعداد فایل دارد؛ روی گوشی‌های فقط ۳۲ بیتی صفحهٔ روشنی می‌گوید که لینوکس و مدل آفلاین ممکن نیست و فقط گفت‌وگو با سرور راه دور کار می‌کند؛ خطاهای پنهان حالا در گزارش خطای محلی ثبت می‌شوند؛ اشتراک فایل بزرگ با نوار پیشرفت و بدون گیر کردن صفحه.",
+  "notes_en": "4.8 hardening: unpacking the Linux archive can no longer write through a symlink outside its folder and has size and file-count limits; 32-bit-only phones get a clear screen (Linux and the offline model need 64-bit, remote-server chat still works); silent errors are now recorded in the local crash log; sharing a big file shows a progress bar instead of freezing."
 }

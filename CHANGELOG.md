@@ -3,6 +3,14 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 4.8 — versionCode 43 — 2026-12-28 — «ایمن‌سازی ۲»
+- بازکردن tar (rootfs اوبونتو و بسته‌ها): هر فایل از مسیری نوشته می‌شود که پیوندهای نمادینِ از قبل بازشده را مثل خود لینوکس دنبال می‌کند (هدف مطلق = نسبت به rootfs)، پس هیچ فایلی از راه پیوندی که به بیرون اشاره می‌کند بیرون از پوشه نوشته نمی‌شود؛ پیوند نسبیِ بالاتر از ریشه ساخته نمی‌شود؛ hard link به symlink کپی نمی‌شود؛ سقف ۴ گیگابایت و ۴۰۰ هزار فایل. پیوندهای مطلق عادی اوبونتو (`/usr/bin/sh → /bin/dash`) مثل قبل می‌مانند.
+- گوشی‌های فقط ۳۲ بیتی: صفحهٔ اول توضیح می‌دهد که لینوکس، OpenCode و مدل آفلاین ۶۴ بیتی لازم دارند و فقط گفت‌وگو با سرور راه دور کار می‌کند؛ نصب لینوکس آنجا شروع نمی‌شود. ABIهای APK تغییری نکرده‌اند.
+- ۱۹ بلوک catch خالی: یا توضیح دارند چرا نادیده گرفتن درست است، یا یک رکورد غیرکشنده در گزارش خطای محلی ثبت می‌کنند (`CrashReporter.nonFatal`: فقط روی گوشی، حداکثر یک بار در دقیقه برای هر جا، با پوشاندن رازها).
+- اشتراک / «باز کردن با» فایل بزرگ (بیش از ۴ مگابایت) حالا در پس‌زمینه با پنجرهٔ کوچک پیشرفت و دکمهٔ لغو کپی می‌شود.
+- آزمون‌ها: 1124 tests (1121 pass, 0 failed, 3 skipped)، شامل 161 Robolectric screen tests. هنوز روی گوشی واقعی آزمایش نشده. جزئیات: `docs/4.8-notes.md`.
+- EN: Second hardening release. Tar extraction resolves every write through already-extracted symlinks the way the guest does (absolute targets are rootfs-relative), so nothing is written outside the staging folder; relative links climbing above the root are skipped, hard links to symlinks are not copied, 4 GB / 400k-entry caps. 32-bit-only phones get a clear onboarding note (Linux/OpenCode/offline model need 64-bit; remote-server chat works) and Linux install is blocked there. The 19 empty catch blocks now carry a reason or a rate-limited, redacted, local-only non-fatal record. Large file share/open-with copies off the main thread with a progress dialog. Tests: 1124 tests (1121 pass, 0 failed, 3 skipped) including 161 Robolectric screen tests.
+
 ## 4.7 — versionCode 42 — 2026-12-28 — «ایمن‌سازی»
 - به‌روزرسانی داخل برنامه: فقط https از github.com / raw.githubusercontent.com / objects.githubusercontent.com؛ SHA-256 در version.json الزامی است؛ سقف ۲۰۰ مگابایت؛ پیش از باز کردن نصب‌کننده، گواهی امضای APK دریافتی باید با گواهی آرمانکس نصب‌شده یکی باشد.
 - فایل توکن پل گوشی (`/root/.armanx/phone.json`) فقط برای مالک خواندنی/نوشتنی است (600).

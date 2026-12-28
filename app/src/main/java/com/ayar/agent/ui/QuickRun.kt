@@ -27,7 +27,7 @@ object QuickRun {
     /** proot shares the phone's network: a port free here is free inside Linux. Tries 8080… first (easy to remember). */
     fun freePort(): Int {
         for (p in 8080..8099) {
-            try { ServerSocket().use { it.reuseAddress = false; it.bind(InetSocketAddress("127.0.0.1", p)) }; return p } catch (_: Exception) { }
+            try { ServerSocket().use { it.reuseAddress = false; it.bind(InetSocketAddress("127.0.0.1", p)) }; return p } catch (_: Exception) { /* port taken: try the next one */ }
         }
         return ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { it.localPort }
     }

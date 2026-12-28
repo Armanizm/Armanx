@@ -177,6 +177,7 @@ class Installer(private val rt: LinuxRuntime, private val settings: Settings) {
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
+                // this registry/mirror failed: the loop tries the next one, the caller reports if none answers
             }
         }
         return null

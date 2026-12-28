@@ -86,6 +86,10 @@ class ServerController(private val context: Context, private val settings: Setti
     /** Starts (or resumes) the install; [update] = only fetch a newer OpenCode. */
     fun beginInstall(update: Boolean = false) {
         if (installing) return
+        // 4.8: a 32-bit-only phone cannot run the Linux runtime; never start downloading there
+        if (!Abi.has64Bit(android.os.Build.SUPPORTED_ABIS.toList())) {
+            installError = InstallException(InstallErrorKind.UNSUPPORTED_ABI, android.os.Build.SUPPORTED_ABIS.joinToString()); installChanged(); return
+        }
         installing = true; installError = null; installProgress = null; lastUpdateResult = null
         installChanged()
         installJob = scope.launch {

@@ -74,7 +74,7 @@ class V1Client(override val core: HttpCore) : OpenCodeApi {
             agent?.let { b.put("agent", it) }
             return quickText(core.callLong("POST", "session/$child/message", b.toString(), d()))
         } finally {
-            try { core.call("DELETE", "session/$child", query = d()) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { }
+            try { core.call("DELETE", "session/$child", query = d()) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { /* best-effort cleanup of the temporary child session; the answer is already in hand */ }
         }
     }
 

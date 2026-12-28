@@ -211,7 +211,7 @@ class TaskEditActivity : BaseActivity() {
             App.server.runtime.guest(GuestSetup.PROJECTS).listFiles()?.filter { it.isDirectory }?.map { GuestSetup.PROJECTS + "/" + it.name }?.sorted()?.let { dirs += it }
         }
         hub.scope.launch {
-            try { hub.ensure().projects().forEach { if (it.directory !in dirs && it.directory != "/") dirs += it.directory } } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+            try { hub.ensure().projects().forEach { if (it.directory !in dirs && it.directory != "/") dirs += it.directory } } catch (e: CancellationException) { throw e } catch (_: Exception) { /* server offline: the local project folders above are enough */ }
             if (dirs.isEmpty()) return@launch
             AlertDialog.Builder(this@TaskEditActivity).setTitle(R.string.choose_project)
                 .setItems(dirs.toTypedArray()) { _, i -> dirText.setText(dirs[i]) }.show()

@@ -65,7 +65,9 @@ object OpenCodeUpdates {
                 } else s.lastOpenCodeCheck = 0L // busy now: try again at the next start
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                // background check only (offline / registry down is normal): keep a breadcrumb, retry at the next start
+                com.ayar.agent.crash.CrashReporter.event("opencode update check failed: " + e.javaClass.simpleName)
             } finally {
                 checking = false
             }

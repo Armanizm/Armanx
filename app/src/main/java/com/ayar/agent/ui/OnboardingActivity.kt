@@ -52,7 +52,7 @@ class OnboardingActivity : BaseActivity() {
         frame.addView(AuroraView(this), android.widget.FrameLayout.LayoutParams(-1, -1))
         frame.addView(ScrollView(this).apply { addView(root); isFillViewport = true }, android.widget.FrameLayout.LayoutParams(-1, -1))
         setContentView(frame)
-        if (server.installing || intent.getBooleanExtra(EXTRA_INSTALL, false)) showInstall()
+        if (server.installing || builtin && intent.getBooleanExtra(EXTRA_INSTALL, false)) showInstall()
     }
 
     override fun onStart() {
@@ -79,7 +79,9 @@ class OnboardingActivity : BaseActivity() {
         choosePage.addView(hint(getString(R.string.onb_free_now, if (free >= 0) size(free) else "?")), matchWrap().apply { topMargin = dp(6) })
         if (!rt.isSupported) {
             builtin = false
-            choosePage.addView(textView(getString(R.string.inst_err_abi, android.os.Build.SUPPORTED_ABIS.joinToString()), 13.5f, R.color.error_text),
+            val only32 = !com.ayar.agent.runtime.Abi.has64Bit(android.os.Build.SUPPORTED_ABIS.toList())
+            choosePage.addView(textView(if (only32) getString(R.string.onb_32bit, android.os.Build.SUPPORTED_ABIS.joinToString())
+                else getString(R.string.inst_err_abi, android.os.Build.SUPPORTED_ABIS.joinToString()), 13.5f, R.color.error_text),
                 matchWrap().apply { topMargin = dp(8) })
         }
         val saveMirrors: () -> Unit
@@ -132,7 +134,7 @@ class OnboardingActivity : BaseActivity() {
         errorText = textView("", 14f, R.color.error_text)
         errorCard.addView(errorText, matchWrap())
         val row = horizontal(this)
-        row.addView(smallButton(getString(R.string.try_again)) { server.beginInstall() })
+        row.addView(smallButton(getString(R.string.try_again)) { if (builtin) server.beginInstall() })
         row.addView(smallButton(getString(R.string.onb_mirrors)) { MirrorFields.dialog(this, hub.settings) })
         row.addView(smallButton(getString(R.string.copy)) { copyToClipboard(errorText.text) })
         errorCard.addView(row, matchWrap())

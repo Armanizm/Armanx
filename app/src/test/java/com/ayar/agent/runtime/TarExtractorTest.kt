@@ -137,4 +137,59 @@ class TarExtractorTest {
         assertFalse(root.exists())
         assertTrue(File(outside, "keep.txt").exists())
     }
+
+    // ---- 4.8 hardening ----
+
+    @Test fun refusesWritingThroughSymlinkParentThatEscapes() {
+        val outside = Files.createTempDirectory("outside").toFile()
+        try {
+            // relative link climbing out of the root is never created
+            val t1 = TarWriter().apply { symlink("evil", "../../../../" + outside.path.trimStart('/')); file("evil/pwned", "x") }
+            val root1 = File(dir, "r1")
+            try { TarExtractor(fs).extractAll(ByteArrayInputStream(t1.bytes()), root1) } catch (_: IOException) { }
+            assertFalse(File(outside, "pwned").exists())
+            // absolute link: kept, but interpreted inside the rootfs, so the file lands in root/<outside>/pwned
+            val t2 = TarWriter().apply { symlink("abs", outside.path); file("abs/pwned", "y") }
+            val root2 = File(dir, "r2")
+            TarExtractor(fs).extractAll(ByteArrayInputStream(t2.bytes()), root2)
+            assertFalse(File(outside, "pwned").exists())
+            assertEquals("y", File(root2, outside.path.trimStart('/') + "/pwned").readText())
+            assertTrue(Files.isSymbolicLink(File(root2, "abs").toPath()))
+        } finally { outside.deleteRecursively() }
+    }
+
+    @Test fun ubuntuStyleAbsoluteAndRelativeLinksStillWork() {
+        val t = TarWriter().apply {
+            dir("usr/"); dir("usr/bin/"); symlink("bin", "usr/bin"); file("usr/bin/dash", "#!dash", 493)
+            symlink("usr/bin/sh", "/bin/dash"); dir("etc/"); dir("etc/alternatives/")
+            symlink("etc/alternatives/awk", "/usr/bin/dash"); symlink("usr/bin/awk", "/etc/alternatives/awk")
+            file("bin/true", "t", 493) // written through the relative bin → usr/bin link
+            hardlink("usr/bin/dash2", "usr/bin/dash")
+        }
+        val ex = TarExtractor(fs)
+        ex.extractAll(ByteArrayInputStream(t.bytes()), dir)
+        assertEquals("t", File(dir, "usr/bin/true").readText())
+        assertEquals("/bin/dash", Files.readSymbolicLink(File(dir, "usr/bin/sh").toPath()).toString())
+        assertEquals("#!dash", File(dir, "usr/bin/dash2").readText())
+        assertEquals(0, ex.skippedLinks)
+        assertEquals(File(dir, "usr/bin"), TarExtractor.resolveInside(dir, "bin"))
+        assertEquals(File(dir, "usr/bin"), TarExtractor.resolveInside(dir, "etc/alternatives/awk/..").let { it })
+    }
+
+    @Test fun linkEscapeRules() {
+        assertFalse(TarExtractor.linkEscapes("usr/bin/sh", "/bin/dash"))
+        assertFalse(TarExtractor.linkEscapes("usr/lib/x", "../../lib/y"))
+        assertTrue(TarExtractor.linkEscapes("usr/lib/x", "../../../etc"))
+        assertTrue(TarExtractor.linkEscapes("a", "../b"))
+        assertTrue(TarExtractor.linkEscapes("a", ""))
+        assertEquals(null, TarExtractor.resolveInside(dir, "../x"))
+    }
+
+    @Test fun dotDotAndCapsRefused() {
+        try { TarExtractor(fs).extractAll(ByteArrayInputStream(TarWriter().apply { file("a/../../x", "x") }.bytes()), dir); fail() } catch (_: IOException) { }
+        val many = TarWriter().apply { for (i in 0 until 5) file("f$i", "x") }
+        try { TarExtractor(fs, maxEntries = 3).extractAll(ByteArrayInputStream(many.bytes()), File(dir, "m")); fail() } catch (e: IOException) { assertTrue(e.message!!.contains("entries")) }
+        val big = TarWriter().apply { file("a", "12345"); file("b", "12345") }
+        try { TarExtractor(fs, maxBytes = 8).extractAll(ByteArrayInputStream(big.bytes()), File(dir, "b")); fail() } catch (e: IOException) { assertTrue(e.message!!.contains("larger")) }
+    }
 }

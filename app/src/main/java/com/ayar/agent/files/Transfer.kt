@@ -245,7 +245,7 @@ object Transfer {
                     filesDone += t.files; bytesDone += t.bytes; done++
                     report(src.name, force = false)
                     return
-                } catch (_: Exception) { }
+                } catch (_: Exception) { /* rename across folders not possible: fall through to copy + delete below */ }
             }
             copyItem(src, dest)
             deleteTree(src)

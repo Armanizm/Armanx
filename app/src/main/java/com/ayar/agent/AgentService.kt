@@ -71,6 +71,7 @@ class AgentService : Service() {
         try {
             androidx.core.app.NotificationManagerCompat.from(this).notify(Notifier.ID_RUN, Notifier.service(this))
         } catch (_: SecurityException) {
+            // notification permission was revoked: the service keeps working, only its notification is missing
         }
         // 3.0: an agent run always holds a partial wake lock (long tasks continue with the screen off)
         if (com.ayar.agent.agent.AgentRunner.active || com.ayar.agent.goals.GoalRunner.active || (App.server.shouldKeepService && App.hub.settings.wakeLock)) acquireWakeLock() else releaseWakeLock()

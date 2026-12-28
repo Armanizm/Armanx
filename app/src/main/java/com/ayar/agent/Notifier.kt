@@ -148,6 +148,7 @@ object Notifier {
         try {
             NotificationManagerCompat.from(ctx).notify(id, n)
         } catch (_: SecurityException) {
+            // notification permission revoked between canPost() and notify(): nothing to show, nothing to do
         }
     }
 

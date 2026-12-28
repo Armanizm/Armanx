@@ -5,8 +5,8 @@
 برنامهٔ اندروید فارسی (راست‌به‌چپ، با انگلیسی کامل) که یک لینوکس اوبونتوی داخلی (proot)، سرور **OpenCode** و یک **مدل آفلاین** (llama.cpp) را روی خود گوشی اجرا می‌کند و از آن‌ها یک ایجنت با حافظهٔ مشترک می‌سازد.
 
 - بسته: `com.ayar.agent` (نام قبلی «دستیار کد» / Ayar؛ شناسه و کلید امضا عوض نمی‌شوند)
-- نسخه: **4.7** (versionCode **42**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
-- آزمون‌ها: 1115 tests (1112 pass, 0 failed, 3 skipped)، شامل 161 Robolectric screen tests
+- نسخه: **4.8** (versionCode **43**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
+- آزمون‌ها: 1124 tests (1121 pass, 0 failed, 3 skipped)، شامل 161 Robolectric screen tests
 - معماری: لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی گوشی‌های **armeabi-v7a** برنامه نصب می‌شود ولی این دو بخش کار نمی‌کنند.
 
 <p>
@@ -69,8 +69,8 @@
 ## English summary
 
 **Armanx** — a Persian AI agent that runs on the phone itself: offline model, built-in Linux and OpenCode.
-Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **4.7** (versionCode 42),
-1115 tests (1112 pass, 0 failed, 3 skipped) including 161 Robolectric screen tests. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
+Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **4.8** (versionCode 43),
+1124 tests (1121 pass, 0 failed, 3 skipped) including 161 Robolectric screen tests. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
 phone, with an offline agent mode, hands-free voice conversation (4.5), scheduled jobs created from chat with a confirmation card (4.6), shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
 terminal, file manager and editor. The built-in Linux and offline model need arm64-v8a; on armeabi-v7a they do not work.
 

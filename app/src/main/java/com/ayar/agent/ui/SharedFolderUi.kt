@@ -43,7 +43,7 @@ object SharedFolderUi {
         }
         intents += Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)
         for (i in intents) {
-            try { a.startActivity(i); return } catch (_: ActivityNotFoundException) { } catch (_: SecurityException) { }
+            try { a.startActivity(i); return } catch (_: ActivityNotFoundException) { /* no such app: try the next intent */ } catch (_: SecurityException) { /* not exported to us: try the next intent */ }
         }
         a.copyToClipboard(rt.sharedHostDir().absolutePath)
         Toast.makeText(a, a.getString(R.string.shared_open_failed, displayRoot()), Toast.LENGTH_LONG).show()

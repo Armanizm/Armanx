@@ -64,7 +64,8 @@ class VadRecorder(private val out: File, private val vad: Vad, private val onLev
                     result = vad.feed(rms, FRAME_MS)
                     if (result != Vad.Result.CONTINUE) break
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                com.ayar.agent.crash.CrashReporter.nonFatal("voice capture", e) // stop listening; what was heard so far is still transcribed
             } finally {
                 runCatching { r.stop() }; runCatching { r.release() }
                 runCatching { raf.seek(0); raf.write(OfflineImages.wavHeader(bytes, rate)) }

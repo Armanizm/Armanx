@@ -35,6 +35,7 @@ object CrashReporter {
     @Volatile var store: ReportStore? = null; private set
     @Volatile private var installed = false
     @Volatile private var nonFatalCount = 0
+    private val nonFatalGate = NonFatalGate()
     /** Breadcrumb of the previous process (read before this one overwrites it). */
     @Volatile var previousState: JSONObject? = null; private set
     @Volatile var screen: String = ""; private set
@@ -75,8 +76,10 @@ object CrashReporter {
 
     /** A caught failure worth a report (no dialog). */
     fun nonFatal(where: String, e: Throwable) {
-        runCatching { Log.e(TAG, "non-fatal in $where", e) }
-        event("non-fatal in $where: " + e.javaClass.simpleName + ": " + (e.message ?: "").take(160))
+        // 4.8: one record per place per minute (a loop of the same failure cannot flood the log); local only, redacted
+        if (!nonFatalGate.allow(where, System.currentTimeMillis())) return
+        runCatching { Log.w(TAG, Redactor.redact("non-fatal in $where: $e", knownSecrets())) }
+        event(NonFatalGate.line(where, e))
         if (nonFatalCount++ >= MAX_NONFATAL_PER_PROCESS || app == null) return
         runCatching { store?.save(crashDoc(Thread.currentThread(), e, ReportKind.NONFATAL, where)) }
             .onFailure { runCatching { Log.e(TAG, "save failed", it) } }
@@ -324,6 +327,7 @@ object CrashReporter {
             proc.waitFor(2500, TimeUnit.MILLISECONDS)
             reader.join(500)
         } catch (_: Throwable) {
+            // logcat is optional in a report: no binary or not allowed on this ROM → the section stays empty
         } finally {
             runCatching { p?.destroy() }
         }

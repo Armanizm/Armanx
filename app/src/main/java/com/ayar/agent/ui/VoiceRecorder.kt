@@ -41,7 +41,8 @@ class VoiceRecorder(private val out: File) {
                     val n = r.read(buf, 0, buf.size)
                     if (n > 0) { raf.write(buf, 0, n); bytes += n }
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                com.ayar.agent.crash.CrashReporter.nonFatal("voice recorder", e) // the part recorded so far is kept and finished below
             } finally {
                 runCatching { raf.seek(0); raf.write(OfflineImages.wavHeader(bytes, rate)) }
                 runCatching { raf.close() }

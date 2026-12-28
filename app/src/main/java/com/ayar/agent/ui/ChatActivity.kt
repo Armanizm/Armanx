@@ -621,7 +621,8 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                 refreshControls()
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                com.ayar.agent.crash.CrashReporter.nonFatal("chat controls", e)
             }
         }
     }
@@ -1026,7 +1027,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             try {
                 hub.ensure().compact(sid, provider, modelId)
                 if (sid == sessionId) loadHistory()
-            } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { com.ayar.agent.crash.CrashReporter.nonFatal("chat compact", e) }
         }
     }
 
@@ -1363,7 +1364,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                 if (target == null) {
                     Toast.makeText(this@ChatActivity, R.string.undo_nothing, Toast.LENGTH_SHORT).show(); return@launch
                 }
-                if (sid in hub.busySessions) try { api.abort(sid) } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+                if (sid in hub.busySessions) try { api.abort(sid) } catch (e: CancellationException) { throw e } catch (_: Exception) { /* already stopped: revert below still runs */ }
                 api.revert(sid, target)
                 if (sid != sessionId) return@launch
                 // put the reverted message back in the composer, like the OpenCode TUI
@@ -1460,7 +1461,9 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                     c.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 && !c.isNull(it) }?.let { i -> size = c.getLong(i) }
                 }
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // size is only a hint for the attachment chip; the file is still attached
+            com.ayar.agent.crash.CrashReporter.nonFatal("attachment size", e)
         }
         return Triple(name, size, contentResolver.getType(uri))
     }

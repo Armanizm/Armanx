@@ -17,26 +17,49 @@ interface FsOps {
  * Minimal streaming tar reader (ustar + GNU long names + PAX paths) for unpacking the rootfs and the OpenCode
  * package without extra libraries. Device nodes and FIFOs are skipped (proot binds the host's /dev).
  */
-class TarExtractor(private val fs: FsOps) {
+class TarExtractor(
+    private val fs: FsOps,
+    /** 4.8: total bytes of regular files one archive may write (the Ubuntu rootfs is a few hundred MB). */
+    private val maxBytes: Long = MAX_BYTES,
+    /** 4.8: entry cap (the rootfs has ~15k entries). */
+    private val maxEntries: Int = MAX_ENTRIES,
+) {
 
     data class Entry(val name: String, val type: Char, val size: Long, val mode: Int, val link: String)
 
-    /** Extracts everything under [destination]. Refuses absolute paths and `..`. Returns the number of entries. */
+    /** Symlinks skipped because their target would leave the archive root (4.8). */
+    var skippedLinks = 0
+        private set
+
+    /**
+     * Extracts everything under [destination]. Refuses absolute paths and `..`. Returns the number of entries.
+     * 4.8: every write goes through [resolveInside], which follows already-extracted symlinks the way the guest
+     * would (absolute targets are rootfs-relative), so no entry can write through a link that points outside
+     * [destination]. Relative symlinks that climb above the root and hard links to outside are refused.
+     */
     fun extractAll(input: InputStream, destination: File, onEntry: (Int) -> Unit = {}): Int {
+        destination.mkdirs()
         val hardLinks = mutableListOf<Pair<File, File>>()
         var count = 0
+        var bytes = 0L
         read(input) { e, data ->
             val rel = safeRelative(e.name) ?: return@read
-            val out = File(destination, rel)
+            if (count >= maxEntries) throw IOException("Archive has too many entries (> $maxEntries)")
+            val out = hostPath(destination, rel)
             when (e.type) {
-                '5' -> { out.mkdirs(); fs.chmod(out, (e.mode and 0x1FF) or 0x1C0) }
+                '5' -> { if (java.nio.file.Files.isSymbolicLink(out.toPath())) deleteNoFollow(out); out.mkdirs(); fs.chmod(out, (e.mode and 0x1FF) or 0x1C0) }
                 '2' -> {
-                    out.parentFile?.mkdirs()
-                    deleteNoFollow(out)
-                    fs.symlink(e.link, out)
+                    if (linkEscapes(rel, e.link)) skippedLinks++
+                    else {
+                        out.parentFile?.mkdirs()
+                        deleteNoFollow(out)
+                        fs.symlink(e.link, out)
+                    }
                 }
-                '1' -> safeRelative(e.link)?.let { hardLinks += out to File(destination, it) }
+                '1' -> safeRelative(e.link)?.let { hardLinks += out to hostPath(destination, it) }
                 '0', '\u0000', '7' -> {
+                    bytes += e.size
+                    if (bytes > maxBytes) throw IOException("Archive is larger than ${maxBytes shr 20} MB")
                     out.parentFile?.mkdirs()
                     deleteNoFollow(out)
                     out.outputStream().use { o -> data.copyExactly(o, e.size) }
@@ -48,6 +71,8 @@ class TarExtractor(private val fs: FsOps) {
             if (count % 200 == 0) onEntry(count)
         }
         for ((link, target) in hardLinks) {
+            // never link or copy something that is itself a symlink (copyTo would follow it, maybe out of the root)
+            if (java.nio.file.Files.isSymbolicLink(target.toPath())) { skippedLinks++; continue }
             link.parentFile?.mkdirs()
             deleteNoFollow(link)
             if (!fs.hardLink(target, link)) {
@@ -57,6 +82,19 @@ class TarExtractor(private val fs: FsOps) {
         }
         onEntry(count)
         return count
+    }
+
+    /** Host file for archive path [rel]: its parent resolved inside [root] (throws if a symlinked parent escapes). */
+    private fun hostPath(root: File, rel: String): File {
+        val parent = rel.substringBeforeLast('/', "")
+        val dir = resolveInside(root, parent) ?: throw IOException("Refusing to write through a link outside rootfs: $rel")
+        val f = File(dir, rel.substringAfterLast('/'))
+        val rootCanon = root.canonicalFile
+        val parentCanon = f.parentFile!!.canonicalFile
+        if (parentCanon != rootCanon && !parentCanon.path.startsWith(rootCanon.path + File.separator)) {
+            throw IOException("Refusing path outside rootfs: $rel")
+        }
+        return f
     }
 
     /**
@@ -137,6 +175,45 @@ class TarExtractor(private val fs: FsOps) {
             return rel
         }
 
+        const val MAX_BYTES = 4L shl 30
+        const val MAX_ENTRIES = 400_000
+
+        /**
+         * 4.8: the host directory for guest-relative [rel] under [root], following symlinks that already exist there
+         * the way the guest (proot with [root] as /) would: absolute targets are rootfs-relative. Null when the path
+         * climbs above the root or the links loop.
+         */
+        fun resolveInside(root: File, rel: String): File? {
+            val todo = ArrayDeque(rel.split('/').filter { it.isNotEmpty() && it != "." })
+            val cur = ArrayList<String>()
+            var hops = 0
+            while (todo.isNotEmpty()) {
+                val part = todo.removeFirst()
+                if (part == "..") { if (cur.isEmpty()) return null; cur.removeAt(cur.size - 1); continue }
+                cur += part
+                val host = File(root, cur.joinToString("/")).toPath()
+                if (java.nio.file.Files.isSymbolicLink(host)) {
+                    if (++hops > 40) return null
+                    val t = java.nio.file.Files.readSymbolicLink(host).toString()
+                    cur.removeAt(cur.size - 1)
+                    if (t.startsWith("/")) cur.clear()
+                    t.split('/').filter { it.isNotEmpty() && it != "." }.asReversed().forEach { todo.addFirst(it) }
+                }
+            }
+            return if (cur.isEmpty()) root else File(root, cur.joinToString("/"))
+        }
+
+        /** 4.8: true when a symlink at [rel] with [target] points above the archive root (absolute = rootfs-relative, fine). */
+        fun linkEscapes(rel: String, target: String): Boolean {
+            if (target.isEmpty()) return true
+            if (target.startsWith("/")) return false
+            var depth = rel.split('/').filter { it.isNotEmpty() && it != "." }.size - 1
+            for (p in target.split('/')) {
+                when (p) { "", "." -> Unit; ".." -> if (--depth < 0) return true; else -> depth++ }
+            }
+            return false
+        }
+
         fun padded(size: Long): Long = (size + 511) / 512 * 512
 
         private fun checksumOk(h: ByteArray): Boolean {
@@ -203,7 +280,8 @@ class TarExtractor(private val fs: FsOps) {
 
         /** Deletes a file or (dangling) symlink without following it. */
         fun deleteNoFollow(f: File) {
-            try { java.nio.file.Files.deleteIfExists(f.toPath()) } catch (_: java.nio.file.DirectoryNotEmptyException) { }
+            // a non-empty directory stays: the archive re-lists a directory it already filled, nothing to replace
+            try { java.nio.file.Files.deleteIfExists(f.toPath()) } catch (_: java.nio.file.DirectoryNotEmptyException) { /* kept on purpose */ }
         }
     }
 }

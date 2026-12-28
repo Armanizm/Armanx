@@ -18,6 +18,9 @@ enum class Abi(val androidName: String, val ubuntuArch: String, val opencodePack
 
     companion object {
         /** First supported ABI in the device's preference order (Build.SUPPORTED_ABIS); null = unsupported (32-bit only). */
+        /** 4.8: Linux, OpenCode and the offline model need a 64-bit ABI; 32-bit-only phones get remote chat only. */
+        fun has64Bit(supported: List<String>): Boolean = supported.any { s -> entries.any { it.androidName == s } }
+
         fun pick(supported: List<String>): Abi? {
             for (s in supported) entries.firstOrNull { it.androidName == s }?.let { return it }
             return null

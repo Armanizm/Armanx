@@ -21,9 +21,11 @@ object FileActions {
     private fun uri(a: Activity, f: File): Uri = com.ayar.agent.files.SafeShare.uri(a, f)
 
     /** Android's «باز کردن با…» chooser (FileProvider URI, read-only grant). */
-    fun openWith(a: Activity, f: File) {
+    fun openWith(a: Activity, f: File) = com.ayar.agent.files.SafeShare.withUris(a, listOf(f)) { u -> openWithUri(a, f, u[0]) }
+
+    private fun openWithUri(a: Activity, f: File, u: Uri) {
         try {
-            val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri(a, f), FileKinds.mime(f.name))
+            val i = Intent(Intent.ACTION_VIEW).setDataAndType(u, FileKinds.mime(f.name))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             a.startActivity(Intent.createChooser(i, a.getString(R.string.files_open_with)))
         } catch (e: ActivityNotFoundException) {
@@ -33,9 +35,11 @@ object FileActions {
         }
     }
 
-    fun share(a: Activity, f: File) {
+    fun share(a: Activity, f: File) = com.ayar.agent.files.SafeShare.withUris(a, listOf(f)) { u -> shareUri(a, f, u[0]) }
+
+    private fun shareUri(a: Activity, f: File, u: Uri) {
         try {
-            val i = Intent(Intent.ACTION_SEND).setType(FileKinds.mime(f.name)).putExtra(Intent.EXTRA_STREAM, uri(a, f))
+            val i = Intent(Intent.ACTION_SEND).setType(FileKinds.mime(f.name)).putExtra(Intent.EXTRA_STREAM, u)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             a.startActivity(Intent.createChooser(i, f.name))
         } catch (e: Exception) {
@@ -46,8 +50,11 @@ object FileActions {
     /** 2.7: several files at once (ACTION_SEND_MULTIPLE). */
     fun shareMany(a: Activity, files: List<File>) {
         if (files.size == 1) { share(a, files[0]); return }
+        com.ayar.agent.files.SafeShare.withUris(a, files) { uris -> shareManyUris(a, files, uris) }
+    }
+
+    private fun shareManyUris(a: Activity, files: List<File>, uris: ArrayList<Uri>) {
         try {
-            val uris = ArrayList<Uri>(files.map { uri(a, it) })
             val types = files.map { FileKinds.mime(it.name) }.distinct()
             val type = if (types.size == 1 && types[0] != "*/*") types[0] else types.map { it.substringBefore('/') }.distinct().singleOrNull()?.takeIf { it != "*" }?.let { "$it/*" } ?: "*/*"
             val i = Intent(Intent.ACTION_SEND_MULTIPLE).setType(type).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)

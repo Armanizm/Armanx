@@ -289,7 +289,7 @@ class HistoryList(private val a: BaseActivity, private val mode: ChatMode, priva
                 if (frozen) return@launch
                 online = all.values.toList()
                 render()
-            } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { /* server not reachable: the list keeps what it showed; next refresh retries */ }
         }
     }
 
