@@ -1642,6 +1642,43 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     override fun onCopyText(text: CharSequence) = copyToClipboard(text)
 
+    /** 5.12: memories behind the «از حافظه استفاده شد» badge — see them, fix or delete/mute on the spot. */
+    override fun onMemoryBadge() {
+        val used = MemoryBridge.lastUsed
+        if (used.isEmpty() && !MemoryBridge.lastTasteUsed) return
+        val labels = used.map { it.text }.toTypedArray()
+        val msg = if (MemoryBridge.lastTasteUsed) getString(R.string.mem_used_taste) else null
+        android.app.AlertDialog.Builder(this).setTitle(R.string.mem_used_title).setMessage(msg)
+            .setItems(labels) { _, i ->
+                val item = used[i]
+                android.app.AlertDialog.Builder(this).setTitle(item.text)
+                    .setItems(arrayOf(getString(R.string.mem_edit), getString(R.string.mem_mute), getString(R.string.delete))) { _, j ->
+                        when (j) {
+                            0 -> {
+                                val e = android.widget.EditText(this).apply { setText(item.text); minLines = 3 }
+                                android.app.AlertDialog.Builder(this).setTitle(R.string.mem_edit).setView(e)
+                                    .setPositiveButton(R.string.save) { _, _ ->
+                                        val t = e.text.toString().trim()
+                                        if (t.isNotEmpty() && !com.ayar.agent.runtime.Memory.looksSecret(t))
+                                            hub.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                                App.server.toolkit.runTool(com.ayar.agent.runtime.Memory.editCommand(item.id, t, item.kind))
+                                            }
+                                    }.setNegativeButton(R.string.cancel, null).show()
+                            }
+                            1 -> hub.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                App.server.toolkit.runTool(com.ayar.agent.runtime.Memory.muteCommand(item.id, true))
+                            }
+                            else -> android.app.AlertDialog.Builder(this).setMessage(R.string.mem_delete_q)
+                                .setPositiveButton(R.string.delete) { _, _ ->
+                                    hub.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                        App.server.toolkit.runTool(com.ayar.agent.runtime.Memory.forgetCommand(listOf(item.id)))
+                                    }
+                                }.setNegativeButton(R.string.cancel, null).show()
+                        }
+                    }.show()
+            }.setNegativeButton(R.string.cancel, null).show()
+    }
+
     // 3.4: the text-selection toolbar (HyperOS floating action mode) is closed before the list changes under it
     private var actionMode: android.view.ActionMode? = null
     override fun onActionModeStarted(mode: android.view.ActionMode?) { super.onActionModeStarted(mode); actionMode = mode }

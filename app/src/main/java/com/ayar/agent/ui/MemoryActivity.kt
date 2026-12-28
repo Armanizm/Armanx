@@ -30,6 +30,9 @@ class MemoryActivity : BaseActivity() {
     private lateinit var statsLine: TextView
     private lateinit var search: EditText
     private var items: List<Memory.Item> = emptyList()
+    private lateinit var tasteBox: LinearLayout
+    private var kindFilter: String? = null
+    private var oldOnly = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,6 +53,13 @@ class MemoryActivity : BaseActivity() {
         root.addView(divider(0), matchWrap())
         root.addView(switchRow(getString(R.string.mem_auto), getString(R.string.mem_auto_sub), hub.settings.memoryAuto) { hub.settings.memoryAuto = it }, matchWrap())
 
+        // 5.12 taste profile cards: Nova fills them from chats, the user fixes them here (manual wins).
+        root.addView(sectionTitle(getString(R.string.mem_taste)))
+        root.addView(hint(getString(R.string.mem_taste_sub)), matchWrap())
+        tasteBox = vertical(this)
+        root.addView(tasteBox, matchWrap())
+        renderTaste()
+
         val row1 = horizontal(this)
         row1.addView(smallButton(getString(R.string.mem_profile)) { editProfile() })
         row1.addView(smallButton(getString(R.string.mem_add)) { editItem(null) })
@@ -60,6 +70,14 @@ class MemoryActivity : BaseActivity() {
             hint = getString(R.string.mem_search_hint); setSingleLine(); imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
             setOnEditorActionListener { _, _, _ -> load(); true }
         }
+        // 5.12 filters: by kind, and old ones only; plus controlled forgetting of old low-confidence items.
+        val filters = horizontal(this)
+        filters.addView(smallButton(getString(R.string.mem_filter_all)) { kindFilter = null; oldOnly = false; load() })
+        for (k in Memory.KINDS) filters.addView(smallButton(kindLabel(k)) { kindFilter = k; oldOnly = false; load() })
+        filters.addView(smallButton(getString(R.string.mem_filter_old)) { oldOnly = true; load() })
+        root.addView(filters, matchWrap().apply { topMargin = dp(8) })
+        root.addView(smallButton(getString(R.string.mem_prune)) { prune() }.apply { setTextColor(color(R.color.error_text)) }, wrapWrap())
+
         val sr = horizontal(this)
         sr.addView(search, LinearLayout.LayoutParams(0, -2, 1f))
         sr.addView(smallButton(getString(R.string.mem_search)) { load() })
@@ -88,10 +106,16 @@ class MemoryActivity : BaseActivity() {
         list.removeAllViews()
         list.addView(hint(getString(R.string.mem_loading)), matchWrap())
         val q = search.text.toString().trim()
-        run(Memory.listCommand(q.ifBlank { null })) { out ->
-            items = Memory.items(Memory.jsonOf(out)?.optJSONArray("items"))
+        run(Memory.listCommand(q.ifBlank { null }, kindFilter)) { out ->
+            var all = Memory.items(Memory.jsonOf(out)?.optJSONArray("items"))
+            if (oldOnly) {
+                val cutoff = System.currentTimeMillis() / 1000 - 180L * 86400
+                all = all.filter { (if (it.lastUsed > 0) it.lastUsed else it.updated) in 1 until cutoff }
+            }
+            items = all
             render(out == null)
         }
+        renderTaste()
         run(Memory.STATS_COMMAND) { out ->
             val o = Memory.jsonOf(out) ?: return@run
             statsLine.text = getString(R.string.mem_stats, o.optInt("items"), o.optInt("summaries"), o.optInt("files"),
@@ -109,9 +133,10 @@ class MemoryActivity : BaseActivity() {
         if (failed) { list.addView(textView(getString(R.string.mem_failed), 13.5f, R.color.error_text), matchWrap()); return }
         if (items.isEmpty()) { list.addView(hint(getString(R.string.mem_empty)), matchWrap()); return }
         for (it in items) {
-            list.addView(listRow(it.text, kindLabel(it.kind) + (if (it.source.isNotBlank()) " · " + it.source else ""), if (it.pinned) "📌" else null) {
-                editItem(it)
-            }, matchWrap())
+            val sub = kindLabel(it.kind) + " · " + getString(R.string.mem_confidence, (it.confidence * 100).toInt()) +
+                (if (it.muted) " · " + getString(R.string.mem_muted) else "") +
+                (if (it.source.isNotBlank()) " · " + it.source else "")
+            list.addView(listRow(it.text, sub, if (it.pinned) "📌" else null) { editItem(it) }, matchWrap())
         }
     }
 
@@ -139,8 +164,10 @@ class MemoryActivity : BaseActivity() {
             }.setNegativeButton(R.string.cancel, null)
         if (item != null) {
             b.setNeutralButton(R.string.more) { _, _ ->
-                AlertDialog.Builder(this).setItems(arrayOf(getString(if (item.pinned) R.string.mem_unpin else R.string.mem_pin), getString(R.string.delete))) { _, i ->
+                AlertDialog.Builder(this).setItems(arrayOf(getString(if (item.pinned) R.string.mem_unpin else R.string.mem_pin),
+                    getString(if (item.muted) R.string.mem_unmute else R.string.mem_mute), getString(R.string.delete))) { _, i ->
                     if (i == 0) run(Memory.pinCommand(item.id, !item.pinned)) { load() }
+                    else if (i == 1) run(Memory.muteCommand(item.id, !item.muted)) { load() }
                     else AlertDialog.Builder(this).setMessage(R.string.mem_delete_q)
                         .setPositiveButton(R.string.delete) { _, _ -> run(Memory.forgetCommand(listOf(item.id))) { load() } }
                         .setNegativeButton(R.string.cancel, null).show()
@@ -164,6 +191,54 @@ class MemoryActivity : BaseActivity() {
                     .onSuccess { App.server.llm.registerInOpenCode(); Toast.makeText(this, R.string.mem_saved, Toast.LENGTH_SHORT).show() }
                     .onFailure { Toast.makeText(this, R.string.mem_failed, Toast.LENGTH_LONG).show() }
             }.setNegativeButton(R.string.cancel, null).show()
+    }
+
+    private fun tasteLabel(sec: String) = getString(when (sec) {
+        "tone" -> R.string.mem_taste_tone; "format" -> R.string.mem_taste_format; "interests" -> R.string.mem_taste_interests
+        "projects" -> R.string.mem_taste_projects; else -> R.string.mem_taste_dislikes
+    })
+
+    /** 5.12: one card per taste section, read straight from profile.md; tapping edits that section only. */
+    private fun renderTaste() {
+        if (!::tasteBox.isInitialized) return
+        val f = tk.guestFile(Memory.PROFILE)
+        val profile = runCatching { if (f.isFile) f.readText() else "" }.getOrDefault("")
+        val taste = Memory.parseTaste(profile)
+        tasteBox.removeAllViews()
+        for (sec in Memory.TASTE_SECTIONS) {
+            val lines = taste[sec].orEmpty()
+            tasteBox.addView(listRow(tasteLabel(sec), if (lines.isEmpty()) getString(R.string.mem_taste_empty) else lines.joinToString(" · "), null) {
+                editTaste(sec, profile, taste)
+            }, matchWrap())
+        }
+    }
+
+    private fun editTaste(sec: String, profile: String, taste: Map<String, List<String>>) {
+        val box = vertical(this, 20)
+        box.addView(hint(getString(R.string.mem_taste_hint)), matchWrap())
+        val e = field(taste[sec].orEmpty().joinToString("\n"), 4)
+        box.addView(e, matchWrap())
+        AlertDialog.Builder(this).setTitle(tasteLabel(sec)).setView(box)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val next = taste.toMutableMap()
+                next[sec] = e.text.toString().lines().map { it.trim() }.filter { it.isNotEmpty() }
+                val f = tk.guestFile(Memory.PROFILE)
+                runCatching { f.parentFile?.mkdirs(); f.writeText(Memory.renderProfile(profile, next)) }
+                    .onSuccess { App.server.llm.registerInOpenCode(); Toast.makeText(this, R.string.mem_saved, Toast.LENGTH_SHORT).show(); renderTaste() }
+                    .onFailure { Toast.makeText(this, R.string.mem_failed, Toast.LENGTH_LONG).show() }
+            }.setNegativeButton(R.string.cancel, null).show()
+    }
+
+    /** 5.12 controlled forgetting: list old low-confidence items first, delete only after confirmation. */
+    private fun prune() {
+        run(Memory.pruneCommand()) { out ->
+            val found = Memory.items(Memory.jsonOf(out)?.optJSONArray("items"))
+            if (found.isEmpty()) { Toast.makeText(this, R.string.mem_prune_none, Toast.LENGTH_SHORT).show(); return@run }
+            AlertDialog.Builder(this).setTitle(R.string.mem_prune)
+                .setMessage(getString(R.string.mem_prune_q, found.size) + "\n\n" + found.take(10).joinToString("\n") { "• " + it.text })
+                .setPositiveButton(R.string.delete) { _, _ -> run(Memory.pruneCommand(yes = true)) { load() } }
+                .setNegativeButton(R.string.cancel, null).show()
+        }
     }
 
     /** Index a Linux file or folder (text, code, PDF with poppler, docx with pandoc) for search. */

@@ -9,7 +9,7 @@
 # Generated into Kotlin (runtime/MemoryScripts.kt) by scripts/gen_mem_kt.py; edit this file, then regenerate.
 import argparse, array, atexit, glob, hashlib, json, math, os, re, socket, sqlite3, subprocess, sys, time, unicodedata, urllib.request, zipfile
 
-VERSION = '2.9'
+VERSION = '5.12'
 HOME = os.environ.get('ARMANX_MEM_DIR') or os.path.join(os.path.expanduser('~'), '.armanx', 'memory')
 DB_PATH = os.path.join(HOME, 'memory.sqlite')
 PROFILE = os.path.join(HOME, 'profile.md')
@@ -22,6 +22,90 @@ PROFILE_TEMPLATE = (
     '<!-- Nova memory: facts and preferences every model should know about the user. Edit freely, keep it short. -->\n'
     '- Language: Persian (فارسی)\n'
 )
+# 5.12 taste profile: structured sections inside profile.md. Nova fills them from chats; the user edits them in the
+# app. Auto extraction only ever appends new lines, it never rewrites or deletes a line that is already there, so a
+# manual correction always wins.
+TASTE_SECTIONS = ('tone', 'format', 'interests', 'projects', 'dislikes')
+TASTE_HEADINGS = {'tone': 'Tone & language', 'format': 'Answer format', 'interests': 'Interests',
+                  'projects': 'Projects', 'dislikes': 'Dislikes'}
+TASTE_MAX_LINES = 8
+# Light consolidation: past this many preference items, the next summarize-chat promotes the strongest ones into
+# the taste profile and drops the promoted items (no extra model call, no background job).
+CONSOLIDATE_AT = 20
+_SECRET = re.compile(r'(?i)(password|passwd|رمز|پسورد|api[ _-]?key|token|secret|کد تایید|otp|cvv|\b\d{12,19}\b|sk-[a-z0-9]{10,})')
+_NEG = set('نه نیست نمی نمیخواهم نمی‌خواهم دیگر هیچوقت هرگز not no never dont dislike hate'.split())
+
+
+def looks_secret(text):
+    return bool(_SECRET.search(text or ''))
+
+
+def parse_taste(profile):
+    # {section: [lines]} from the '## Taste: <section>' blocks of profile.md (empty sections omitted).
+    out, cur = {}, None
+    for line in (profile or '').splitlines():
+        m = re.match(r'##\s*Taste:\s*(\w+)\s*$', line.strip())
+        if m:
+            cur = m.group(1).lower() if m.group(1).lower() in TASTE_SECTIONS else None
+            continue
+        if line.strip().startswith('#'):
+            cur = None
+            continue
+        if cur:
+            t = line.strip().lstrip('-').strip()
+            if t:
+                out.setdefault(cur, []).append(t)
+    return out
+
+
+def apply_taste(profile, taste):
+    # taste: {section: [lines]} or [{'section':..,'text':..}]. Appends only lines that are not already there
+    # (similar() counts as there) and never touches existing lines: manual edits win. Returns (profile, added).
+    if isinstance(taste, list):
+        d = {}
+        for e in taste:
+            if isinstance(e, dict) and e.get('section') in TASTE_SECTIONS and e.get('text'):
+                d.setdefault(e['section'], []).append(str(e['text']))
+        taste = d
+    if not isinstance(taste, dict) or not taste:
+        return profile, 0
+    current = parse_taste(profile)
+    added = 0
+    lines = (profile or '').rstrip('\n').splitlines()
+    for section in TASTE_SECTIONS:
+        want = [str(x).strip() for x in taste.get(section, []) if str(x).strip()]
+        have = current.get(section, [])
+        fresh = []
+        for t in want:
+            t = t.lstrip('-').strip()[:200]
+            if len(t) < 3 or looks_secret(t):
+                continue
+            if any(similar(h, t) for h in have + fresh):
+                continue
+            if len(have) + len(fresh) >= TASTE_MAX_LINES:
+                break
+            fresh.append(t)
+        if not fresh:
+            continue
+        heading = '## Taste: ' + section
+        idx = next((i for i, l in enumerate(lines) if l.strip() == heading), None)
+        if idx is None:
+            lines += ['', heading]
+            idx = len(lines) - 1
+        # insert after the section's existing lines
+        j = idx + 1
+        while j < len(lines) and not lines[j].strip().startswith('#'):
+            j += 1
+        while j > idx + 1 and not lines[j - 1].strip():
+            j -= 1
+        for t in fresh:
+            lines.insert(j, '- ' + t)
+            j += 1
+            added += 1
+    if not added:
+        return profile, 0
+    return '\n'.join(lines).rstrip() + '\n', added
+
 TEXT_EXT = ('.txt', '.md', '.markdown', '.rst', '.csv', '.tsv', '.json', '.yaml', '.yml', '.toml', '.ini', '.xml', '.html', '.htm',
             '.py', '.kt', '.kts', '.java', '.js', '.ts', '.tsx', '.jsx', '.c', '.h', '.cpp', '.hpp', '.go', '.rs', '.sh', '.sql',
             '.gradle', '.properties', '.css', '.dart', '.swift', '.rb', '.php', '.lua', '.tex', '.org', '.log', '.srt')
@@ -125,7 +209,15 @@ def connect():
         'CREATE INDEX IF NOT EXISTS files_path ON files(path);'
         'CREATE VIRTUAL TABLE IF NOT EXISTS files_fts USING fts5(norm, tokenize="unicode61 remove_diacritics 2");'
     )
-    db.execute("INSERT OR IGNORE INTO meta(key, value) VALUES('schema', '1')")
+    # 5.12 migration: confidence / last_used / muted on items (older stores gain the columns in place).
+    cols = [r[1] for r in db.execute('PRAGMA table_info(items)')]
+    if 'confidence' not in cols:
+        db.execute('ALTER TABLE items ADD COLUMN confidence REAL DEFAULT 0.7')
+    if 'last_used' not in cols:
+        db.execute('ALTER TABLE items ADD COLUMN last_used INTEGER')
+    if 'muted' not in cols:
+        db.execute('ALTER TABLE items ADD COLUMN muted INTEGER DEFAULT 0')
+    db.execute("INSERT OR IGNORE INTO meta(key, value) VALUES('schema', '2')")
     db.commit()
     return db
 
@@ -141,7 +233,9 @@ def fts_del(db, table, rowid):
 
 def item_dict(r, score=None):
     d = {'id': r['id'], 'kind': r['kind'], 'text': r['text'], 'source': r['source'] or '', 'created': r['created'],
-         'updated': r['updated'], 'pinned': bool(r['pinned'])}
+         'updated': r['updated'], 'pinned': bool(r['pinned']),
+         'confidence': r['confidence'] if r['confidence'] is not None else 0.7,
+         'last_used': r['last_used'], 'muted': bool(r['muted'])}
     if score is not None:
         d['score'] = round(score, 5)
     return d
@@ -398,17 +492,30 @@ def ranked(db, table, textcol, query, k, where='', args=()):
     return rrf(fts_ids, vec_ids)[:k], mode
 
 
+def rank_adjust(score, confidence, last_used, updated, at=None):
+    # 5.12: relevance stays first, but a trusted, recently used memory beats a stale, doubted one of similar
+    # relevance. Pure, so the app mirrors it (Memory.rankScore) and tests pin both.
+    at = at or now()
+    conf = 0.7 if confidence is None else max(0.0, min(1.0, confidence))
+    stamp = last_used or updated or at
+    age_days = max(0.0, (at - stamp) / 86400.0)
+    fresh = 1.0 / (1.0 + age_days / 90.0)  # halves about every three months untouched
+    return score * (0.6 + 0.8 * conf) * (0.75 + 0.25 * fresh)
+
+
 def search_items(db, query, k=8, kind=None):
-    where, args = '', ()
+    where, args = 'AND COALESCE(t.muted,0)=0', ()
     if kind:
-        where, args = 'AND t.kind=?', (kind,)
+        where += ' AND t.kind=?'
+        args = (kind,)
     hits, mode = ranked(db, 'items', 'text', query, k, where, args)
     out = []
     for i, s in hits:
         r = db.execute('SELECT * FROM items WHERE id=?', (i,)).fetchone()
-        if r is not None:
-            out.append(item_dict(r, s))
-    return out, mode
+        if r is not None and not r['muted']:
+            out.append(item_dict(r, rank_adjust(s, r['confidence'], r['last_used'], r['updated'])))
+    out.sort(key=lambda d: -d['score'])
+    return out[:k], mode
 
 
 def search_summaries(db, query, k=3):
@@ -462,24 +569,70 @@ def find_duplicate(db, text):
     return None
 
 
-def add_item(db, text, kind='note', source='', pinned=False, force=False):
+def demote_conflicts(db, text, kind):
+    # 5.12: a newer memory about the same thing with the opposite polarity («دیگر دوست ندارد») does not delete the
+    # older one; it lowers its confidence so ranking and the memory screen can surface it for the user to decide.
+    neg_new = bool(set(tokens(text)) & _NEG)
+    nt = set(tokens(text)) - STOP
+    if len(nt) < 2:
+        return 0
+    n = 0
+    for r in db.execute('SELECT * FROM items WHERE kind=? AND COALESCE(muted,0)=0', (kind,)).fetchall():
+        if similar(r['text'], text):
+            continue
+        ot = set(tokens(r['text'])) - STOP
+        if not ot:
+            continue
+        overlap = len(nt & ot) / float(min(len(nt), len(ot)))
+        if overlap >= 0.5 and bool(ot & _NEG) != neg_new:
+            db.execute('UPDATE items SET confidence=MIN(COALESCE(confidence,0.7), 0.3) WHERE id=?', (r['id'],))
+            n += 1
+    return n
+
+
+def add_item(db, text, kind='note', source='', pinned=False, force=False, confidence=0.7):
     text = (text or '').strip()
     if not text:
         raise ValueError('empty text')
+    if looks_secret(text):
+        raise ValueError('secrets are never stored as memories')
     if kind not in KINDS:
         raise ValueError('kind must be one of ' + ', '.join(KINDS))
     if not force:
         dup = find_duplicate(db, text)
         if dup is not None:
-            db.execute('UPDATE items SET updated=?, pinned=MAX(pinned, ?) WHERE id=?', (now(), 1 if pinned else 0, dup['id']))
+            db.execute('UPDATE items SET updated=?, pinned=MAX(pinned, ?), confidence=MAX(COALESCE(confidence,0.7), ?) WHERE id=?',
+                       (now(), 1 if pinned else 0, confidence, dup['id']))
             db.commit()
             return dup['id'], True
+    demote_conflicts(db, text, kind)
     t = now()
-    cur = db.execute('INSERT INTO items(kind, text, source, created, updated, pinned) VALUES(?,?,?,?,?,?)',
-                     (kind, text[:4000], source[:200], t, t, 1 if pinned else 0))
+    cur = db.execute('INSERT INTO items(kind, text, source, created, updated, pinned, confidence) VALUES(?,?,?,?,?,?,?)',
+                     (kind, text[:4000], source[:200], t, t, 1 if pinned else 0, confidence))
     fts_put(db, 'items', cur.lastrowid, text)
     db.commit()
     return cur.lastrowid, False
+
+
+def consolidate(db):
+    # 5.12 light consolidation, run inside summarize-chat (the call that already happens): too many loose
+    # preference items -> the strongest unpinned ones move into the taste profile and leave the item list.
+    rows = db.execute("SELECT * FROM items WHERE kind='preference' AND pinned=0 AND COALESCE(muted,0)=0"
+                      ' ORDER BY COALESCE(confidence,0.7) DESC, updated DESC').fetchall()
+    if len(rows) <= CONSOLIDATE_AT:
+        return 0
+    promote = rows[:5]
+    with open(PROFILE, encoding='utf-8') as f:
+        prof = f.read()
+    prof, added = apply_taste(prof, {'interests': [r['text'] for r in promote]})
+    if added:
+        with open(PROFILE, 'w', encoding='utf-8') as f:
+            f.write(prof)
+    for r in promote:
+        fts_del(db, 'items', r['id'])
+        db.execute('DELETE FROM items WHERE id=?', (r['id'],))
+    db.commit()
+    return len(promote)
 
 
 def add_summary(db, summary, chat_id='', title='', source=''):
@@ -648,6 +801,9 @@ def do_import(db, src, replace=False):
             added += 1
             if it.get('created'):
                 db.execute('UPDATE items SET created=? WHERE id=?', (int(it['created']), i))
+            if it.get('confidence') is not None or it.get('muted'):
+                db.execute('UPDATE items SET confidence=?, muted=? WHERE id=?',
+                           (float(it.get('confidence', 0.7)), 1 if it.get('muted') else 0, i))
     for s in data.get('summaries', []):
         if not db.execute('SELECT 1 FROM summaries WHERE summary=?', (s.get('summary', ''),)).fetchone():
             add_summary(db, s.get('summary', ''), s.get('chat_id', ''), s.get('title', ''), s.get('source', 'import'))
@@ -702,8 +858,11 @@ def main(argv=None):
     e = sub.add_parser('edit'); e.add_argument('id', type=int); e.add_argument('--text'); e.add_argument('--kind', choices=KINDS)
     f = sub.add_parser('forget', help='delete items (or --summary ids)'); f.add_argument('ids', type=int, nargs='+')
     f.add_argument('--summary', action='store_true')
-    for n in ('pin', 'unpin'):
+    for n in ('pin', 'unpin', 'mute', 'unmute'):
         x = sub.add_parser(n); x.add_argument('id', type=int)
+    pu = sub.add_parser('prune', help='old, low-confidence items (delete only with --yes)')
+    pu.add_argument('--days', type=int, default=180); pu.add_argument('--max-confidence', type=float, default=0.4)
+    pu.add_argument('--yes', action='store_true')
     pr = sub.add_parser('profile', help='profile show | edit | set (stdin) | path'); pr.add_argument('action', nargs='?', default='show',
                                                                                                      choices=('show', 'edit', 'set', 'path'))
     sc = sub.add_parser('summarize-chat', help='save a chat summary + candidate memories (JSON {"summary","memories":[{kind,text}]} or text)')
@@ -742,7 +901,11 @@ def main(argv=None):
         elif c == 'recall':
             items, mode = search_items(db, args.query, args.k)
             seen = set(i['id'] for i in items)
-            pinned = [item_dict(r) for r in db.execute('SELECT * FROM items WHERE pinned=1 ORDER BY updated DESC LIMIT 12') if r['id'] not in seen]
+            pinned = [item_dict(r) for r in db.execute('SELECT * FROM items WHERE pinned=1 AND COALESCE(muted,0)=0 ORDER BY updated DESC LIMIT 12') if r['id'] not in seen]
+            used = [i['id'] for i in items] + [i['id'] for i in pinned]
+            if used:
+                db.execute('UPDATE items SET last_used=? WHERE id IN (%s)' % ','.join('?' * len(used)), [now()] + used)
+                db.commit()
             with open(PROFILE, encoding='utf-8') as fh:
                 prof = fh.read()
             res = {'mode': mode, 'profile': prof, 'pinned': pinned, 'items': items,
@@ -787,6 +950,23 @@ def main(argv=None):
             n = db.execute('UPDATE items SET pinned=? WHERE id=?', (1 if c == 'pin' else 0, args.id)).rowcount
             db.commit()
             emit(args, {'id': args.id, 'ok': n == 1}, ('%sned #%d' % (c, args.id)) if n else 'no item')
+        elif c in ('mute', 'unmute'):
+            # «این را دیگر یادآوری نکن»: kept in the store and the memory screen, never recalled again.
+            n = db.execute('UPDATE items SET muted=? WHERE id=?', (1 if c == 'mute' else 0, args.id)).rowcount
+            db.commit()
+            emit(args, {'id': args.id, 'ok': n == 1, 'muted': c == 'mute'}, ('%sd #%d' % (c, args.id)) if n else 'no item')
+        elif c == 'prune':
+            cutoff = now() - args.days * 86400
+            rows = db.execute('SELECT * FROM items WHERE pinned=0 AND COALESCE(confidence,0.7)<=?'
+                              ' AND COALESCE(last_used, updated, created, 0)<? ORDER BY updated', (args.max_confidence, cutoff)).fetchall()
+            items = [item_dict(r) for r in rows]
+            if args.yes:
+                for r in rows:
+                    fts_del(db, 'items', r['id'])
+                    db.execute('DELETE FROM items WHERE id=?', (r['id'],))
+                db.commit()
+            emit(args, {'items': items, 'deleted': len(items) if args.yes else 0},
+                 ('deleted %d' if args.yes else '%d old low-confidence item(s)') % len(items))
         elif c == 'profile':
             if args.action == 'path':
                 emit(args, {'path': PROFILE}, PROFILE)
@@ -816,9 +996,18 @@ def main(argv=None):
                     continue
                 i, d = add_item(db, text, kind, args.source or 'chat')
                 (dups if d else added).append(i)
+            taste_added = 0
+            if data.get('taste'):
+                with open(PROFILE, encoding='utf-8') as fh:
+                    prof = fh.read()
+                prof, taste_added = apply_taste(prof, data['taste'])
+                if taste_added:
+                    with open(PROFILE, 'w', encoding='utf-8') as fh:
+                        fh.write(prof)
+            promoted = consolidate(db)
             backfill(db, 'items', 'text', limit=64)
             backfill(db, 'summaries', 'summary', limit=16)
-            emit(args, {'summary_id': sid, 'added': added, 'duplicates': dups},
+            emit(args, {'summary_id': sid, 'added': added, 'duplicates': dups, 'taste_added': taste_added, 'promoted': promoted},
                  'summary #%s, %d new, %d already known' % (sid, len(added), len(dups)))
         elif c == 'summaries':
             rows = [{'id': r['id'], 'chat_id': r['chat_id'] or '', 'title': r['title'] or '', 'summary': r['summary'], 'created': r['created']}
