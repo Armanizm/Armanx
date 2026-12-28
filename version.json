@@ -1,8 +1,8 @@
 {
-  "versionCode": 47,
-  "versionName": "5.1",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.1.apk",
-  "sha256": "867da7e0969c1ff2a3dd229f4917aad7f419bd09ae25d2a8e25fac3d27ab6b78",
-  "notes_fa": "5.1: نوا از کنار پیام‌ها به بالای وسط چت منتقل شد و صورتش با وضعیت واقعی عوض می‌شود؛ پیام خطای «سرور OpenCode پیدا نشد» هنگام باز شدن اپ دیگر نمی‌آید.",
-  "notes_en": "5.1: Nova moved from beside messages to the top centre of the chat with live states; the OpenCode-not-found dialog on app open is gone."
+  "versionCode": 48,
+  "versionName": "5.2",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-5.2.apk",
+  "sha256": "246462d81691da4ac6954f771af92b121735a6f36dd28a9b2ff06517580e1210",
+  "notes_fa": "5.2: نوا بالای چت بزرگ‌تر شد و وسط هدر نشست؛ تنظیمات به لبه چسبید و تب‌ها کشیده شدند تا بیشترین فضا برای آواتار باز شود.",
+  "notes_en": "5.2: Nova at the top of the chat is bigger and centred over the tabs, with the header rearranged to give her the most room."
 }
