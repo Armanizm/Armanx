@@ -54,11 +54,21 @@ object MemoryBridge {
 
     // ---------------------------------------------------------------- recall / pin
 
+    /** 5.12: memories that went into the last prompt block, for the «از حافظه استفاده شد» badge under the answer. */
+    @Volatile var lastUsed: List<Memory.Item> = emptyList()
+        private set
+    @Volatile var lastTasteUsed: Boolean = false
+        private set
+
     /** Profile + relevant memories as one prompt block ([Memory.promptBlock]), or null (not installed, nothing, error). */
     suspend fun recallBlock(query: String, budget: Int): String? = withContext(Dispatchers.IO) {
         if (query.isBlank() || !ready()) return@withContext null
         try {
-            App.server.toolkit.runTool(Memory.recallCommand(query))?.let { Memory.parseRecall(it) }?.let { Memory.promptBlock(it, budget) }
+            val res = App.server.toolkit.runTool(Memory.recallCommand(query))?.let { Memory.parseRecall(it) }
+                ?.let { Memory.promptResult(it, budget) }
+            lastUsed = res?.used.orEmpty()
+            lastTasteUsed = res?.tasteUsed == true
+            res?.block
         } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
     }
 
@@ -94,7 +104,7 @@ object MemoryBridge {
         if (online != null) sum = try { online(transcript)?.let { Memory.parseSummary(it) } } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
         if (sum != null) via = Via.ONLINE
         if (sum == null) { sum = localSummary(transcript); if (sum != null) via = Via.LOCAL }
-        val clean = sum?.let { Memory.Summary(it.summary.ifBlank { ThreadMemory.plainNote(turns) }, Memory.dedupe(it.memories, emptyList())) }
+        val clean = sum?.let { Memory.Summary(it.summary.ifBlank { ThreadMemory.plainNote(turns) }, Memory.dedupe(it.memories, emptyList()), it.taste) }
             ?: Memory.Summary(ThreadMemory.plainNote(turns), emptyList())
         if (clean.summary.isBlank() && clean.memories.isEmpty()) return@withContext null
         if (main) addRolling(clean.summary)

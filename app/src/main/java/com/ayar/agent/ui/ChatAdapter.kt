@@ -31,6 +31,7 @@ import com.ayar.agent.chat.DisplayRow
 import com.ayar.agent.chat.LiveBlock
 import com.ayar.agent.chat.ToolGrouping
 import com.ayar.agent.chat.StepTimeline
+import com.ayar.agent.runtime.MemoryBridge
 import com.ayar.agent.text.Bidi
 import com.ayar.agent.text.Markdown
 import java.text.SimpleDateFormat
@@ -52,6 +53,8 @@ class ChatAdapter(private val state: ChatState, private val cb: Callbacks, priva
         fun onSwitchModel()
         fun onCompact()
         fun onCopyText(text: CharSequence)
+        /** 5.12: the «از حافظه استفاده شد» badge under the last answer was tapped. */
+        fun onMemoryBadge() {}
         /** 3.4: the list is about to change while a text selection is active (finish the selection toolbar). */
         fun onBeforeListUpdate() {}
     }
@@ -240,7 +243,9 @@ class ChatAdapter(private val state: ChatState, private val cb: Callbacks, priva
     }
 
     private fun renderKey(r: DisplayRow, look: ChatLook.RowLook, items: List<ChatItem>): Int = look.hashCode() * 31 + when (r) {
-        is DisplayRow.Single -> itemKey(items[r.index])
+        is DisplayRow.Single -> itemKey(items[r.index]) * 31 +
+            if (items[r.index] is ChatItem.Assistant && r.index == items.indexOfLast { it is ChatItem.Assistant })
+                MemoryBridge.lastUsed.hashCode() * 2 + if (MemoryBridge.lastTasteUsed) 1 else 0 else 0
         is DisplayRow.ToolGroup -> {
             var k = r.id.hashCode() * 31 + (if (r.id in expandedGroups) 1 else 0) + tlSig(r.id) * 7
             for (i in r.indices) k = k * 31 + itemKey(items[i])
@@ -549,6 +554,17 @@ class ChatAdapter(private val state: ChatState, private val cb: Callbacks, priva
         }
         // 4.1: `armanx://` links in the answer as tappable chips («باز کردن پروژه», «به‌روزرسانی OpenCode», …)
         AppLinks.chipRow(ctx, answer)?.let { col.addView(it, matchWrap()) }
+        // 5.12: small badge under the newest answer when memories/taste went into its prompt; tap to see/fix them.
+        val isLast = items.indexOfLast { it is ChatItem.Assistant && it.stableId == item.stableId } ==
+            items.indexOfLast { it is ChatItem.Assistant }
+        if (isLast && (MemoryBridge.lastUsed.isNotEmpty() || MemoryBridge.lastTasteUsed)) {
+            val badge = ctx.textView("🧠 " + ctx.getString(R.string.mem_used_badge), sp(11.5f), R.color.muted).apply {
+                setPadding(ctx.dp(8), ctx.dp(3), ctx.dp(8), ctx.dp(3))
+                background = ctx.rounded(ctx.color(R.color.surface), 12, ctx.color(R.color.border))
+                setOnClickListener { cb.onMemoryBadge() }
+            }
+            col.addView(badge, wrapWrap().apply { topMargin = ctx.dp(6) })
+        }
         return updaters
     }
 
