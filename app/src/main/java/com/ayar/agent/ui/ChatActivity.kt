@@ -177,7 +177,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         if (tabs != null && (intent.hasExtra(ProjectChat.EXTRA_PROJECT) || intent.getStringExtra(EXTRA_SESSION)?.let { it != hub.settings.mainSessionId } == true)) {
             startActivity(Intent(this, ChatPageActivity::class.java).putExtras(intent)); return
         }
-        // 4.4 «اشتراک با آرمانکس»: the main chat already open gets the shared text in its composer (no auto-send)
+        // 4.4 «اشتراک با نوا»: the main chat already open gets the shared text in its composer (no auto-send)
         intent.getStringExtra(EXTRA_DRAFT)?.let { intent.removeExtra(EXTRA_DRAFT); useSuggestion(it) }
         val id = intent.getStringExtra(EXTRA_SESSION) ?: return
         useDirectoryOf(intent)

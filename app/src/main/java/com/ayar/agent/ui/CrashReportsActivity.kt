@@ -148,7 +148,7 @@ object CrashUi {
             val uri = com.ayar.agent.files.SafeShare.uri(a, out)
             val compact = shortText(f)
             val i = Intent(Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(Intent.EXTRA_SUBJECT, "Armanx " + f.name.removeSuffix(".txt"))
+                .putExtra(Intent.EXTRA_SUBJECT, "Nova " + f.name.removeSuffix(".txt"))
                 .putExtra(Intent.EXTRA_TEXT, compact)
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

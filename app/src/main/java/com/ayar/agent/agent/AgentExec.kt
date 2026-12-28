@@ -14,7 +14,7 @@ import java.util.Locale
 
 /**
  * 3.0: runs the agent's tools. Shell-like tools run inside the built-in Linux (proot, never root) through the same
- * plumbing as the toolkit; file tools work on the files directly (guest rootfs, the shared Armanx folder, and the phone
+ * plumbing as the toolkit; file tools work on the files directly (guest rootfs, the shared Nova folder, and the phone
  * storage /sdcard/… through the file manager's [FileOps]), which is faster than starting proot and also reaches the
  * phone storage the Linux cannot see.
  */

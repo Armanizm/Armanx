@@ -265,7 +265,7 @@ object Toolchain {
     fun pathWith(base: String): String =
         "$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$BUILD_TOOLS:$GRADLE_LINK/bin:$JAVA_HOME/bin:$base"
 
-    val PROFILE_SCRIPT = """# Android build toolchain (written by Armanx)
+    val PROFILE_SCRIPT = """# Android build toolchain (written by Nova)
 export JAVA_HOME=$JAVA_HOME
 export ANDROID_HOME=$SDK
 export ANDROID_SDK_ROOT=$SDK
@@ -322,7 +322,7 @@ case ":${'$'}PATH:" in *":$SDK/cmdline-tools/latest/bin:"*) ;; *) export PATH="$
     }
 
     /** Gradle init script that sends Google Maven / Maven Central / plugin portal requests to [m]. */
-    fun mavenInitScript(m: MavenMirror): String = """// Armanx: Maven mirror for Iran (written by the app; remove the mirror in Settings to delete this file)
+    fun mavenInitScript(m: MavenMirror): String = """// Nova: Maven mirror for Iran (written by the app; remove the mirror in Settings to delete this file)
 def armanxRewrite = { repo ->
     if (!(repo instanceof MavenArtifactRepository)) return
     def u = repo.url.toString()
@@ -369,7 +369,7 @@ allprojects {
 
     /** Agent instructions (appended to the global AGENTS.md and copied to /root/projects/AGENTS.md). */
     val AGENTS_SECTION = """
-## Building Android APKs on this phone (toolchain installed by the Armanx app)
+## Building Android APKs on this phone (toolchain installed by the Nova app)
 
 Installed: JDK 17 (`JAVA_HOME=$JAVA_HOME`), Android SDK at `$SDK` (`ANDROID_HOME`):
 platforms `android-35` and `android-36`, build-tools `$BUILD_TOOLS_VERSION` whose native tools (aapt, aapt2, zipalign,
@@ -397,7 +397,7 @@ Rules that matter here:
 - The APK ends up in `app/build/outputs/apk/debug/app-debug.apk`. After a successful build copy it to
   `$SHARED_APK_DIR/` when `${SharedLayout.GUEST_ROOT}` exists (that is the phone's `Download/Armanx/APKs` folder, visible
   in any file manager), otherwise to `$LOCAL_APK_DIR/`, with a descriptive name (`<app>-<version>-debug.apk`). Then tell the user the path and that the
-  Armanx app shows it under «APKهای ساخته‌شده» with an «نصب» (install) button.
+  Nova app shows it under «APKهای ساخته‌شده» with an «نصب» (install) button.
 - No emulator or connected device here; you cannot run instrumented tests. Unit tests (`./gradlew testDebugUnitTest`) work.
 - No Android Studio templates: prefer plain Views or Jetpack Compose with few dependencies (Compose builds are slower).
 """

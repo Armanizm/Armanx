@@ -204,7 +204,7 @@ object SelfTestRedact {
     private val MAC = Regex("\\b[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5}\\b")
     private val IPV6 = Regex("\\b(?:[0-9A-Fa-f]{1,4}:){4,7}[0-9A-Fa-f]{1,4}\\b")
     private val SERIAL = Regex("(?i)\\b(serial|android_id|imei|ssid|bssid|account)\\s*[:=]\\s*\\S+")
-    /** Paths in the user's own folders other than Armanx's: keep the folder, hide the file name. */
+    /** Paths in the user's own folders other than Nova's: keep the folder, hide the file name. */
     private val USER_FILE = Regex("(/(?:sdcard|storage/emulated/0)/(?:Download|DCIM|Pictures|Documents|Music|Movies)/)(?!Armanx\\b)([^\\s/'\"]+(?:/[^\\s'\"]+)?)")
 
     fun text(s: String, known: Collection<String> = emptyList()): String {
@@ -243,7 +243,7 @@ class SelfTestReport(
     private fun r(s: String) = SelfTestRedact.text(s, known)
 
     fun summaryText(): String = buildString {
-        append("خودآزمایی آرمانکس / Armanx self-test — ").append(level.fa).append(" / ").append(level.en).append('\n')
+        append("خودآزمایی نوا / Nova self-test — ").append(level.fa).append(" / ").append(level.en).append('\n')
         append("زمان / time: ").append(ReportText.stamp(started)).append(" · ").append(secs(ended - started)).append('\n')
         append("نتیجه / result: ")
         append(listOf(CheckStatus.PASS, CheckStatus.WARN, CheckStatus.FAIL, CheckStatus.SKIP).joinToString(" · ") { "${it.mark} ${count(it)} ${it.fa}/${it.en}" })

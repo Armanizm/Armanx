@@ -12,7 +12,7 @@ import androidx.annotation.DrawableRes
 import com.ayar.agent.R
 
 /**
- * Nova (نوا) — Armanx's owl character: an independent, capable agent that remembers its user.
+ * Nova (نوا) — Nova's owl character: an independent, capable agent that remembers its user.
  * One artwork + one spoken description per state; screens switch state, never artwork directly.
  * Artwork: res/drawable-nodpi/nova_*.webp, 512x512 (concept sheet approved by Arman, 2026-12-28).
  */

@@ -61,7 +61,7 @@ import java.util.concurrent.TimeUnit
  * long-press on a message: copy, select, regenerate the last answer, edit and resend the last question; answers show
  * code blocks with a copy button; optional per-chat «نقش» (instructions added to the system prompt).
  *
- * 2.8: pictures (gallery / file manager / Armanx files) go to a model with vision (Qwen3.5 4B, Gemma 4 E4B) as
+ * 2.8: pictures (gallery / file manager / Nova files) go to a model with vision (Qwen3.5 4B, Gemma 4 E4B) as
  * image_url data URLs (downscaled to 1024 px, JPEG), with thumbnails in chips and bubbles and a copy in app storage
  * for saved chats; «متن عکس (OCR)» when the toolkit's OCR is installed; 🎤 voice notes transcribed by whisper when the
  * toolkit's speech-to-text is installed (otherwise Android's speech input); optional thinking mode (menu).
@@ -232,7 +232,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         if (vm.streaming) attachStream()
         val anchor = vm.scrollAnchor
         if (anchor >= 0) scroll.post { scroll.scrollTo(0, anchor) }
-        // 4.4 «اشتراک با آرمانکس»: a shared item starts a new chat (the user presses send)
+        // 4.4 «اشتراک با نوا»: a shared item starts a new chat (the user presses send)
         if (intent.getBooleanExtra(EXTRA_NEW_CHAT, false)) { intent.removeExtra(EXTRA_NEW_CHAT); if (!chat.isEmpty) newChat() }
         handleFiles(intent)
         draftFrom(intent)

@@ -50,7 +50,7 @@ object PhoneNotes {
 }
 
 /**
- * 3.3: opening another app (Messages, Phone, Clock, camera, browser, settings, share sheet). While Armanx is on screen
+ * 3.3: opening another app (Messages, Phone, Clock, camera, browser, settings, share sheet). While Nova is on screen
  * the app opens directly; from the background (goals, screen off) Android 14 blocks that, so a notification «بزنید تا
  * باز شود» opens it when the user taps. Never sends or calls anything itself.
  */
@@ -73,7 +73,7 @@ object PhoneLaunch {
 
     fun result(how: How, opened: String): com.ayar.agent.agent.ToolResult = when (how) {
         How.OPENED -> com.ayar.agent.agent.ToolResult(true, opened)
-        How.NOTIFIED -> com.ayar.agent.agent.ToolResult(true, "Armanx is in the background, so Android did not allow opening it directly; " +
+        How.NOTIFIED -> com.ayar.agent.agent.ToolResult(true, "Nova is in the background, so Android did not allow opening it directly; " +
             "a notification asks the user to tap it to open. Tell the user to tap the notification.")
         How.FAILED -> com.ayar.agent.agent.ToolResult(false, "Error: could not open it (no app for this on the phone, or notifications are off).")
     }
@@ -81,7 +81,7 @@ object PhoneLaunch {
 
 // ------------------------------------------------------------------------------------------------ reminders
 
-/** 3.3: Armanx's own reminders: filesDir/reminders.json + one exact alarm each (USE_EXACT_ALARM), re-armed after boot. */
+/** 3.3: Nova's own reminders: filesDir/reminders.json + one exact alarm each (USE_EXACT_ALARM), re-armed after boot. */
 object Reminders {
     private fun file(ctx: Context) = File(ctx.filesDir, "reminders.json")
     @Synchronized fun all(ctx: Context): List<Reminder> = ReminderBook.fromJson(runCatching { file(ctx).readText() }.getOrNull())

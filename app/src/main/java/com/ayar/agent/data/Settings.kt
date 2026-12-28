@@ -62,7 +62,7 @@ class Settings(context: Context) {
     var themeMode: ThemeMode
         get() = ThemeMode.from(prefs.getString("theme", null))
         set(v) = prefs.edit().putString("theme", v.key).apply()
-    /** 2.3: Material You colours from the wallpaper (Android 12+); off = the Armanx brand palette. */
+    /** 2.3: Material You colours from the wallpaper (Android 12+); off = the Nova brand palette. */
     var dynamicColor: Boolean
         get() = prefs.getBoolean("dynamic_color", false)
         set(v) = prefs.edit().putBoolean("dynamic_color", v).apply()
@@ -321,7 +321,7 @@ class Settings(context: Context) {
     var privateMode: Boolean
         get() = prefs.getBoolean("private_mode", false)
         set(v) = prefs.edit().putBoolean("private_mode", v).apply()
-    /** 4.4: Armanx tools (wiki, memory, OCR, speech) offered to the online model through MCP (on by default). */
+    /** 4.4: Nova tools (wiki, memory, OCR, speech) offered to the online model through MCP (on by default). */
     var armanxTools: Boolean
         get() = prefs.getBoolean("armanx_tools", true)
         set(v) = prefs.edit().putBoolean("armanx_tools", v).apply()

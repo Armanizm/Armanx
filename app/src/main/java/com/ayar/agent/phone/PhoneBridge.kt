@@ -70,11 +70,11 @@ object BridgeProtocol {
 
     /** The `armanx-phone` command installed in the built-in Linux (bash + curl, both in the base system). */
     const val CLI = """#!/bin/bash
-# armanx-phone: Armanx 3.3 phone abilities for online models (only while «اجازه به مدل آنلاین» is on).
+# armanx-phone: Nova 3.3 phone abilities for online models (only while «اجازه به مدل آنلاین» is on).
 # usage: armanx-phone list | armanx-phone call <tool> '<json args>'
 CONF=/root/.armanx/phone.json
 if [ ! -f "${'$'}CONF" ]; then
-  echo "Phone abilities are not allowed for online models (Armanx > توانایی‌های گوشی > «اجازه به مدل آنلاین»)." >&2; exit 2
+  echo "Phone abilities are not allowed for online models (Nova > توانایی‌های گوشی > «اجازه به مدل آنلاین»)." >&2; exit 2
 fi
 PORT=${'$'}(sed -n 's/.*"port"[^0-9]*\([0-9]*\).*/\1/p' "${'$'}CONF")
 TOKEN=${'$'}(sed -n 's/.*"token"[^"]*"\([^"]*\)".*/\1/p' "${'$'}CONF")

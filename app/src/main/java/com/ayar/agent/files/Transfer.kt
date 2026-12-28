@@ -13,7 +13,7 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * 2.7 bulk copy / move between any two roots (phone storage ↔ Linux projects ↔ Armanx), zip and unzip, with progress,
+ * 2.7 bulk copy / move between any two roots (phone storage ↔ Linux projects ↔ Nova), zip and unzip, with progress,
  * cancel and conflict handling. Pure JVM (java.io / java.nio / java.util.zip) and unit-tested on temp folders.
  *
  * Links are never followed (copied as links when the file system allows it, otherwise skipped).

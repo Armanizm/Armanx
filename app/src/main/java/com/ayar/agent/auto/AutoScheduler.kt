@@ -121,7 +121,7 @@ class BootReceiver : BroadcastReceiver() {
             {
                 AutoScheduler.rescheduleAll(context)
                 runCatching { com.ayar.agent.goals.GoalEngine.recover(context, intent.action ?: "boot") ; com.ayar.agent.goals.GoalEngine.kickLater(context) } // 3.2
-                com.ayar.agent.phone.Reminders.rearm(context) // 3.3: Armanx reminders survive reboots / time changes
+                com.ayar.agent.phone.Reminders.rearm(context) // 3.3: Nova reminders survive reboots / time changes
             }
         }
     }

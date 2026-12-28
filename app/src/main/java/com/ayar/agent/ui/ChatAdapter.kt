@@ -38,7 +38,7 @@ import java.util.Date
 
 /**
  * Chat list over [ChatState], drawn like a messenger (2.1): the user's bubbles on the right in the accent colour,
- * the agent's answers in left bubbles next to the Armanx avatar, consecutive messages grouped, small times, an
+ * the agent's answers in left bubbles next to the Nova avatar, consecutive messages grouped, small times, an
  * animated typing indicator and a live "what I'm doing now" card while a tool runs.
  *
  * Rows are [DisplayRow]s from [ChatLook.rows]. Updates go through DiffUtil. While an answer streams, the row's views

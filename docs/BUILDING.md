@@ -1,4 +1,4 @@
-# Building Armanx / ساخت آرمانکس
+# Building Nova / ساخت نوا
 
 ## Layout
 
@@ -43,14 +43,14 @@ keyPassword=…
 
 - **Official builds** use the original key (`ayar-release.jks`, cert SHA-256 `3d24a406b4909943…`), which lives only in
   the owner's offline backup (`signing/`). Copy both files into `app/` before building. Only APKs signed with this key
-  can update an installed Armanx.
+  can update an installed Nova.
 - **Your own key** (for a fork or testing):
   ```sh
   cd app
   keytool -genkeypair -v -keystore my-release.jks -alias mykey -keyalg RSA -keysize 4096 -validity 10000
   # then create keystore.properties as above with storeFile=my-release.jks
   ```
-  An APK signed with another key installs only after uninstalling the official Armanx (its data is lost).
+  An APK signed with another key installs only after uninstalling the official Nova (its data is lost).
 - **No `keystore.properties`**: `assembleRelease` prints a warning and signs with the **debug key**;
   `assembleRelease -PunsignedRelease` leaves the APK unsigned.
 

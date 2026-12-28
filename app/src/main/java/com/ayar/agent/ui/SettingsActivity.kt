@@ -110,7 +110,7 @@ class SettingsActivity : BaseActivity() {
             row(R.drawable.ic_l_smartphone, R.string.ph_title, R.string.ph_sub) { open(PhoneAbilitiesActivity::class.java) },
             row(R.drawable.ic_l_brain, R.string.mem_title, R.string.set_memory_sub) { open(MemoryActivity::class.java) },
         ))
-        // 4.4: Armanx tools (offline Wikipedia, memory, OCR, speech) for the online model through a local MCP server
+        // 4.4: Nova tools (offline Wikipedia, memory, OCR, speech) for the online model through a local MCP server
         root.addView(switchRow(getString(R.string.mcp_title), getString(R.string.mcp_hint), hub.settings.armanxTools) { on ->
             if (on != hub.settings.armanxTools) setArmanxTools(on)
         }.apply { tag = "armanx-tools-switch" }, matchWrap().apply { topMargin = dp(10) })
@@ -127,7 +127,7 @@ class SettingsActivity : BaseActivity() {
         ))
     }
 
-    /** 4.4: rewrites OpenCode's config with or without the Armanx MCP server and restarts an idle server. */
+    /** 4.4: rewrites OpenCode's config with or without the Nova MCP server and restarts an idle server. */
     private fun setArmanxTools(on: Boolean) {
         hub.settings.armanxTools = on
         val server = App.server
@@ -450,7 +450,7 @@ class SettingsActivity : BaseActivity() {
             val m = ThemeMode.entries[i]
             if (m != s.themeMode) { s.themeMode = m; recreate() }
         })
-        // 2.3: Material You (Android 12+); the Armanx gradient palette stays the default
+        // 2.3: Material You (Android 12+); the Nova gradient palette stays the default
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             root.addView(switchRow(getString(R.string.pref_dynamic), getString(R.string.pref_dynamic_hint), s.dynamicColor) { on ->
                 if (on != s.dynamicColor) { s.dynamicColor = on; recreate() }

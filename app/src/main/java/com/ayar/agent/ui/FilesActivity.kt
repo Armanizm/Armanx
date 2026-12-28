@@ -52,7 +52,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * 2.4 «فایل‌ها»: one file manager for the places Armanx works with. Breadcrumbs, sort, search by name, new
+ * 2.4 «فایل‌ها»: one file manager for the places Nova works with. Breadcrumbs, sort, search by name, new
  * folder/file, rename, delete (asks first), share / open with (FileProvider), install an APK on tap, the built-in
  * editor for text and code, «ترمینال اینجا», «از عامل بپرس» and «بازبینی تغییرها». Every path is confined to its root
  * ([PathGuard]).
@@ -263,7 +263,7 @@ class FilesActivity : BaseActivity() {
         renderQuick()
     }
 
-    /** 2.7: quick-access shortcuts (phone folders, the Armanx folder, the Linux projects). */
+    /** 2.7: quick-access shortcuts (phone folders, the Nova folder, the Linux projects). */
     private fun renderQuick() {
         quickChips.removeAllViews()
         val phone = roots.firstOrNull { it.id == FsRoot.PHONE }

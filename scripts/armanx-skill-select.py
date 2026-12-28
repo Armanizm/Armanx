@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Armanx 3.4: vector similarity between a task and the enabled skills, reusing armanx-mem's offline embedder
+# Nova 3.4: vector similarity between a task and the enabled skills, reusing armanx-mem's offline embedder
 # (EmbeddingGemma through llama-server --embedding). Used by the app at the start of an agent run only when the skills
 # do not all fit in the prompt budget. Output: {"ok": true, "model": ..., "scores": {name: cosine}} or {"ok": false}.
 # Usage: python3 /usr/local/lib/armanx/armanx_skill.py select '<task>'

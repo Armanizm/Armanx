@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 3.5.1 mark (same glyph as 2.3): white chat bubble holding a black </>, white sparkles -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M44,38h20a11,11 0,0 1,11 11v10a11,11 0,0 1,-11 11h-14l-8,7v-7h-2a11,11 0,0 1,-11 -11v-10a11,11 0,0 1,11 -11z" />
-    <path android:fillColor="#00000000" android:strokeColor="#FF0B0B0F" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M47,47.5L40,54L47,60.5M61,47.5L68,54L61,60.5M56.5,45.5L51.5,62.5" />
-    <path android:fillColor="#B3FFFFFF" android:pathData="M32,30Q32.6,33.4 36,34Q32.6,34.6 32,38Q31.4,34.6 28,34Q31.4,33.4 32,30Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M74,26Q74.9,31.1 80,32Q74.9,32.9 74,38Q73.1,32.9 68,32Q73.1,31.1 74,26Z" />
-</vector>
+<!-- 5.4 Nova: the Nova owl (idle artwork) inset into the adaptive-icon safe zone,
+     so the head and ear tufts survive circle and squircle launcher masks. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/nova_idle"
+    android:insetLeft="14%"
+    android:insetTop="14%"
+    android:insetRight="14%"
+    android:insetBottom="14%" />

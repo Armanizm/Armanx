@@ -358,7 +358,7 @@ object AgentRunner {
 
     /** Plain-text report of a run (export / share). */
     fun report(o: JSONObject): String = buildString {
-        append("Armanx agent run ").append(o.optString("id")).append('\n')
+        append("Nova agent run ").append(o.optString("id")).append('\n')
         append("model: ").append(o.optString("model")).append(" · state: ").append(o.optString("state")).append(" ").append(o.optString("reason")).append('\n')
         val dur = (o.optLong("ended") - o.optLong("started")).coerceAtLeast(0) / 1000
         append("duration: ").append(dur).append(" s\n\nTASK:\n").append(o.optString("task")).append("\n\n")

@@ -6,7 +6,7 @@ import android.os.Build
 /**
  * 3.5.1: the in-app language choice («ظاهر › زبان», Persian / English) is the source of truth and is saved in the app's
  * preferences (it survives restarts and updates; it is never reset). On Android 13+ it is mirrored to the system's
- * per-app language (Settings › Apps › Armanx › Language, offered because of res/xml/locales_config.xml), and a change
+ * per-app language (Settings › Apps › Nova › Language, offered because of res/xml/locales_config.xml), and a change
  * made there is adopted the next time the app starts. Pure decision in [decide] (LangSyncTest).
  */
 object LangSync {

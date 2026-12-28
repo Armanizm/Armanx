@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 4.4 «ابزارهای آرمانکس برای مدل آنلاین»: a small local MCP server (stdio, Python 3 standard library, generated from
+ * 4.4 «ابزارهای نوا برای مدل آنلاین»: a small local MCP server (stdio, Python 3 standard library, generated from
  * scripts/armanx-mcp.py) that gives the online model wiki_search / wiki_read / memory_search / memory_save / ocr_image /
  * transcribe_audio / speak_text. It wraps the Agent Toolkit commands; a tool whose part is not installed answers with
  * a clear message.

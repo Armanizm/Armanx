@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# armanx-mcp: Armanx tools for the online model, as a local MCP server (stdio, JSON-RPC 2.0, one JSON per line).
+# armanx-mcp: Nova tools for the online model, as a local MCP server (stdio, JSON-RPC 2.0, one JSON per line).
 # Python 3 standard library only. Wraps the Agent Toolkit commands (armanx-wiki, armanx-mem, armanx-ocr, armanx-stt,
-# armanx-tts); a tool whose part is not installed answers with a clear message instead of failing. Armanx 4.4.
+# armanx-tts); a tool whose part is not installed answers with a clear message instead of failing. Nova 4.4.
 # 4.6: schedule_create / schedule_list / schedule_delete write requests to ARMANX_JOBS_DIR (default /root/armanx/jobs);
 #   the app shows a confirmation card and only saves (or deletes) the job after the user taps Confirm.
 # Environment: ARMANX_PRIVATE=1 → ocr_image / transcribe_audio refuse the phone's personal folders (4.3 private mode);
@@ -40,8 +40,8 @@ TOOLS = [
                      'required': ['path']}},
     {'name': 'speak_text', 'description': 'Persian text to speech (piper). Returns the path of the .wav file it wrote.',
      'inputSchema': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'out': {'type': 'string'}}, 'required': ['text']}},
-    {'name': 'schedule_create', 'description': 'Propose a scheduled job (a task Armanx runs later by itself in a fresh session, e.g. '
-     '"every night at 23:00 check the free storage and report"). Nothing is saved until the user taps Confirm on the card Armanx '
+    {'name': 'schedule_create', 'description': 'Propose a scheduled job (a task Nova runs later by itself in a fresh session, e.g. '
+     '"every night at 23:00 check the free storage and report"). Nothing is saved until the user taps Confirm on the card Nova '
      'shows. Give the schedule as structured fields (preferred) or as plain words in "when". Tell the user to confirm the card.',
      'inputSchema': {'type': 'object', 'properties': {
          'title': {'type': 'string', 'description': 'Short name, in the user\'s language'},
@@ -54,7 +54,7 @@ TOOLS = [
          'when': {'type': 'string', 'description': 'Plain words if not structured, e.g. "هر شب ساعت ۱۱"'},
          'mode': {'type': 'string', 'enum': ['online', 'offline'], 'description': 'online (default, with the fallback chain) or the offline model'},
          'permissions': {'type': 'array', 'items': {'type': 'string', 'enum': ['read', 'edit', 'bash', 'web', 'tools']},
-                         'description': 'What the job may do without asking: read files, edit files, run commands, web access, Armanx tools. Anything else asks the user by notification; deletions are always declined.'},
+                         'description': 'What the job may do without asking: read files, edit files, run commands, web access, Nova tools. Anything else asks the user by notification; deletions are always declined.'},
          'max_minutes': {'type': 'integer', 'minimum': 1, 'maximum': 120}},
          'required': ['title', 'prompt']}},
     {'name': 'schedule_list', 'description': 'List the scheduled jobs (id, title, schedule, next run, last result) and requests still waiting for the user.',
@@ -64,12 +64,12 @@ TOOLS = [
 ]
 
 NOT_INSTALLED = {
-    'wiki': 'Offline Wikipedia is not installed. Install it in Armanx: Settings > Advanced > Agent toolkit > Offline knowledge.',
-    'zim': 'No offline Wikipedia file is downloaded yet. Download one in Armanx: Settings > Advanced > Agent toolkit > Offline knowledge.',
-    'mem': 'Shared memory (armanx-mem) is not installed. Install it in Armanx: Settings > Advanced > Agent toolkit > Shared memory.',
-    'ocr': 'OCR is not installed. Install it in Armanx: Settings > Advanced > Agent toolkit > OCR.',
-    'stt': 'Speech to text is not installed. Install it in Armanx: Settings > Advanced > Agent toolkit > Speech to text.',
-    'tts': 'Text to speech is not installed. Install it in Armanx: Settings > Advanced > Agent toolkit > Text to speech.',
+    'wiki': 'Offline Wikipedia is not installed. Install it in Nova: Settings > Advanced > Agent toolkit > Offline knowledge.',
+    'zim': 'No offline Wikipedia file is downloaded yet. Download one in Nova: Settings > Advanced > Agent toolkit > Offline knowledge.',
+    'mem': 'Shared memory (armanx-mem) is not installed. Install it in Nova: Settings > Advanced > Agent toolkit > Shared memory.',
+    'ocr': 'OCR is not installed. Install it in Nova: Settings > Advanced > Agent toolkit > OCR.',
+    'stt': 'Speech to text is not installed. Install it in Nova: Settings > Advanced > Agent toolkit > Speech to text.',
+    'tts': 'Text to speech is not installed. Install it in Nova: Settings > Advanced > Agent toolkit > Text to speech.',
 }
 
 
@@ -210,7 +210,7 @@ def schedule_create(a):
         except (TypeError, ValueError):
             pass
     rid = _request('create', body)
-    return True, ('Job request %s sent. Armanx now shows the user a confirmation card; the job is saved only after they tap '
+    return True, ('Job request %s sent. Nova now shows the user a confirmation card; the job is saved only after they tap '
                   'Confirm. Tell the user to check the card (it is also in Settings > Scheduled jobs).' % rid)
 
 
@@ -240,7 +240,7 @@ def schedule_delete(a):
     if not jid:
         return False, 'id is required'
     rid = _request('delete', {'id': jid})
-    return True, 'Delete request %s sent; the user confirms it on a card in Armanx.' % rid
+    return True, 'Delete request %s sent; the user confirms it on a card in Nova.' % rid
 
 
 def call(name, a):

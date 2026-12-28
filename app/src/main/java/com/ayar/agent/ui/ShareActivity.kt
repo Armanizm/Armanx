@@ -18,7 +18,7 @@ import java.io.File
 import java.time.LocalDate
 
 /**
- * 4.4 «اشتراک با آرمانکس» (Share to Armanx): the share-sheet target for text, images, audio and other files. Files are
+ * 4.4 «اشتراک با نوا» (Share to Nova): the share-sheet target for text, images, audio and other files. Files are
  * copied into the built-in Linux under /root/armanx/inbox/<date>/; the user picks the online or offline chat (default:
  * the last one used) and the new chat opens with the composer filled in. Nothing is sent by itself.
  */

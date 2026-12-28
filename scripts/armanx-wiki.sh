@@ -1,7 +1,7 @@
 #!/bin/sh
 # armanx-wiki "query" [n] [--lang fa|en|all]: top results from the offline Wikipedias (kiwix) with a text snippet,
 #   labelled [fa] / [en]. Default --lang all = every installed language (the largest file per language).
-# armanx-wiki --read <path>: plain text of one article (path as printed by a search). Armanx 2.9.
+# armanx-wiki --read <path>: plain text of one article (path as printed by a search). Nova 2.9.
 D=/opt/armanx-toolkit/zim
 lang=all; n=5; q=""; rd=""
 while [ $# -gt 0 ]; do
@@ -21,8 +21,8 @@ for l in fa en; do
   if [ -n "$rd" ] || [ "$lang" = all ] || [ "$lang" = "$l" ]; then z=$(pick "$l"); [ -n "$z" ] && Zs="$Zs $z"; fi
 done
 if [ -z "$Zs" ]; then
-  if [ "$lang" = all ]; then echo "armanx-wiki: no Wikipedia file yet (Armanx > Tools > Agent toolkit > Offline knowledge)" >&2
-  else echo "armanx-wiki: no $lang Wikipedia installed (Armanx > Tools > Agent toolkit > Offline knowledge)" >&2; fi
+  if [ "$lang" = all ]; then echo "armanx-wiki: no Wikipedia file yet (Nova > Tools > Agent toolkit > Offline knowledge)" >&2
+  else echo "armanx-wiki: no $lang Wikipedia installed (Nova > Tools > Agent toolkit > Offline knowledge)" >&2; fi
   exit 3
 fi
 PORT=$((20000 + $$ % 20000))

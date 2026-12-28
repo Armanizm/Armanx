@@ -1,4 +1,4 @@
-# راهنمای گذاشتن آرمانکس روی گیت‌هاب (مخزن خصوصی)
+# راهنمای گذاشتن نوا روی گیت‌هاب (مخزن خصوصی)
 
 این مخزن گیت از سورس ۳.۵.۱ ساخته شده و **هیچ کلید امضایی در آن نیست**. کلیدها (`ayar-release.jks` و `keystore.properties`) فقط در پشتیبان آفلاین (`Armanx-full-backup-3.5.1.zip`، پوشهٔ `signing/`) نگه داشته می‌شوند.
 
@@ -51,7 +51,7 @@ git remote add origin https://github.com/<نام-کاربری>/armanx.git
 git push -u origin main
 ```
 
-برای نسخه‌های بعد: سورس تازه را روی پوشه بریزید (بدون کلیدها)، سپس `git add -A && git commit -m "Armanx X.Y" && git push`.
+برای نسخه‌های بعد: سورس تازه را روی پوشه بریزید (بدون کلیدها)، سپس `git add -A && git commit -m "Nova X.Y" && git push`.
 
 ## ۴. کلیدها فقط در پشتیبان آفلاین
 
@@ -70,7 +70,7 @@ git push -u origin main
 | حالت | نتیجه |
 |---|---|
 | `app/keystore.properties` و `app/ayar-release.jks` هستند | release با کلید اصلی امضا می‌شود (گواهی `3d24a406b4909943…`) |
-| نیستند، `./gradlew assembleRelease` | Gradle هشدار می‌دهد و release را با **کلید debug** امضا می‌کند؛ نصب‌شدنی است ولی **روی آرمانکس نصب‌شده به‌روزرسانی نمی‌شود** (گواهی متفاوت) |
+| نیستند، `./gradlew assembleRelease` | Gradle هشدار می‌دهد و release را با **کلید debug** امضا می‌کند؛ نصب‌شدنی است ولی **روی نوا نصب‌شده به‌روزرسانی نمی‌شود** (گواهی متفاوت) |
 | نیستند، `./gradlew assembleRelease -PunsignedRelease` | APK بدون امضا (`Armanx-release-unsigned.apk` یا مشابه) که بعداً می‌توان جدا امضا کرد |
 | `./gradlew assembleDebug` / `testReleaseUnitTest` | همیشه بدون کلید کار می‌کند |
 

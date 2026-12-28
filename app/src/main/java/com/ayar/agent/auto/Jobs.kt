@@ -332,7 +332,7 @@ object JobTemplates {
                 "(read-only; never delete anything). Answer in the user's language with free space, the biggest folders you saw and one " +
                 "suggestion if space is below 10%.",
             Schedule.Daily(LocalTime.of(23, 0)), setOf(JobPerms.BASH, JobPerms.READ)),
-        Template("updates", "بررسی هفتگی به‌روزرسانی آرمانکس و OpenCode", "Weekly Armanx / OpenCode update check",
+        Template("updates", "بررسی هفتگی به‌روزرسانی نوا و OpenCode", "Weekly Nova / OpenCode update check",
             "Check for updates, read-only: fetch https://raw.githubusercontent.com/Armanizm/Armanx/main/version.json and the latest " +
                 "OpenCode release (https://api.github.com/repos/sst/opencode/releases/latest), compare with the installed versions " +
                 "(`opencode --version`) and report in two lines what is new. Do not install anything.",

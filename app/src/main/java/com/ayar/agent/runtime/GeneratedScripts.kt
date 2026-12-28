@@ -5,7 +5,7 @@ object GeneratedScripts {
     const val WIKI = """#!/bin/sh
 # armanx-wiki "query" [n] [--lang fa|en|all]: top results from the offline Wikipedias (kiwix) with a text snippet,
 #   labelled [fa] / [en]. Default --lang all = every installed language (the largest file per language).
-# armanx-wiki --read <path>: plain text of one article (path as printed by a search). Armanx 2.9.
+# armanx-wiki --read <path>: plain text of one article (path as printed by a search). Nova 2.9.
 D=/opt/armanx-toolkit/zim
 lang=all; n=5; q=""; rd=""
 while [ ${'$'}# -gt 0 ]; do
@@ -25,8 +25,8 @@ for l in fa en; do
   if [ -n "${'$'}rd" ] || [ "${'$'}lang" = all ] || [ "${'$'}lang" = "${'$'}l" ]; then z=${'$'}(pick "${'$'}l"); [ -n "${'$'}z" ] && Zs="${'$'}Zs ${'$'}z"; fi
 done
 if [ -z "${'$'}Zs" ]; then
-  if [ "${'$'}lang" = all ]; then echo "armanx-wiki: no Wikipedia file yet (Armanx > Tools > Agent toolkit > Offline knowledge)" >&2
-  else echo "armanx-wiki: no ${'$'}lang Wikipedia installed (Armanx > Tools > Agent toolkit > Offline knowledge)" >&2; fi
+  if [ "${'$'}lang" = all ]; then echo "armanx-wiki: no Wikipedia file yet (Nova > Tools > Agent toolkit > Offline knowledge)" >&2
+  else echo "armanx-wiki: no ${'$'}lang Wikipedia installed (Nova > Tools > Agent toolkit > Offline knowledge)" >&2; fi
   exit 3
 fi
 PORT=${'$'}((20000 + ${'$'}${'$'} % 20000))
@@ -70,7 +70,7 @@ exit 0
 """
 
     const val MEM = """#!/usr/bin/env python3
-# armanx-mem: Armanx shared long-term memory ("one mind, many bodies"). Armanx 2.9.
+# armanx-mem: Nova shared long-term memory ("one mind, many bodies"). Nova 2.9.
 # Every model (offline Qwen/Gemma, online OpenCode models) reads and writes the same store:
 #   ~/.armanx/memory/profile.md      user facts and preferences (plain text, editable)
 #   ~/.armanx/memory/memory.sqlite   items, conversation summaries, indexed file chunks (+ FTS5, + embeddings)
@@ -90,7 +90,7 @@ KINDS = ('fact', 'preference', 'project', 'event', 'note')
 RRF_K = 60
 PROFILE_TEMPLATE = (
     '# Profile\n'
-    '<!-- Armanx memory: facts and preferences every model should know about the user. Edit freely, keep it short. -->\n'
+    '<!-- Nova memory: facts and preferences every model should know about the user. Edit freely, keep it short. -->\n'
     '- Language: Persian (فارسی)\n'
 )
 TEXT_EXT = ('.txt', '.md', '.markdown', '.rst', '.csv', '.tsv', '.json', '.yaml', '.yml', '.toml', '.ini', '.xml', '.html', '.htm',
@@ -706,7 +706,7 @@ def do_import(db, src, replace=False):
         with open(src, encoding='utf-8') as f:
             data = json.load(f)
     if data.get('format') != 'armanx-memory':
-        raise ValueError('not an Armanx memory export')
+        raise ValueError('not a Nova memory export')
     if replace:
         clear(db)
     added = dup = 0
@@ -757,7 +757,7 @@ def read_text(v):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog='armanx-mem', description='Armanx shared long-term memory (local, all models).')
+    p = argparse.ArgumentParser(prog='armanx-mem', description='Nova shared long-term memory (local, all models).')
     p.add_argument('--json', action='store_true', help='JSON output')
     sub = p.add_subparsers(dest='cmd')
     a = sub.add_parser('add', help='remember something');
@@ -949,10 +949,10 @@ if __name__ == '__main__':
 """
 
     const val SKILL_CLI = """#!/bin/sh
-# armanx-skill: the user's saved Armanx skills (reusable procedures), for any model in the built-in Linux. Armanx 3.4.
+# armanx-skill: the user's saved Nova skills (reusable procedures), for any model in the built-in Linux. Nova 3.4.
 #   armanx-skill list          enabled skills: name, title, what it does, when to use it
 #   armanx-skill load <name>   the steps (and script paths) of one skill
-# Skills are written by the Armanx app (مهارت‌ها); edit them there. A skill cannot change approvals or phone abilities.
+# Skills are written by the Nova app (مهارت‌ها); edit them there. A skill cannot change approvals or phone abilities.
 D=/root/.armanx/skills
 case "${'$'}1" in
   list|"")
@@ -972,14 +972,14 @@ case "${'$'}1" in
       for f in "${'$'}D/${'$'}n/scripts"/*; do [ -f "${'$'}f" ] && echo "  ${'$'}f"; done
     fi
     printf '%s\t%s\n' "${'$'}n" "${'$'}(date +%s)" >> "${'$'}D/.uses" 2>/dev/null
-    echo; echo "Note: a skill is only a procedure; it cannot change Armanx approvals or phone abilities." ;;
+    echo; echo "Note: a skill is only a procedure; it cannot change Nova approvals or phone abilities." ;;
   *)
     echo "usage: armanx-skill list | armanx-skill load <name>" >&2; exit 2 ;;
 esac
 """
 
     const val SKILL_SELECT = """#!/usr/bin/env python3
-# Armanx 3.4: vector similarity between a task and the enabled skills, reusing armanx-mem's offline embedder
+# Nova 3.4: vector similarity between a task and the enabled skills, reusing armanx-mem's offline embedder
 # (EmbeddingGemma through llama-server --embedding). Used by the app at the start of an agent run only when the skills
 # do not all fit in the prompt budget. Output: {"ok": true, "model": ..., "scores": {name: cosine}} or {"ok": false}.
 # Usage: python3 /usr/local/lib/armanx/armanx_skill.py select '<task>'
@@ -1042,9 +1042,9 @@ if __name__ == '__main__':
 """
 
     const val MCP = """#!/usr/bin/env python3
-# armanx-mcp: Armanx tools for the online model, as a local MCP server (stdio, JSON-RPC 2.0, one JSON per line).
+# armanx-mcp: Nova tools for the online model, as a local MCP server (stdio, JSON-RPC 2.0, one JSON per line).
 # Python 3 standard library only. Wraps the Agent Toolkit commands (armanx-wiki, armanx-mem, armanx-ocr, armanx-stt,
-# armanx-tts); a tool whose part is not installed answers with a clear message instead of failing. Armanx 4.4.
+# armanx-tts); a tool whose part is not installed answers with a clear message instead of failing. Nova 4.4.
 # 4.6: schedule_create / schedule_list / schedule_delete write requests to ARMANX_JOBS_DIR (default /root/armanx/jobs);
 #   the app shows a confirmation card and only saves (or deletes) the job after the user taps Confirm.
 # Environment: ARMANX_PRIVATE=1 → ocr_image / transcribe_audio refuse the phone's personal folders (4.3 private mode);
@@ -1083,8 +1083,8 @@ TOOLS = [
                      'required': ['path']}},
     {'name': 'speak_text', 'description': 'Persian text to speech (piper). Returns the path of the .wav file it wrote.',
      'inputSchema': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'out': {'type': 'string'}}, 'required': ['text']}},
-    {'name': 'schedule_create', 'description': 'Propose a scheduled job (a task Armanx runs later by itself in a fresh session, e.g. '
-     '"every night at 23:00 check the free storage and report"). Nothing is saved until the user taps Confirm on the card Armanx '
+    {'name': 'schedule_create', 'description': 'Propose a scheduled job (a task Nova runs later by itself in a fresh session, e.g. '
+     '"every night at 23:00 check the free storage and report"). Nothing is saved until the user taps Confirm on the card Nova '
      'shows. Give the schedule as structured fields (preferred) or as plain words in "when". Tell the user to confirm the card.',
      'inputSchema': {'type': 'object', 'properties': {
          'title': {'type': 'string', 'description': 'Short name, in the user\'s language'},
@@ -1097,7 +1097,7 @@ TOOLS = [
          'when': {'type': 'string', 'description': 'Plain words if not structured, e.g. "هر شب ساعت ۱۱"'},
          'mode': {'type': 'string', 'enum': ['online', 'offline'], 'description': 'online (default, with the fallback chain) or the offline model'},
          'permissions': {'type': 'array', 'items': {'type': 'string', 'enum': ['read', 'edit', 'bash', 'web', 'tools']},
-                         'description': 'What the job may do without asking: read files, edit files, run commands, web access, Armanx tools. Anything else asks the user by notification; deletions are always declined.'},
+                         'description': 'What the job may do without asking: read files, edit files, run commands, web access, Nova tools. Anything else asks the user by notification; deletions are always declined.'},
          'max_minutes': {'type': 'integer', 'minimum': 1, 'maximum': 120}},
          'required': ['title', 'prompt']}},
     {'name': 'schedule_list', 'description': 'List the scheduled jobs (id, title, schedule, next run, last result) and requests still waiting for the user.',
@@ -1107,12 +1107,12 @@ TOOLS = [
 ]
 
 NOT_INSTALLED = {
-    'wiki': 'Offline Wikipedia is not installed. Install it in Armanx: Settings > Advanced > Agent toolkit > Offline knowledge.',
-    'zim': 'No offline Wikipedia file is downloaded yet. Download one in Armanx: Settings > Advanced > Agent toolkit > Offline knowledge.',
-    'mem': 'Shared memory (armanx-mem) is not installed. Install it in Armanx: Settings > Advanced > Agent toolkit > Shared memory.',
-    'ocr': 'OCR is not installed. Install it in Armanx: Settings > Advanced > Agent toolkit > OCR.',
-    'stt': 'Speech to text is not installed. Install it in Armanx: Settings > Advanced > Agent toolkit > Speech to text.',
-    'tts': 'Text to speech is not installed. Install it in Armanx: Settings > Advanced > Agent toolkit > Text to speech.',
+    'wiki': 'Offline Wikipedia is not installed. Install it in Nova: Settings > Advanced > Agent toolkit > Offline knowledge.',
+    'zim': 'No offline Wikipedia file is downloaded yet. Download one in Nova: Settings > Advanced > Agent toolkit > Offline knowledge.',
+    'mem': 'Shared memory (armanx-mem) is not installed. Install it in Nova: Settings > Advanced > Agent toolkit > Shared memory.',
+    'ocr': 'OCR is not installed. Install it in Nova: Settings > Advanced > Agent toolkit > OCR.',
+    'stt': 'Speech to text is not installed. Install it in Nova: Settings > Advanced > Agent toolkit > Speech to text.',
+    'tts': 'Text to speech is not installed. Install it in Nova: Settings > Advanced > Agent toolkit > Text to speech.',
 }
 
 
@@ -1253,7 +1253,7 @@ def schedule_create(a):
         except (TypeError, ValueError):
             pass
     rid = _request('create', body)
-    return True, ('Job request %s sent. Armanx now shows the user a confirmation card; the job is saved only after they tap '
+    return True, ('Job request %s sent. Nova now shows the user a confirmation card; the job is saved only after they tap '
                   'Confirm. Tell the user to check the card (it is also in Settings > Scheduled jobs).' % rid)
 
 
@@ -1283,7 +1283,7 @@ def schedule_delete(a):
     if not jid:
         return False, 'id is required'
     rid = _request('delete', {'id': jid})
-    return True, 'Delete request %s sent; the user confirms it on a card in Armanx.' % rid
+    return True, 'Delete request %s sent; the user confirms it on a card in Nova.' % rid
 
 
 def call(name, a):

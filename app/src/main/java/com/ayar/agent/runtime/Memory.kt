@@ -103,7 +103,7 @@ object Memory {
 
     /** The profile as one prompt block (for OpenCode's offline agents), capped at ~400 tokens. */
     fun profileBlock(profile: String): String? = cleanProfile(profile)?.let {
-        "About the user (from their Armanx memory profile):\n" + cutTokens(it, 400)
+        "About the user (from their Nova memory profile):\n" + cutTokens(it, 400)
     }
 
     /** Cuts [text] to about [tokens] tokens (on a line or word boundary when possible). */

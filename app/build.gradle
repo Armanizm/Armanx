@@ -1,4 +1,4 @@
-// Armanx (formerly Ayar «دستیار کد»; package com.ayar.agent kept so it updates 2.0 in place): Persian OpenCode app; built-in Linux (proot). Single module, Kotlin + Android Views.
+// Nova (formerly Armanx, originally Ayar «دستیار کد»; package com.ayar.agent kept so it updates in place): Persian OpenCode app; built-in Linux (proot). Single module, Kotlin + Android Views.
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -9,11 +9,11 @@ def ksPropsFile = file('keystore.properties')
 def ksProps = new Properties()
 if (ksPropsFile.exists()) ksPropsFile.withInputStream { ksProps.load(it) }
 // 3.5.1: without keystore.properties (e.g. a fresh git clone) the release build falls back to the debug key,
-// or stays unsigned with -PunsignedRelease. Such an APK cannot update an installed Armanx (different certificate).
+// or stays unsigned with -PunsignedRelease. Such an APK cannot update an installed Nova (different certificate).
 def hasReleaseKey = ksPropsFile.exists() && ksProps.getProperty('storePassword') &&
         file(ksProps.getProperty('storeFile', 'ayar-release.jks')).exists()
 def unsignedRelease = project.hasProperty('unsignedRelease')
-if (!hasReleaseKey) logger.warn("Armanx: keystore.properties / release key not found → release APK " +
+if (!hasReleaseKey) logger.warn("Nova: keystore.properties / release key not found → release APK " +
         (unsignedRelease ? "left unsigned" : "signed with the DEBUG key") + " (cannot update the published app)")
 
 android {
@@ -24,8 +24,8 @@ android {
         applicationId 'com.ayar.agent'
         minSdk 26
         targetSdk 36
-        versionCode 49
-        versionName '5.3'
+        versionCode 50
+        versionName '5.4'
         resourceConfigurations += ['fa', 'en']
     }
 

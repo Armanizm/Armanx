@@ -38,7 +38,7 @@
     <color name="ring_track">#E3E5F1</color>
     <color name="shimmer_base">#E9EBF5</color>
     <color name="shimmer_shine">#F8F9FD</color>
-    <color name="splash_bg">#F6F5FB</color>
+    <color name="splash_bg">#EEF7F9</color>
     <!-- 3.1 (Hark-like): soft gradient canvas, frosted header, pill tabs, line icons -->
     <color name="bg_top">#EEEBFD</color>
     <color name="bg_bottom">#FBF3F0</color>

@@ -173,7 +173,7 @@ object ProjectTemplates {
     fun agentsMd(t: ProjectTemplate, name: String, pkg: String?): String = buildString {
         appendLine("# $name")
         appendLine()
-        appendLine("## Project type (created from the Armanx «${t.id}» template)")
+        appendLine("## Project type (created from the Nova «${t.id}» template)")
         appendLine()
         when (t.family) {
             ProjectTemplate.Family.ANDROID -> {
@@ -195,9 +195,9 @@ object ProjectTemplates {
                 appendLine()
                 appendLine("- Build the debug APK: `./build-apk.sh` (runs `./gradlew assembleDebug --console=plain` and copies the APK to")
                 appendLine("  `${SharedLayout.GUEST_APKS}/$name-debug.apk`, i.e. the phone's Download/Armanx/APKs, or `${Toolchain.LOCAL_APK_DIR}/`).")
-                appendLine("- The user installs it from Armanx «APKهای ساخته‌شده» (Built APKs; link: armanx://open/apk). There is no emulator or device: you cannot run the app.")
+                appendLine("- The user installs it from Nova «APKهای ساخته‌شده» (Built APKs; link: armanx://open/apk). There is no emulator or device: you cannot run the app.")
                 appendLine("- Unit tests: `./gradlew testDebugUnitTest --console=plain` (add JUnit to the build file when you write some).")
-                appendLine("- Needs the APK toolchain (Armanx › Settings › Advanced › APK build tools; link: armanx://open/toolchain). First build downloads dependencies (5–15 min).")
+                appendLine("- Needs the APK toolchain (Nova › Settings › Advanced › APK build tools; link: armanx://open/toolchain). First build downloads dependencies (5–15 min).")
                 appendLine("- If Gradle dies (\"Daemon disappeared\", OutOfMemory): `./gradlew --stop` and retry.")
             }
             ProjectTemplate.Family.WEB -> {
@@ -236,7 +236,7 @@ object ProjectTemplates {
         appendLine("## Notes")
         appendLine()
         appendLine("- README.md is in Persian for the user; keep it up to date when you change how to run or build.")
-        appendLine("- This is a git repository; commit meaningful steps. The user reviews your changes in Armanx before accepting them.")
+        appendLine("- This is a git repository; commit meaningful steps. The user reviews your changes in Nova before accepting them.")
     }
 
     private val ANDROID_INTRO = mapOf(
@@ -296,7 +296,7 @@ object ProjectTemplates {
     /** git init + first commit inside Linux; silently skipped when git is missing. Run in the project folder. */
     fun gitInitCommand(dir: String): String =
         "cd ${GuestSetup.q(dir)} && if command -v git >/dev/null 2>&1; then git init -q && git add -A && " +
-            "git -c user.name=Armanx -c user.email=armanx@localhost commit -q -m 'پروژهٔ تازه از قالب آرمانکس' >/dev/null 2>&1 || true; fi; echo OK"
+            "git -c user.name=Armanx -c user.email=armanx@localhost commit -q -m 'پروژهٔ تازه از قالب نوا' >/dev/null 2>&1 || true; fi; echo OK"
 
     /**
      * Writes [files] into the new folder [dir] (which must not exist yet). Paths with `..`, absolute paths or empty
