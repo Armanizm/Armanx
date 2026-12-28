@@ -21,7 +21,7 @@ import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
- * 3.8: in-app updates from the public GitHub repo (Armanizm/Armanx).
+ * 3.8: in-app updates from the public GitHub repo (Armanizm/Nova_AI).
  *
  * version.json on main: {"versionCode":30,"versionName":"3.8","apk":"https://…/Armanx-3.8.apk","sha256":"…",
  * "notes_fa":"…","notes_en":"…"}. The APK is downloaded into cache/apks (exposed by the FileProvider), its SHA-256 is
@@ -29,7 +29,7 @@ import kotlin.concurrent.thread
  * update always installs over the current app and keeps its data.
  */
 object AppUpdater {
-    const val VERSION_URL = "https://raw.githubusercontent.com/Armanizm/Armanx/main/version.json"
+    const val VERSION_URL = "https://raw.githubusercontent.com/Armanizm/Nova_AI/main/version.json"
     private const val PREFS = "armanx_update"
     private const val DAY = 86_400_000L
 
@@ -136,7 +136,7 @@ object AppUpdater {
     private fun offer(a: Activity, info: Info) {
         AlertDialog.Builder(a)
             .setTitle(a.getString(R.string.upd_title, info.name))
-            .setMessage(info.notes.ifBlank { a.getString(R.string.upd_body) })
+            .setMessage(a.getString(R.string.upd_body)) // 5.9: release notes live on GitHub, not in the update dialog
             .setPositiveButton(R.string.upd_install) { _, _ -> download(a, info) }
             .setNegativeButton(R.string.upd_later, null)
             .show()

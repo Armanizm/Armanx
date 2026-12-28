@@ -599,7 +599,15 @@ class SettingsActivity : BaseActivity() {
         root.addView(textView(getString(R.string.set_about_text), 14.5f), matchWrap().apply { topMargin = dp(8) })
         root.addView(section(R.string.set_whatsnew))
         root.addView(textView(getString(R.string.set_whatsnew_text), 14.5f), matchWrap())
-        root.addView(hint(getString(R.string.set_credits)), matchWrap().apply { topMargin = dp(16) })
+        // 5.9: creator card (name, email, GitHub) instead of the old 3.5 look credit line
+        linkCard(root, listOf(
+            Triple(R.drawable.ic_l_contact, getString(R.string.about_creator) as CharSequence to getString(R.string.about_creator_name) as CharSequence?) {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/Armanizm"))) } },
+            Triple(R.drawable.ic_l_message_square, getString(R.string.about_email) as CharSequence to getString(R.string.about_email_address) as CharSequence?) {
+                runCatching { startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:arman.zamani68@gmail.com"))) } },
+            Triple(R.drawable.ic_l_globe, getString(R.string.about_github) as CharSequence to getString(R.string.about_github_address) as CharSequence?) {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/Armanizm"))) } },
+        ))
         // 3.5.2: third-party code (proot GPL-2.0, talloc LGPL-3.0 with source links) and model / data notices
         linkCard(root, listOf(Triple(R.drawable.ic_l_scroll_text, getString(R.string.lic_title) as CharSequence to getString(R.string.lic_sub) as CharSequence?) {
             open(LicensesActivity::class.java) }))

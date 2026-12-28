@@ -45,6 +45,6 @@ class NovaRebrand54Test {
         assertTrue(gradle.contains("applicationId 'com.ayar.agent'"))
         assertTrue(gradle.contains("namespace 'com.ayar.agent'"))
         val updater = read("java/com/ayar/agent/update/AppUpdater.kt")
-        assertTrue(updater.contains("raw.githubusercontent.com/Armanizm/Armanx/main/version.json"))
+        assertTrue(updater.contains("raw.githubusercontent.com/Armanizm/Nova_AI/main/version.json"))
     }
 }

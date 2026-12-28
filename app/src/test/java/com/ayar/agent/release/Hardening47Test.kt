@@ -27,8 +27,8 @@ class Hardening47Test {
     }
 
     @Test fun updateUrlsMustBeHttpsGithub() {
-        assertTrue(AppUpdater.urlAllowed("https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.7.apk"))
-        assertTrue(AppUpdater.urlAllowed("https://raw.githubusercontent.com/Armanizm/Armanx/main/apk/a.apk"))
+        assertTrue(AppUpdater.urlAllowed("https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-4.7.apk"))
+        assertTrue(AppUpdater.urlAllowed("https://raw.githubusercontent.com/Armanizm/Nova_AI/main/apk/a.apk"))
         assertTrue(AppUpdater.urlAllowed("https://objects.githubusercontent.com/x"))
         assertFalse(AppUpdater.urlAllowed("http://github.com/a.apk"))
         assertFalse(AppUpdater.urlAllowed("https://evil.example/a.apk"))

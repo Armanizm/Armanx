@@ -333,7 +333,7 @@ object JobTemplates {
                 "suggestion if space is below 10%.",
             Schedule.Daily(LocalTime.of(23, 0)), setOf(JobPerms.BASH, JobPerms.READ)),
         Template("updates", "بررسی هفتگی به‌روزرسانی نوا و OpenCode", "Weekly Nova / OpenCode update check",
-            "Check for updates, read-only: fetch https://raw.githubusercontent.com/Armanizm/Armanx/main/version.json and the latest " +
+            "Check for updates, read-only: fetch https://raw.githubusercontent.com/Armanizm/Nova_AI/main/version.json and the latest " +
                 "OpenCode release (https://api.github.com/repos/sst/opencode/releases/latest), compare with the installed versions " +
                 "(`opencode --version`) and report in two lines what is new. Do not install anything.",
             Schedule.Weekly(setOf(DayOfWeek.FRIDAY), LocalTime.of(10, 0)), setOf(JobPerms.WEB, JobPerms.BASH)),
