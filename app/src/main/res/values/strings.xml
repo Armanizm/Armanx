@@ -414,6 +414,14 @@
     <string name="typing_desc">Armanx در حال نوشتن است</string>
     <string name="empty_greeting">سلام! امروز چی بسازیم؟</string>
     <string name="empty_sub">ایده‌ات را بنویس؛ Armanx کد می‌نویسد، دستور اجرا می‌کند و نتیجه را نشان می‌دهد.</string>
+    <!-- Nova, the Armanx owl -->
+    <string name="nova_name">نوا</string>
+    <string name="nova_state_idle">نوا، جغد آرمانکس، منتظر است</string>
+    <string name="nova_state_thinking">نوا در حال فکر کردن است</string>
+    <string name="nova_state_working">نوا در حال کار است</string>
+    <string name="nova_state_success">نوا کار را تمام کرد</string>
+    <string name="nova_state_error">نوا گیج شده و به راهنمایی نیاز دارد</string>
+    <string name="nova_state_sleeping">نوا خواب است</string>
     <string-array name="chat_suggestions">
         <item>یه اپ اندروید ساده بساز</item>
         <item>این پروژه رو توضیح بده</item>
