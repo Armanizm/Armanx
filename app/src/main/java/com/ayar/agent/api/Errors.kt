@@ -18,6 +18,15 @@ object ErrorClassifier {
         RegexOption.IGNORE_CASE,
     )
 
+    /**
+     * 5.5: the server does not know the agent we asked for («Agent not found: "armanx-fast"») — e.g. it started
+     * with a config written before that agent existed. Callers retry once with the full default agent so the
+     * user never sees this error.
+     */
+    fun isAgentNotFound(e: ApiException): Boolean =
+        e.serverMessage?.contains("agent not found", ignoreCase = true) == true ||
+            e.message?.contains("agent not found", ignoreCase = true) == true
+
     fun isQuota(e: ServerError): Boolean {
         if (e.status == 429 || e.status == 402) return true
         return QUOTA.containsMatchIn(e.type) || QUOTA.containsMatchIn(e.message)

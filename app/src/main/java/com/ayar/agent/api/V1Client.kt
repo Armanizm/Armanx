@@ -54,7 +54,14 @@ class V1Client(override val core: HttpCore) : OpenCodeApi {
         system?.takeIf { it.isNotBlank() }?.let { b.put("system", it) } // 4.0: shared memory for this turn only
         model?.let { b.put("model", JSONObject().put("providerID", it.providerId).put("modelID", it.modelId)) }
         agent?.let { b.put("agent", it.id) }
-        core.call("POST", "session/$sessionId/prompt_async", b.toString(), d())
+        try {
+            core.call("POST", "session/$sessionId/prompt_async", b.toString(), d())
+        } catch (e: ApiException) {
+            // 5.5: unknown agent on this server (stale config): resend once with the full default agent
+            if (agent == null || !ErrorClassifier.isAgentNotFound(e)) throw e
+            b.remove("agent")
+            core.call("POST", "session/$sessionId/prompt_async", b.toString(), d())
+        }
     }
 
     override suspend fun abort(sessionId: String) {
@@ -145,7 +152,13 @@ class V1Client(override val core: HttpCore) : OpenCodeApi {
         model?.let { b.put("model", it.key) }
         agent?.let { b.put("agent", it.id) }
         // v1 answers only when the command finished; progress still arrives on the event stream
-        core.callLong("POST", "session/$sessionId/command", b.toString(), d())
+        try {
+            core.callLong("POST", "session/$sessionId/command", b.toString(), d())
+        } catch (e: ApiException) {
+            if (agent == null || !ErrorClassifier.isAgentNotFound(e)) throw e
+            b.remove("agent")
+            core.callLong("POST", "session/$sessionId/command", b.toString(), d())
+        }
     }
 
     override fun eventPath() = "event"

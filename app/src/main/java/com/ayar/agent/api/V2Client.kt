@@ -78,7 +78,15 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
         }
         selectAgent(sessionId, agent)
         // 4.0: no per-turn system field in v2: the context rides in front of the text (hidden again by parseMessages)
-        core.call("POST", "api/session/$sessionId/prompt", promptBody(HiddenContext.wrap(system, text), files).toString())
+        try {
+            core.call("POST", "api/session/$sessionId/prompt", promptBody(HiddenContext.wrap(system, text), files).toString())
+        } catch (e: ApiException) {
+            // 5.5: agent unknown to this server (stale config): fall back to the full agent and resend once;
+            // the prompt was not accepted, so nothing is duplicated
+            if (agent == null || agent.id == DEFAULT_AGENT || !ErrorClassifier.isAgentNotFound(e)) throw e
+            selectAgent(sessionId, null)
+            core.call("POST", "api/session/$sessionId/prompt", promptBody(HiddenContext.wrap(system, text), files).toString())
+        }
     }
 
     /**
@@ -88,7 +96,15 @@ class V2Client(override val core: HttpCore) : OpenCodeApi {
      * «پیش‌فرض» = OpenCode's default agent `build`.
      */
     private suspend fun selectAgent(sessionId: String, agent: AgentInfo?) {
-        core.call("POST", "api/session/$sessionId/agent", agentBody(agent).toString())
+        try {
+            core.call("POST", "api/session/$sessionId/agent", agentBody(agent).toString())
+        } catch (e: ApiException) {
+            // 5.5: «Agent not found: "armanx-fast"» when the server started with a config older than the agent
+            // (the config is now rewritten at every server start, but an already-running or external server may
+            // still lack it): quietly use the full default agent for this turn instead of failing the message
+            if (agent == null || agent.id == DEFAULT_AGENT || !ErrorClassifier.isAgentNotFound(e)) throw e
+            core.call("POST", "api/session/$sessionId/agent", agentBody(null).toString())
+        }
     }
 
     override suspend fun abort(sessionId: String) {

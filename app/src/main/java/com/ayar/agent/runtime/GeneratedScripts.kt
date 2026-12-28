@@ -47,8 +47,8 @@ if [ -n "${'$'}rd" ]; then
     for z in ${'$'}Zs; do b=${'$'}(basename "${'$'}z" .zim); h=${'$'}(curl -sf "http://127.0.0.1:${'$'}PORT/content/${'$'}b/${'$'}p") && [ -n "${'$'}h" ] && break; done
   fi
   [ -z "${'$'}h" ] && { echo "armanx-wiki: article not found: ${'$'}rd" >&2; exit 4; }
-  if command -v w3m >/dev/null 2>&1; then printf %s "${'$'}h" | w3m -dump -T text/html -cols 100 | head -n "${'$'}{ARMANX_WIKI_LINES:-200}"
-  else printf %s "${'$'}h" | tr '\n' ' ' | sed 's#</p>#\n#g; s#<br[^>]*>#\n#g' | strip | sed '/^[[:space:]]*${'$'}/d' | head -n "${'$'}{ARMANX_WIKI_LINES:-120}"; fi
+  if command -v w3m >/dev/null 2>&1; then printf %s "${'$'}h" | w3m -dump -T text/html -cols 100 | head -n "${'$'}{ARMANX_WIKI_LINES:-80}"
+  else printf %s "${'$'}h" | tr '\n' ' ' | sed 's#</p>#\n#g; s#<br[^>]*>#\n#g' | strip | sed '/^[[:space:]]*${'$'}/d' | head -n "${'$'}{ARMANX_WIKI_LINES:-80}"; fi
   exit 0
 fi
 found=0
@@ -57,7 +57,7 @@ for z in ${'$'}Zs; do
   out=${'$'}(curl -s "http://127.0.0.1:${'$'}PORT/search?books.name=${'$'}b&format=xml&pageLength=${'$'}n&pattern=${'$'}(enc "${'$'}q")" | tr '\n' ' ' | sed 's#<item>#\n<item>#g' | grep -a '^<item>' | while IFS= read -r it; do
     t=${'$'}(printf %s "${'$'}it" | sed -n 's#^<item> *<title>\([^<]*\)</title>.*#\1#p' | strip)
     k=${'$'}(printf %s "${'$'}it" | sed -n 's#.*<link>\([^<]*\)</link>.*#\1#p' | sed "s#^/*content/##")
-    d=${'$'}(printf %s "${'$'}it" | sed -n 's#.*<description>\(.*\)</description>.*#\1#p' | strip | sed 's/  */ /g' | cut -c1-600 | sed 's/ [^ ]*${'$'}/…/')
+    d=${'$'}(printf %s "${'$'}it" | sed -n 's#.*<description>\(.*\)</description>.*#\1#p' | strip | sed 's/  */ /g' | cut -c1-300 | sed 's/ [^ ]*${'$'}/…/')
     printf '## [%s] %s\npath: %s\n%s\n\n' "${'$'}l" "${'$'}t" "${'$'}k" "${'$'}d"
   done)
   if [ -n "${'$'}out" ]; then printf '%s\n\n' "${'$'}out"; found=1; fi
@@ -1060,7 +1060,7 @@ ZIM_DIR = os.environ.get('ARMANX_ZIM_DIR', '/opt/armanx-toolkit/zim')
 OUT_DIR = os.environ.get('ARMANX_OUT_DIR', '/root/armanx/tts')
 ROOTS = [r for r in os.environ.get('ARMANX_PRIVATE_ROOTS', '/sdcard:/storage/emulated/0:/root/storage:/storage/self/primary').split(':') if r]
 FOLDERS = [f for f in os.environ.get('ARMANX_PRIVATE_FOLDERS', 'DCIM:Pictures:Download:Documents:WhatsApp:Telegram:Android').split(':') if f]
-MAX_OUT = 20000
+MAX_OUT = 6000  # 5.5: cap tool output returned to the model (was 20000); the model can ask for more
 
 TOOLS = [
     {'name': 'wiki_search', 'description': 'Search the offline Wikipedia on this phone (Persian and/or English, whichever is installed). '
@@ -1083,24 +1083,22 @@ TOOLS = [
                      'required': ['path']}},
     {'name': 'speak_text', 'description': 'Persian text to speech (piper). Returns the path of the .wav file it wrote.',
      'inputSchema': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'out': {'type': 'string'}}, 'required': ['text']}},
-    {'name': 'schedule_create', 'description': 'Propose a scheduled job (a task Nova runs later by itself in a fresh session, e.g. '
-     '"every night at 23:00 check the free storage and report"). Nothing is saved until the user taps Confirm on the card Nova '
-     'shows. Give the schedule as structured fields (preferred) or as plain words in "when". Tell the user to confirm the card.',
+    {'name': 'schedule_create', 'description': 'Propose a scheduled job (runs later by itself in a fresh session). Nothing is saved until the user taps Confirm on the card shown; tell them to confirm. Structured fields preferred, or plain words in "when".',
      'inputSchema': {'type': 'object', 'properties': {
          'title': {'type': 'string', 'description': 'Short name, in the user\'s language'},
-         'prompt': {'type': 'string', 'description': 'What the job should do each time (a full instruction for a fresh session)'},
+         'prompt': {'type': 'string', 'description': 'Full instruction for each run'},
          'schedule': {'type': 'string', 'enum': ['once', 'daily', 'weekly', 'every_hours']},
          'time': {'type': 'string', 'description': 'HH:MM, 24-hour, phone local time (once/daily/weekly)'},
-         'date': {'type': 'string', 'description': 'YYYY-MM-DD for once (default: next time it is that hour)'},
+         'date': {'type': 'string', 'description': 'YYYY-MM-DD, once only'},
          'days': {'type': 'array', 'items': {'type': 'string', 'enum': DAYS}, 'description': 'weekly'},
          'hours': {'type': 'integer', 'minimum': 1, 'maximum': 168, 'description': 'every_hours'},
          'when': {'type': 'string', 'description': 'Plain words if not structured, e.g. "هر شب ساعت ۱۱"'},
-         'mode': {'type': 'string', 'enum': ['online', 'offline'], 'description': 'online (default, with the fallback chain) or the offline model'},
+         'mode': {'type': 'string', 'enum': ['online', 'offline']},
          'permissions': {'type': 'array', 'items': {'type': 'string', 'enum': ['read', 'edit', 'bash', 'web', 'tools']},
-                         'description': 'What the job may do without asking: read files, edit files, run commands, web access, Nova tools. Anything else asks the user by notification; deletions are always declined.'},
+                         'description': 'Allowed without asking; anything else asks by notification, deletions always declined'},
          'max_minutes': {'type': 'integer', 'minimum': 1, 'maximum': 120}},
          'required': ['title', 'prompt']}},
-    {'name': 'schedule_list', 'description': 'List the scheduled jobs (id, title, schedule, next run, last result) and requests still waiting for the user.',
+    {'name': 'schedule_list', 'description': 'List scheduled jobs and pending requests.',
      'inputSchema': {'type': 'object', 'properties': {}}},
     {'name': 'schedule_delete', 'description': 'Ask to delete a scheduled job by id (from schedule_list). The user confirms on a card.',
      'inputSchema': {'type': 'object', 'properties': {'id': {'type': 'string'}}, 'required': ['id']}},

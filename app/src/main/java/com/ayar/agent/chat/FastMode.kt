@@ -12,6 +12,9 @@ package com.ayar.agent.chat
 object FastMode {
     const val AGENT_ID = "armanx-fast"
 
+    /** 5.5: the lean agent for real work in the main chat (GuestSetup.applyLeanMainAgent). */
+    const val MAIN_AGENT_ID = "armanx-main"
+
     enum class Route { FAST, FULL }
 
     /** Longer than this is rarely plain chat (a pasted text to work on, a spec, a log). */
@@ -30,6 +33,24 @@ object FastMode {
         if (PATH_OR_URL.containsMatchIn(t)) return Route.FULL
         return Route.FAST
     }
+
+    /**
+     * 5.5: true when a main-chat request needs a tool the lean main agent hides (schedule / media MCP tools), so
+     * it must go to the full `build` agent instead. Conservative like [route]: a false positive only costs the
+     * lean saving for one turn, a false negative would lose the capability.
+     */
+    fun needsFullTools(text: String): Boolean {
+        val low = text.lowercase()
+        return FULL_TOOL_MARKERS.any { it in low }
+    }
+
+    private val FULL_TOOL_MARKERS = listOf(
+        // schedule / reminders
+        "زمان‌بندی", "زمان بندی", "یادآوری", "هر روز", "هر شب", "هر صبح", "schedule", "remind",
+        // media: OCR / speech to text / text to speech
+        "ocr", "متن عکس", "متن تصویر", "اسکن", "رونویسی", "پیاده کن", "به متن تبدیل", "متن صوت", "فایل صوتی رو",
+        "بخونش", "با صدا بگو", "صدا بساز", "transcribe", "speech to text", "text to speech", "read it aloud",
+    )
 
     /** True when [id] is the fast agent (so the picker/settings never treat it as a user-picked full agent). */
     fun isFastAgent(id: String?): Boolean = id == AGENT_ID
