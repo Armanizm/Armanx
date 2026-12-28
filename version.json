@@ -1,8 +1,8 @@
 {
-  "versionCode": 57,
-  "versionName": "5.11",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.11.apk",
-  "sha256": "0c19a88f3360fcbc0f1a5e39106d83f2cd8d7b470672da803e6f9f23ab576eb9",
-  "notes_fa": "5.11: LLM7.io حذف شد؛ دیگر رایگان نیست. کارت و مدل‌ها و گروه زنجیره‌اش رفتند، کلید ذخیره‌شده‌اش پاک می‌شود و Kilo همچنان بدون کلید کار می‌کند.",
-  "notes_en": "5.11: LLM7.io is removed — it is no longer free. Its card, models and fallback group are gone, its saved key is deleted, and Kilo still works with no key."
+  "versionCode": 58,
+  "versionName": "5.12",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.12.apk",
+  "sha256": "b036cefd0b8b035589500761a247c0e8bb889a0a1214c3284ee254ce130894dc",
+  "notes_fa": "5.12: نوا سلیقه‌ات را یاد می‌گیرد: پروفایل سلیقهٔ ساخت‌یافته که خودش از گفتگوها پر می‌کند و تو اصلاحش می‌کنی، نشان «از حافظه استفاده شد» زیر پاسخ، و فراموشی کنترل‌شده — همه روی گوشی و بدون هزینهٔ توکن اضافه.",
+  "notes_en": "5.12: Nova learns your taste: a structured taste profile she fills in from chats and you correct, a “Memory was used” badge under answers, and controlled forgetting — all on the phone with no extra token cost."
 }
