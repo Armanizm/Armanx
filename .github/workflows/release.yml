@@ -11,8 +11,7 @@
 name: Release APK
 
 on:
-  push:
-    tags: ['v*']
+  # Releases are made by auto-release.yml; this stays for rebuilding an old tag by hand.
   workflow_dispatch:
     inputs:
       tag:
