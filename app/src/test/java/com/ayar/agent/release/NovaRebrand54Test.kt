@@ -24,15 +24,11 @@ class NovaRebrand54Test {
     }
 
     @Test fun noOldBrandInDisplayStrings() {
-        // The only Armanx left in strings is the on-disk Download/Armanx folder
-        // path and the deliberate historical line in set_whatsnew_text
-        // («پیش‌تر Armanx و در آغاز Ayar» / "formerly Armanx, originally Ayar").
+        // The only Armanx left in strings is the on-disk Download/Armanx folder path.
         for (path in listOf("res/values/strings.xml", "res/values-en/strings.xml")) {
             val text = read(path)
                 .replace("Download/Armanx", "")
                 .replace("/sdcard/Armanx", "")
-                .replace("پیش‌تر Armanx و در آغاز Ayar", "")
-                .replace("formerly Armanx, originally Ayar", "")
             assertFalse(path, text.contains("Armanx"))
             assertFalse(path, text.contains("آرمانکس"))
         }
