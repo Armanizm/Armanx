@@ -1,8 +1,8 @@
 {
-  "versionCode": 40,
-  "versionName": "4.5",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.5.apk",
-  "sha256": "8fb33fd3cd1e5976a42990dcb4db42acebfa67182e24530bcde2a8499f85d623",
-  "notes_fa": "گفت‌وگوی صوتی بدون دست در چت آنلاین و آفلاین: دکمهٔ موج صدا را بزنید و حرف بزنید؛ آرمانکس با whisper روی گوشی می‌شنود، جواب می‌دهد، جواب را با صدای فارسی می‌خواند و دوباره گوش می‌دهد. برای قطع کردن روی صفحه بزنید. تأییدها همیشه با دکمه‌های بزرگ اجازه/رد. تنظیمات ← صدا: شنیدن خودکار، طول سکوت، سرعت و صدا.",
-  "notes_en": "Hands-free voice conversation in the online and offline chat: tap the sound-wave button and talk; Armanx listens with whisper on the phone, answers, reads the answer aloud and listens again. Tap the screen to interrupt. Approvals always need the big Allow/Deny buttons. Settings → Voice: auto-listen, silence length, speed and voice."
+  "versionCode": 41,
+  "versionName": "4.6",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.6.apk",
+  "sha256": "d3929ce977cf2d9c4c27115b1788b89e0b6d79a9aa5bc2637038f69c50c8481f",
+  "notes_fa": "کارهای زمان‌بندی‌شده: در چت آنلاین به زبان ساده بگویید، مثلاً «هر شب ساعت ۱۱ فضای گوشی رو بررسی کن و گزارش بده»؛ کارت تأیید می‌آید و کار فقط با «تأیید» ذخیره می‌شود. یک بار، هر روز، روزهای هفته یا هر چند ساعت؛ هر اجرا در گفتگوی تازه با اعلان نتیجه. کارها هرگز چیزی حذف نمی‌کنند و برای هر اجازهٔ تازه با اعلان می‌پرسند. صفحهٔ «کارهای زمان‌بندی‌شده» با سه کار آماده، اجرای فوری و نتیجهٔ آخر.",
+  "notes_en": "Scheduled jobs: say it in plain words in the online chat, e.g. \"every night at 11 check the phone storage and report\"; a confirmation card appears and the job is saved only when you tap Confirm. Once, daily, weekly or every few hours; each run in a fresh session with a result notification. Jobs never delete anything and ask by notification for any new permission. Scheduled jobs screen with three ready-made jobs, run now and last result."
 }

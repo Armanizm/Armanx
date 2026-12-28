@@ -47,7 +47,9 @@ class TaskEditActivity : BaseActivity() {
     private val dayChecks = ArrayList<CheckBox>()
     private lateinit var wifi: CheckBox
     private lateinit var charging: CheckBox
-    private lateinit var approve: CheckBox
+    private lateinit var offline: CheckBox
+    private val permChecks = LinkedHashMap<String, CheckBox>()
+    private lateinit var plainWords: EditText
     private lateinit var timeout: EditText
     private var time = LocalTime.of(9, 0)
     private var date = LocalDate.now()
@@ -91,6 +93,12 @@ class TaskEditActivity : BaseActivity() {
 
         // ---- schedule ----
         root.addView(sectionTitle(getString(R.string.auto_f_schedule)))
+        // 4.6: the schedule in plain words («هر شب ساعت ۱۱», "every 3 hours") fills the controls below
+        val pwRow = horizontal(this)
+        plainWords = EditText(this).apply { setSingleLine(); textDirection = View.TEXT_DIRECTION_FIRST_STRONG; hint = getString(R.string.job_plain_hint) }
+        pwRow.addView(plainWords, LinearLayout.LayoutParams(0, -2, 1f))
+        pwRow.addView(smallButton(getString(R.string.job_plain_apply)) { applyPlainWords() })
+        root.addView(pwRow, matchWrap())
         typeGroup = RadioGroup(this)
         listOf(R.string.sch_once, R.string.sch_daily, R.string.sch_interval, R.string.sch_weekly).forEachIndexed { i, l ->
             typeGroup.addView(RadioButton(this).apply { id = typeIds[i]; text = getString(l); setTextColor(color(R.color.text)) })
@@ -127,9 +135,16 @@ class TaskEditActivity : BaseActivity() {
         root.addView(sectionTitle(getString(R.string.auto_f_conditions)))
         wifi = CheckBox(this).apply { text = getString(R.string.auto_wifi); setTextColor(color(R.color.text)) }
         charging = CheckBox(this).apply { text = getString(R.string.auto_charging); setTextColor(color(R.color.text)) }
-        approve = CheckBox(this).apply { text = getString(R.string.auto_approve); setTextColor(color(R.color.text)); isChecked = true }
-        root.addView(wifi); root.addView(charging); root.addView(approve)
-        root.addView(hint(getString(R.string.auto_approve_hint)), matchWrap())
+        root.addView(wifi); root.addView(charging)
+        // 4.6: online (fallback chain) or the offline model; what the job may do without asking
+        offline = CheckBox(this).apply { text = getString(R.string.job_f_offline); setTextColor(color(R.color.text)) }
+        root.addView(offline)
+        root.addView(sectionTitle(getString(R.string.job_f_perms)))
+        com.ayar.agent.auto.JobPerms.KINDS.forEach { k ->
+            permChecks[k] = CheckBox(this).apply { text = getString(JobConfirmUi.permLabel(k)); setTextColor(color(R.color.text)) }
+            root.addView(permChecks[k])
+        }
+        root.addView(hint(getString(R.string.job_perms_hint)), matchWrap())
         val toRow = horizontal(this)
         toRow.addView(textView(getString(R.string.auto_timeout), 14f))
         timeout = EditText(this).apply { inputType = InputType.TYPE_CLASS_NUMBER; setText(DEFAULT_TIMEOUT); minEms = 3 }
@@ -142,11 +157,25 @@ class TaskEditActivity : BaseActivity() {
     }
 
     private fun load(t: AutoTask?) {
-        if (t == null) { typeGroup.check(typeIds[1]); showModel(); return }
+        if (t == null) { typeGroup.check(typeIds[1]); showModel(); showWhen(); return }
         name.setText(t.name); prompt.setText(t.prompt); dirText.setText(t.directory); modelKey = t.modelKey
         wifi.isChecked = t.conditions.wifiOnly; charging.isChecked = t.conditions.chargingOnly
-        approve.isChecked = t.autoApprove; timeout.setText(t.timeoutMinutes.toString())
-        when (val s = t.schedule) {
+        timeout.setText(t.timeoutMinutes.toString())
+        offline.isChecked = t.offline
+        permChecks.forEach { (k, c) -> c.isChecked = k in t.allow || com.ayar.agent.auto.JobPerms.ALL in t.allow }
+        setSchedule(t.schedule)
+        showModel(); showWhen()
+    }
+
+    private fun applyPlainWords() {
+        val s = com.ayar.agent.auto.PhraseParser.parse(plainWords.text.toString(), System.currentTimeMillis(), java.time.ZoneId.systemDefault())
+        if (s == null) { plainWords.error = getString(R.string.job_plain_unknown); return }
+        setSchedule(s); showWhen()
+        android.widget.Toast.makeText(this, com.ayar.agent.auto.SchedulePhrase.describe(s, JobConfirmUi.fa(this)), android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    private fun setSchedule(sch: Schedule) {
+        when (val s = sch) {
             is Schedule.Once -> { typeGroup.check(typeIds[0]); date = s.at.toLocalDate(); time = s.at.toLocalTime() }
             is Schedule.Daily -> { typeGroup.check(typeIds[1]); time = s.time }
             is Schedule.Interval -> {
@@ -156,7 +185,6 @@ class TaskEditActivity : BaseActivity() {
             }
             is Schedule.Weekly -> { typeGroup.check(typeIds[3]); time = s.time; WEEK.forEachIndexed { i, d -> dayChecks[i].isChecked = d in s.days } }
         }
-        showModel(); showWhen()
     }
 
     private fun type(): Int = typeIds.indexOf(typeGroup.checkedRadioButtonId).coerceAtLeast(0)
@@ -233,14 +261,24 @@ class TaskEditActivity : BaseActivity() {
             modelKey = modelKey,
             schedule = schedule,
             conditions = Conditions(wifi.isChecked, charging.isChecked),
-            enabled = true,
-            autoApprove = approve.isChecked,
-            timeoutMinutes = timeout.text.toString().toIntOrNull()?.coerceIn(1, 24 * 60) ?: 60,
+            enabled = old?.enabled ?: true,
+            autoApprove = false,
+            timeoutMinutes = timeout.text.toString().toIntOrNull()?.coerceIn(1, com.ayar.agent.auto.JobCaps.MAX_MAX_MINUTES) ?: com.ayar.agent.auto.JobCaps.DEFAULT_MAX_MINUTES,
             createdAt = old?.createdAt ?: System.currentTimeMillis(),
+            offline = offline.isChecked,
+            allow = permChecks.filterValues { it.isChecked }.keys.toSet(),
+            source = old?.source ?: "form",
         )
-        store.save(t)
-        AutoScheduler.schedule(this, t)
-        finish()
+        // 4.6: the same confirmation card as a job from the chat; saved only on Confirm
+        val d = com.ayar.agent.auto.JobDraft(t.name, t.prompt, t.schedule, t.offline, t.allow, t.timeoutMinutes, t.source)
+        AlertDialog.Builder(this).setView(ScrollView(this).apply { addView(JobConfirmUi.draftCard(this@TaskEditActivity, d, null)) })
+            .setPositiveButton(R.string.job_confirm) { _, _ ->
+                store.save(t)
+                AutoScheduler.schedule(this, t)
+                JobConfirmUi.toastSaved(this)
+                finish()
+            }
+            .setNegativeButton(R.string.cancel, null).show()
     }
 
     companion object {
@@ -251,4 +289,4 @@ class TaskEditActivity : BaseActivity() {
 }
 
 /** 3.5.3: default step time limit in the task editor (seconds, not translated). */
-private const val DEFAULT_TIMEOUT = "60"
+private const val DEFAULT_TIMEOUT = "10" // 4.6: jobs default to 10 minutes

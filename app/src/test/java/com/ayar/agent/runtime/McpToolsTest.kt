@@ -32,7 +32,9 @@ class McpToolsTest {
     @Test fun toolNamesMatchWhatTheModelSaw() {
         val seen = JSONObject(fixture("mcp-tools-seen.txt").let { it.substring(0, it.indexOf(", \"last\"")) + "}" }).getJSONArray("tools")
         val names = (0 until seen.length()).map { seen.getString(it) }
-        assertTrue(names.containsAll(McpTools.OPENCODE_TOOLS))
+        // the 4.4 tools as the real 2.6.7 listed them; 4.6's schedule_* follow the same `armanx_<tool>` naming
+        assertTrue(names.containsAll(McpTools.OPENCODE_TOOLS.take(7)))
+        assertEquals(listOf("armanx_schedule_create", "armanx_schedule_list", "armanx_schedule_delete"), McpTools.OPENCODE_TOOLS.drop(7))
         assertTrue(fixture("mcp-list.json").contains("\"connected\""))
     }
 
@@ -141,5 +143,43 @@ class McpToolsTest {
         assertTrue(text(r[2]).startsWith("No such file"))
         assertFalse(isError(r[3])); assertTrue(text(r[3]), text(r[3]).startsWith("Audio written to ${outDir.path}/speech-"))
         assertTrue(isError(r[4]))
+    }
+
+    // ---- 4.6 scheduled jobs: the tools only write requests; the app saves after the user's Confirm ----
+
+    @Test fun scheduleCreateWritesARequestNotAJob() {
+        val jobs = tmp()
+        val r = session(mapOf("ARMANX_JOBS_DIR" to jobs.path),
+            "schedule_create" to JSONObject().put("title", "گزارش فضا").put("prompt", "df -h").put("schedule", "daily").put("time", "۲۳:۰۰")
+                .put("permissions", org.json.JSONArray().put("bash").put("rm").put("*")),
+            "schedule_create" to JSONObject().put("title", "x").put("prompt", "y").put("schedule", "weekly").put("time", "9:00"),
+            "schedule_create" to JSONObject().put("title", "x").put("prompt", "y"),
+            "schedule_create" to JSONObject().put("title", "w").put("prompt", "y").put("when", "هر ۳ ساعت").put("mode", "offline"),
+            "schedule_list" to JSONObject(),
+            "schedule_delete" to JSONObject().put("id", "abc"))
+        assertFalse(isError(r[2])); assertTrue(text(r[2]), text(r[2]).contains("Confirm"))
+        assertTrue(isError(r[3])); assertTrue(text(r[3]).contains("weekly needs days"))
+        assertTrue(isError(r[4]))
+        assertFalse(isError(r[5]))
+        assertFalse(File(jobs, "jobs.json").exists()) // nothing saved by the tool
+        assertTrue(text(r[6]), text(r[6]).contains("2 request(s) waiting"))
+        assertFalse(isError(r[7]))
+        val files = File(jobs, "pending").listFiles()!!.filter { it.name.endsWith(".json") }.map { JSONObject(it.readText()) }
+        assertEquals(3, files.size)
+        val c = files.first { it.optString("title") == "گزارش فضا" }
+        assertEquals("create", c.getString("op"))
+        assertEquals("23:00", c.getJSONObject("schedule").getString("time"))
+        assertEquals(listOf("bash"), (0 until c.getJSONArray("permissions").length()).map { c.getJSONArray("permissions").getString(it) })
+        assertEquals("offline", files.first { it.optString("title") == "w" }.getString("mode"))
+        assertEquals("abc", files.first { it.getString("op") == "delete" }.getString("id"))
+        // the app reads them back as drafts
+        files.forEach { assertFalse(com.ayar.agent.auto.JobRequest.parse(it.toString(), 0, java.time.ZoneId.of("Asia/Tehran")) is com.ayar.agent.auto.JobRequest.Invalid) }
+    }
+
+    @Test fun scheduleListShowsTheAppsMirror() {
+        val jobs = tmp()
+        File(jobs, "jobs.json").writeText("""[{"id":"j1","title":"Storage","when":"Every day at 23:00","enabled":true,"next":"2026-12-28T23:00","last":null}]""")
+        val r = session(mapOf("ARMANX_JOBS_DIR" to jobs.path), "schedule_list" to JSONObject())
+        assertTrue(text(r[2]), text(r[2]).contains("j1 | Storage | Every day at 23:00 | on | next: 2026-12-28T23:00"))
     }
 }

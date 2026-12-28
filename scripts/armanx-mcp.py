@@ -2,12 +2,16 @@
 # armanx-mcp: Armanx tools for the online model, as a local MCP server (stdio, JSON-RPC 2.0, one JSON per line).
 # Python 3 standard library only. Wraps the Agent Toolkit commands (armanx-wiki, armanx-mem, armanx-ocr, armanx-stt,
 # armanx-tts); a tool whose part is not installed answers with a clear message instead of failing. Armanx 4.4.
+# 4.6: schedule_create / schedule_list / schedule_delete write requests to ARMANX_JOBS_DIR (default /root/armanx/jobs);
+#   the app shows a confirmation card and only saves (or deletes) the job after the user taps Confirm.
 # Environment: ARMANX_PRIVATE=1 → ocr_image / transcribe_audio refuse the phone's personal folders (4.3 private mode);
 #   ARMANX_PRIVATE_ROOTS / ARMANX_PRIVATE_FOLDERS (':'-separated) override the lists; ARMANX_BIN, ARMANX_ZIM_DIR,
 #   ARMANX_OUT_DIR for tests.
 import json, os, subprocess, sys, time
 
-VERSION = '4.4'
+VERSION = '4.6'
+JOBS_DIR = os.environ.get('ARMANX_JOBS_DIR', '/root/armanx/jobs')
+DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 BIN = os.environ.get('ARMANX_BIN', '/usr/local/bin')
 ZIM_DIR = os.environ.get('ARMANX_ZIM_DIR', '/opt/armanx-toolkit/zim')
 OUT_DIR = os.environ.get('ARMANX_OUT_DIR', '/root/armanx/tts')
@@ -36,6 +40,27 @@ TOOLS = [
                      'required': ['path']}},
     {'name': 'speak_text', 'description': 'Persian text to speech (piper). Returns the path of the .wav file it wrote.',
      'inputSchema': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'out': {'type': 'string'}}, 'required': ['text']}},
+    {'name': 'schedule_create', 'description': 'Propose a scheduled job (a task Armanx runs later by itself in a fresh session, e.g. '
+     '"every night at 23:00 check the free storage and report"). Nothing is saved until the user taps Confirm on the card Armanx '
+     'shows. Give the schedule as structured fields (preferred) or as plain words in "when". Tell the user to confirm the card.',
+     'inputSchema': {'type': 'object', 'properties': {
+         'title': {'type': 'string', 'description': 'Short name, in the user\'s language'},
+         'prompt': {'type': 'string', 'description': 'What the job should do each time (a full instruction for a fresh session)'},
+         'schedule': {'type': 'string', 'enum': ['once', 'daily', 'weekly', 'every_hours']},
+         'time': {'type': 'string', 'description': 'HH:MM, 24-hour, phone local time (once/daily/weekly)'},
+         'date': {'type': 'string', 'description': 'YYYY-MM-DD for once (default: next time it is that hour)'},
+         'days': {'type': 'array', 'items': {'type': 'string', 'enum': DAYS}, 'description': 'weekly'},
+         'hours': {'type': 'integer', 'minimum': 1, 'maximum': 168, 'description': 'every_hours'},
+         'when': {'type': 'string', 'description': 'Plain words if not structured, e.g. "هر شب ساعت ۱۱"'},
+         'mode': {'type': 'string', 'enum': ['online', 'offline'], 'description': 'online (default, with the fallback chain) or the offline model'},
+         'permissions': {'type': 'array', 'items': {'type': 'string', 'enum': ['read', 'edit', 'bash', 'web', 'tools']},
+                         'description': 'What the job may do without asking: read files, edit files, run commands, web access, Armanx tools. Anything else asks the user by notification; deletions are always declined.'},
+         'max_minutes': {'type': 'integer', 'minimum': 1, 'maximum': 120}},
+         'required': ['title', 'prompt']}},
+    {'name': 'schedule_list', 'description': 'List the scheduled jobs (id, title, schedule, next run, last result) and requests still waiting for the user.',
+     'inputSchema': {'type': 'object', 'properties': {}}},
+    {'name': 'schedule_delete', 'description': 'Ask to delete a scheduled job by id (from schedule_list). The user confirms on a card.',
+     'inputSchema': {'type': 'object', 'properties': {'id': {'type': 'string'}}, 'required': ['id']}},
 ]
 
 NOT_INSTALLED = {
@@ -112,7 +137,115 @@ def need_file(path, what):
     return None
 
 
+def _hhmm(t):
+    t = str(t or '').strip().translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789'))
+    try:
+        h, m = (t.split(':') + ['0'])[:2]
+        h, m = int(h), int(m)
+    except ValueError:
+        return None
+    return '%02d:%02d' % (h, m) if 0 <= h < 24 and 0 <= m < 60 else None
+
+
+def _request(kind, body):
+    pend = os.path.join(JOBS_DIR, 'pending')
+    os.makedirs(pend, exist_ok=True)
+    rid = '%s-%s' % (time.strftime('%Y%m%d%H%M%S'), os.urandom(3).hex())
+    body = dict(body, op=kind, request=rid, created=int(time.time() * 1000))
+    tmp = os.path.join(pend, rid + '.tmp')
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(body, f, ensure_ascii=False)
+    os.replace(tmp, os.path.join(pend, rid + '.json'))
+    return rid
+
+
+def schedule_create(a):
+    title = str(a.get('title', '')).strip()[:80]
+    prompt = str(a.get('prompt', '')).strip()
+    if not title or not prompt:
+        return False, 'title and prompt are required'
+    if len(prompt) > 4000:
+        return False, 'prompt is too long (max 4000 characters)'
+    kind = a.get('schedule') or ''
+    body = {'title': title, 'prompt': prompt}
+    if kind:
+        if kind not in ('once', 'daily', 'weekly', 'every_hours'):
+            return False, 'schedule must be once, daily, weekly or every_hours'
+        sch = {'type': kind}
+        if kind in ('once', 'daily', 'weekly'):
+            t = _hhmm(a.get('time'))
+            if not t:
+                return False, 'time (HH:MM, 24-hour) is required for %s' % kind
+            sch['time'] = t
+        if kind == 'once' and a.get('date'):
+            d = str(a.get('date')).strip()
+            if len(d) != 10 or d[4] != '-' or d[7] != '-':
+                return False, 'date must be YYYY-MM-DD'
+            sch['date'] = d
+        if kind == 'weekly':
+            days = [str(x).lower()[:3] for x in (a.get('days') or [])]
+            if not days or any(x not in DAYS for x in days):
+                return False, 'weekly needs days from: %s' % ', '.join(DAYS)
+            sch['days'] = sorted(set(days), key=DAYS.index)
+        if kind == 'every_hours':
+            try:
+                h = int(a.get('hours'))
+            except (TypeError, ValueError):
+                return False, 'hours (1-168) is required for every_hours'
+            if not 1 <= h <= 168:
+                return False, 'hours must be 1-168'
+            sch['hours'] = h
+        body['schedule'] = sch
+    elif str(a.get('when', '')).strip():
+        body['when'] = str(a.get('when')).strip()[:200]
+    else:
+        return False, 'give schedule (+ time/days/hours) or when'
+    mode = a.get('mode') or 'online'
+    body['mode'] = mode if mode in ('online', 'offline') else 'online'
+    perms = [p for p in (a.get('permissions') or []) if p in ('read', 'edit', 'bash', 'web', 'tools')]
+    body['permissions'] = sorted(set(perms))
+    if a.get('max_minutes'):
+        try:
+            body['max_minutes'] = max(1, min(120, int(a.get('max_minutes'))))
+        except (TypeError, ValueError):
+            pass
+    rid = _request('create', body)
+    return True, ('Job request %s sent. Armanx now shows the user a confirmation card; the job is saved only after they tap '
+                  'Confirm. Tell the user to check the card (it is also in Settings > Scheduled jobs).' % rid)
+
+
+def schedule_list(a):
+    out = []
+    try:
+        with open(os.path.join(JOBS_DIR, 'jobs.json'), encoding='utf-8') as f:
+            jobs = json.load(f)
+    except (OSError, ValueError):
+        jobs = []
+    for j in jobs if isinstance(jobs, list) else []:
+        out.append('- %s | %s | %s | %s | next: %s | last: %s' % (
+            j.get('id'), j.get('title'), j.get('when'), 'on' if j.get('enabled') else 'off', j.get('next') or '-',
+            j.get('last') or '-'))
+    pend = os.path.join(JOBS_DIR, 'pending')
+    waiting = sorted(f for f in (os.listdir(pend) if os.path.isdir(pend) else []) if f.endswith('.json'))
+    if not out and not waiting:
+        return True, 'No scheduled jobs.'
+    s = 'Scheduled jobs (id | title | when | on/off | next | last):\n' + ('\n'.join(out) if out else '(none)')
+    if waiting:
+        s += '\n%d request(s) waiting for the user to confirm.' % len(waiting)
+    return True, s
+
+
+def schedule_delete(a):
+    jid = str(a.get('id', '')).strip()
+    if not jid:
+        return False, 'id is required'
+    rid = _request('delete', {'id': jid})
+    return True, 'Delete request %s sent; the user confirms it on a card in Armanx.' % rid
+
+
 def call(name, a):
+    if name in ('schedule_create', 'schedule_list', 'schedule_delete'):
+        return globals()[name](a)
     if name == 'wiki_search':
         if not have('armanx-wiki'):
             return False, NOT_INSTALLED['wiki']

@@ -512,6 +512,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     override fun onStart() {
         super.onStart()
         renderPrivate() // 4.3: may have changed in Settings
+        JobConfirmUi.watch(this) // 4.6: jobs the model asked for wait for the user's Confirm
         tabs?.let { t -> if (stoppedOnce) useMainDirectory(); MainTabs.entryStart(this); t.refresh() } // 4.0
         projectDir?.let { d -> if (stoppedOnce && hub.settings.activeDirectory != d) { hub.settings.activeDirectory = d; hub.disconnect() } } // 4.1
         shield?.refresh() // 3.5
@@ -528,6 +529,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     override fun onStop() {
         super.onStop()
         VoiceModeView.closeFor(this) // 4.5: nothing listens in the background
+        JobConfirmUi.unwatch(this)
         hub.removeListener(onEvent)
         hub.removeLinkListener(onLink)
         popup?.dismiss()

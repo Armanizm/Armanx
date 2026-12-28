@@ -98,22 +98,32 @@ data class AutoTask(
     /** Give up (abort the session) after this many minutes. */
     val timeoutMinutes: Int = 60,
     val createdAt: Long = 0,
+    /** 4.6: run on the offline (on-phone) model instead of the online one with its fallback chain. */
+    val offline: Boolean = false,
+    /** 4.6: what the job may do without asking ([JobPerms]); legacy auto-approve tasks get [JobPerms.ALL]. */
+    val allow: Set<String> = if (autoApprove) setOf(JobPerms.ALL) else emptySet(),
+    /** 4.6: where it came from: form, chat, template. */
+    val source: String = "form",
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("name", name).put("prompt", prompt).put("directory", directory).put("model", modelKey)
         .put("schedule", schedule.toJson())
         .put("wifi", conditions.wifiOnly).put("charging", conditions.chargingOnly)
         .put("enabled", enabled).put("autoApprove", autoApprove).put("timeout", timeoutMinutes).put("created", createdAt)
+        .put("offline", offline).put("allow", JSONArray(allow.sorted())).put("source", source)
 
     companion object {
         fun fromJson(o: JSONObject): AutoTask? {
             val s = Schedule.fromJson(o.optJSONObject("schedule")) ?: return null
             val id = o.optString("id").takeIf { it.isNotBlank() } ?: return null
+            val auto = o.optBoolean("autoApprove", true)
+            val allow = o.optJSONArray("allow")?.let { a -> JobPerms.clean((0 until a.length()).map { a.optString(it) }) }
+                ?: if (auto) setOf(JobPerms.ALL) else emptySet() // ≤ 4.5: what the user confirmed then
             return AutoTask(
                 id, o.optString("name"), o.optString("prompt"), o.optString("directory"), o.optString("model"), s,
                 Conditions(o.optBoolean("wifi"), o.optBoolean("charging")),
-                o.optBoolean("enabled", true), o.optBoolean("autoApprove", true), o.optInt("timeout", 60).coerceIn(1, 24 * 60),
-                o.optLong("created"),
+                o.optBoolean("enabled", true), auto, o.optInt("timeout", 60).coerceIn(1, 24 * 60),
+                o.optLong("created"), o.optBoolean("offline"), allow, o.optString("source", "form").ifBlank { "form" },
             )
         }
     }

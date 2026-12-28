@@ -72,6 +72,7 @@ object AutoScheduler {
         am.cancel(pi)
         val at = if (t.enabled) t.schedule.next(now, ZoneId.systemDefault()) else null
         store.setNext(t.id, at)
+        JobInbox.mirror(ctx) // 4.6: jobs.json for the MCP schedule_list tool
         if (at == null) return
         try {
             if (canExact(ctx)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
@@ -85,6 +86,7 @@ object AutoScheduler {
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         pending(ctx, id)?.let { am.cancel(it) }
         AutoStore(ctx).setNext(id, null)
+        JobInbox.mirror(ctx)
     }
 
     fun rescheduleAll(ctx: Context) {

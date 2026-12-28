@@ -314,6 +314,10 @@ class Settings(context: Context) {
     var voiceMicExplained: Boolean
         get() = prefs.getBoolean("voice_mic_explained", false)
         set(v) = prefs.edit().putBoolean("voice_mic_explained", v).apply()
+    /** 4.6: at most this many automatic job runs a day (all jobs together). */
+    var jobsDailyCap: Int
+        get() = prefs.getInt("jobs_daily_cap", com.ayar.agent.auto.JobCaps.DEFAULT_DAILY_CAP)
+        set(v) = prefs.edit().putInt("jobs_daily_cap", v).apply()
     var privateMode: Boolean
         get() = prefs.getBoolean("private_mode", false)
         set(v) = prefs.edit().putBoolean("private_mode", v).apply()

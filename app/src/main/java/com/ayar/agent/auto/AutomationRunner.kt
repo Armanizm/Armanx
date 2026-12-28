@@ -16,6 +16,10 @@ import com.ayar.agent.api.HistoryItem
 import com.ayar.agent.api.ModelInfo
 import com.ayar.agent.api.OpenCodeApi
 import com.ayar.agent.api.PermissionDecision
+import com.ayar.agent.api.PermissionReq
+import com.ayar.agent.api.AgentInfo
+import com.ayar.agent.chat.ModelFallback
+import com.ayar.agent.runtime.LocalLlm
 import com.ayar.agent.data.ServerMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -44,6 +48,12 @@ object AutomationRunner {
         val store = AutoStore(ctx)
         val task = store.task(taskId) ?: return
         if (running.putIfAbsent(taskId, task.name) != null) return // already running
+        // 4.6: a daily cap on automatic runs (manual «run now» is not counted)
+        if (!manual && JobCaps.capReached(store.history(), System.currentTimeMillis(), java.time.ZoneId.systemDefault(), App.hub.settings.jobsDailyCap)) {
+            store.addRun(RunRecord(taskId, System.currentTimeMillis(), 0, RunStatus.SKIPPED, null, "daily-cap"))
+            running.remove(taskId)
+            return
+        }
         AgentService.refresh(ctx)
         scope.launch {
             val started = System.currentTimeMillis()
@@ -61,6 +71,7 @@ object AutomationRunner {
             if (record.status != RunStatus.SKIPPED || manual) Notifier.automationResult(ctx, task, record)
             if (record.status != RunStatus.SKIPPED) com.ayar.agent.ui.Apks.announceNew(ctx)
             running.remove(taskId)
+            JobInbox.mirror(ctx)
             AgentService.refresh(ctx)
         }
     }
@@ -93,21 +104,51 @@ object AutomationRunner {
             settings.connection().copy(directory = task.directory.ifBlank { settings.directory }.ifBlank { null })
         }
         val api: OpenCodeApi = Detector.detect(config)
+        // 4.6: a fresh session per run (never the main chat)
         val session = api.createSession(config.directory, "⏱ " + task.name)
-        val model = resolveModel(api, task.modelKey)
+        val llm = App.server.llm
+        val offlineInfo: () -> Pair<ModelInfo, AgentInfo>? = {
+            val inst = llm.installedModels()
+            val lm = inst.firstOrNull { it.id == llm.selected().id && it.agentTools } ?: inst.firstOrNull { it.agentTools }
+                ?: inst.firstOrNull { it.id == llm.selected().id } ?: inst.firstOrNull()
+            lm?.let { ModelInfo(LocalLlm.PROVIDER_ID, it.id, it.title, LocalLlm.PROVIDER_NAME, free = true, contextLimit = llm.ctx().toLong()) to
+                AgentInfo(LocalLlm.agentFor(it), "offline", null) }
+        }
+        val onlineAgent = AgentInfo(ModelFallback.onlineAgentId(null), "build", null)
+        var model: ModelInfo?
+        var agent: AgentInfo?
+        if (task.offline) {
+            if (settings.mode != ServerMode.BUILTIN || !llm.anyReady()) return rec(RunStatus.FAILED, session.id, "offline-model-missing")
+            val o = offlineInfo() ?: return rec(RunStatus.FAILED, session.id, "offline-model-missing")
+            if (!llm.ensureRunning()) return rec(RunStatus.FAILED, session.id, "offline-model-start-failed")
+            model = o.first; agent = o.second
+        } else {
+            model = resolveModel(api, task.modelKey) ?: runCatching { api.onlineDefault() }.getOrNull() // 2.6.1: not the phone model by accident
+            agent = onlineAgent
+        }
+        val tried = HashSet<String>().apply { model?.let { add(it.key) } }
 
-        val done = CompletableDeferred<String?>() // null = idle, else error text
+        val doneRef = java.util.concurrent.atomic.AtomicReference(CompletableDeferred<String?>()) // null = idle, else error text
         val sent = java.util.concurrent.atomic.AtomicBoolean(false)
+        val failure = java.util.concurrent.atomic.AtomicReference<com.ayar.agent.api.ServerError?>(null)
+        val waiting = ConcurrentHashMap<String, PermissionReq>() // asked the user, not answered yet
+        val handled = ConcurrentHashMap.newKeySet<String>()
+        fun onPermission(req: PermissionReq) {
+            if (!handled.add(req.id)) return
+            when (JobPolicy.decide(req.action, req.resources, task.allow)) {
+                JobDecision.APPROVE -> scope.launch { runCatching { api.replyPermission(req, PermissionDecision.ONCE) } }
+                JobDecision.REJECT -> scope.launch { runCatching { api.replyPermission(req, PermissionDecision.REJECT) } }
+                JobDecision.ASK -> { waiting[req.id] = req; Notifier.jobApproval(ctx, task.name, req) }
+            }
+        }
         val events = scope.launch {
             try {
                 api.streamEvents { ev ->
                     if (ev.sessionId != session.id) return@streamEvents
                     when (ev) {
-                        is AgentEvent.Idle -> if (sent.get()) done.complete(null)
-                        is AgentEvent.Failed -> done.complete(ev.error.message)
-                        is AgentEvent.PermissionAsked -> if (task.autoApprove) scope.launch {
-                            runCatching { api.replyPermission(ev.request, autoDecision(ev.request)) }
-                        }
+                        is AgentEvent.Idle -> if (sent.get()) doneRef.get().complete(null)
+                        is AgentEvent.Failed -> { failure.set(ev.error); doneRef.get().complete(ev.error.message) }
+                        is AgentEvent.PermissionAsked -> onPermission(ev.request)
                         else -> Unit
                     }
                 }
@@ -117,28 +158,47 @@ object AutomationRunner {
         }
         try {
             delay(500) // let the stream subscribe before the prompt
-            api.prompt(session.id, task.prompt, model ?: api.onlineDefault(), null) // 2.6.1: not the phone model by accident
+            api.prompt(session.id, task.prompt, model, agent)
             sent.set(true)
-            val result = withTimeoutOrNull(task.timeoutMinutes * 60_000L) {
-                // fallback poll: permissions that arrived before the stream, and the end of the run
-                while (!done.isCompleted) {
-                    delay(5000)
-                    if (task.autoApprove) runCatching {
-                        api.pendingPermissions().filter { it.sessionId == session.id }.forEach { api.replyPermission(it, autoDecision(it)) }
-                    }
-                    if (finishedByPoll(api, session.id, streamAlive = events.isActive)) done.complete(null)
+            val clock = JobClock(task.timeoutMinutes * 60_000L, JobCaps.APPROVAL_TIMEOUT_MS, System.currentTimeMillis())
+            var attempts = 0
+            while (true) {
+                delay(2000)
+                // fallback poll: permissions that arrived before the stream, answered ones, the end of the run
+                val pend = runCatching { api.pendingPermissions().filter { it.sessionId == session.id } }.getOrNull()
+                pend?.forEach { onPermission(it) }
+                if (pend != null) waiting.keys.retainAll(pend.map { it.id }.toSet())
+                val expired = clock.tick(System.currentTimeMillis(), waiting.isNotEmpty())
+                if (expired != null) {
+                    waiting.values.forEach { r -> runCatching { api.replyPermission(r, PermissionDecision.REJECT) }; Notifier.cancelPermission(ctx, r.id) }
+                    runCatching { api.abort(session.id) }
+                    val why = if (expired == JobClock.Expired.APPROVAL) "approval-timeout" else "max-runtime"
+                    return rec(RunStatus.TIMEOUT, session.id, AutoCodec.summarize(why + " · " + lastText(api, session.id)))
                 }
-                done.await()
+                if (!doneRef.get().isCompleted && waiting.isEmpty() && finishedByPoll(api, session.id, streamAlive = events.isActive)) doneRef.get().complete(null)
+                if (!doneRef.get().isCompleted) continue
+                val err = doneRef.get().await() ?: break
+                // 4.6: online jobs use the fallback chain (offline jobs: the on-phone model only)
+                val trig = failure.get()?.let { ModelFallback.trigger(it) }
+                if (task.offline || trig == null || !settings.fallbackChain || attempts >= 4) return rec(RunStatus.FAILED, session.id, AutoCodec.summarize(err))
+                attempts++
+                val models = runCatching { api.models() }.getOrDefault(emptyList())
+                val chain = ModelFallback.chain(models, model, ModelFallback.parseOrder(settings.fallbackOrder),
+                    settings.openRouterKey.isNotBlank(), settings.tarsKey.isNotBlank(),
+                    if (settings.mode == ServerMode.BUILTIN && llm.anyReady()) offlineInfo()?.first else null)
+                val next = ModelFallback.next(chain, tried, com.ayar.agent.chat.FallbackCooling.map, System.currentTimeMillis())
+                    ?: return rec(RunStatus.FAILED, session.id, AutoCodec.summarize(err))
+                tried.add(next.key)
+                model = next
+                agent = if (LocalLlm.isLocalProvider(next.providerId)) { llm.ensureRunning(); offlineInfo()?.second } else onlineAgent
+                doneRef.set(CompletableDeferred())
+                failure.set(null)
+                api.prompt(session.id, task.prompt, next, agent)
             }
-            if (result == null && !done.isCompleted) {
-                runCatching { api.abort(session.id) }
-                return rec(RunStatus.TIMEOUT, session.id, lastText(api, session.id))
-            }
-            val err = done.await()
-            val text = lastText(api, session.id)
-            return if (err != null) rec(RunStatus.FAILED, session.id, AutoCodec.summarize(err)) else rec(RunStatus.SUCCESS, session.id, text)
+            return rec(RunStatus.SUCCESS, session.id, lastText(api, session.id))
         } finally {
             events.cancel()
+            waiting.keys.forEach { Notifier.cancelPermission(ctx, it) }
         }
     }
 
@@ -199,12 +259,4 @@ object AutomationRunner {
         val st = i?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         return st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL
     }
-
-    /**
-     * 4.3: in private mode a deletion always needs the user's approval card; a scheduled task has nobody to ask, so it
-     * is declined (the task's answer says so) instead of auto-approved.
-     */
-    private fun autoDecision(req: com.ayar.agent.api.PermissionReq): PermissionDecision =
-        if (com.ayar.agent.App.hub.settings.privateMode && com.ayar.agent.runtime.PrivateMode.isDeletion(req.action, req.resources))
-            PermissionDecision.REJECT else PermissionDecision.ALWAYS
 }

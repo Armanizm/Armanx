@@ -345,6 +345,24 @@ object Notifier {
         post(ctx, req.id.hashCode(), n)
     }
 
+    /** 4.6: a scheduled job is paused until the user answers (Allow once / Deny; never «always»). */
+    fun jobApproval(base: Context, taskName: String, req: PermissionReq) {
+        val ctx = App.localized(base)
+        val detail = NotifyRules.permissionSummary(req)
+        val n = NotificationCompat.Builder(ctx, CH_ALERT)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(ctx.getString(R.string.job_needs_approval, taskName))
+            .setContentText(req.message ?: req.action)
+            .setStyle(NotificationCompat.BigTextStyle().bigText((req.message?.plus("\n") ?: "") + detail + "\n" + ctx.getString(R.string.job_paused_hint)))
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setAutoCancel(true)
+            .setContentIntent(openChat(ctx, req.sessionId, req.id.hashCode()))
+            .addAction(permissionAction(ctx, req, PermissionDecision.ONCE, R.string.perm_once))
+            .addAction(permissionAction(ctx, req, PermissionDecision.REJECT, R.string.perm_reject))
+            .build()
+        post(ctx, req.id.hashCode(), n)
+    }
+
     fun cancelPermission(ctx: Context, requestId: String) {
         NotificationManagerCompat.from(ctx).cancel(requestId.hashCode())
     }

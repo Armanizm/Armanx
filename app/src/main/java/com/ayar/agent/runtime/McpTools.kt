@@ -20,7 +20,8 @@ object McpTools {
     const val SCRIPT_PATH = "${Toolkit.LIB_DIR}/armanx_mcp.py"
     const val PYTHON = "/usr/bin/python3"
     const val TIMEOUT_MS = 900_000
-    val TOOLS = listOf("wiki_search", "wiki_read", "memory_search", "memory_save", "ocr_image", "transcribe_audio", "speak_text")
+    val TOOLS = listOf("wiki_search", "wiki_read", "memory_search", "memory_save", "ocr_image", "transcribe_audio", "speak_text",
+        "schedule_create", "schedule_list", "schedule_delete") // 4.6: scheduled jobs (confirmed in the app)
     /** The names OpenCode gives them (server name + "_" + tool). */
     val OPENCODE_TOOLS = TOOLS.map { "${NAME}_$it" }
 
