@@ -154,7 +154,7 @@ object Apks {
         dir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86_400_000L }?.forEach { it.delete() }
         val out = File(dir, f.name)
         f.inputStream().use { i -> out.outputStream().use { o -> i.copyTo(o) } }
-        return FileProvider.getUriForFile(ctx, ctx.packageName + ".files", out)
+        return com.ayar.agent.files.SafeShare.uri(ctx, out)
     }
 
     /** After an agent run in built-in mode: notify about APKs built in the last [windowMs] that were not announced yet. */

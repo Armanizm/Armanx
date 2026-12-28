@@ -458,7 +458,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
 
     private fun shareFile(f: File) {
         runCatching {
-            val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", f)
+            val uri = com.ayar.agent.files.SafeShare.uri(this, f)
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), f.name))
         }.onFailure { Toast.makeText(this, describe(it), Toast.LENGTH_LONG).show() }

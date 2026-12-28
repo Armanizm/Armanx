@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- OpenCode runs on the same phone (Omalauncher) over plain HTTP on 127.0.0.1, or on the LAN. -->
+<!-- OpenCode runs on the same phone (Armanx's own Linux) over plain HTTP on 127.0.0.1 / localhost, or on a LAN server.
+     4.7 choice: loopback is explicitly allowed; base-config stays cleartext-permitted so existing private-LAN http servers
+     keep working, and the connection screen warns when http goes to a non-loopback host. https:// is kept when typed. -->
 <network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors><certificates src="system"/></trust-anchors>
     </base-config>

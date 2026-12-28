@@ -58,7 +58,7 @@ keyPassword=…
 
 ```sh
 cd app
-./gradlew testReleaseUnitTest     # unit tests (Robolectric); 3.7: 800 tests, 3 skipped
+./gradlew testReleaseUnitTest     # unit tests (Robolectric); 4.7: 1115 tests (1112 pass, 0 failed, 3 skipped) including 161 Robolectric screen tests (add -Pscreens for screen renders)
 ./gradlew assembleRelease         # separate run → build/outputs/apk/release/Armanx-release.apk
 ```
 

@@ -37,6 +37,43 @@ object AppUpdater {
 
     private val main = Handler(Looper.getMainLooper())
 
+    /** 4.7: largest update APK accepted. */
+    const val MAX_BYTES = 200L * 1024 * 1024
+    private val HOSTS = setOf("github.com", "raw.githubusercontent.com", "objects.githubusercontent.com")
+
+    /** 4.7: only https downloads from GitHub. Pure, unit-tested. */
+    fun urlAllowed(url: String): Boolean = runCatching {
+        val u = java.net.URI(url)
+        u.scheme.equals("https", true) && u.host?.lowercase() in HOSTS && u.userInfo == null
+    }.getOrDefault(false)
+
+    /** 4.7: a 64-hex SHA-256 is required. Pure, unit-tested. */
+    fun shaValid(sha: String): Boolean = sha.matches(Regex("[0-9a-f]{64}"))
+
+    /** 4.7: the update must be signed by exactly the same certificate(s) as the installed app. Pure, unit-tested. */
+    fun certsMatch(own: Set<String>, apk: Set<String>): Boolean = own.isNotEmpty() && own == apk
+
+    private fun sha(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+
+    @Suppress("DEPRECATION")
+    private fun certs(pi: android.content.pm.PackageInfo?): Set<String> {
+        if (pi == null) return emptySet()
+        val sigs = if (Build.VERSION.SDK_INT >= 28) pi.signingInfo?.let { if (it.hasMultipleSigners()) it.apkContentsSigners else it.signingCertificateHistory?.takeLast(1)?.toTypedArray() }
+                   else pi.signatures
+        return sigs.orEmpty().map { sha(it.toByteArray()) }.toSet()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun flags() = if (Build.VERSION.SDK_INT >= 28) android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES else android.content.pm.PackageManager.GET_SIGNATURES
+
+    /** SHA-256 of the installed app's signing cert(s) vs the downloaded APK's. */
+    private fun sameSigner(ctx: Context, apk: File): Boolean {
+        val pm = ctx.packageManager
+        val own = certs(runCatching { pm.getPackageInfo(ctx.packageName, flags()) }.getOrNull())
+        val other = certs(runCatching { pm.getPackageArchiveInfo(apk.path, flags()) }.getOrNull())
+        return certsMatch(own, other)
+    }
+
     fun currentCode(ctx: Context): Long = try {
         val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
         if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
@@ -120,6 +157,11 @@ object AppUpdater {
         }
         val progress = AlertDialog.Builder(a).setTitle(a.getString(R.string.upd_title, info.name))
             .setMessage(a.getString(R.string.upd_downloading, 0)).setCancelable(false).show()
+        if (!shaValid(info.sha256) || !urlAllowed(info.apk)) {
+            progress.dismiss()
+            Toast.makeText(a, a.getString(R.string.upd_failed, a.getString(R.string.upd_bad_source)), Toast.LENGTH_LONG).show()
+            return
+        }
         thread(name = "armanx-update-dl", isDaemon = true) {
             val dir = File(a.cacheDir, "apks").apply { mkdirs() }
             val out = File(dir, "Armanx-update.apk")
@@ -129,7 +171,9 @@ object AppUpdater {
                 }
                 try {
                     if (c.responseCode !in 200..299) throw IllegalStateException("HTTP ${c.responseCode}")
+                    if (!urlAllowed(c.url.toString())) throw IllegalStateException(a.getString(R.string.upd_bad_source))
                     val total = c.contentLengthLong
+                    if (total > MAX_BYTES) throw IllegalStateException(a.getString(R.string.upd_too_big))
                     val md = MessageDigest.getInstance("SHA-256")
                     var done = 0L; var lastPct = -1
                     c.inputStream.use { i ->
@@ -138,13 +182,15 @@ object AppUpdater {
                             while (true) {
                                 val n = i.read(buf); if (n < 0) break
                                 o.write(buf, 0, n); md.update(buf, 0, n); done += n
+                                if (done > MAX_BYTES) throw IllegalStateException(a.getString(R.string.upd_too_big))
                                 val pct = if (total > 0) (done * 100 / total).toInt() else 0
                                 if (pct != lastPct) { lastPct = pct; main.post { progress.setMessage(a.getString(R.string.upd_downloading, pct)) } }
                             }
                         }
                     }
                     val hex = md.digest().joinToString("") { "%02x".format(it) }
-                    if (info.sha256.isNotBlank() && hex != info.sha256) { out.delete(); throw IllegalStateException(a.getString(R.string.upd_bad_hash)) }
+                    if (hex != info.sha256) { out.delete(); throw IllegalStateException(a.getString(R.string.upd_bad_hash)) }
+                    if (!sameSigner(a, out)) { out.delete(); throw IllegalStateException(a.getString(R.string.upd_bad_cert)) }
                 } finally { c.disconnect() }
             }
             main.post {
@@ -154,7 +200,7 @@ object AppUpdater {
                     Toast.makeText(a, a.getString(R.string.upd_failed, it.message ?: ""), Toast.LENGTH_LONG).show(); return@post
                 }
                 try {
-                    val uri = FileProvider.getUriForFile(a, a.packageName + ".files", out)
+                    val uri = com.ayar.agent.files.SafeShare.uri(a, out)
                     a.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (e: Exception) {

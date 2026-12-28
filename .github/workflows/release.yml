@@ -5,6 +5,7 @@
 #   STORE_PASSWORD    keystore password
 #   KEY_ALIAS         key alias
 #   KEY_PASSWORD      key password
+# 4.7: missing secrets fail the job; unit tests run before the build.
 # The key never enters the repository; the build refuses to publish an APK
 # whose certificate is not the official one (so installed copies always update in place).
 name: Release APK
@@ -51,8 +52,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ]; then
-            echo "::notice::Signing secrets are not set; skipping the build (an APK with another key could not update the installed app)."
-            echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+            echo "::error::Signing secrets are not set; refusing to build (an APK with another key could not update the installed app)."
+            exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > app/release.jks
           {
@@ -62,15 +63,19 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > app/keystore.properties
 
+      - name: Unit tests
+        working-directory: app
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testReleaseUnitTest
+
       - name: Build release APK
-        if: env.SKIP != '1'
         working-directory: app
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
 
       - name: Verify official signature
-        if: env.SKIP != '1'
         run: |
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
           BT="$ANDROID_HOME/build-tools/35.0.0"
@@ -85,7 +90,6 @@ jobs:
         run: rm -f app/release.jks app/keystore.properties
 
       - name: Attach to release
-        if: env.SKIP != '1'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag || github.ref_name }}

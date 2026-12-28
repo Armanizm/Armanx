@@ -3,6 +3,16 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 4.7 — versionCode 42 — 2026-12-28 — «ایمن‌سازی»
+- به‌روزرسانی داخل برنامه: فقط https از github.com / raw.githubusercontent.com / objects.githubusercontent.com؛ SHA-256 در version.json الزامی است؛ سقف ۲۰۰ مگابایت؛ پیش از باز کردن نصب‌کننده، گواهی امضای APK دریافتی باید با گواهی آرمانکس نصب‌شده یکی باشد.
+- فایل توکن پل گوشی (`/root/.armanx/phone.json`) فقط برای مالک خواندنی/نوشتنی است (600).
+- FileProvider محدود شد: `root-path` و `external-path` حذف شدند؛ فایل‌های بیرون از cache پیش از «باز کردن با / اشتراک» در `cache/shared/` کپی می‌شوند (کپی‌های قدیمی‌تر از یک روز پاک می‌شوند).
+- `allowBackup="false"`: پشتیبان خودکار اندروید / انتقال دستگاه خاموش؛ برای تنظیمات از پشتیبان داخل برنامه استفاده کنید.
+- شبکه: `https://` واردشده برای سرور حفظ می‌شود (قبلاً همیشه http می‌شد). 127.0.0.1 و localhost صریحاً مجازند؛ http به سرورهای LAN برای کاربران فعلی همچنان کار می‌کند ولی صفحهٔ اتصال هشدار می‌دهد.
+- انتشار: release.yml بدون رازهای امضا شکست می‌خورد و پیش از ساخت آزمون‌ها را اجرا می‌کند. README اصلاح شد (مخزن عمومی، APKها در `apk/` برای به‌روزرسان). فهرست آزمون روی گوشی: `docs/PHONE-TEST-CHECKLIST.md`.
+- آزمون‌ها: 1115 tests (1112 pass, 0 failed, 3 skipped)، شامل 161 Robolectric screen tests. هنوز روی گوشی واقعی آزمایش نشده. جزئیات: `docs/4.7-notes.md`.
+- EN: Hardening release. Updater: https GitHub hosts only, SHA-256 required, 200 MB cap, signing-cert must equal the installed app's before the installer opens. Phone-bridge token file 0600. FileProvider narrowed to app-cache folders; other files are copied to cache/shared/ before sharing. allowBackup=false (use in-app backup). https:// server URLs kept; loopback cleartext explicit; LAN http still allowed with a warning. release.yml fails without signing secrets and runs unit tests first. README corrected. Tests: 1115 tests (1112 pass, 0 failed, 3 skipped) including 161 Robolectric screen tests.
+
 ## 4.6 — versionCode 41 — 2026-12-28 — «کارهای زمان‌بندی‌شده»
 - کار زمان‌بندی‌شده از خود چت، به زبان ساده: در چت آنلاین بگویید «هر شب ساعت ۱۱ فضای گوشی رو بررسی کن و گزارش بده». مدل آنلاین با ابزار تازهٔ MCP (`armanx_schedule_create` / `_list` / `_delete`) فقط یک درخواست می‌نویسد؛ آرمانکس کارت تأیید نشان می‌دهد (عنوان، زمان به فارسی ساده، کاری که اجرا می‌شود، آنلاین/آفلاین، کارهای مجاز بدون پرسیدن) و کار فقط با «تأیید و ذخیره» ذخیره می‌شود.
 - زمان‌بندی‌ها: یک بار، هر روز، روزهای هفته، هر N ساعت؛ با AlarmManager (زنگ دقیق در صورت اجازه)، بعد از راه‌اندازی دوباره دوباره تنظیم می‌شوند؛ کارت اختیاری بهینه‌سازی باتری. هر اجرا در یک گفتگوی تازه؛ آنلاین با زنجیرهٔ مدل جایگزین، آفلاین با مدل روی گوشی. فرم «کار تازه» حالا فیلد «به زبان ساده»، گزینهٔ آفلاین و انتخاب کارهای مجاز دارد.

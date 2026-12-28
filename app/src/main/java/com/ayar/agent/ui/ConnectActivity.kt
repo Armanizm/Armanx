@@ -99,7 +99,9 @@ class ConnectActivity : BaseActivity() {
         if (p == null || p !in 1..65535 || h.isEmpty()) {
             status.text = getString(R.string.err_not_opencode); return null
         }
-        return ConnectionConfig(h, p, password.text.toString(), hub.settings.username, hub.settings.directory.ifBlank { null })
+        val cfg = ConnectionConfig(h, p, password.text.toString(), hub.settings.username, hub.settings.directory.ifBlank { null })
+        if (cfg.cleartextRemote) android.widget.Toast.makeText(this, R.string.conn_cleartext_warn, android.widget.Toast.LENGTH_LONG).show()
+        return cfg
     }
 
     private fun usePairLink() {

@@ -145,7 +145,7 @@ object CrashUi {
             dir.listFiles()?.forEach { it.delete() }
             val out = File(dir, "armanx-" + f.name)
             f.copyTo(out, overwrite = true)
-            val uri = FileProvider.getUriForFile(a, a.packageName + ".files", out)
+            val uri = com.ayar.agent.files.SafeShare.uri(a, out)
             val compact = shortText(f)
             val i = Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT, "Armanx " + f.name.removeSuffix(".txt"))

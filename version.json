@@ -1,8 +1,8 @@
 {
-  "versionCode": 41,
-  "versionName": "4.6",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.6.apk",
-  "sha256": "d3929ce977cf2d9c4c27115b1788b89e0b6d79a9aa5bc2637038f69c50c8481f",
-  "notes_fa": "کارهای زمان‌بندی‌شده: در چت آنلاین به زبان ساده بگویید، مثلاً «هر شب ساعت ۱۱ فضای گوشی رو بررسی کن و گزارش بده»؛ کارت تأیید می‌آید و کار فقط با «تأیید» ذخیره می‌شود. یک بار، هر روز، روزهای هفته یا هر چند ساعت؛ هر اجرا در گفتگوی تازه با اعلان نتیجه. کارها هرگز چیزی حذف نمی‌کنند و برای هر اجازهٔ تازه با اعلان می‌پرسند. صفحهٔ «کارهای زمان‌بندی‌شده» با سه کار آماده، اجرای فوری و نتیجهٔ آخر.",
-  "notes_en": "Scheduled jobs: say it in plain words in the online chat, e.g. \"every night at 11 check the phone storage and report\"; a confirmation card appears and the job is saved only when you tap Confirm. Once, daily, weekly or every few hours; each run in a fresh session with a result notification. Jobs never delete anything and ask by notification for any new permission. Scheduled jobs screen with three ready-made jobs, run now and last result."
+  "versionCode": 42,
+  "versionName": "4.7",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.7.apk",
+  "sha256": "346edf9dc7b4985cc8de4e015aa08a05621c1ac89db5f46f2547ca943b7ad467",
+  "notes_fa": "۴.۷ نسخهٔ ایمن‌سازی: به‌روزرسانی داخل برنامه فقط از https گیت‌هاب، با SHA-256 الزامی، سقف ۲۰۰ مگابایت و بررسی گواهی امضا پیش از نصب؛ فایل توکن پل گوشی فقط برای مالک (600)؛ «باز کردن با / اشتراک» فایل‌ها حالا از یک کپی در cache (دسترسی محدودتر)؛ پشتیبان خودکار اندروید خاموش (از پشتیبان داخل برنامه استفاده کنید)؛ آدرس https:// سرور حفظ می‌شود و برای http به سرور غیرمحلی هشدار داده می‌شود.",
+  "notes_en": "4.7 hardening: in-app updates only from https GitHub, SHA-256 required, 200 MB cap and signing-certificate check before install; phone-bridge token file owner-only (600); file Open with / Share now goes through a copy in cache (narrower access); Android auto-backup off (use the in-app backup); https:// server addresses are kept and http to a non-local server shows a warning."
 }

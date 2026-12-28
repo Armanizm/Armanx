@@ -98,6 +98,12 @@ esac
  * notification with «اجازه»/«رد» and a card on «توانایی‌های گوشی»; no answer in 3 minutes = denied.
  */
 object PhoneBridge {
+    /** 4.7: the bridge token file is readable / writable by its owner only (0600). */
+    fun ownerOnly(f: java.io.File) {
+        f.setReadable(false, false); f.setWritable(false, false); f.setExecutable(false, false)
+        f.setReadable(true, true); f.setWritable(true, true)
+    }
+
     const val CONF = "/root/.armanx/phone.json"
     const val BIN = "/usr/local/bin/armanx-phone"
     private const val ASK_MS = 3 * 60_000L
@@ -127,7 +133,7 @@ object PhoneBridge {
                     val s = server ?: return@runCatching
                     if (rt.guest("/usr").isDirectory) {
                         rt.guest(BIN).apply { parentFile?.mkdirs(); writeText(BridgeProtocol.CLI); setExecutable(true, false) }
-                        rt.guest(CONF).apply { parentFile?.mkdirs(); writeText(JSONObject().put("port", s.localPort).put("token", token).toString()) }
+                        rt.guest(CONF).apply { parentFile?.mkdirs(); writeText(JSONObject().put("port", s.localPort).put("token", token).toString()); ownerOnly(this) }
                     }
                 } else {
                     stop()

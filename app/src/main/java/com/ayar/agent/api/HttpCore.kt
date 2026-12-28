@@ -21,9 +21,18 @@ data class ConnectionConfig(
     val directory: String? = null,
 ) {
     fun baseUrl(): HttpUrl? {
-        val h = host.trim().removePrefix("http://").removePrefix("https://").trimEnd('/')
+        val t = host.trim()
+        // 4.7: keep https:// when the user typed it; plain http only when no scheme was given
+        val scheme = if (t.startsWith("https://", ignoreCase = true)) "https" else "http"
+        val h = t.replace(Regex("^https?://", RegexOption.IGNORE_CASE), "").trimEnd('/')
         if (h.isEmpty() || port !in 1..65535) return null
-        return "http://$h:$port/".toHttpUrlOrNull()
+        return "$scheme://$h:$port/".toHttpUrlOrNull()
+    }
+
+    /** 4.7: plain http to a host other than this phone (LAN / internet): still allowed, but the user is warned. */
+    val cleartextRemote: Boolean get() {
+        val u = baseUrl() ?: return false
+        return !u.isHttps && u.host !in setOf("127.0.0.1", "localhost", "::1", "[::1]") && !u.host.startsWith("127.")
     }
 }
 

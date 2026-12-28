@@ -310,7 +310,7 @@ class PhoneExec(private val ctx: Context, private val online: Boolean = false) {
         if (path.isNotEmpty()) {
             val f = hostFile(path)
             if (!f.isFile) return ToolResult(false, "Error: not a file: $path")
-            val uri = runCatching { FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f) }.getOrElse {
+            val uri = runCatching { com.ayar.agent.files.SafeShare.uri(ctx, f) }.getOrElse {
                 return ToolResult(false, "Error: this file cannot be shared from here (put it in /sdcard/Download first)")
             }
             i.type = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase()) ?: "application/octet-stream"

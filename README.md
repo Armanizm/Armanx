@@ -1,12 +1,12 @@
 ایجنت هوش مصنوعی فارسی روی خود گوشی: مدل آفلاین، لینوکس داخلی و OpenCode
 
-# آرمانکس (Armanx) — نسخهٔ ۴.۳
+# آرمانکس (Armanx) — نسخهٔ ۴.۷
 
 برنامهٔ اندروید فارسی (راست‌به‌چپ، با انگلیسی کامل) که یک لینوکس اوبونتوی داخلی (proot)، سرور **OpenCode** و یک **مدل آفلاین** (llama.cpp) را روی خود گوشی اجرا می‌کند و از آن‌ها یک ایجنت با حافظهٔ مشترک می‌سازد.
 
 - بسته: `com.ayar.agent` (نام قبلی «دستیار کد» / Ayar؛ شناسه و کلید امضا عوض نمی‌شوند)
-- نسخه: **4.6** (versionCode **41**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
-- آزمون‌ها: 1108 tests (1105 pass, 0 failed, 3 skipped)، شامل 161 Robolectric screen tests
+- نسخه: **4.7** (versionCode **42**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
+- آزمون‌ها: 1115 tests (1112 pass, 0 failed, 3 skipped)، شامل 161 Robolectric screen tests
 - معماری: لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی گوشی‌های **armeabi-v7a** برنامه نصب می‌شود ولی این دو بخش کار نمی‌کنند.
 
 <p>
@@ -49,11 +49,11 @@
 
 ## انتشار / Releases
 
-برنامه: APK امضاشدهٔ هر نسخه در **GitHub Releases** با برچسب نسخه (اولی: **`v3.5.1`**، فایل `Armanx-3.5.1.apk` و SHA-256 آن) گذاشته می‌شود؛ APKها در خود مخزن commit نمی‌شوند.
+این مخزن **عمومی** است. APK امضاشدهٔ هر نسخه در **GitHub Releases** (برچسب `vX.Y`) و همچنین در پوشهٔ `apk/` همین مخزن گذاشته می‌شود، چون به‌روزرسان داخل برنامه `version.json` و APK را از شاخهٔ `main` (raw) می‌خواند و SHA-256 و گواهی امضا را بررسی می‌کند. کلیدهای امضا هرگز commit نمی‌شوند.
 
 ## مجوز / License
 
-فعلاً **Apache-2.0** (`LICENSE`، `NOTICE`). این مخزن **خصوصی** است و می‌توان مجوز را پیش از انتشار عمومی عوض کرد. اجزای دیگران مجوز خودشان را دارند: [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) (proot GPL-2.0، talloc LGPL-3.0، llama.cpp MIT، OpenCode MIT، Vazirmatn OFL-1.1، Lucide ISC، و مدل‌ها/داده‌های بارگیری‌شونده).
+فعلاً **Apache-2.0** (`LICENSE`، `NOTICE`).  اجزای دیگران مجوز خودشان را دارند: [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) (proot GPL-2.0، talloc LGPL-3.0، llama.cpp MIT، OpenCode MIT، Vazirmatn OFL-1.1، Lucide ISC، و مدل‌ها/داده‌های بارگیری‌شونده).
 
 ## ساختار مخزن
 
@@ -62,19 +62,18 @@
 | `app/` | پروژهٔ Gradle (rootProject هنوز `Ayar`)، سورس، آزمون‌ها، کتابخانه‌های Termux، proot/talloc در `jniLibs/` |
 | `scripts/` | اسکریپت‌های داخل لینوکس (`armanx-mem`، `armanx-wiki`، `armanx-skill`)، تولید رشته‌ها، `fetch_runtime.sh` |
 | `docs/` | یادداشت‌های هر نسخه، عکس‌ها، مجوزها، `BUILDING.md`، `GITHUB-SETUP-fa.md`، راهنمای کامل برنامه `README-app-fa.md` |
-| `CHANGELOG.md` | تاریخچهٔ نسخه‌ها از ۲.۶.۱ تا ۴.۳ |
+| `CHANGELOG.md` | تاریخچهٔ نسخه‌ها از ۲.۶.۱ تا ۴.۷ |
 
 ---
 
 ## English summary
 
 **Armanx** — a Persian AI agent that runs on the phone itself: offline model, built-in Linux and OpenCode.
-Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **4.6** (versionCode 41),
-1108 unit tests (1105 pass, 0 failed, 3 skipped) including 161 Robolectric screen tests. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
+Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **4.7** (versionCode 42),
+1115 tests (1112 pass, 0 failed, 3 skipped) including 161 Robolectric screen tests. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
 phone, with an offline agent mode, hands-free voice conversation (4.5), scheduled jobs created from chat with a confirmation card (4.6), shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
 terminal, file manager and editor. The built-in Linux and offline model need arm64-v8a; on armeabi-v7a they do not work.
 
 The sensitive permissions above (all-files access, exact alarms, package installs, accessibility) are fine for direct APK
-distribution but would likely be rejected on Google Play. Releases go to GitHub Releases (first: `v3.5.1`).
-Build: see `docs/BUILDING.md`. Signing keys are never committed. License: Apache-2.0 for now (private repo; may change
-before publishing); third-party components keep their own licenses (`THIRD-PARTY-NOTICES.md`).
+distribution but would likely be rejected on Google Play. The repo is public. Signed APKs go to GitHub Releases and to `apk/` in this repo, because the in-app updater downloads from raw `main` (and checks SHA-256 and the signing certificate).
+Build: see `docs/BUILDING.md`. Signing keys are never committed. License: Apache-2.0; third-party components keep their own licenses (`THIRD-PARTY-NOTICES.md`).

@@ -171,7 +171,7 @@ class SkillsActivity : BaseActivity() {
             if (res == null) { Toast.makeText(this@SkillsActivity, R.string.crash_failed, Toast.LENGTH_LONG).show(); return@launch }
             Toast.makeText(this@SkillsActivity, resources.getQuantityString(R.plurals.sk_exported, res.first, res.first, res.second.path.substringAfter("/0/")), Toast.LENGTH_LONG).show()
             runCatching {
-                val uri = androidx.core.content.FileProvider.getUriForFile(this@SkillsActivity, packageName + ".files", res.second)
+                val uri = com.ayar.agent.files.SafeShare.uri(this@SkillsActivity, res.second)
                 startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), getString(R.string.sk_export)))
             }

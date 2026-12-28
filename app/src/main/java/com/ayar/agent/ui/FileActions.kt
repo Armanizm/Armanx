@@ -18,7 +18,7 @@ import java.io.File
 
 /** 2.4: what the file manager and the editor do with a file beyond editing it. */
 object FileActions {
-    private fun uri(a: Activity, f: File): Uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
+    private fun uri(a: Activity, f: File): Uri = com.ayar.agent.files.SafeShare.uri(a, f)
 
     /** Android's «باز کردن با…» chooser (FileProvider URI, read-only grant). */
     fun openWith(a: Activity, f: File) {

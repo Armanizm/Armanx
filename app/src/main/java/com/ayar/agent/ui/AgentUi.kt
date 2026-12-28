@@ -336,7 +336,7 @@ class AgentPanel(private val a: Activity) {
             runCatching {
                 val dir = File(a.cacheDir, "agent").apply { mkdirs() }
                 val f = File(dir, "armanx-agent-$id.txt").apply { writeText(text) }
-                val uri = FileProvider.getUriForFile(a, a.packageName + ".files", f)
+                val uri = com.ayar.agent.files.SafeShare.uri(a, f)
                 a.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), a.getString(R.string.agent_export)))
             }.onFailure { Toast.makeText(a, it.message ?: "error", Toast.LENGTH_LONG).show() }
