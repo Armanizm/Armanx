@@ -1,0 +1,19 @@
+# 4.9: weekly dependency update PRs. Gradle versions live in app/gradle/libs.versions.toml.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: "/app"   # the Gradle build (settings.gradle) is in app/
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      gradle-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]

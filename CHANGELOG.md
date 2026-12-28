@@ -3,6 +3,13 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
+## 4.9 — versionCode 44 — 2026-12-28 — «نگهداری»
+- همهٔ نسخه‌های کتابخانه‌ها و افزونه‌های Gradle به فهرست نسخه (`app/gradle/libs.versions.toml`) منتقل شدند و `app/build.gradle` از `libs.*` و `alias(libs.plugins.*)` استفاده می‌کند. هیچ نسخه‌ای عوض نشده است.
+- Dependabot (`.github/dependabot.yml`): بررسی هفتگی Gradle و GitHub Actions، حداکثر ۵ PR باز، به‌روزرسانی‌های minor/patch در یک گروه.
+- رفع شکست CI انتشار 4.8: الگوی `tools/` در `.gitignore` پوشهٔ `assets/templates/academy/tools/` را هم نادیده می‌گرفت؛ حالا فقط `/tools/` ریشه نادیده گرفته می‌شود و آن ۴ فایل در مخزن هستند.
+- آزمون‌ها: 1124 tests (1121 pass, 0 failed, 3 skipped)، شامل 161 Robolectric screen tests. هنوز روی گوشی واقعی آزمایش نشده. جزئیات: `docs/4.9-notes.md`.
+- EN: Maintenance release. All dependency/plugin versions moved to a Gradle version catalog (no version changes). Dependabot weekly for Gradle and GitHub Actions (5 open PRs max, minor/patch grouped). Fixed the v4.8 Release APK CI failure (ProjectTemplatesTest FileNotFoundException): `.gitignore` `tools/` also hid the Academy template's `tools/` folder; now anchored to `/tools/` and the files are committed. Tests: 1124 tests (1121 pass, 0 failed, 3 skipped) including 161 Robolectric screen tests.
+
 ## 4.8 — versionCode 43 — 2026-12-28 — «ایمن‌سازی ۲»
 - بازکردن tar (rootfs اوبونتو و بسته‌ها): هر فایل از مسیری نوشته می‌شود که پیوندهای نمادینِ از قبل بازشده را مثل خود لینوکس دنبال می‌کند (هدف مطلق = نسبت به rootfs)، پس هیچ فایلی از راه پیوندی که به بیرون اشاره می‌کند بیرون از پوشه نوشته نمی‌شود؛ پیوند نسبیِ بالاتر از ریشه ساخته نمی‌شود؛ hard link به symlink کپی نمی‌شود؛ سقف ۴ گیگابایت و ۴۰۰ هزار فایل. پیوندهای مطلق عادی اوبونتو (`/usr/bin/sh → /bin/dash`) مثل قبل می‌مانند.
 - گوشی‌های فقط ۳۲ بیتی: صفحهٔ اول توضیح می‌دهد که لینوکس، OpenCode و مدل آفلاین ۶۴ بیتی لازم دارند و فقط گفت‌وگو با سرور راه دور کار می‌کند؛ نصب لینوکس آنجا شروع نمی‌شود. ABIهای APK تغییری نکرده‌اند.

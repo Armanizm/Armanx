@@ -27,7 +27,7 @@ __pycache__/
 # Backup layout folders (never in the repo)
 signing/
 apks/
-tools/
+/tools/
 
 # Machine-specific build scripts (hardcoded toolchain/workspace paths; kept in the offline backup)
 /b.sh

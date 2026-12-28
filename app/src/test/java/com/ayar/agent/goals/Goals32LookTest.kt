@@ -45,7 +45,9 @@ class Goals32LookTest {
             "android.intent.action.BOOT_COMPLETED")) assertTrue(c, c in m)
         val g = listOf(File("build.gradle"), File("app/build.gradle")).first { it.exists() }.readText()
         assertTrue((Regex("versionCode (\\d+)").find(g)!!.groupValues[1].toInt()) >= 21) // 3.3: later releases count up
-        assertTrue("androidx.work:work-runtime-ktx" in g)
+        // 4.9: versions live in the Gradle version catalog
+        val catalog = listOf(File("gradle/libs.versions.toml"), File("app/gradle/libs.versions.toml")).first { it.exists() }.readText()
+        assertTrue("androidx.work:work-runtime-ktx" in catalog && "libs.androidx.work.runtime.ktx" in g)
     }
 
     @Test fun new_line_icons_exist() {

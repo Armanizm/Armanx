@@ -1,8 +1,8 @@
 {
-  "versionCode": 43,
-  "versionName": "4.8",
-  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.8.apk",
-  "sha256": "20f5022e1213c58b357ae0b89b45186eb3a9f0039d6db2a4504de304ea377d2d",
-  "notes_fa": "۴.۸ نسخهٔ ایمن‌سازی دوم: بازکردن بستهٔ لینوکس هرگز از راه پیوند نمادین بیرون از پوشهٔ خودش نمی‌نویسد و سقف حجم و تعداد فایل دارد؛ روی گوشی‌های فقط ۳۲ بیتی صفحهٔ روشنی می‌گوید که لینوکس و مدل آفلاین ممکن نیست و فقط گفت‌وگو با سرور راه دور کار می‌کند؛ خطاهای پنهان حالا در گزارش خطای محلی ثبت می‌شوند؛ اشتراک فایل بزرگ با نوار پیشرفت و بدون گیر کردن صفحه.",
-  "notes_en": "4.8 hardening: unpacking the Linux archive can no longer write through a symlink outside its folder and has size and file-count limits; 32-bit-only phones get a clear screen (Linux and the offline model need 64-bit, remote-server chat still works); silent errors are now recorded in the local crash log; sharing a big file shows a progress bar instead of freezing."
+  "versionCode": 44,
+  "versionName": "4.9",
+  "apk": "https://github.com/Armanizm/Armanx/raw/main/apk/Armanx-4.9.apk",
+  "sha256": "65240bbe92e0d3b71e095dae98a540035bc50857a1317cc6dcbb879fd95018ef",
+  "notes_fa": "۴.۹ نسخهٔ نگهداری: نسخهٔ کتابخانه‌ها در یک فهرست واحد Gradle نگه‌داری می‌شود و هر هفته خودکار بررسی می‌شود (هیچ نسخه‌ای عوض نشده و برنامه مثل قبل کار می‌کند)؛ قالب پروژهٔ «آکادمی» در ساخت از مخزن عمومی دوباره کامل است.",
+  "notes_en": "4.9 maintenance: dependency versions now live in one Gradle version catalog with weekly automatic update checks (no versions changed, the app behaves the same); the Academy project template is complete again in builds from the public repository."
 }
