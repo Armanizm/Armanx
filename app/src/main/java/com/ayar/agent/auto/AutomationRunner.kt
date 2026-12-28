@@ -185,7 +185,8 @@ object AutomationRunner {
                 val models = runCatching { api.models() }.getOrDefault(emptyList())
                 val chain = ModelFallback.chain(models, model, ModelFallback.parseOrder(settings.fallbackOrder),
                     settings.openRouterKey.isNotBlank(), settings.tarsKey.isNotBlank(),
-                    if (settings.mode == ServerMode.BUILTIN && llm.anyReady()) offlineInfo()?.first else null)
+                    if (settings.mode == ServerMode.BUILTIN && llm.anyReady()) offlineInfo()?.first else null,
+                    settings.activeFreeProviderIds())
                 val next = ModelFallback.next(chain, tried, com.ayar.agent.chat.FallbackCooling.map, System.currentTimeMillis())
                     ?: return rec(RunStatus.FAILED, session.id, AutoCodec.summarize(err))
                 tried.add(next.key)

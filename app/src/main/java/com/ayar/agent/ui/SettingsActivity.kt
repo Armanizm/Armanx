@@ -176,6 +176,7 @@ class SettingsActivity : BaseActivity() {
         })
         root.addView(row, matchWrap())
         addTars(root)
+        addFreeProviders(root) // 5.8: Gemini/Groq/Cloudflare/Z.ai/NVIDIA/Cohere/SambaNova + optional Claude key
         root.addView(section(R.string.set_online))
         addConnection(root)
     }
@@ -226,6 +227,130 @@ class SettingsActivity : BaseActivity() {
         })
         root.addView(row, matchWrap())
         root.addView(status, matchWrap())
+    }
+
+
+    /**
+     * 5.8 «مرکز ارائه‌دهنده‌های رایگان»: one card per provider (separateSettings cards each section), key kept
+     * encrypted and handed to OpenCode only through its environment, «آزمایش اتصال» probes with one token, and a
+     * short Persian note on the free cap and its catch. Saving rewrites opencode.json and restarts an idle server.
+     */
+    private fun addFreeProviders(root: LinearLayout) {
+        val s = hub.settings
+        root.addView(section(R.string.fp_title))
+        root.addView(hint(getString(R.string.fp_intro)), matchWrap())
+        for (p in com.ayar.agent.runtime.FreeProviders.Provider.entries) {
+            root.addView(sectionText(p.displayName))
+            root.addView(hint(getString(providerHint(p))), matchWrap())
+            val field = passwordField(getString(R.string.fp_key_hint, p.displayName), "fp-key-" + p.id, s.freeProviderKey(p))
+            root.addView(field, matchWrap())
+            val account = if (p.needsAccountId) android.widget.EditText(this).apply {
+                setSingleLine(); hint = getString(R.string.fp_cf_account_hint); tag = "fp-account-" + p.id
+                textDirection = View.TEXT_DIRECTION_LTR
+                if (s.cloudflareAccountId.isNotBlank()) setText(s.cloudflareAccountId)
+            } else null
+            if (account != null) root.addView(account, matchWrap())
+            val custom = android.widget.EditText(this).apply {
+                setSingleLine(); hint = getString(R.string.fp_custom_model_hint); tag = "fp-model-" + p.id
+                textDirection = View.TEXT_DIRECTION_LTR
+                val v = s.freeProviderCustomModel(p); if (v.isNotBlank()) setText(v)
+            }
+            root.addView(custom, matchWrap())
+            val status = hint(providerStatus(p)).apply { tag = "fp-status-" + p.id }
+            val row = horizontal(this)
+            row.addView(smallButton(getString(R.string.save)) {
+                s.setFreeProviderKey(p, field.text.toString())
+                if (account != null) s.cloudflareAccountId = account.text.toString()
+                s.setFreeProviderCustomModel(p, custom.text.toString())
+                if (App.server.runtime.isInstalled) runCatching { App.server.installer.writeOpenCodeConfig(s.autoApprove) }
+                applyServerEnv()
+                status.text = providerStatus(p)
+                android.widget.Toast.makeText(this, if (field.text.isBlank()) R.string.fp_key_removed else R.string.fp_key_saved,
+                    android.widget.Toast.LENGTH_LONG).show()
+            })
+            row.addView(smallButton(getString(R.string.fp_show_key)) { togglePassword(field) })
+            row.addView(smallButton(getString(R.string.fp_test)) {
+                status.text = getString(R.string.fp_testing)
+                hub.scope.launch {
+                    val r = withContext(Dispatchers.IO) {
+                        com.ayar.agent.runtime.FreeProviders.testConnection(
+                            p, field.text.toString(), account?.text?.toString() ?: s.cloudflareAccountId, custom.text.toString())
+                    }
+                    status.text = when (r) {
+                        com.ayar.agent.runtime.FreeProviders.Test.Ok -> getString(R.string.fp_test_ok)
+                        com.ayar.agent.runtime.FreeProviders.Test.BadKey -> getString(R.string.fp_test_bad_key)
+                        com.ayar.agent.runtime.FreeProviders.Test.Quota -> getString(R.string.fp_test_quota)
+                        is com.ayar.agent.runtime.FreeProviders.Test.Failed -> getString(R.string.fp_test_failed, r.why)
+                    }
+                }
+            })
+            row.addView(smallButton(getString(R.string.fp_get_key)) {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(p.keysUrl))) }
+            })
+            root.addView(row, matchWrap())
+            root.addView(status, matchWrap())
+        }
+        addClaude(root)
+    }
+
+    private fun sectionText(label: String): TextView = textView(label, 13.5f, R.color.muted, bold = true).apply {
+        tag = "settings-section"; setPadding(0, dp(18), 0, dp(4))
+    }
+
+    private fun passwordField(hintText: String, tag: String, value: String) = android.widget.EditText(this).apply {
+        setSingleLine(); hint = hintText; this.tag = tag
+        inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        textDirection = View.TEXT_DIRECTION_LTR
+        if (value.isNotBlank()) setText(value)
+    }
+
+    private fun togglePassword(field: android.widget.EditText) {
+        val shown = field.inputType and android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD != 0
+        field.inputType = android.text.InputType.TYPE_CLASS_TEXT or
+            if (shown) android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            else android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+        field.setSelection(field.text.length)
+    }
+
+    private fun providerHint(p: com.ayar.agent.runtime.FreeProviders.Provider): Int = when (p) {
+        com.ayar.agent.runtime.FreeProviders.Provider.GEMINI -> R.string.fp_hint_gemini
+        com.ayar.agent.runtime.FreeProviders.Provider.GROQ -> R.string.fp_hint_groq
+        com.ayar.agent.runtime.FreeProviders.Provider.CLOUDFLARE -> R.string.fp_hint_cloudflare
+        com.ayar.agent.runtime.FreeProviders.Provider.ZAI -> R.string.fp_hint_zai
+        com.ayar.agent.runtime.FreeProviders.Provider.NVIDIA -> R.string.fp_hint_nvidia
+        com.ayar.agent.runtime.FreeProviders.Provider.COHERE -> R.string.fp_hint_cohere
+        com.ayar.agent.runtime.FreeProviders.Provider.SAMBANOVA -> R.string.fp_hint_sambanova
+    }
+
+    private fun providerStatus(p: com.ayar.agent.runtime.FreeProviders.Provider): String {
+        val saved = hub.settings.freeProvidersSaved()[p]
+        return if (saved != null && saved.active(p)) getString(R.string.fp_status_ready, p.models.size)
+        else getString(R.string.fp_status_none)
+    }
+
+    /**
+     * 5.8 Claude (Anthropic): an information card with an optional key. The Claude API has no free tier and no
+     * signup credit; the free/Pro app is a separate wallet. A key works only with bought credit or the monthly
+     * API credit of Max/Ultra/Team plans. No unofficial proxies or app bypasses.
+     */
+    private fun addClaude(root: LinearLayout) {
+        val s = hub.settings
+        root.addView(section(R.string.claude_title))
+        root.addView(hint(getString(R.string.claude_hint)), matchWrap())
+        val field = passwordField(getString(R.string.claude_key_hint), "claude-key", s.anthropicKey)
+        root.addView(field, matchWrap())
+        val row = horizontal(this)
+        row.addView(smallButton(getString(R.string.save)) {
+            s.anthropicKey = field.text.toString()
+            applyServerEnv()
+            android.widget.Toast.makeText(this, if (field.text.isBlank()) R.string.fp_key_removed else R.string.fp_key_saved,
+                android.widget.Toast.LENGTH_LONG).show()
+        })
+        row.addView(smallButton(getString(R.string.fp_show_key)) { togglePassword(field) })
+        row.addView(smallButton(getString(R.string.fp_get_key)) {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://platform.claude.com/keys/api-keys"))) }
+        })
+        root.addView(row, matchWrap())
     }
 
     private fun tarsStatus(): String {
@@ -293,6 +418,13 @@ class SettingsActivity : BaseActivity() {
 
     private fun groupTitle(g: com.ayar.agent.chat.ModelFallback.Group): String = getString(when (g) {
         com.ayar.agent.chat.ModelFallback.Group.ZEN -> R.string.fb_g_zen
+        com.ayar.agent.chat.ModelFallback.Group.GEMINI -> R.string.fb_g_gemini
+        com.ayar.agent.chat.ModelFallback.Group.ZAI -> R.string.fb_g_zai
+        com.ayar.agent.chat.ModelFallback.Group.NVIDIA -> R.string.fb_g_nvidia
+        com.ayar.agent.chat.ModelFallback.Group.GROQ -> R.string.fb_g_groq
+        com.ayar.agent.chat.ModelFallback.Group.CLOUDFLARE -> R.string.fb_g_cloudflare
+        com.ayar.agent.chat.ModelFallback.Group.COHERE -> R.string.fb_g_cohere
+        com.ayar.agent.chat.ModelFallback.Group.SAMBANOVA -> R.string.fb_g_sambanova
         com.ayar.agent.chat.ModelFallback.Group.OPENROUTER -> R.string.fb_g_openrouter
         com.ayar.agent.chat.ModelFallback.Group.TARS -> R.string.fb_g_tars
         com.ayar.agent.chat.ModelFallback.Group.OFFLINE -> R.string.fb_g_offline
@@ -302,6 +434,11 @@ class SettingsActivity : BaseActivity() {
         val s = hub.settings
         return when (g) {
             com.ayar.agent.chat.ModelFallback.Group.ZEN -> getString(R.string.fb_g_zen_sub)
+            com.ayar.agent.chat.ModelFallback.Group.GEMINI, com.ayar.agent.chat.ModelFallback.Group.ZAI,
+            com.ayar.agent.chat.ModelFallback.Group.NVIDIA, com.ayar.agent.chat.ModelFallback.Group.GROQ,
+            com.ayar.agent.chat.ModelFallback.Group.CLOUDFLARE, com.ayar.agent.chat.ModelFallback.Group.COHERE,
+            com.ayar.agent.chat.ModelFallback.Group.SAMBANOVA ->
+                getString(if (g.id in s.activeFreeProviderIds()) R.string.fb_g_ready else R.string.fb_g_needs_key)
             com.ayar.agent.chat.ModelFallback.Group.OPENROUTER -> getString(if (s.openRouterKey.isNotBlank()) R.string.fb_g_ready else R.string.fb_g_needs_key)
             com.ayar.agent.chat.ModelFallback.Group.TARS -> getString(if (s.tarsKey.isNotBlank()) R.string.fb_g_ready else R.string.fb_g_needs_key)
             com.ayar.agent.chat.ModelFallback.Group.OFFLINE -> getString(if (runCatching { App.server.llm.anyReady() }.getOrDefault(false)) R.string.fb_g_ready else R.string.fb_g_not_installed)

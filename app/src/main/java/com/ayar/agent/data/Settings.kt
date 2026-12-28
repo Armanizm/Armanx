@@ -103,6 +103,33 @@ class Settings(context: Context) {
         get() = prefs.getString("tars_models", "") ?: ""
         set(v) = prefs.edit().putString("tars_models", v).apply()
 
+    // ---- 5.8 «مرکز ارائه‌دهنده‌های رایگان»: Gemini / Groq / Cloudflare / Z.ai keys, encrypted like the others ----
+    fun freeProviderKey(p: com.ayar.agent.runtime.FreeProviders.Provider): String =
+        prefs.getString("fp_key_" + p.id, null)?.let { decrypt(it) } ?: ""
+    fun setFreeProviderKey(p: com.ayar.agent.runtime.FreeProviders.Provider, v: String) =
+        prefs.edit().putString("fp_key_" + p.id, if (v.isBlank()) null else encrypt(v.trim())).apply()
+    /** Cloudflare account id (goes in the base URL; kept encrypted too, it identifies the account). */
+    var cloudflareAccountId: String
+        get() = prefs.getString("fp_cf_account", null)?.let { decrypt(it) } ?: ""
+        set(v) = prefs.edit().putString("fp_cf_account", if (v.isBlank()) null else encrypt(v.trim())).apply()
+    /** One optional user-typed extra model id per free provider (free catalogues rotate). */
+    fun freeProviderCustomModel(p: com.ayar.agent.runtime.FreeProviders.Provider): String =
+        prefs.getString("fp_model_" + p.id, "") ?: ""
+    fun setFreeProviderCustomModel(p: com.ayar.agent.runtime.FreeProviders.Provider, v: String) =
+        prefs.edit().putString("fp_model_" + p.id, v.trim()).apply()
+    /** Saved state of every free provider, for config writing and the fallback chain. */
+    fun freeProvidersSaved(): Map<com.ayar.agent.runtime.FreeProviders.Provider, com.ayar.agent.runtime.FreeProviders.Saved> =
+        com.ayar.agent.runtime.FreeProviders.Provider.entries.associateWith {
+            com.ayar.agent.runtime.FreeProviders.Saved(freeProviderKey(it).isNotBlank(), cloudflareAccountId, freeProviderCustomModel(it))
+        }
+    fun activeFreeProviderIds(): Set<String> =
+        freeProvidersSaved().filter { (p, s) -> s.active(p) }.keys.map { it.id }.toSet()
+    /** 5.8: optional Claude (Anthropic) API key — NOT free; works only with bought credit or Max/Ultra/Team
+     *  monthly API credit. Encrypted; reaches OpenCode only as ANTHROPIC_API_KEY in its environment. */
+    var anthropicKey: String
+        get() = prefs.getString("anthropic_key", null)?.let { decrypt(it) } ?: ""
+        set(v) = prefs.edit().putString("anthropic_key", if (v.isBlank()) null else encrypt(v.trim())).apply()
+
     var builtinPassword: String
         get() = prefs.getString("builtin_pw", null)?.let { decrypt(it) } ?: ""
         set(v) = prefs.edit().putString("builtin_pw", if (v.isEmpty()) null else encrypt(v)).apply()

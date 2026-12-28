@@ -4,14 +4,16 @@ import com.ayar.agent.api.ModelInfo
 import com.ayar.agent.api.ServerError
 import com.ayar.agent.api.V2Client
 import com.ayar.agent.runtime.LocalLlm
+import com.ayar.agent.runtime.FreeProviders
 import com.ayar.agent.runtime.Tars
 
 /**
  * 4.3 «زنجیرهٔ جایگزین»: when the online model of a turn fails (quota / rate limit, model removed, provider error, key
  * rejected, no answer, network), the same turn is sent again to the next model of the chain:
- *   other free OpenCode Zen models (read from the server's current list, never hard-coded) → OpenRouter free (with the
- *   backup key) → Tars (with its key) → the on-phone model.
- * The user can turn it off and reorder the four groups (Settings → Advanced → «زنجیرهٔ مدل جایگزین»).
+ *   other free OpenCode Zen models (read from the server's current list, never hard-coded) → the free providers with
+ *   a saved key (Gemini → Z.ai → NVIDIA → Groq → Cloudflare → Cohere → SambaNova, 5.8) → OpenRouter free (with the backup key) → Tars (with its
+ *   key) → the on-phone model.
+ * The user can turn it off and reorder the groups (Settings → Advanced → «زنجیرهٔ مدل جایگزین»).
  * Never on Stop or a declined permission (those end the step as "interrupted", which is not a failure).
  * Pure; unit-tested (ModelFallbackTest).
  */
@@ -21,12 +23,14 @@ object ModelFallback {
 
     /** The chain's groups, in the user's order. */
     enum class Group(val id: String) {
-        ZEN("zen"), OPENROUTER("openrouter"), TARS("tars"), OFFLINE("offline");
+        ZEN("zen"), GEMINI("gemini-free"), ZAI("zai-free"), NVIDIA("nvidia-free"), GROQ("groq-free"),
+        CLOUDFLARE("cloudflare-free"), COHERE("cohere-free"), SAMBANOVA("sambanova-free"),
+        OPENROUTER("openrouter"), TARS("tars"), OFFLINE("offline");
 
         companion object { fun of(id: String): Group? = entries.firstOrNull { it.id == id.trim().lowercase() } }
     }
 
-    val DEFAULT_ORDER = listOf(Group.ZEN, Group.OPENROUTER, Group.TARS, Group.OFFLINE)
+    val DEFAULT_ORDER = listOf(Group.ZEN, Group.GEMINI, Group.ZAI, Group.NVIDIA, Group.GROQ, Group.CLOUDFLARE, Group.COHERE, Group.SAMBANOVA, Group.OPENROUTER, Group.TARS, Group.OFFLINE)
 
     /** No first output for this long after sending → [Trigger.TIMEOUT]. */
     const val TIMEOUT_MS = 150_000L
@@ -35,10 +39,17 @@ object ModelFallback {
 
     // ---- order setting ("zen,openrouter,tars,offline")
 
-    /** Parses the stored order; unknown ids are dropped and missing groups appended in the default order. */
+    /**
+     * Parses the stored order; unknown ids are dropped and missing groups (e.g. the 5.8 free providers in an order
+     * saved before them) are inserted at their default place, keeping the user's own ordering of the rest.
+     */
     fun parseOrder(s: String?): List<Group> {
-        val got = s.orEmpty().split(',').mapNotNull { Group.of(it) }.distinct()
-        return got + DEFAULT_ORDER.filter { it !in got }
+        val out = s.orEmpty().split(',').mapNotNull { Group.of(it) }.distinct().toMutableList()
+        for (g in DEFAULT_ORDER) if (g !in out) {
+            val at = out.indexOfFirst { DEFAULT_ORDER.indexOf(it) > DEFAULT_ORDER.indexOf(g) }
+            if (at < 0) out += g else out.add(at, g)
+        }
+        return out
     }
 
     fun encodeOrder(order: List<Group>): String = parseOrder(order.joinToString(",") { it.id }).joinToString(",") { it.id }
@@ -127,7 +138,8 @@ object ModelFallback {
 
     /**
      * Every model the chain may use, in order, without [current]. [offline] is the installed on-phone model (null =
-     * none). OpenRouter only with its key; Tars only with its key (first model of the key's list).
+     * none). OpenRouter only with its key; Tars only with its key (first model of the key's list); a free provider
+     * (5.8) only when active (key saved), contributing its models in catalogue order.
      */
     fun chain(
         models: List<ModelInfo>,
@@ -136,15 +148,26 @@ object ModelFallback {
         openRouterKey: Boolean,
         tarsKey: Boolean,
         offline: ModelInfo?,
+        activeFreeProviders: Set<String> = emptySet(),
     ): List<ModelInfo> {
         val out = ArrayList<ModelInfo>()
         for (g in parseOrder(encodeOrder(order))) when (g) {
             Group.ZEN -> out += zenFree(models)
+            Group.GEMINI, Group.ZAI, Group.NVIDIA, Group.GROQ, Group.CLOUDFLARE, Group.COHERE, Group.SAMBANOVA ->
+                if (g.id in activeFreeProviders) out += freeProviderModels(models, g.id)
             Group.OPENROUTER -> if (openRouterKey) V2Client.openRouterBackup(models)?.let { out += it }
             Group.TARS -> if (tarsKey) models.firstOrNull { it.providerId == Tars.PROVIDER_ID }?.let { out += it }
             Group.OFFLINE -> offline?.let { out += it }
         }
         return out.distinctBy { it.key }.filter { it.key != current?.key }
+    }
+
+    /** A free provider's models as the server lists them, catalogue order first, then the rest by name. */
+    fun freeProviderModels(models: List<ModelInfo>, providerId: String): List<ModelInfo> {
+        val mine = models.filter { it.providerId == providerId }
+        val pref = FreeProviders.byId(providerId)?.models?.map { it.id } ?: emptyList()
+        return mine.sortedWith(compareBy<ModelInfo> { pref.indexOf(it.modelId).let { i -> if (i < 0) Int.MAX_VALUE else i } }
+            .thenBy { it.name.lowercase() })
     }
 
     /** The next model to try: not tried in this turn and not cooling down (the on-phone model never cools down). */
