@@ -45,7 +45,8 @@ object GuestSetup {
      */
     fun opencodeConfig(autoApprove: Boolean, existing: String? = null, local: LocalLlm.ProviderSpec? = null,
                        tars: List<Tars.Model> = emptyList(), tarsKey: Boolean = false, privateMode: Boolean = false,
-                       armanxTools: Boolean = false): String {
+                       armanxTools: Boolean = false,
+                       freeProviders: Map<FreeProviders.Provider, FreeProviders.Saved> = emptyMap()): String {
         val o = existing?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
         o.put("\$schema", "https://opencode.ai/config.json")
         o.put("autoupdate", false)
@@ -64,6 +65,8 @@ object GuestSetup {
         PrivateMode.applyToOfflineAgents(o, privateMode, a) // 4.3: the offline model is not affected
         // 4.2: Tars (paid) as an OpenAI-compatible provider; the key stays in the environment ({env:TARS_API_KEY})
         Tars.applyToConfig(o, tarsKey, tars)
+        // 5.8: free providers (Gemini/Groq/Cloudflare/Z.ai/NVIDIA/Cohere/SambaNova/Kilo/Requesty/LLM7); keys only as {env:…}, never in the file
+        FreeProviders.applyToConfig(o, freeProviders)
         // 4.4: Nova tools (wiki, memory, OCR, speech) for the online model as a local MCP server
         McpTools.applyToConfig(o, armanxTools, privateMode)
         // 5.3 «پاسخ سریع»: the light chat agent (short prompt, web tools only) the app routes plain conversation to
@@ -254,7 +257,8 @@ The user talks casually, often in Persian, and expects you to DO things, not to 
     fun serveCommand(port: Int): List<String> =
         listOf("/bin/sh", "-c", "cd $PROJECTS && exec $OPENCODE_BIN serve --hostname 127.0.0.1 --port $port")
 
-    fun serveEnv(password: String, openRouterKey: String = "", tarsKey: String = ""): Map<String, String> = buildMap {
+    fun serveEnv(password: String, openRouterKey: String = "", tarsKey: String = "",
+                 freeKeys: Map<FreeProviders.Provider, String> = emptyMap()): Map<String, String> = buildMap {
         // 1.x reads OPENCODE_SERVER_PASSWORD (Basic auth, user "opencode"); 2.x reads OPENCODE_PASSWORD
         put("OPENCODE_SERVER_PASSWORD", password)
         put("OPENCODE_PASSWORD", password)
@@ -263,6 +267,8 @@ The user talks casually, often in Persian, and expects you to DO things, not to 
         // system); OpenCode 2 turns its openrouter provider on by itself when it sees it (verified with 2.6.7)
         openRouterKey.trim().takeIf { it.isNotEmpty() }?.let { put("OPENROUTER_API_KEY", it) }
         tarsKey.trim().takeIf { it.isNotEmpty() }?.let { put(Tars.ENV, it) } // 4.2
+        // 5.8: free-provider keys only into the server environment
+        for ((p, k) in freeKeys) k.trim().takeIf { it.isNotEmpty() }?.let { put(p.env, it) }
     }
 
     /** Project folder names: letters (any script), digits, `-`, `_`, `.`; no leading dot; ≤ 64 chars. */

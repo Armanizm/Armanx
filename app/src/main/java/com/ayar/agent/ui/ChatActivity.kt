@@ -1310,7 +1310,8 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             val llm = App.server.llm
             val offline = if (llm.anyReady()) runCatching { offlineModelInfo() }.getOrNull() else null
             val chain = ModelFallback.chain(models, current, ModelFallback.parseOrder(hub.settings.fallbackOrder),
-                hub.settings.openRouterKey.isNotBlank(), hub.settings.tarsKey.isNotBlank(), offline)
+                hub.settings.openRouterKey.isNotBlank(), hub.settings.tarsKey.isNotBlank(), offline,
+                hub.settings.activeFreeProviderIds())
             val next = ModelFallback.next(chain, fb.tried, FallbackCooling.map, now)
             val from = current?.name?.let { ChatChrome.shortModelName(it) } ?: getString(R.string.default_model)
             if (next == null) {

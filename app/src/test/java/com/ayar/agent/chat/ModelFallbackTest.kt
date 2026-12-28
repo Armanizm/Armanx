@@ -100,9 +100,13 @@ class ModelFallbackTest {
         assertEquals(ModelFallback.DEFAULT_ORDER, ModelFallback.parseOrder(""))
         assertEquals(ModelFallback.DEFAULT_ORDER, ModelFallback.parseOrder("bogus,zen"))
         val o = ModelFallback.parseOrder("offline,zen")
-        assertEquals(listOf(ModelFallback.Group.OFFLINE, ModelFallback.Group.ZEN, ModelFallback.Group.OPENROUTER, ModelFallback.Group.TARS), o)
-        assertEquals("zen,offline,openrouter,tars", ModelFallback.encodeOrder(ModelFallback.move(o, ModelFallback.Group.ZEN, -1)))
+        // 5.8: groups missing from a stored order slot into their default place, the user's order kept
+        assertEquals(ModelFallback.Group.OFFLINE, o.first())
+        assertEquals(ModelFallback.Group.ZEN, o[1])
+        assertEquals(ModelFallback.DEFAULT_ORDER.toSet(), o.toSet())
+        assertEquals(ModelFallback.DEFAULT_ORDER, ModelFallback.parseOrder("zen,openrouter,tars,offline"))
         assertEquals(o, ModelFallback.move(o, ModelFallback.Group.OFFLINE, -1)) // already first
+        assertEquals(o, ModelFallback.move(o, ModelFallback.Group.TARS, -1).let { ModelFallback.move(it, ModelFallback.Group.TARS, +1) })
         assertEquals(o, ModelFallback.move(o, ModelFallback.Group.TARS, +1)) // already last
     }
 
@@ -119,6 +123,20 @@ class ModelFallbackTest {
         assertEquals(listOf(offline, orFree, bigPickle, deepseek, mimo, zenNew), ModelFallback.chain(all, null, reordered, true, false, offline))
         // a removed model is simply not in the server's list any more
         assertEquals(listOf(bigPickle, zenNew), ModelFallback.chain(all - mimo, deepseek, ModelFallback.DEFAULT_ORDER, false, false, null))
+    }
+
+    @Test fun chainIncludesActiveFreeProvidersInCatalogueOrderOnly() {
+        val gemLite = m("gemini-free", "gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite (Free)")
+        val gemFlash = m("gemini-free", "gemini-3.8-flash", "Gemini 3.8 Flash (Free)")
+        val glm = m("zai-free", "glm-4.7-flash", "GLM-4.7-Flash (Free)")
+        val models = all + listOf(gemFlash, glm, gemLite)
+        // no keys: free providers contribute nothing
+        assertEquals(listOf(bigPickle, mimo, zenNew),
+            ModelFallback.chain(models, deepseek, ModelFallback.DEFAULT_ORDER, false, false, null))
+        // active keys: after Zen, Gemini (catalogue order) then Z.ai, before OpenRouter
+        assertEquals(listOf(bigPickle, mimo, zenNew, gemLite, gemFlash, glm, orFree),
+            ModelFallback.chain(models, deepseek, ModelFallback.DEFAULT_ORDER, true, false, null,
+                activeFreeProviders = setOf("gemini-free", "zai-free")))
     }
 
     @Test fun nextSkipsTriedAndCoolingButNeverTheOfflineModel() {

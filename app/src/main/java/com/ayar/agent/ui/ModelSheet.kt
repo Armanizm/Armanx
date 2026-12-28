@@ -186,6 +186,9 @@ class ModelSheet(
                     ModelCatalog.Section.PROVIDER -> when {
                         r.title == com.ayar.agent.runtime.LocalLlm.PROVIDER_NAME -> ctx.getString(R.string.offline_provider_label)
                         r.title.equals(com.ayar.agent.runtime.Tars.PROVIDER_ID, true) -> ctx.getString(R.string.tars_section) // 4.2: «Tars · paid»
+                        // 5.8: free providers by name, marked free
+                        com.ayar.agent.runtime.FreeProviders.byId(r.title) != null ->
+                            ctx.getString(R.string.fp_section, com.ayar.agent.runtime.FreeProviders.byId(r.title)!!.displayName)
                         else -> Bidi.ltr(r.title)
                     }
                 }

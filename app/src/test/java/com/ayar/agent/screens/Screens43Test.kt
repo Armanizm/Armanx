@@ -112,7 +112,7 @@ class Screens43Test {
         val a = settings(SettingsActivity.B_FALLBACK)
         val all = texts(a.window.decorView)
         assertTrue("on by default", App.hub.settings.fallbackChain)
-        val order = listOf(R.string.fb_g_zen, R.string.fb_g_openrouter, R.string.fb_g_tars, R.string.fb_g_offline).map { a.getString(it) }
+        val order = listOf(R.string.fb_g_zen, R.string.fb_g_kilo, R.string.fb_g_gemini, R.string.fb_g_zai, R.string.fb_g_nvidia, R.string.fb_g_groq, R.string.fb_g_cloudflare, R.string.fb_g_requesty, R.string.fb_g_cohere, R.string.fb_g_sambanova, R.string.fb_g_llm7, R.string.fb_g_openrouter, R.string.fb_g_tars, R.string.fb_g_offline).map { a.getString(it) }
         val shown = all.filter { t -> order.any { t.endsWith(it) } }
         assertEquals("the default order: $shown", order, shown.map { t -> order.first { t.endsWith(it) } })
         englishOnly(lang, all)
@@ -126,7 +126,7 @@ class Screens43Test {
         }
         val down = buttons(row).first { it.contentDescription == a.getString(R.string.fb_down) }
         down.performClick(); idle()
-        assertEquals(listOf(ModelFallback.Group.OPENROUTER, ModelFallback.Group.ZEN, ModelFallback.Group.TARS, ModelFallback.Group.OFFLINE),
+        assertEquals(listOf(ModelFallback.Group.KILO, ModelFallback.Group.ZEN) + ModelFallback.DEFAULT_ORDER.drop(2),
             ModelFallback.parseOrder(App.hub.settings.fallbackOrder))
         val sw = a.window.decorView.findViewWithTag<View>("fb-switch")
         assertTrue(sw != null)

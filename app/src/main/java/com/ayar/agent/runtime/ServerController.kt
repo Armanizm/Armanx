@@ -327,7 +327,8 @@ class ServerController(private val context: Context, private val settings: Setti
         // routed to the new armanx-fast agent failed with «Agent not found: "armanx-fast"» on the phone.
         if (runtime.isInstalled) runCatching { installer.writeOpenCodeConfig(settings.autoApprove) }
         val pw = settings.ensureBuiltinPassword()
-        val pb = runtime.processBuilder(GuestSetup.serveCommand(settings.builtinPort), prefs(), GuestSetup.serveEnv(pw, settings.openRouterKey, settings.tarsKey), GuestSetup.PROJECTS)
+        val pb = runtime.processBuilder(GuestSetup.serveCommand(settings.builtinPort), prefs(), GuestSetup.serveEnv(pw, settings.openRouterKey, settings.tarsKey,
+                FreeProviders.Provider.entries.associateWith { settings.freeProviderKey(it) }), GuestSetup.PROJECTS)
         log.add("[ayar] starting: opencode serve --hostname 127.0.0.1 --port ${settings.builtinPort}")
         val p = try { pb.start() } catch (e: Exception) {
             log.add("[ayar] start failed: ${e.message}")
