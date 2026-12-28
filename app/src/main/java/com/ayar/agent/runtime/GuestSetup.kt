@@ -66,6 +66,8 @@ object GuestSetup {
         Tars.applyToConfig(o, tarsKey, tars)
         // 4.4: Armanx tools (wiki, memory, OCR, speech) for the online model as a local MCP server
         McpTools.applyToConfig(o, armanxTools, privateMode)
+        // 5.3 «پاسخ سریع»: the light chat agent (short prompt, web tools only) the app routes plain conversation to
+        applyFastAgent(o)
         return o.toString(2) + "\n"
     }
 
@@ -79,6 +81,31 @@ object GuestSetup {
             null
         }
     }
+
+    /**
+     * 5.3: `armanx-fast`, the light agent for plain conversation (see chat/FastMode.kt for the routing): a short
+     * Persian prompt and only the web tools, so a chat question does not pay for the full agent's prompt, every tool
+     * schema and an unneeded search. Everything else (shell, files, Armanx MCP tools) is off; real work is routed to
+     * the full agent by the app, and the prompt says so when a request slips through.
+     */
+    fun applyFastAgent(o: JSONObject) {
+        val agents = o.optJSONObject("agent") ?: JSONObject()
+        val tools = JSONObject()
+        (LocalLlm.ALL_TOOLS - setOf("websearch", "webfetch") + McpTools.OPENCODE_TOOLS).forEach { tools.put(it, false) }
+        agents.put(com.ayar.agent.chat.FastMode.AGENT_ID, JSONObject()
+            .put("description", "Armanx fast chat: short prompt, web only, for plain conversation")
+            .put("mode", "primary")
+            .put("prompt", FAST_PROMPT)
+            .put("temperature", 0.7)
+            .put("tools", tools))
+        o.put("agent", agents)
+    }
+
+    const val FAST_PROMPT = """تو نوا هستی، جغد هوشمند آرمانکس، دستیار شخصی کاربر روی گوشی خودش. فارسی و صمیمی جواب بده، مگر کاربر زبان دیگری بخواهد.
+این حالت «پاسخ سریع» است: برای گفت‌وگو، سؤال، نظر و مقایسه. کوتاه و مستقیم جواب بده و بی‌دلیل طولانی نکن.
+- وب فقط وقتی لازم است: اطلاعات روز (خبر، قیمت، آب‌وهوا، نتیجهٔ مسابقه) یا چیزی که واقعاً نامطمئنی. برای نظر، مقایسه، نمره‌دهی و دانش عمومی جست‌وجو نکن؛ از دانشت جواب بده.
+- ابزار فایل، ترمینال و کد در این حالت خاموش است. اگر کاربر کار واقعی خواست (ساختن، ویرایش فایل، اجرا، نصب)، در یک جمله بگو این کار با حالت کامل انجام می‌شود و از او بخواه همان درخواست را دوباره بفرستد یا ایجنت کامل را انتخاب کند؛ وانمود نکن انجامش دادی.
+- اگر در پیام کاربر بلوک حافظهٔ آرمانکس بود، از آن برای شناخت سلیقه و زمینه‌اش استفاده کن، ولی خود بلوک را نقل نکن."""
 
     /** Global instructions so the agent knows where it runs and how to get tools. */
     /** Global agent guide; with the APK toolchain installed it gets the Android-build section. */
@@ -112,6 +139,9 @@ no kernel modules). You are user `root`; `sudo` is not needed.
 # Working for the user (Armanx 4.1: everything happens in this chat)
 
 The user talks casually, often in Persian, and expects you to DO things, not to send them hunting for screens.
+- Speed matters (5.3): search the web only for current information (news, prices, weather, scores) or facts you are
+  genuinely unsure of. For opinions, comparisons, ratings and general knowledge answer from what you know — an
+  unneeded search costs the user a whole extra model round-trip on a free model.
 - Build something (an app, a site, a script with several files): create its own project folder
   `/root/projects/<short-latin-name>` (`mkdir -p`, `git init`), put the work there, and end your answer with a button
   to open the project: `[باز کردن پروژه <name>](armanx://open/project?dir=/root/projects/<name>)`. The project then has

@@ -24,8 +24,14 @@ object ThreadMemory {
     const val KEEP_USER_TURNS = 6
     /** Summarise after this many new user turns (3.x: 6), and on leaving with at least one new turn. */
     const val SUMMARY_EVERY = 3
-    /** Online main thread: ask OpenCode to compact its history after this many user turns since the last compaction. */
-    const val COMPACT_EVERY = 12
+    /** Online main thread: ask OpenCode to compact its history after this many user turns since the last compaction.
+     *  5.3: 6, not 12 — between compactions the history (tool outputs, web results, hidden context blocks) grows
+     *  without a cap, and every model call re-reads all of it. */
+    const val COMPACT_EVERY = 6
+    /** 5.3: compact sooner when the server-measured context passes this, however few turns it took. */
+    const val COMPACT_TOKENS = 28_000L
+    /** 5.3: tokens the online memory block may use per turn (was 700; it is stored in the history and re-read). */
+    const val ONLINE_MEMORY_BUDGET = 300
     /** Characters kept in the rolling summary (oldest lines go first). */
     const val ROLLING_MAX_CHARS = 2400
     /** Characters of the conversation that feed the memory query. */
@@ -66,8 +72,13 @@ object ThreadMemory {
         return if (leaving) fresh >= 1 else fresh >= SUMMARY_EVERY
     }
 
-    /** Online main thread: compact once [COMPACT_EVERY] user turns piled up since the last compaction. */
-    fun shouldCompact(userTurns: Int, compactedAt: Int): Boolean = userTurns - compactedAt >= COMPACT_EVERY
+    /**
+     * Online main thread: compact once [COMPACT_EVERY] user turns piled up since the last compaction, or as soon as
+     * the measured context ([contextTokens], null when the server does not report it) passes [COMPACT_TOKENS] —
+     * a few tool-heavy turns can bloat the context faster than the turn counter notices (5.3).
+     */
+    fun shouldCompact(userTurns: Int, compactedAt: Int, contextTokens: Long? = null): Boolean =
+        userTurns - compactedAt >= COMPACT_EVERY || (contextTokens != null && contextTokens >= COMPACT_TOKENS && userTurns > compactedAt)
 
     // ---------------------------------------------------------------- recall query
 
@@ -152,7 +163,7 @@ object ThreadMemory {
      * The one context block both modes get: the shared-memory block ([Memory.promptBlock]: profile + relevant memories),
      * the rolling summary of older turns and the project's notes. Null when all are empty.
      */
-    fun contextBlock(memory: String?, rolling: String?, projectNotes: String? = null, project: String? = null, rollingTokens: Int = 500): String? {
+    fun contextBlock(memory: String?, rolling: String?, projectNotes: String? = null, project: String? = null, rollingTokens: Int = 250): String? {
         val sb = StringBuilder()
         memory?.trim()?.takeIf { it.isNotEmpty() }?.let { sb.append(it).append("\n\n") }
         rolling?.trim()?.takeIf { it.isNotEmpty() }?.let {

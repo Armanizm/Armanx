@@ -49,11 +49,26 @@ class ThreadMemoryTest {
         assertTrue(ThreadMemory.shouldSummarize(4, 3, leaving = true))
     }
 
-    @Test fun compactionEveryTwelveTurns() {
-        assertFalse(ThreadMemory.shouldCompact(11, 0))
-        assertTrue(ThreadMemory.shouldCompact(12, 0))
-        assertFalse(ThreadMemory.shouldCompact(20, 12))
-        assertTrue(ThreadMemory.shouldCompact(24, 12))
+    @Test fun compactionEverySixTurnsOrAtTheTokenCeiling() {
+        // 5.3: every 6 turns (was 12), or sooner when the measured context passes the ceiling
+        assertEquals(6, ThreadMemory.COMPACT_EVERY)
+        assertFalse(ThreadMemory.shouldCompact(5, 0))
+        assertTrue(ThreadMemory.shouldCompact(6, 0))
+        assertFalse(ThreadMemory.shouldCompact(11, 6))
+        assertTrue(ThreadMemory.shouldCompact(12, 6))
+        assertTrue(ThreadMemory.shouldCompact(3, 0, ThreadMemory.COMPACT_TOKENS))
+        assertTrue(ThreadMemory.shouldCompact(3, 0, 66_700)) // the screenshot that started this
+        assertFalse(ThreadMemory.shouldCompact(3, 0, ThreadMemory.COMPACT_TOKENS - 1))
+        assertFalse(ThreadMemory.shouldCompact(3, 3, 66_700)) // just compacted: nothing new to fold
+        assertFalse(ThreadMemory.shouldCompact(3, 0, null)) // server does not report usage: turn counter only
+    }
+
+    @Test fun onlineContextBudgetsAreHalved() {
+        // 5.3: the block is stored in the history and re-read every call, so it stays small
+        assertEquals(300, ThreadMemory.ONLINE_MEMORY_BUDGET)
+        val rolling = (1..200).joinToString("\n") { "line $it of the rolling summary" }
+        val b = ThreadMemory.contextBlock(null, rolling, null)!!
+        assertTrue(ThreadMemory.tokens(b) <= 300)
     }
 
     // ---------------------------------------------------------------- window

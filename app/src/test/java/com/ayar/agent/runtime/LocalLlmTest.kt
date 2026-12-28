@@ -124,9 +124,13 @@ class LocalLlmTest {
         val with = GuestSetup.opencodeConfig(false, null, spec)
         val without = JSONObject(GuestSetup.opencodeConfig(false, with, null))
         assertFalse(without.has("provider"))
-        assertFalse(without.has("agent"))
+        // 5.3: the agent section stays for armanx-fast; only the offline agents are removed with the model
+        assertTrue(without.getJSONObject("agent").has(com.ayar.agent.chat.FastMode.AGENT_ID))
+        assertFalse(without.getJSONObject("agent").has(LocalLlm.AGENT_ID))
+        assertFalse(without.getJSONObject("agent").has(LocalLlm.CHAT_AGENT_ID))
         val keepOther = JSONObject(GuestSetup.opencodeConfig(false, """{"agent":{"mine":{"prompt":"p"}}}""", null))
         assertTrue(keepOther.getJSONObject("agent").has("mine"))
+        assertTrue(keepOther.getJSONObject("agent").has(com.ayar.agent.chat.FastMode.AGENT_ID))
         assertFalse(JSONObject(GuestSetup.opencodeConfig(false, null, LocalLlm.ProviderSpec(emptyList(), 1, "k", 8192))).has("provider"))
     }
 

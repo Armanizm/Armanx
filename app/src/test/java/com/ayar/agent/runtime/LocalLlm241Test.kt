@@ -85,7 +85,10 @@ class LocalLlm241Test {
         for (t in listOf("bash", "read", "write", "edit")) assertFalse(t, chat.getJSONObject("tools").getBoolean(t))
         assertEquals(0.7, agents.getJSONObject(LocalLlm.AGENT_ID).getDouble("temperature"), 1e-9)
         val without = JSONObject(GuestSetup.opencodeConfig(false, o.toString(), null))
-        assertFalse(without.has("agent"))
+        // 5.3: armanx-fast always stays; removing the offline model removes only the offline agents
+        assertTrue(without.getJSONObject("agent").has(com.ayar.agent.chat.FastMode.AGENT_ID))
+        assertFalse(without.getJSONObject("agent").has(LocalLlm.AGENT_ID))
+        assertFalse(without.getJSONObject("agent").has(LocalLlm.CHAT_AGENT_ID))
     }
 
     // ---- history ----
