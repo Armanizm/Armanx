@@ -9,10 +9,25 @@ import java.io.File
 class NovaStateTest {
     private val main = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
 
-    @Test fun sixStatesWithDistinctArtworkAndDescriptions() {
-        assertEquals(6, NovaState.entries.size)
-        assertEquals(6, NovaState.entries.map { it.art }.toSet().size)
-        assertEquals(6, NovaState.entries.map { it.description }.toSet().size)
+    @Test fun eightStatesWithDistinctArtworkAndDescriptions() {
+        assertEquals(8, NovaState.entries.size)
+        assertEquals(8, NovaState.entries.map { it.asset }.toSet().size)
+        assertEquals(8, NovaState.entries.map { it.description }.toSet().size)
+    }
+
+    @Test fun everyStateHasItsOwnMotion() {
+        assertEquals(NovaState.entries.size, NovaState.entries.map { novaMotionFor(it) }.toSet().size)
+        assertEquals(NovaMotion.BREATHE_BLINK, novaMotionFor(NovaState.IDLE))
+        assertEquals(NovaMotion.CELEBRATE, novaMotionFor(NovaState.SUCCESS))
+        assertEquals(NovaMotion.SLEEP_DRIFT, novaMotionFor(NovaState.SLEEPING))
+    }
+
+    @Test fun voiceStatesMapToNovaFaces() {
+        assertEquals(NovaState.LISTENING, novaStateForVoice("LISTENING"))
+        assertEquals(NovaState.SPEAKING, novaStateForVoice("SPEAKING"))
+        assertEquals(NovaState.THINKING, novaStateForVoice("TRANSCRIBING"))
+        assertEquals(NovaState.ERROR, novaStateForVoice("APPROVAL"))
+        assertEquals(NovaState.IDLE, novaStateForVoice("STOPPED"))
     }
 
     @Test fun faceFollowsTheRun() {
@@ -33,5 +48,20 @@ class NovaStateTest {
             assertTrue("missing ${f.path}", f.isFile)
             assertTrue("nova_$name.webp too large: ${f.length()}", f.length() in 1..80_000)
         }
+    }
+
+    @Test fun newArtworkAssetsDecodeAndStaySmall() {
+        var total = 0L
+        for (state in NovaState.entries) {
+            val f = File(main, "assets/nova2/${state.asset}.webp.b64")
+            assertTrue("missing ${f.path}", f.isFile)
+            val bytes = java.util.Base64.getMimeDecoder().decode(f.readText())
+            assertTrue("${state.asset} not webp", bytes.size > 12 &&
+                String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF" &&
+                String(bytes, 8, 4, Charsets.US_ASCII) == "WEBP")
+            assertTrue("${state.asset} too large: ${bytes.size}", bytes.size in 1..40_000)
+            total += bytes.size
+        }
+        assertTrue("nova2 artwork too large: $total", total < 200_000)
     }
 }

@@ -12,6 +12,8 @@ Nova is the app itself since 5.4 (formerly Armanx, originally Ayar): an independ
 | `SUCCESS` | job finished | `nova_success.webp` |
 | `ERROR` | confused, needs the user's guidance | `nova_error.webp` |
 | `SLEEPING` | offline / resting / night | `nova_sleeping.webp` |
+| `LISTENING` | voice mode is listening | `nova_listening.webp` |
+| `SPEAKING` | voice mode is speaking the answer | `nova_speaking.webp` |
 
 Code: `ui/Nova.kt` — `NovaState` (artwork + spoken description per state), `novaStateFor`
 (face from the run status) and `NovaView` (gentle bob only in the live thinking/working states,
@@ -40,3 +42,8 @@ Screens switch state only; they never reference artwork directly.
 2. Transparent-background artwork per state (current crops keep the concept-sheet backdrop;
    the circular/rounded clip hides the square meanwhile).
 3. Nova in onboarding and as the notification / home-screen presence.
+
+- 5.7: living avatar — new soft-3D artwork (sheet v2) as base64 assets in `assets/nova2`,
+  an animation per state (blink/breathe, sway, bounce, celebrate, shake, sleep drift,
+  listening pulse, speaking bob), tap reaction, and Nova's face in the voice screen.
+  Details: `docs/5.7-notes.md`.
