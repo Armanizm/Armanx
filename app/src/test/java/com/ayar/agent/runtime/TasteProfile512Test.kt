@@ -70,6 +70,13 @@ class TasteProfile512Test {
         assertTrue(Memory.SUMMARY_SYSTEM.contains("\"taste\""))
     }
 
+    @Test fun secretGuardSparesTheSelfTestMarker() {
+        // the phone self-test stores "armanx-selftest-<millis>" as a memory; the timestamp is not a card number
+        assertFalse(Memory.looksSecret("armanx-selftest-1798144852645: Nova self-test entry (temporary)"))
+        assertTrue(Memory.looksSecret("card 4111111111111111"))
+        assertTrue(Memory.looksSecret("my password is hunter2"))
+    }
+
     @Test fun muteAndPruneCommands() {
         assertEquals("armanx-mem --json mute 7", Memory.muteCommand(7, true))
         assertEquals("armanx-mem --json unmute 7", Memory.muteCommand(7, false))

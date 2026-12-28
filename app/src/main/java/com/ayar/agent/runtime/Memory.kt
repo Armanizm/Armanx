@@ -93,7 +93,9 @@ object Memory {
         return out
     }
 
-    private val SECRET = Regex("(?i)(password|passwd|رمز|پسورد|api[ _-]?key|token|secret|کد تایید|otp|cvv|\\b\\d{12,19}\\b|sk-[a-z0-9]{10,})")
+    // A long digit run is a card only when it stands alone; glued to an identifier (armanx-selftest-<millis>) it is a
+    // timestamp, not a secret — the phone self-test stores exactly that marker as a memory.
+    private val SECRET = Regex("(?i)(password|passwd|رمز|پسورد|api[ _-]?key|token|secret|کد تایید|otp|cvv|(?<![\\w-])\\d{12,19}(?![\\w-])|sk-[a-z0-9]{10,})")
     /** Never save passwords, keys, card numbers or codes as memories. */
     fun looksSecret(text: String): Boolean = SECRET.containsMatchIn(text)
 

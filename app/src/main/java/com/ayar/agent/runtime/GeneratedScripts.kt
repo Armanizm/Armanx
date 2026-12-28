@@ -103,7 +103,9 @@ TASTE_MAX_LINES = 8
 # Light consolidation: past this many preference items, the next summarize-chat promotes the strongest ones into
 # the taste profile and drops the promoted items (no extra model call, no background job).
 CONSOLIDATE_AT = 20
-_SECRET = re.compile(r'(?i)(password|passwd|رمز|پسورد|api[ _-]?key|token|secret|کد تایید|otp|cvv|\b\d{12,19}\b|sk-[a-z0-9]{10,})')
+# A long digit run counts as a card only when it stands alone; glued to an identifier (armanx-selftest-<millis>) it is
+# a timestamp, not a secret — the phone self-test stores exactly that marker as a memory.
+_SECRET = re.compile(r'(?i)(password|passwd|رمز|پسورد|api[ _-]?key|token|secret|کد تایید|otp|cvv|(?<![\w-])\d{12,19}(?![\w-])|sk-[a-z0-9]{10,})')
 _NEG = set('نه نیست نمی نمیخواهم نمی‌خواهم دیگر هیچوقت هرگز not no never dont dislike hate'.split())
 
 
