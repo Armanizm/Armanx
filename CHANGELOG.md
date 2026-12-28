@@ -3,10 +3,12 @@
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
-## 4.9.1 — versionCode 45 — 2026-12-28 — «نوا» (پیش‌نمایش PR #9)
-- نوا، جغد آرمانکس، با شش حالت (منتظر، فکر، کار، موفق، گیج، خواب) وارد اپ شد و در گفت‌وگوی خالی سلام می‌دهد. تصویرها فایل WebP در `res/drawable-nodpi` هستند.
-- CI تازه (`.github/workflows/ci.yml`): روی هر PR آزمون‌ها اجرا می‌شوند و APK امضاشدهٔ رسمی به‌عنوان artifact ساخته می‌شود (به ریلیز و به‌روزرسان داخلی منتشر نمی‌شود).
-- EN: Nova, the Armanx owl (6 states), greets in the empty chat; art as WebP in res/drawable-nodpi. New PR CI runs unit tests and builds an officially signed APK artifact (not published to Releases or the in-app updater).
+## 5.0 — versionCode 46 — 2026-12-28 — «نوا»
+- نوا، جغد آرمانکس، با شش حالت (منتظر، در حال فکر، در حال کار، موفق، گیج، خواب) وارد اپ شد: در گفت‌وگوی خالی سلام می‌دهد و کنار پیام‌های دستیار با حالت زنده (فکر و کار در حین اجرا، موفق یا گیج در پایان) دیده می‌شود. تصویرها WebP در `res/drawable-nodpi`؛ با «حذف انیمیشن‌ها»ی سیستم ثابت می‌ماند.
+- CI تازه (`.github/workflows/ci.yml`): روی هر PR آزمون‌ها اجرا و APK امضاشدهٔ رسمی به‌عنوان artifact ساخته می‌شود (منتشر نمی‌شود).
+- پیش‌نمایش 4.9.1 (versionCode 45) فقط برای آزمایش بود؛ 5.0 روی آن و روی 4.9 به‌روزرسانی می‌شود.
+- هنوز روی گوشی واقعی کامل آزمایش نشده. جزئیات: `docs/5.0-notes.md` و `docs/NOVA.md`.
+- EN: Nova, the Armanx owl (6 states), greets in the empty chat and appears beside assistant messages with live states (thinking/working while running, success/error at the end). Art is WebP in res/drawable-nodpi; still when system animations are off. New PR CI runs unit tests and builds an officially signed APK artifact (not published). The 4.9.1 preview (vc 45) was test-only; 5.0 updates over it and over 4.9.
 
 ## 4.9 — versionCode 44 — 2026-12-28 — «نگهداری»
 - همهٔ نسخه‌های کتابخانه‌ها و افزونه‌های Gradle به فهرست نسخه (`app/gradle/libs.versions.toml`) منتقل شدند و `app/build.gradle` از `libs.*` و `alias(libs.plugins.*)` استفاده می‌کند. هیچ نسخه‌ای عوض نشده است.
