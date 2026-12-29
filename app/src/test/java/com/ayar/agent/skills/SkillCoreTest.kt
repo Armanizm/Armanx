@@ -69,9 +69,9 @@ class SkillCoreTest {
         assertTrue(r.imported.isEmpty()); assertTrue(r.errors.single().startsWith("unsafe path"))
     }
 
-    @Test fun starters_once_seven_valid_and_deletions_respected() {
+    @Test fun starters_once_eight_valid_and_deletions_respected() {
         val s = store()
-        assertEquals(7, s.seedStarters())
+        assertEquals(8, s.seedStarters())
         for (k in SkillStarters.ALL) assertNull(k.name, SkillValidate.check(k))
         assertTrue(s.get("analyze-source-project")!!.title == "تحلیل سورس پروژه")
         assertTrue(s.get("apply-code-change")!!.title == "اعمال تغییر در کد")

@@ -1,6 +1,6 @@
 package com.ayar.agent.skills
 
-/** 3.4: the starter skills (added once; the user may edit or delete them). 5.17 project-work, 5.18 keyless-web. */
+/** 3.4: the starter skills (added once; the user may edit or delete them). 5.17 project-work, 5.18 keyless-web, 5.19 test-built-app. */
 object SkillStarters {
     val SORT_DOWNLOADS = Skill(
         name = "sort-downloads",
@@ -354,7 +354,148 @@ if __name__ == '__main__':
         fail('کاربرد: keyless.py search «پرسش»  یا  keyless.py fetch <آدرس عمومی>')"""),
     )
 
-    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE, PROJECT_WORK, KEYLESS_WEB)
+    /**
+     * 5.19 «تست اپ ساخته‌شده»: after Nova builds or fixes an Android app in the phone's Linux, she tests it
+     * herself — unit/Robolectric tests and lint when the project has them, plus an APK check (size, version,
+     * permissions, signature) — and reports green/red honestly. Running the app inside Linux is impossible
+     * (no Android runtime or emulator there), so the steps say so and make installing on the phone a clear
+     * user-approved step through the existing built-APKs screen, never a silent install.
+     */
+    val TEST_BUILT_APP = Skill(
+        name = "test-built-app",
+        title = "تست اپ ساخته‌شده",
+        description = "بعد از ساخت یا اصلاح اپ اندرویدی، خودش تست‌های پروژه و lint را اجرا و APK را بررسی می‌کند و نتیجه را روشن می‌گوید؛ نصب روی گوشی فقط با تأیید کاربر. برای گفت‌وگوی ساده نیست.",
+        trigger = "تست اپ ساخته‌شده apk نصب اجرا بررسی lint آزمون test built app apk install run verify",
+        steps = """این مهارت فقط بعد از ساخت یا اصلاح اپ اندرویدی است؛ برای گفت‌وگوی ساده از آن استفاده نکن.
+1. تست فنی داخل لینوکس: `python3 ~/.armanx/skills/test-built-app/scripts/test_app.py <پوشهٔ پروژه>` — تست‌های واحد و Robolectric پروژه و lint را اگر باشند اجرا می‌کند و APK ساخته‌شده را از نظر وجود، اندازه، نسخه، مجوزها و امضا بررسی می‌کند. لاگ کامل در فایل گزارش پروژه می‌ماند و فقط خلاصه برمی‌گردد.
+2. نتیجه را فارسی و روشن بگو: چه سبز شد، چه قرمز، خطای دقیق چیست و قدم بعدی کدام است. اگر قرمز بود علتش را پیدا و اصلاح کن و دوباره تست بگیر؛ «حتماً کار می‌کند» نگو.
+3. صادق باش: اجرای خود اپ داخل لینوکس گوشی شدنی نیست، چون آنجا محیط اندروید و شبیه‌ساز نیست؛ تست داخل لینوکس فقط تست فنی است، نه تست اجرا.
+4. تست اجرا روی خود گوشی است و نصب فقط با تأیید روشن کاربر: اول بپرس «نصبش کنم روی گوشی تستش کنی؟» و بدون تأیید هیچ نصبی انجام نده. بعد از تأیید، APK را در پوشهٔ APKهای ساخته‌شده بگذار و دکمهٔ [APKهای ساخته‌شده](armanx://open/apk) را بده تا کاربر خودش نصب و بازش کند؛ از او بخواه نتیجه و هر کرشی را بگوید تا اصلاح کنی.""",
+        scripts = mapOf("test_app.py" to """#!/usr/bin/env python3
+# Nova starter skill «test-built-app»: technical test of a built Android app inside the phone's Linux.
+# Runs the project's unit/Robolectric tests and lint when present, checks the built APK (size, version,
+# permissions, signature), keeps the full log in a file and prints only a capped Persian summary.
+# It never installs anything and cannot run the app: there is no Android runtime or emulator in Linux.
+import glob, os, re, subprocess, sys, time
+
+MAX_OUT = 6_000            # summary cap in characters, so tokens do not burn
+GRADLE_TIMEOUT = 900       # seconds per Gradle task; a first build on a phone is slow
+TOOL_TIMEOUT = 60
+
+def run(cmd, cwd, timeout, log):
+    log.write('\n$ ' + ' '.join(cmd) + '\n')
+    try:
+        p = subprocess.run(cmd, cwd=cwd, timeout=timeout, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True, errors='ignore')
+        log.write(p.stdout or '')
+        return p.returncode, p.stdout or ''
+    except subprocess.TimeoutExpired as e:
+        out = (e.stdout or b'').decode('utf-8', 'ignore') if isinstance(e.stdout, bytes) else (e.stdout or '')
+        log.write(out + '\n[timeout]\n')
+        return -1, out
+    except Exception as e:
+        log.write('[could not run: %s]\n' % e)
+        return -2, ''
+
+def failures(out):
+    lines = []
+    for ln in out.splitlines():
+        s = ln.strip()
+        if 'FAILED' in s or s.startswith(('e: ', 'error:', 'FAILURE:')) or 'tests completed' in s:
+            if s not in lines:
+                lines.append(s[:200])
+    return lines[:12]
+
+def find_tool(name):
+    sdk = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT') or '/root/android-sdk'
+    hits = sorted(glob.glob(os.path.join(sdk, 'build-tools', '*', name)))
+    return hits[-1] if hits else name
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if not args:
+        print('خطا: کاربرد: test_app.py <پوشهٔ پروژه> [مسیر APK]')
+        return 2
+    proj = os.path.abspath(os.path.expanduser(args[0]))
+    if not os.path.isdir(proj):
+        print('خطا: پوشهٔ پروژه پیدا نشد: ' + proj)
+        return 2
+    report_dir = os.path.join(proj, '.armanx')
+    os.makedirs(report_dir, exist_ok=True)
+    log_path = os.path.join(report_dir, 'test-report.log')
+    summary, ok = [], True
+    with open(log_path, 'w', encoding='utf-8') as log:
+        log.write('test-built-app %s project=%s\n' % (time.strftime('%Y-%m-%d %H:%M:%S'), proj))
+        gradlew = os.path.join(proj, 'gradlew')
+        has_tests = any(glob.glob(os.path.join(proj, pat), recursive=True)
+                        for pat in ('**/src/test/**', '**/src/androidTest/**'))
+        build_text = ''
+        for bf in glob.glob(os.path.join(proj, '**', 'build.gradle*'), recursive=True):
+            try:
+                build_text += open(bf, encoding='utf-8', errors='ignore').read()
+            except Exception:
+                pass
+        has_lint = bool(glob.glob(os.path.join(proj, '**', 'lint*.xml'), recursive=True)) or 'lint' in build_text
+        if os.path.isfile(gradlew):
+            tasks = []
+            if has_tests:
+                tasks.append(('تست‌های واحد و Robolectric', 'testDebugUnitTest'))
+            else:
+                summary.append('⚪ تست واحد: در پروژه تستی نیست، رد شد.')
+            if has_lint:
+                tasks.append(('lint', 'lintDebug'))
+            else:
+                summary.append('⚪ lint: در پروژه نیست، رد شد.')
+            for label, task in tasks:
+                code, out = run(['./gradlew', task, '--console=plain'], proj, GRADLE_TIMEOUT, log)
+                if code == 0:
+                    summary.append('🟢 %s: سبز.' % label)
+                else:
+                    ok = False
+                    why = 'مهلت تمام شد' if code == -1 else 'قرمز (کد %d)' % code
+                    summary.append('🔴 %s: %s.' % (label, why))
+                    for ln in failures(out):
+                        summary.append('   ' + ln)
+        else:
+            summary.append('⚪ gradlew در پروژه نیست؛ تست و lint اجرا نشدند.')
+        # APK check: the given path, else the newest APK under the usual outputs
+        apk = os.path.abspath(os.path.expanduser(args[1])) if len(args) > 1 else None
+        if not apk:
+            cands = glob.glob(os.path.join(proj, '**', 'outputs', 'apk', '**', '*.apk'), recursive=True)
+            apk = max(cands, key=os.path.getmtime) if cands else None
+        if apk and os.path.isfile(apk):
+            summary.append('📦 APK: %s (%.1f مگابایت)' % (apk, os.path.getsize(apk) / 1_000_000))
+            code, out = run([find_tool('aapt2'), 'dump', 'badging', apk], proj, TOOL_TIMEOUT, log)
+            if code == 0:
+                m = re.search(r"package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'", out)
+                if m:
+                    summary.append('   بسته %s، نسخه %s (کد %s)' % (m.group(1), m.group(3), m.group(2)))
+                perms = re.findall(r"uses-permission: name='([^']+)'", out)
+                summary.append('   مجوزها (%d): %s' % (len(perms), '، '.join(perms[:15]) or 'هیچ'))
+            else:
+                summary.append('   ⚪ aapt2 در دسترس نبود؛ نسخه و مجوزها خوانده نشدند.')
+            code, out = run([find_tool('apksigner'), 'verify', '--print-certs', apk], proj, TOOL_TIMEOUT, log)
+            if code == 0:
+                cert = re.search(r'SHA-256 digest: ([0-9a-f]+)', out)
+                summary.append('   🟢 امضا سالم است' + (' (گواهی %s…)' % cert.group(1)[:12] if cert else '') + '.')
+            elif code == -2:
+                summary.append('   ⚪ apksigner در دسترس نبود؛ امضا بررسی نشد.')
+            else:
+                ok = False
+                summary.append('   🔴 امضای APK تأیید نشد؛ جزئیات در لاگ است.')
+        else:
+            ok = False
+            summary.append('🔴 APK ساخته‌شده‌ای پیدا نشد؛ اول assembleDebug را اجرا کن.')
+    summary.append('لاگ کامل: ' + log_path)
+    summary.append('یادآوری: اجرای خود اپ داخل لینوکس گوشی شدنی نیست؛ تست اجرا روی گوشی و نصب فقط با تأیید کاربر است.')
+    print('\n'.join(summary)[:MAX_OUT])
+    return 0 if ok else 1
+
+if __name__ == '__main__':
+    sys.exit(main())"""),
+    )
+
+    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE, PROJECT_WORK, KEYLESS_WEB, TEST_BUILT_APP)
 
     /** 4.2: English title and description of each starter (the steps stay as written: only the model reads them). */
     val EN: Map<String, Pair<String, String>> = mapOf(
@@ -363,6 +504,7 @@ if __name__ == '__main__':
         PHONE_STATUS.name to ("Phone status report" to "A short report of battery, storage, Linux memory and the largest folders on the phone (read only; changes nothing)."),
         ANALYZE_SOURCE.name to ("Analyze project source" to "Reviews an app's source (a project opened from a zip): structure, languages, build files, entry points and main parts, then writes a short report; changes nothing."),
         KEYLESS_WEB.name to ("Keyless web" to "Multi-source web search and public page/PDF reading with no key and no account; for news, current facts and a link the user gave. Not for opinions or general knowledge."),
+        TEST_BUILT_APP.name to ("Test the built app" to "After building or fixing an Android app, runs the project tests and lint herself and checks the APK, then reports the result plainly; installing on the phone only with the user's approval. Not for plain chat."),
         PROJECT_WORK.name to ("Project work" to "For building or fixing a page, app or code project: a short design, a checklist plan, testing before delivery and a review, with no template-shaped output. Not for plain chat."),
         APPLY_CODE_CHANGE.name to ("Apply a code change" to "Makes one specific change in the project source (fix a bug, add a feature, change a text) with small edit_file edits; every step can be undone, and the changes are explained at the end."),
     )

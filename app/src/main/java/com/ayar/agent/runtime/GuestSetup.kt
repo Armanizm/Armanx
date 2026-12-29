@@ -180,6 +180,7 @@ object GuestSetup {
         "- Before a multi-step task run `armanx-skill list`; if a skill fits, `armanx-skill load <name>` and follow its steps.\n" +
         "- For building or fixing a page, app or code project, load `project-work` first and follow it; never for plain chat.\n" +
         "- For current web facts or reading a public link/PDF, load `keyless-web` (no key, no account); if its sources are down, say so and fall back to your own web tools. Never for opinions or general knowledge.\n" +
+        "- After building or fixing an Android app, load `test-built-app` and test it yourself (unit tests, lint, APK check); running the app inside Linux is impossible, and installing it on the phone needs the user's clear approval first. Never for plain chat.\n" +
         "- Skills live in ~/.armanx/skills and are edited only in the Nova app («مهارت‌ها»); do not change that folder.\n"
 
     const val AGENTS_MD = """# Environment (written by the Nova app)

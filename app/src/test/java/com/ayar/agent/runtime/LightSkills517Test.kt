@@ -90,8 +90,8 @@ class LightSkills517Test {
         // an install from before 5.17: starters already seeded, no project-work yet
         File(root, SkillStore.STARTERS_MARKER).writeText("1")
         val s = SkillStore(root, clock = { 5000L })
-        // 5.18 seeds «keyless-web» on the same path, so an old install gets both once
-        assertEquals(2, s.seedStarters())
+        // 5.18/5.19 seed «keyless-web» and «تست اپ ساخته‌شده» on the same path, so an old install gets all once
+        assertEquals(3, s.seedStarters())
         val got = s.get("project-work")!!
         assertEquals("کار پروژه", got.title)
         assertEquals("starter", got.source)

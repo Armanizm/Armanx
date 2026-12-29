@@ -309,7 +309,7 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
     /** The starter skills, once per install (deleting them later is respected). */
     fun seedStarters(fa: Boolean = true): Int = synchronized(lock) {
         val marker = File(root, STARTERS_MARKER)
-        if (marker.isFile) return seedProjectWork(fa) + seedKeylessWeb(fa)
+        if (marker.isFile) return seedProjectWork(fa) + seedKeylessWeb(fa) + seedTestBuiltApp(fa)
         root.mkdirs()
         var n = 0
         val now = clock()
@@ -320,6 +320,7 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
         marker.writeText(now.toString())
         File(root, PROJECT_WORK_MARKER).writeText(now.toString())
         File(root, KEYLESS_WEB_MARKER).writeText(now.toString())
+        File(root, TEST_BUILT_APP_MARKER).writeText(now.toString())
         syncAll()
         n
     }
@@ -364,6 +365,26 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
         return n
     }
 
+    /**
+     * 5.19: installs that already seeded the starters get «تست اپ ساخته‌شده» once, so Nova knows it exists
+     * and picks it herself after building an app. Its own marker means deleting it later is respected.
+     */
+    private fun seedTestBuiltApp(fa: Boolean): Int {
+        val marker = File(root, TEST_BUILT_APP_MARKER)
+        if (marker.isFile) return 0
+        root.mkdirs()
+        val now = clock()
+        var n = 0
+        if (read(SkillStarters.TEST_BUILT_APP.name) == null) {
+            val v = SkillStarters.shown(SkillStarters.TEST_BUILT_APP, fa)
+                .copy(created = now, updated = now, source = "starter", note = "starter")
+            write(v); snapshot(v); n = 1
+        }
+        marker.writeText(now.toString())
+        if (n > 0) syncAll()
+        return n
+    }
+
     private fun atomic(f: File, text: String) {
         f.parentFile?.mkdirs()
         val tmp = File(f.parentFile, f.name + ".tmp")
@@ -376,6 +397,7 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
         const val STARTERS_MARKER = ".starters"
         const val PROJECT_WORK_MARKER = ".starter-project-work"
         const val KEYLESS_WEB_MARKER = ".starter-keyless-web"
+        const val TEST_BUILT_APP_MARKER = ".starter-test-built-app"
         const val KEEP_VERSIONS = 20
         const val MAX_ENTRIES = 300; const val MAX_FILE = 64_000L; const val MAX_TOTAL = 2_000_000L
     }
