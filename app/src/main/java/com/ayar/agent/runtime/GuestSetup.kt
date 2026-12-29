@@ -185,6 +185,8 @@ object GuestSetup {
         "- For writing, editing or translating Persian text (formal or colloquial, reports, letters, RTL documents), load `persian-writing-light` first and follow it; never for plain chat.\n" +
         "- Before reading Persian text aloud or making audio/video from it, load `voice-text` and prepare the text for ears (spoken rewriting, numbers and dates spelled out, diacritics only on ambiguous words); never for readable text or plain chat.\n" +
         "- When installing pip/npm/apt packages inside Linux and the network is slow or limited, or an install just failed on network grounds, load `mirror-install` and install through the fastest healthy public mirror with automatic fallback; never for plain chat.\n" +
+        "- When building or fixing a page, app or interface, also load `ui-design` (contrast, spacing, empty/loading/error states, Persian RTL, accessibility checklist); never for plain chat.\n" +
+        "- After building a web page or project, offer the live in-app preview button: [پیش‌نمایش زنده](armanx://open/preview?dir=/root/projects/NAME). To back a project up to the user's own GitHub, offer [همگام‌سازی با گیت‌هاب](armanx://open/github-sync?dir=/root/projects/NAME); the app asks for the repository and token itself and pushes only after the user confirms — never ask for a token in chat and never push yourself.\n" +
         "- Skills live in ~/.armanx/skills and are edited only in the Nova app («مهارت‌ها»); do not change that folder.\n"
 
     const val AGENTS_MD = """# Environment (written by the Nova app)

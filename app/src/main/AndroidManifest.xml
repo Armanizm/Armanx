@@ -166,6 +166,9 @@
         <activity android:name=".ui.FilesActivity" android:exported="false" android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity android:name=".ui.EditorActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.ReviewActivity" android:exported="false" />
+        <!-- 5.23: live web preview and GitHub project backup -->
+        <activity android:name=".ui.PreviewActivity" android:exported="false" />
+        <activity android:name=".ui.GithubSyncActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

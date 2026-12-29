@@ -2059,4 +2059,34 @@
     <string name="fp_health_minutes_ago">%1$s دقیقه پیش بررسی شد</string>
     <string name="fp_health_hours_ago">%1$s ساعت پیش بررسی شد</string>
     <string name="fb_g_health_red">🔴 در چک سلامت قرمز است؛ موقتاً از زنجیره رد می‌شود</string>
+    <!-- 5.23: live web preview and GitHub project backup -->
+    <string name="preview_title">پیش‌نمایش زنده</string>
+    <string name="preview_reload">بارگذاری دوباره</string>
+    <string name="preview_none">در این پروژه صفحهٔ وبی برای پیش‌نمایش نیست.</string>
+    <string name="preview_none_hint">اگر نوا صفحه‌ای بسازد (index.html در پوشهٔ پروژه)، همین‌جا داخل برنامه دیده می‌شود.</string>
+    <string name="preview_external_title">لینک بیرون از پیش‌نمایش</string>
+    <string name="preview_external_msg">این لینک بیرون از پروژه است و در مرورگر باز می‌شود:\n%1$s</string>
+    <string name="preview_external_open">باز کن</string>
+    <string name="gh_title">همگام‌سازی با گیت‌هاب</string>
+    <string name="gh_hint">این پروژه در مخزن گیت‌هاب خودتان پشتیبان‌گیری می‌شود. پوش فقط با تأیید شما انجام می‌شود و چیزی بی‌اجازه بازنویسی نمی‌شود.</string>
+    <string name="gh_repo_hint">مخزن: owner/repo</string>
+    <string name="gh_token_hint">توکن گیت‌هاب</string>
+    <string name="gh_token_hint2">توکن فقط روی همین گوشی و رمزنگاری‌شده می‌ماند؛ در چت نفرستیدش. توکنی با دسترسی نوشتن در همین مخزن کافی است.</string>
+    <string name="gh_connect">وصل کردن</string>
+    <string name="gh_status">وضعیت</string>
+    <string name="gh_push">پشتیبان‌گیری (پوش)</string>
+    <string name="gh_push_title">پوش به گیت‌هاب؟</string>
+    <string name="gh_push_msg">تغییرهای پروژه کامیت و به مخزن شما فرستاده می‌شوند. ادامه می‌دهید؟</string>
+    <string name="gh_bad_repo">نام مخزن درست نیست؛ به شکل owner/repo بنویسید.</string>
+    <string name="gh_no_token">اول توکن گیت‌هاب را وارد کنید.</string>
+    <string name="gh_connected">به %1$s وصل شد.</string>
+    <string name="gh_pushed">پشتیبان‌گیری در %1$s انجام شد. ✓</string>
+    <string name="gh_failed">انجام نشد:\n%1$s</string>
+    <string name="gh_status_repo">مخزن %1$s · شاخهٔ %2$s</string>
+    <string name="gh_status_clean">تغییر کامیت‌نشده‌ای نیست.</string>
+    <string name="gh_status_changed">تغییرهای کامیت‌نشده: %1$d مورد</string>
+    <string name="gh_status_new">این شاخه هنوز روی گیت‌هاب نیست؛ اولین پوش آن را می‌سازد.</string>
+    <string name="gh_status_behind">گیت‌هاب %1$d کامیت جلوتر است؛ اول آن‌ها را بیاورید تا چیزی بازنویسی نشود. پوش انجام نمی‌شود.</string>
+    <string name="gh_status_ahead">%1$d کامیت آمادهٔ پوش است.</string>
+    <string name="gh_status_synced">با گیت‌هاب همگام است.</string>
 </resources>

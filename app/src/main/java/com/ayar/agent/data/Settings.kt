@@ -93,6 +93,16 @@ class Settings(context: Context) {
         get() = prefs.getString("pw", null)?.let { decrypt(it) } ?: ""
         set(v) = prefs.edit().putString("pw", if (v.isEmpty()) null else encrypt(v)).apply()
 
+    /** 5.23: the user's own GitHub token for project backup; encrypted like the keys, entered in the app only. */
+    var githubToken: String
+        get() = prefs.getString("gh_token", null)?.let { decrypt(it) } ?: ""
+        set(v) = prefs.edit().putString("gh_token", if (v.isBlank()) null else encrypt(v.trim())).apply()
+
+    /** 5.23: the GitHub repository ("owner/repo") a project backs up to; not a secret. */
+    fun githubRepoFor(dir: String): String = prefs.getString("gh_repo_" + dir.trimEnd('/'), "") ?: ""
+    fun setGithubRepoFor(dir: String, repo: String) =
+        prefs.edit().putString("gh_repo_" + dir.trimEnd('/'), repo.trim()).apply()
+
     fun markConfigured() = prefs.edit().putBoolean("configured", true).apply()
 
     // ---- 2.0: built-in Linux server ----

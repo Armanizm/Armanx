@@ -88,7 +88,7 @@ class MirrorInstall522Test {
         File(root, SkillStore.PERSIAN_WRITING_MARKER).writeText("1")
         File(root, SkillStore.VOICE_TEXT_MARKER).writeText("1")
         val s = SkillStore(root, clock = { 5000L })
-        assertEquals(1, s.seedStarters())
+        assertEquals(2, s.seedStarters())
         val got = s.get("mirror-install")!!
         assertEquals("نصب با آینه", got.title)
         assertEquals("starter", got.source)
