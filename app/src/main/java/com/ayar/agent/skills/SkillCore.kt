@@ -309,7 +309,7 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
     /** The starter skills, once per install (deleting them later is respected). */
     fun seedStarters(fa: Boolean = true): Int = synchronized(lock) {
         val marker = File(root, STARTERS_MARKER)
-        if (marker.isFile) return seedProjectWork(fa) + seedKeylessWeb(fa) + seedTestBuiltApp(fa) + seedDeepRead(fa)
+        if (marker.isFile) return seedProjectWork(fa) + seedKeylessWeb(fa) + seedTestBuiltApp(fa) + seedDeepRead(fa) + seedPersianWriting(fa) + seedVoiceText(fa)
         root.mkdirs()
         var n = 0
         val now = clock()
@@ -322,6 +322,8 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
         File(root, KEYLESS_WEB_MARKER).writeText(now.toString())
         File(root, TEST_BUILT_APP_MARKER).writeText(now.toString())
         File(root, DEEP_READ_MARKER).writeText(now.toString())
+        File(root, PERSIAN_WRITING_MARKER).writeText(now.toString())
+        File(root, VOICE_TEXT_MARKER).writeText(now.toString())
         syncAll()
         n
     }
@@ -406,6 +408,47 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
         return n
     }
 
+
+    /**
+     * 5.21: installs that already seeded the starters get «نگارش فارسی» once, so Nova knows it exists and
+     * picks it herself for Persian writing, editing and translation. Deleting it later is respected.
+     */
+    private fun seedPersianWriting(fa: Boolean): Int {
+        val marker = File(root, PERSIAN_WRITING_MARKER)
+        if (marker.isFile) return 0
+        root.mkdirs()
+        val now = clock()
+        var n = 0
+        if (read(SkillStarters.PERSIAN_WRITING.name) == null) {
+            val v = SkillStarters.shown(SkillStarters.PERSIAN_WRITING, fa)
+                .copy(created = now, updated = now, source = "starter", note = "starter")
+            write(v); snapshot(v); n = 1
+        }
+        marker.writeText(now.toString())
+        if (n > 0) syncAll()
+        return n
+    }
+
+    /**
+     * 5.21: installs that already seeded the starters get «متن برای صدا» once, so Nova knows it exists and
+     * picks it herself before reading aloud or making audio. Deleting it later is respected.
+     */
+    private fun seedVoiceText(fa: Boolean): Int {
+        val marker = File(root, VOICE_TEXT_MARKER)
+        if (marker.isFile) return 0
+        root.mkdirs()
+        val now = clock()
+        var n = 0
+        if (read(SkillStarters.VOICE_TEXT.name) == null) {
+            val v = SkillStarters.shown(SkillStarters.VOICE_TEXT, fa)
+                .copy(created = now, updated = now, source = "starter", note = "starter")
+            write(v); snapshot(v); n = 1
+        }
+        marker.writeText(now.toString())
+        if (n > 0) syncAll()
+        return n
+    }
+
     private fun atomic(f: File, text: String) {
         f.parentFile?.mkdirs()
         val tmp = File(f.parentFile, f.name + ".tmp")
@@ -420,6 +463,8 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
         const val KEYLESS_WEB_MARKER = ".starter-keyless-web"
         const val TEST_BUILT_APP_MARKER = ".starter-test-built-app"
         const val DEEP_READ_MARKER = ".starter-deep-read"
+        const val PERSIAN_WRITING_MARKER = ".starter-persian-writing-light"
+        const val VOICE_TEXT_MARKER = ".starter-voice-text"
         const val KEEP_VERSIONS = 20
         const val MAX_ENTRIES = 300; const val MAX_FILE = 64_000L; const val MAX_TOTAL = 2_000_000L
     }
