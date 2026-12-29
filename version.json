@@ -1,8 +1,8 @@
 {
-  "versionCode": 61,
-  "versionName": "5.15",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.15.apk",
-  "sha256": "a7d227b1aa70aa94b5c0ad29823fa8bf490537e540c919aa3a20a36c9495ec88",
-  "notes_fa": "5.15: اشتراک‌گذاری به نوا کامل شد: از منوی Share هر برنامه متن، لینک، PDF یا عکس بفرستید و همان‌جا بگویید خلاصه، ترجمه، توضیح یا نگه‌داری در حافظه، در گفتگوی تازه یا ادامهٔ فعلی. سقف فایل روشن است و اشتراک قبل از راه‌اندازی هم گم نمی‌شود.",
-  "notes_en": "5.15: Share to Nova is complete: from any app's Share menu send text, a link, a PDF or a photo and choose summarize, translate, explain or keep in memory, in a new chat or the current one. File caps are clear and a share before setup is never lost."
+  "versionCode": 62,
+  "versionName": "5.16",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.16.apk",
+  "sha256": "e9ed5ecfec292d1790f2859004bda8f3b3bb46462c7658e0834fb187f7fb946f",
+  "notes_fa": "5.16: شمارندهٔ سهمیه آمد: کنار کارت هر ارائه‌دهندهٔ رایگان در تنظیمات، مصرف امروز (درخواست و توکن تقریبی) و باقی‌ماندهٔ سقف روزانهٔ معلوم دیده می‌شود. گزارش کرش یک‌ضربه‌ای هم آمد: بعد از بسته‌شدن برنامه، فقط با تأیید شما ایشوی آمادهٔ گیت‌هاب با لاگ پالایش‌شده باز می‌شود. دیالوگ «حالت» هم در رابط فارسی فارسی شد.",
+  "notes_en": "5.16: A quota counter arrived: beside each free provider's card in Settings, today's use (requests and approximate tokens) and what is left of a known daily cap. One-tap crash reporting too: after a crash, only your confirmation opens a prepared GitHub issue with the redacted log. The mode picker is localized too."
 }
