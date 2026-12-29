@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 5.8 «مرکز ارائه‌دهنده‌های رایگان»: Google Gemini, Groq, Cloudflare Workers AI, Z.ai, NVIDIA NIM, Cohere, SambaNova, Kilo Gateway and Requesty as OpenAI-compatible
+ * 5.8 «مرکز ارائه‌دهنده‌های رایگان»: Google Gemini, Groq, Cloudflare Workers AI, Z.ai, NVIDIA NIM, Cohere, SambaNova, Kilo Gateway, FreeModel and Requesty as OpenAI-compatible
  * OpenCode providers, beside OpenRouter, Tars and OpenCode's own free models. Keys live encrypted in Settings and
  * reach OpenCode only through the server environment (`{env:…}` in opencode.json, never the key itself) — the same
  * pattern as Tars/OpenRouter. Model ids checked 2026-12-28; each provider also accepts one user-typed extra model
@@ -109,6 +109,18 @@ object FreeProviders {
             ),
             keyOptional = true,
         ),
+        FREEMODEL(
+            "freemodel-free", "FreeModel", "FREEMODEL_API_KEY",
+            "https://freemodel.in/v1",
+            "https://freemodel.in/register",
+            listOf(
+                Model("deepseek-v4.1-flash-1017", "DeepSeek V4.1 Flash (Free)", 1_000_000),
+                Model("glm-5.3-flash", "GLM-5.3 Flash (Free)", 1_000_000),
+                Model("gpt-6-luna", "GPT-6 Luna (Free)", 1_000_000),
+                Model("grok-4.7", "Grok 4.7 (Free)", 128_000),
+                Model("gpt-6.2-astra", "GPT-6.2 Astra (Free)", 128_000),
+            ),
+        ),
         REQUESTY(
             "requesty-free", "Requesty", "REQUESTY_API_KEY",
             "https://router.requesty.ai/v1",
@@ -182,7 +194,7 @@ object FreeProviders {
     fun classify(status: Int): Test = when (status) {
         in 200..299 -> Test.Ok
         401, 403 -> Test.BadKey
-        429 -> Test.Quota
+        402, 429 -> Test.Quota
         else -> Test.Failed("HTTP $status")
     }
 

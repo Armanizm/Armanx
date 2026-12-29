@@ -309,7 +309,7 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
     /** The starter skills, once per install (deleting them later is respected). */
     fun seedStarters(fa: Boolean = true): Int = synchronized(lock) {
         val marker = File(root, STARTERS_MARKER)
-        if (marker.isFile) return 0
+        if (marker.isFile) return seedProjectWork(fa)
         root.mkdirs()
         var n = 0
         val now = clock()
@@ -318,8 +318,29 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
             write(v); snapshot(v); n++
         }
         marker.writeText(now.toString())
+        File(root, PROJECT_WORK_MARKER).writeText(now.toString())
         syncAll()
         n
+    }
+
+    /**
+     * 5.17: installs that already seeded the starters get «کار پروژه» once, so Nova knows it exists and can pick
+     * it herself. Its own marker means deleting it later is respected, like the other starters.
+     */
+    private fun seedProjectWork(fa: Boolean): Int {
+        val marker = File(root, PROJECT_WORK_MARKER)
+        if (marker.isFile) return 0
+        root.mkdirs()
+        val now = clock()
+        var n = 0
+        if (read(SkillStarters.PROJECT_WORK.name) == null) {
+            val v = SkillStarters.shown(SkillStarters.PROJECT_WORK, fa)
+                .copy(created = now, updated = now, source = "starter", note = "starter")
+            write(v); snapshot(v); n = 1
+        }
+        marker.writeText(now.toString())
+        if (n > 0) syncAll()
+        return n
     }
 
     private fun atomic(f: File, text: String) {
@@ -332,6 +353,7 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
     companion object {
         const val META = "skill.json"; const val STEPS = "SKILL.md"; const val SCRIPTS = "scripts"; const val HISTORY = "history"
         const val STARTERS_MARKER = ".starters"
+        const val PROJECT_WORK_MARKER = ".starter-project-work"
         const val KEEP_VERSIONS = 20
         const val MAX_ENTRIES = 300; const val MAX_FILE = 64_000L; const val MAX_TOTAL = 2_000_000L
     }
