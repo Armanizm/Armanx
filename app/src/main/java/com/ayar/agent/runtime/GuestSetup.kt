@@ -184,6 +184,7 @@ object GuestSetup {
         "- For a YouTube, GitHub, Bilibili or V2EX link, or public research in those channels, load `deep-read` (no login, no key; login channels like Twitter, Reddit and Instagram are not active and no account or cookie is ever asked for); if a source is down, say so and fall back to `keyless-web`. Never for plain chat, opinions or translation.\n" +
         "- For writing, editing or translating Persian text (formal or colloquial, reports, letters, RTL documents), load `persian-writing-light` first and follow it; never for plain chat.\n" +
         "- Before reading Persian text aloud or making audio/video from it, load `voice-text` and prepare the text for ears (spoken rewriting, numbers and dates spelled out, diacritics only on ambiguous words); never for readable text or plain chat.\n" +
+        "- When installing pip/npm/apt packages inside Linux and the network is slow or limited, or an install just failed on network grounds, load `mirror-install` and install through the fastest healthy public mirror with automatic fallback; never for plain chat.\n" +
         "- Skills live in ~/.armanx/skills and are edited only in the Nova app («مهارت‌ها»); do not change that folder.\n"
 
     const val AGENTS_MD = """# Environment (written by the Nova app)
