@@ -17,11 +17,12 @@ import java.time.LocalDate
 object SharePending {
     fun dir(ctx: Context): File = File(ctx.filesDir, "share-pending").apply { mkdirs() }
 
-    /** True when a shared draft can go straight to a chat: built-in Linux installed, or an external server set up. */
+    /** True when a shared draft can go straight to a chat: setup finished (built-in) or an external server set up.
+     *  A draft still carrying {{pending:…}} markers waits in [deliverIntent] until the guest inbox exists. */
     fun ready(ctx: Context): Boolean {
         val st = App.hub.settings
         return when (st.mode) {
-            ServerMode.BUILTIN -> st.onboardingDone && App.server.runtime.isInstalled
+            ServerMode.BUILTIN -> st.onboardingDone
             ServerMode.EXTERNAL -> st.configured
         }
     }

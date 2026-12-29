@@ -123,7 +123,7 @@ class ShareActivity : BaseActivity() {
 
     private fun go() {
         hub.settings.chatMode = mode // «last used» for the next share and the main chat
-        if (!SharePending.ready(this)) {
+        if (!SharePending.ready(this) || draft().contains("{{pending:")) {
             // Setup is not done: keep the draft (files already wait in share-pending) and go finish setup.
             val st = hub.settings
             st.pendingShareDraft = draft()
