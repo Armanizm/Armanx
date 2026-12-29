@@ -1,6 +1,6 @@
 package com.ayar.agent.skills
 
-/** 3.4: the starter skills (added once; the user may edit or delete them). 5.17 project-work, 5.18 keyless-web, 5.19 test-built-app, 5.20 deep-read, 5.21 persian-writing-light and voice-text. */
+/** 3.4: the starter skills (added once; the user may edit or delete them). 5.17 project-work, 5.18 keyless-web, 5.19 test-built-app, 5.20 deep-read, 5.21 persian-writing-light and voice-text, 5.22 mirror-install. */
 object SkillStarters {
     val SORT_DOWNLOADS = Skill(
         name = "sort-downloads",
@@ -853,7 +853,230 @@ if __name__ == '__main__':
 6. پایان: متن آمادهٔ خواندن را تحویل بده. اگر قرار است خودت با صدا بخوانی یا فایل صوتی بسازی، همین متن آماده را به ابزار صدا بده، نه متن خام را.""",
     )
 
-    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE, PROJECT_WORK, KEYLESS_WEB, TEST_BUILT_APP, DEEP_READ, PERSIAN_WRITING, VOICE_TEXT)
+    /**
+     * 5.22 «نصب با آینه»: install pip/npm/apt packages through the fastest healthy public mirror with
+     * automatic fallback to the next one (the idea of pasta-engineers/ayeneh, MIT; own light Python
+     * implementation, no code copied and no Rust binary on the phone). Nova picks it herself when a
+     * package install is needed and the network is slow or limited, or an install just failed on
+     * network grounds; the manual mirror fields in Settings stay as they are. Public https mirrors
+     * only, no key or account is read, and apt runs with temporary sources so the phone's own apt
+     * configuration is never changed.
+     */
+    val MIRROR_INSTALL = Skill(
+        name = "mirror-install",
+        title = "نصب با آینه",
+        description = "نصب بسته با pip و npm و apt از سریع‌ترین آینهٔ سالم و جایگزینی خودکار هنگام شکست؛ برای شبکهٔ کند یا محدود و نصب ناموفق. برای گفت‌وگوی ساده نیست.",
+        trigger = "نصب بسته آینه pip npm apt pypi شبکه کند محدود دانلود install package mirror registry download slow network",
+        steps = """این مهارت وقتی است که داخل لینوکس گوشی بسته نصب می‌کنی و شبکه کند یا محدود است، یا نصب معمولی به‌خاطر شبکه شکست خورده؛ برای گفت‌وگوی ساده از آن استفاده نکن. نصب فقط وقتی کاربر خواسته یا کار به آن نیاز دارد و قوانین اجازهٔ همیشگی سر جایش است.
+1. نصب: `python3 ~/.armanx/skills/mirror-install/scripts/mirror.py install pip|npm|apt <بسته…>` — سلامت و سرعت آینه‌های عمومی را سریع می‌سنجد، از سریع‌ترین شروع می‌کند و هنگام شکست خودش سراغ آینهٔ بعدی می‌رود. برای npm سراسری `-g` را مثل معمول بده و برای pip اگر لازم بود `-r requirements.txt`.
+2. فقط سنجش آینه‌ها، بدون نصب: `mirror.py check pip|npm|apt`.
+3. نتیجه را فارسی و روشن بگو: کدام آینه کار کرد، یا چرا همه شکست خوردند. اگر اسکریپت گفت مشکل از خود بسته است (پیدا نشد)، آینه را مقصر ندان و نام بسته را بررسی کن. لاگ کامل در فایل می‌ماند و فقط خلاصه به تو می‌رسد.
+4. فهرست آینه‌ها در `~/.armanx/mirrors.json` داخل لینوکس قابل ویرایش است (`mirror.py init-config` آن را می‌نویسد). فقط آینهٔ عمومی https؛ آدرس داخلی یا خصوصی مسدود است و هیچ کلید یا حسابی خوانده نمی‌شود.
+5. آینه‌های دستی تنظیمات نوا سر جایشان‌اند و این مهارت آن‌ها را عوض نمی‌کند؛ apt هم با منابع موقت اجرا می‌شود و تنظیم apt گوشی دست نمی‌خورد. اگر همهٔ آینه‌ها خوابیده بودند صادقانه بگو و بعداً دوباره تلاش کن؛ نتیجه نساز.""",
+        scripts = mapOf("mirror.py" to """#!/usr/bin/env python3
+# Nova starter skill «mirror-install»: install pip/npm/apt packages through the fastest healthy
+# public mirror, falling back to the next mirror on failure. Own light implementation inspired by
+# pasta-engineers/ayeneh (MIT); no code copied and no Rust binary. Public https mirrors only:
+# private/loopback/link-local/reserved addresses are refused, no key or account is read (pip/npm
+# user config is ignored so no token can leak to a mirror), time and output are capped, and the
+# full log stays in a file while only a capped Persian summary is printed.
+import ipaddress, json, os, socket, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+
+MAX_OUT = 6_000            # summary cap in characters, so tokens do not burn
+PROBE_TIMEOUT = 6          # seconds per mirror health probe
+INSTALL_TIMEOUT = 900      # seconds per install attempt
+CONFIG = os.path.expanduser('~/.armanx/mirrors.json')   # editable mirror list inside Linux
+LOG = os.path.expanduser('~/.armanx/mirror-install.log')
+BLOCKED_NAMES = ('localhost', '.local', '.internal', '.lan', '.home')
+# Known public mirrors, official first; Iranian ones where a working public mirror is known.
+# apt has no verified Iranian arm64 (ubuntu-ports) mirror, so official + public ports mirrors.
+DEFAULTS = {
+    'pip': ['https://pypi.org/simple/', 'https://pypi.devneeds.ir/simple/',
+            'https://mirror-pypi.runflare.com/simple/',
+            'https://package-mirror.liara.ir/repository/pypi/simple/',
+            'https://mirrors.aliyun.com/pypi/simple/', 'https://pypi.tuna.tsinghua.edu.cn/simple/'],
+    'npm': ['https://registry.npmjs.org/', 'https://package-mirror.liara.ir/repository/npm/',
+            'https://npm.devneeds.ir/', 'https://registry.npmmirror.com/'],
+    'apt': ['https://ports.ubuntu.com/ubuntu-ports/', 'https://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/',
+            'https://mirrors.aliyun.com/ubuntu-ports/', 'https://mirrors.ustc.edu.cn/ubuntu-ports/'],
+}
+PROBE_PATH = {'pip': 'pip/', 'npm': '-/ping', 'apt': 'dists/noble/main/binary-arm64/Packages.gz'}
+# A failure that is about the package itself, not the mirror: trying more mirrors cannot fix it.
+PACKAGE_ERRORS = ('no matching distribution', 'could not find a version', 'e404', 'not found - get',
+                  'unable to locate package', 'has no installation candidate', 'no package')
+
+def fail(msg):
+    print('خطا: ' + msg)
+    sys.exit(1)
+
+def guard(url):
+    # Only public https: refuse local names and any host resolving to a non-public address.
+    p = urllib.parse.urlparse(url)
+    if p.scheme != 'https' or not p.hostname:
+        return False
+    host = p.hostname.lower()
+    if host in BLOCKED_NAMES or host.endswith(BLOCKED_NAMES[1:]):
+        return False
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except Exception:
+        return False
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0])
+        # 198.18.0.0/15 is the fake-IP range many VPNs map public names to; it is not the home network.
+        if ip in ipaddress.ip_network('198.18.0.0/15'):
+            continue
+        if ip in ipaddress.ip_network('100.64.0.0/10') or ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
+            return False
+    return True
+
+class GuardedRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not guard(newurl):  # a public mirror may not bounce the probe onto the home network
+            raise urllib.error.URLError('redirect to non-public address refused')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+OPENER = urllib.request.build_opener(GuardedRedirect)
+
+def mirrors(manager):
+    # The editable config inside Linux wins; anything not public https is dropped, never used.
+    urls = DEFAULTS[manager]
+    try:
+        with open(CONFIG, encoding='utf-8') as f:
+            custom = json.load(f).get(manager)
+        if isinstance(custom, list) and custom:
+            urls = [str(u) for u in custom]
+    except Exception:
+        pass
+    return [u if u.endswith('/') else u + '/' for u in urls if guard(u)]
+
+def probe(manager):
+    # Quick health + speed check of every mirror; healthy ones first, fastest first.
+    healthy, dead = [], []
+    for url in mirrors(manager):
+        start = time.time()
+        try:
+            req = urllib.request.Request(url + PROBE_PATH[manager],
+                                         headers={'User-Agent': 'Nova-mirror-install'})
+            with OPENER.open(req, timeout=PROBE_TIMEOUT) as r:
+                r.read(200)
+            healthy.append((round((time.time() - start) * 1000), url))
+        except Exception as e:
+            dead.append((url, type(e).__name__))
+    healthy.sort()
+    return healthy, dead
+
+def check(manager):
+    healthy, dead = probe(manager)
+    print('[آینه‌های %s]' % manager)
+    for ms, url in healthy:
+        print('🟢 %s — %d میلی‌ثانیه' % (url, ms))
+    for url, why in dead:
+        print('🔴 %s — جواب نداد (%s)' % (url, why))
+    if not healthy:
+        fail('هیچ آینهٔ %s جواب نداد؛ شبکه را بررسی کن یا فهرست آینه‌ها را در %s ویرایش کن.' % (manager, CONFIG))
+
+def install_cmd(manager, url, args):
+    if manager == 'pip':
+        return [sys.executable, '-m', 'pip', 'install', '--index-url', url,
+                '--timeout', '20', '--retries', '1'] + args
+    if manager == 'npm':
+        return ['npm', 'install', '--registry', url, '--fetch-timeout', '60000',
+                '--fetch-retries', '1'] + args
+    return None  # apt builds its command in apt_install (temporary sources, system file untouched)
+
+def apt_install(url, args, log):
+    # Temporary deb822 sources for this mirror only; the phone's own apt sources are never changed,
+    # and apt still verifies every package against the Ubuntu archive GPG signatures.
+    sources = ('Types: deb\nURIs: %s\nSuites: noble noble-updates noble-security\n'
+               'Components: main restricted universe multiverse\n' % url)
+    keyring = '/usr/share/keyrings/ubuntu-archive-keyring.gpg'
+    if os.path.exists(keyring):
+        sources += 'Signed-By: %s\n' % keyring
+    with tempfile.NamedTemporaryFile('w', suffix='.sources', delete=False) as f:
+        f.write(sources)
+        path = f.name
+    env = dict(os.environ, DEBIAN_FRONTEND='noninteractive')
+    base = ['apt-get', '-o', 'Dir::Etc::sourcelist=' + path, '-o', 'Dir::Etc::sourceparts=-']
+    try:
+        code, out = run(base + ['update'], log, env)
+        if code != 0:
+            return code, out
+        return run(base + ['install', '-y', '--no-install-recommends'] + args, log, env)
+    finally:
+        os.unlink(path)
+
+def run(cmd, log, env=None):
+    log.write('\n$ ' + ' '.join(cmd) + '\n')
+    log.flush()
+    # Ignore pip/npm user config: no token or private registry from it can reach a public mirror.
+    env = dict(env or os.environ, PIP_CONFIG_FILE=os.devnull, npm_config_userconfig=os.devnull)
+    try:
+        p = subprocess.run(cmd, timeout=INSTALL_TIMEOUT, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True, errors='ignore', env=env)
+        log.write(p.stdout or '')
+        return p.returncode, p.stdout or ''
+    except subprocess.TimeoutExpired as e:
+        out = (e.stdout or b'').decode('utf-8', 'ignore') if isinstance(e.stdout, bytes) else (e.stdout or '')
+        log.write(out + '\n[timeout]\n')
+        return -1, out
+    except Exception as e:
+        log.write('[could not run: %s]\n' % e)
+        return -2, str(e)
+
+def tail(out, lines=6):
+    rows = [ln.strip() for ln in out.splitlines() if ln.strip()]
+    return '؛ '.join(rows[-lines:])[:500]
+
+def install(manager, args):
+    if not args:
+        fail('نام بسته را بده: mirror.py install %s <بسته…>' % manager)
+    healthy, dead = probe(manager)
+    if not healthy:
+        fail('هیچ آینهٔ %s جواب نداد (%s)؛ شبکه کند یا محدود است. بعداً دوباره تلاش کن یا فهرست آینه‌ها را در %s ویرایش کن.'
+             % (manager, '؛ '.join('%s: %s' % d for d in dead), CONFIG))
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    errors = []
+    with open(LOG, 'a', encoding='utf-8') as log:
+        for ms, url in healthy:
+            print('تلاش با آینهٔ %s (%d میلی‌ثانیه)…' % (url, ms))
+            if manager == 'apt':
+                code, out = apt_install(url, args, log)
+            else:
+                code, out = run(install_cmd(manager, url, args), log)
+            if code == 0:
+                print('✅ نصب با آینهٔ %s انجام شد. لاگ کامل: %s' % (url, LOG))
+                return
+            errors.append('%s: %s' % (url, tail(out) or ('کد %d' % code)))
+            if any(e in out.lower() for e in PACKAGE_ERRORS):
+                fail('نصب انجام نشد و مشکل از خود بسته است، نه آینه: %s\nلاگ کامل: %s'
+                     % (tail(out), LOG))
+            print('این آینه نشد؛ سراغ آینهٔ بعدی می‌روم…')
+    fail('نصب با هیچ آینه‌ای انجام نشد:\n' + '\n'.join(errors)[:MAX_OUT] +
+         '\nلاگ کامل: ' + LOG + '\nشبکه را بررسی کن یا فهرست آینه‌ها را در ' + CONFIG + ' ویرایش کن.')
+
+def init_config():
+    os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
+    if os.path.exists(CONFIG):
+        print('فهرست آینه‌ها از قبل هست: ' + CONFIG)
+        return
+    with open(CONFIG, 'w', encoding='utf-8') as f:
+        json.dump(DEFAULTS, f, ensure_ascii=False, indent=1)
+    print('فهرست آینه‌ها نوشته شد و قابل ویرایش است: ' + CONFIG)
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    if len(args) == 2 and args[0] == 'check' and args[1] in DEFAULTS:
+        check(args[1])
+    elif len(args) >= 2 and args[0] == 'install' and args[1] in DEFAULTS:
+        install(args[1], args[2:])
+    elif args == ['init-config']:
+        init_config()
+    else:
+        fail('کاربرد: mirror.py check pip|npm|apt  یا  mirror.py install pip|npm|apt <بسته…>  یا  mirror.py init-config')"""),
+    )
+
+    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE, PROJECT_WORK, KEYLESS_WEB, TEST_BUILT_APP, DEEP_READ, PERSIAN_WRITING, VOICE_TEXT, MIRROR_INSTALL)
 
     /** 4.2: English title and description of each starter (the steps stay as written: only the model reads them). */
     val EN: Map<String, Pair<String, String>> = mapOf(
@@ -866,6 +1089,7 @@ if __name__ == '__main__':
         PROJECT_WORK.name to ("Project work" to "For building or fixing a page, app or code project: a short design, a checklist plan, testing before delivery and a review, with no template-shaped output. Not for plain chat."),
         DEEP_READ.name to ("Deep internet reading" to "Public YouTube, GitHub, Bilibili and V2EX reading and search with no login and no key; YouTube captions when they are public. Login channels are not active. Not for plain chat."),
         PERSIAN_WRITING.name to ("Persian writing" to "Writing and editing Persian text in the right register (formal or colloquial), reports, letters and Persian-English translation, spelling and half-spaces, with no AI-shaped traces. Not for plain chat."),
+        MIRROR_INSTALL.name to ("Install via mirror" to "Installing pip, npm and apt packages through the fastest healthy public mirror, falling back to the next one on failure; for slow or limited networks and failed installs. Not for plain chat."),
         VOICE_TEXT.name to ("Text for voice" to "Preparing Persian text for voiceover and text-to-speech: spoken rewriting, numbers, dates and amounts spelled out, and diacritics only on ambiguous words. Not for readable text."),
         APPLY_CODE_CHANGE.name to ("Apply a code change" to "Makes one specific change in the project source (fix a bug, add a feature, change a text) with small edit_file edits; every step can be undone, and the changes are explained at the end."),
     )

@@ -83,7 +83,7 @@ class DeepRead520Test {
         File(root, SkillStore.KEYLESS_WEB_MARKER).writeText("1")
         File(root, SkillStore.TEST_BUILT_APP_MARKER).writeText("1")
         val s = SkillStore(root, clock = { 5000L })
-        assertEquals(3, s.seedStarters())
+        assertEquals(4, s.seedStarters())
         val got = s.get("deep-read")!!
         assertEquals("خواندن عمیق اینترنت", got.title)
         assertEquals("starter", got.source)
