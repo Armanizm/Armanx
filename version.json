@@ -1,8 +1,8 @@
 {
-  "versionCode": 66,
-  "versionName": "5.20",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.20.apk",
-  "sha256": "ff5213da82f8bf3972a0344684e1f92d7df98ce11cc6aac58c4a6761a8a0230b",
-  "notes_fa": "5.20: مهارت «خواندن عمیق اینترنت» آمد: نوا لینک یوتیوب و گیت‌هاب و بیلی‌بیلی و V2EX را بدون ورود به حساب خودش می‌خواند و جست‌وجو می‌کند؛ کانال‌های نیازمند حساب فعال نیستند.",
-  "notes_en": "5.20: A deep internet reading skill arrived: Nova reads and searches public YouTube, GitHub, Bilibili and V2EX herself with no login; login channels are not active."
+  "versionCode": 67,
+  "versionName": "5.21",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.21.apk",
+  "sha256": "7b21b468a9265e738b318f16f05fcf2d4bdbf0ec79f8df1f72ba0f5c023a9f05",
+  "notes_fa": "5.21: دو مهارت سبک فارسی آمد: «نگارش فارسی» برای نوشتن و ویرایش و ترجمه با لحن درست و نیم‌فاصله، و «متن برای صدا» برای آماده‌سازی متن گویندگی؛ نوا خودش هر وقت لازم بود انتخابشان می‌کند.",
+  "notes_en": "5.21: Two light Persian skills arrived: Persian writing for writing, editing and translation in the right register, and text-for-voice for preparing narration; Nova picks them herself when a task needs them."
 }
