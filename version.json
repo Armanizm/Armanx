@@ -1,8 +1,8 @@
 {
-  "versionCode": 68,
-  "versionName": "5.22",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.22.apk",
-  "sha256": "d392eaa77c15609362c795c968b21e6b7137196e115560e2ef498ffb07aee73d",
-  "notes_fa": "5.22: مهارت «نصب با آینه» آمد: نوا هنگام نصب بسته با pip و npm و apt روی شبکهٔ کند یا محدود، خودش سریع‌ترین آینهٔ سالم را پیدا می‌کند و هنگام شکست سراغ آینهٔ بعدی می‌رود.",
-  "notes_en": "5.22: An install-via-mirror skill arrived: when installing pip, npm and apt packages on a slow or limited network, Nova finds the fastest healthy mirror herself and falls back to the next one on failure."
+  "versionCode": 69,
+  "versionName": "5.23",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.23.apk",
+  "sha256": "5948158d11428379356ea59b713031f0d7b46e08d5ce7e59da63eff2233dc241",
+  "notes_fa": "5.23: سه مورد در یک نسخه: مهارت «طراحی رابط» برای ساخت صفحه و اپ، «پیش‌نمایش زنده» پروژهٔ وب داخل برنامه و «همگام‌سازی با گیت‌هاب» برای پشتیبان‌گیری پروژه در مخزن خودتان با تأیید شما.",
+  "notes_en": "5.23: Three things in one version: a UI-design skill for building pages and apps, a live in-app preview of web projects, and GitHub sync to back a project up to your own repository with your confirmation."
 }
