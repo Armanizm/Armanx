@@ -1871,7 +1871,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="share_current_chat">Continue current chat</string>
     <string name="share_unsupported">%1$d file(s) are not supported and were left out.</string>
     <string name="share_too_big">%1$d file(s) were over the size cap and left out; each file may be at most 50 MB.</string>
-    <string name="share_too_many">Only the first %1$d files came along.</string>
+    <string name="share_too_many">Only the first %1$d came along; the rest were left out.</string>
     <string name="share_pending_note">Setup is not finished yet; the files stay on the phone and reach the chat after setup.</string>
     <string name="share_pending_saved">Kept safe; it reaches the chat once setup is done.</string>
     <!-- 4.5 voice conversation -->
