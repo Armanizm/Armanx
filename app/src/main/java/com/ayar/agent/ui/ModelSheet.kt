@@ -132,7 +132,9 @@ class ModelSheet(
 
     private fun update() {
         tabs.forEach { (f, t) -> act.styleChip(t, f == filter) }
-        val rows = ModelCatalog.arrange(models, query, filter, settings.favoriteModels, settings.recentModels, currentKey)
+        // 5.13: a provider hidden from afar leaves the picker (its saved key stays in Settings)
+        val visible = com.ayar.agent.runtime.ProviderStatus.visibleModels(models, settings.providerStatusMap())
+        val rows = ModelCatalog.arrange(visible, query, filter, settings.favoriteModels, settings.recentModels, currentKey)
         adapter.submitList(rows)
         empty.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
     }
@@ -186,9 +188,14 @@ class ModelSheet(
                     ModelCatalog.Section.PROVIDER -> when {
                         r.title == com.ayar.agent.runtime.LocalLlm.PROVIDER_NAME -> ctx.getString(R.string.offline_provider_label)
                         r.title.equals(com.ayar.agent.runtime.Tars.PROVIDER_ID, true) -> ctx.getString(R.string.tars_section) // 4.2: «Tars · paid»
-                        // 5.8: free providers by name, marked free
+                        // 5.8: free providers by name, marked free; 5.13: degraded ones carry a badge
                         com.ayar.agent.runtime.FreeProviders.byId(r.title) != null ->
-                            ctx.getString(R.string.fp_section, com.ayar.agent.runtime.FreeProviders.byId(r.title)!!.displayName)
+                            if (settings.providerStatusMap()[r.title]?.status ==
+                                com.ayar.agent.runtime.ProviderStatus.Status.DEGRADED)
+                                ctx.getString(R.string.fp_section_degraded,
+                                    com.ayar.agent.runtime.FreeProviders.byId(r.title)!!.displayName)
+                            else ctx.getString(R.string.fp_section,
+                                com.ayar.agent.runtime.FreeProviders.byId(r.title)!!.displayName)
                         else -> Bidi.ltr(r.title)
                     }
                 }

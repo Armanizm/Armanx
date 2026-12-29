@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-29",
+  "providers": {
+    "gemini-free": {"status": "ok"},
+    "groq-free": {"status": "ok"},
+    "cloudflare-free": {"status": "ok"},
+    "zai-free": {"status": "ok"},
+    "nvidia-free": {"status": "ok"},
+    "cohere-free": {"status": "ok"},
+    "sambanova-free": {"status": "ok"},
+    "kilo-free": {"status": "ok"},
+    "requesty-free": {"status": "ok"}
+  }
+}

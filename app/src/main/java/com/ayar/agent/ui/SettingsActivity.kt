@@ -328,6 +328,16 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun providerStatus(p: com.ayar.agent.runtime.FreeProviders.Provider): String {
+        // 5.13: remote status first — hidden/degraded with its reason; the saved key below is untouched
+        val remote = hub.settings.providerStatusMap()[p.id]
+        val fa = hub.settings.language == "fa"
+        when (remote?.status) {
+            com.ayar.agent.runtime.ProviderStatus.Status.HIDDEN ->
+                return getString(R.string.fp_status_hidden, remote.reason(fa))
+            com.ayar.agent.runtime.ProviderStatus.Status.DEGRADED ->
+                return getString(R.string.fp_status_degraded, remote.reason(fa))
+            else -> Unit
+        }
         val saved = hub.settings.freeProvidersSaved()[p]
         return if (saved != null && saved.active(p)) getString(
             if (p.keyOptional && !saved.hasKey) R.string.fp_status_keyless else R.string.fp_status_ready, p.models.size)
@@ -421,8 +431,16 @@ class SettingsActivity : BaseActivity() {
             com.ayar.agent.chat.ModelFallback.Group.ZAI,
             com.ayar.agent.chat.ModelFallback.Group.NVIDIA, com.ayar.agent.chat.ModelFallback.Group.GROQ,
             com.ayar.agent.chat.ModelFallback.Group.CLOUDFLARE, com.ayar.agent.chat.ModelFallback.Group.REQUESTY,
-            com.ayar.agent.chat.ModelFallback.Group.COHERE, com.ayar.agent.chat.ModelFallback.Group.SAMBANOVA ->
-                getString(if (g.id in s.activeFreeProviderIds()) R.string.fb_g_ready else R.string.fb_g_needs_key)
+            com.ayar.agent.chat.ModelFallback.Group.COHERE, com.ayar.agent.chat.ModelFallback.Group.SAMBANOVA -> {
+                val remote = s.providerStatusMap()[g.id]
+                when (remote?.status) {
+                    com.ayar.agent.runtime.ProviderStatus.Status.HIDDEN ->
+                        getString(R.string.fb_g_hidden, remote.reason(s.language == "fa"))
+                    com.ayar.agent.runtime.ProviderStatus.Status.DEGRADED ->
+                        getString(R.string.fb_g_degraded, remote.reason(s.language == "fa"))
+                    else -> getString(if (g.id in s.activeFreeProviderIds()) R.string.fb_g_ready else R.string.fb_g_needs_key)
+                }
+            }
             com.ayar.agent.chat.ModelFallback.Group.OPENROUTER -> getString(if (s.openRouterKey.isNotBlank()) R.string.fb_g_ready else R.string.fb_g_needs_key)
             com.ayar.agent.chat.ModelFallback.Group.TARS -> getString(if (s.tarsKey.isNotBlank()) R.string.fb_g_ready else R.string.fb_g_needs_key)
             com.ayar.agent.chat.ModelFallback.Group.OFFLINE -> getString(if (runCatching { App.server.llm.anyReady() }.getOrDefault(false)) R.string.fb_g_ready else R.string.fb_g_not_installed)

@@ -240,6 +240,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
                 a.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
             }
             com.ayar.agent.update.AppUpdater.autoCheck(a) // 3.8
+            com.ayar.agent.runtime.ProviderStatus.maybeRefresh(App.hub.settings) // 5.13: daily, cached, never blocks
         }
 
         @Volatile private var batteryAsked = false
