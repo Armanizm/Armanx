@@ -182,6 +182,8 @@ object GuestSetup {
         "- For current web facts or reading a public link/PDF, load `keyless-web` (no key, no account); if its sources are down, say so and fall back to your own web tools. Never for opinions or general knowledge.\n" +
         "- After building or fixing an Android app, load `test-built-app` and test it yourself (unit tests, lint, APK check); running the app inside Linux is impossible, and installing it on the phone needs the user's clear approval first. Never for plain chat.\n" +
         "- For a YouTube, GitHub, Bilibili or V2EX link, or public research in those channels, load `deep-read` (no login, no key; login channels like Twitter, Reddit and Instagram are not active and no account or cookie is ever asked for); if a source is down, say so and fall back to `keyless-web`. Never for plain chat, opinions or translation.\n" +
+        "- For writing, editing or translating Persian text (formal or colloquial, reports, letters, RTL documents), load `persian-writing-light` first and follow it; never for plain chat.\n" +
+        "- Before reading Persian text aloud or making audio/video from it, load `voice-text` and prepare the text for ears (spoken rewriting, numbers and dates spelled out, diacritics only on ambiguous words); never for readable text or plain chat.\n" +
         "- Skills live in ~/.armanx/skills and are edited only in the Nova app («مهارت‌ها»); do not change that folder.\n"
 
     const val AGENTS_MD = """# Environment (written by the Nova app)

@@ -1,6 +1,6 @@
 package com.ayar.agent.skills
 
-/** 3.4: the starter skills (added once; the user may edit or delete them). 5.17 project-work, 5.18 keyless-web, 5.19 test-built-app, 5.20 deep-read. */
+/** 3.4: the starter skills (added once; the user may edit or delete them). 5.17 project-work, 5.18 keyless-web, 5.19 test-built-app, 5.20 deep-read, 5.21 persian-writing-light and voice-text. */
 object SkillStarters {
     val SORT_DOWNLOADS = Skill(
         name = "sort-downloads",
@@ -813,7 +813,47 @@ if __name__ == '__main__':
     )
 
 
-    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE, PROJECT_WORK, KEYLESS_WEB, TEST_BUILT_APP, DEEP_READ)
+
+    /**
+     * 5.21 «نگارش فارسی»: the light Persian writing skill (the idea of ali2000hos/persian-writing; own
+     * light version, no code copied, and its heavy parts — fonts and the big lexicon — stay out). Nova
+     * picks it herself for writing, editing or translating Persian text; plain chat never pays for it.
+     */
+    val PERSIAN_WRITING = Skill(
+        name = "persian-writing-light",
+        title = "نگارش فارسی",
+        description = "نگارش و ویرایش متن فارسی با لحن درست (رسمی یا محاوره)، گزارش و نامه و ترجمهٔ فارسی و انگلیسی، املا و نیم‌فاصله، بدون نشانه‌های متن هوش مصنوعی. برای گفت‌وگوی ساده نیست.",
+        trigger = "نگارش فارسی متن رسمی گزارش نامه درخواست ترجمه ویرایش املا نیم‌فاصله سند persian writing formal report translate edit",
+        steps = """این مهارت برای نوشتن، ویرایش و ترجمهٔ متن فارسی است؛ برای گفت‌وگوی ساده و سؤال و جواب کوتاه از آن استفاده نکن و همان‌طور صمیمی جواب بده.
+1. لحن را از خواسته و متن کاربر تشخیص بده: رسمی برای گزارش و نامه و سند، محاوره برای پیام و متن خودمانی. اگر روشن نیست همان لحن کاربر را نگه دار و سؤال اضافه نپرس.
+2. اول معنی و ساختار: نکته‌های اصلی را مرتب کن، تکرار و حاشیه را حذف کن و عدد و نام و تاریخ را دقیق از متن کاربر نگه دار؛ چیزی از خودت نساز.
+3. فارسی درست: ی و ک فارسی، نیم‌فاصله در «می‌شود» و «کتاب‌ها» و ترکیب‌ها، «ه‌ی» به‌جای «هٔ»، نشانه‌گذاری فارسی (، ؛ ؟) با فاصلهٔ درست دورشان؛ واژهٔ بیگانه فقط وقتی معادل روشن ندارد.
+4. نشانه‌های متن هوش مصنوعی را حذف کن: جمله‌های قالبی و تبلیغاتی، «در دنیای امروز»، فهرست بی‌دلیل، صفت‌های توخالی و پایان‌بندی کلیشه‌ای. متن باید مثل نوشتهٔ خود کاربر خوانده شود.
+5. ترجمه: معنی را برگردان، نه کلمه‌به‌کلمه؛ اصطلاح و لحن زبان مقصد را رعایت کن و نام‌ها و عددها را دست نزن.
+6. سند: اگر کاربر فایل خواست، با ابزار موجود سند راست‌به‌چپ ساده بساز (عنوان و تیتر و متن راست‌چین) و مسیر فایل را بگو؛ اگر ابزار سند نیست متن آماده را بده و صادقانه بگو.
+7. پایان: متن نهایی را یک بار در ذهن بلند بخوان؛ اگر جایی مصنوعی یا مبهم است اصلاحش کن، بعد تحویل بده. اگر ویرایش کردی فقط تغییرهای مهم را در یک خط بگو.""",
+    )
+
+    /**
+     * 5.21 «متن برای صدا»: the light voiceover-prep skill (the idea of Lockedindev0/ravan, MIT; own light
+     * version, no code copied). Nova picks it herself before reading aloud or making audio/video, so the
+     * text is written for ears, not eyes; readable text stays with «نگارش فارسی».
+     */
+    val VOICE_TEXT = Skill(
+        name = "voice-text",
+        title = "متن برای صدا",
+        description = "آماده‌سازی متن فارسی برای گویندگی و تبدیل متن به گفتار: بازنویسی گفتاری، باز کردن عدد و تاریخ و مبلغ و اعراب فقط روی واژه‌های مبهم. برای متن خواندنی نیست.",
+        trigger = "گویندگی صدا صوتی خواندن با صدا تبدیل متن به گفتار نریشن ویدیو پادکست voiceover tts narration speak",
+        steps = """این مهارت فقط وقتی است که متن قرار است شنیده شود: گویندگی، تبدیل متن به گفتار، فایل صوتی یا ویدیو. برای متن خواندنی و گفت‌وگوی ساده از آن استفاده نکن؛ آنجا مهارت «نگارش فارسی» است.
+1. لحن را انتخاب کن: خودمانی برای ویدیوی کوتاه و شبکه‌های اجتماعی، حرفه‌ای برای مستند و آموزش، گفت‌وگویی برای پادکست و مجری‌گری. اگر کاربر نگفت از متن و مقصدش حدس بزن.
+2. برای گوش بازنویسی کن، نه چشم: جمله‌های کوتاه، یک فکر در هر جمله، اتصال‌های گفتاری (در لحن خودمانی «رو» و «می‌شه») و مکث طبیعی با نقطه و ویرگول؛ فهرست و جدول و پرانتز را به جمله برگردان.
+3. هرچه خوانده نمی‌شود را باز کن: عدد و تاریخ و مبلغ و درصد و ساعت را با حروف بنویس (۱۵٪ می‌شود «پانزده درصد») و مخفف و نام انگلیسی را همان‌طور که خوانده می‌شود بنویس (API می‌شود «ای‌پی‌آی»).
+4. اعراب فقط روی واژهٔ مبهمی که خواندنش از بافت معلوم نیست (مُلک و مَلِک، کِشت و کُشت)؛ بقیهٔ متن بدون اعراب بماند و «ه‌ی» به‌جای «هٔ» بیاید.
+5. معنی و عدد و نام را عوض نکن و چیزی به متن اضافه نکن؛ اگر جایی برای صدا مبهم است همان را به کاربر بگو.
+6. پایان: متن آمادهٔ خواندن را تحویل بده. اگر قرار است خودت با صدا بخوانی یا فایل صوتی بسازی، همین متن آماده را به ابزار صدا بده، نه متن خام را.""",
+    )
+
+    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE, PROJECT_WORK, KEYLESS_WEB, TEST_BUILT_APP, DEEP_READ, PERSIAN_WRITING, VOICE_TEXT)
 
     /** 4.2: English title and description of each starter (the steps stay as written: only the model reads them). */
     val EN: Map<String, Pair<String, String>> = mapOf(
@@ -825,6 +865,8 @@ if __name__ == '__main__':
         TEST_BUILT_APP.name to ("Test the built app" to "After building or fixing an Android app, runs the project tests and lint herself and checks the APK, then reports the result plainly; installing on the phone only with the user's approval. Not for plain chat."),
         PROJECT_WORK.name to ("Project work" to "For building or fixing a page, app or code project: a short design, a checklist plan, testing before delivery and a review, with no template-shaped output. Not for plain chat."),
         DEEP_READ.name to ("Deep internet reading" to "Public YouTube, GitHub, Bilibili and V2EX reading and search with no login and no key; YouTube captions when they are public. Login channels are not active. Not for plain chat."),
+        PERSIAN_WRITING.name to ("Persian writing" to "Writing and editing Persian text in the right register (formal or colloquial), reports, letters and Persian-English translation, spelling and half-spaces, with no AI-shaped traces. Not for plain chat."),
+        VOICE_TEXT.name to ("Text for voice" to "Preparing Persian text for voiceover and text-to-speech: spoken rewriting, numbers, dates and amounts spelled out, and diacritics only on ambiguous words. Not for readable text."),
         APPLY_CODE_CHANGE.name to ("Apply a code change" to "Makes one specific change in the project source (fix a bug, add a feature, change a text) with small edit_file edits; every step can be undone, and the changes are explained at the end."),
     )
 
