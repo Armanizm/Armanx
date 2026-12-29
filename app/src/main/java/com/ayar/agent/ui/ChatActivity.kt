@@ -150,7 +150,9 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         val isMain = MainTabs.isMain(this)
         projectDir = if (isMain) null else intent.getStringExtra(ProjectChat.EXTRA_PROJECT)?.trimEnd('/')?.takeIf { it.isNotBlank() } // 4.1
         if (isMain) { tabs = MainTabs(this, com.ayar.agent.chat.ChatMode.ONLINE); useMainDirectory() } // 4.0
-        val id = vm.sessionId?.takeIf { it.isNotEmpty() } ?: intent.getStringExtra(EXTRA_SESSION) ?: if (isMain) hub.settings.mainSessionId else null
+        val freshShare = isMain && intent.getBooleanExtra(EXTRA_NEW_CHAT, false) // 5.15: shared into a new chat
+        if (freshShare) { intent.removeExtra(EXTRA_NEW_CHAT); vm.sessionId = null }
+        val id = if (freshShare) null else vm.sessionId?.takeIf { it.isNotEmpty() } ?: intent.getStringExtra(EXTRA_SESSION) ?: if (isMain) hub.settings.mainSessionId else null
         if (id == null && !isMain && projectDir == null) { finish(); return }
         useDirectoryOf(intent)
         setupActionBar()
@@ -178,6 +180,8 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             startActivity(Intent(this, ChatPageActivity::class.java).putExtras(intent)); return
         }
         // 4.4 «اشتراک با نوا»: the main chat already open gets the shared text in its composer (no auto-send)
+        // 5.15: or into a fresh main thread first, when the user picked «گفتگوی تازه» on the share sheet
+        if (tabs != null && intent.getBooleanExtra(EXTRA_NEW_CHAT, false)) { intent.removeExtra(EXTRA_NEW_CHAT); onNewSession() }
         intent.getStringExtra(EXTRA_DRAFT)?.let { intent.removeExtra(EXTRA_DRAFT); useSuggestion(it) }
         val id = intent.getStringExtra(EXTRA_SESSION) ?: return
         useDirectoryOf(intent)
@@ -1836,6 +1840,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         const val EXTRA_TITLE = "title"
         const val EXTRA_DIRECTORY = "directory"
         const val EXTRA_DRAFT = "draft"
+        const val EXTRA_NEW_CHAT = "new_chat" // 5.15 share-to-Nova: open a fresh main thread for the shared draft
         private const val REQ_ATTACH = 41
         private const val REQ_VOICE = 42
     }

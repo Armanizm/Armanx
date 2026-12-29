@@ -222,7 +222,9 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
 
         /** Opens the main chat as the only screen of the task (app entry, after onboarding, «ادامه در چت اصلی»). */
         fun openMain(a: Activity, tab: Tab = Tab.CHAT) {
-            a.startActivity(intent(a).putExtra(EXTRA_TAB, tab.key).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
+            // 5.15: a share that arrived before setup is delivered to the chat now that setup is done
+            val pending = runCatching { SharePending.deliverIntent(a) }.getOrNull()
+            a.startActivity((pending ?: intent(a)).putExtra(EXTRA_TAB, tab.key).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
             a.finish()
             @Suppress("DEPRECATION") a.overridePendingTransition(0, 0)
         }

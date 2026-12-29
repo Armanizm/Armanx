@@ -248,6 +248,17 @@ class Settings(context: Context) {
     var guideSkipped: Set<String>
         get() = prefs.getStringSet("guide_skipped", null)?.toSet() ?: emptySet()
         set(v) = prefs.edit().putStringSet("guide_skipped", HashSet(v)).apply()
+    /** 5.15 share-to-Nova before setup finished: the composer draft ({{pending:<name>}} file markers), its mode and
+     *  whether it should open a new chat. Delivered to the chat once setup is done; files wait in filesDir/share-pending. */
+    var pendingShareDraft: String?
+        get() = prefs.getString("pending_share_draft", null)?.takeIf { it.isNotBlank() }
+        set(v) = prefs.edit().putString("pending_share_draft", v).apply()
+    var pendingShareOffline: Boolean
+        get() = prefs.getBoolean("pending_share_offline", false)
+        set(v) = prefs.edit().putBoolean("pending_share_offline", v).apply()
+    var pendingShareNewChat: Boolean
+        get() = prefs.getBoolean("pending_share_new", true)
+        set(v) = prefs.edit().putBoolean("pending_share_new", v).apply()
     var terminalHistory: List<String>
         get() = prefs.getString("term_hist", "")?.split('\n')?.filter { it.isNotBlank() } ?: emptyList()
         set(v) = prefs.edit().putString("term_hist", v.takeLast(50).joinToString("\n")).apply()
