@@ -243,6 +243,55 @@ class SettingsActivity : BaseActivity() {
         val s = hub.settings
         root.addView(section(R.string.fp_title))
         root.addView(hint(getString(R.string.fp_intro)), matchWrap())
+        // 5.14 «چک سلامت همه»: one 1-token probe per active provider, a few at a time; the result lands
+        // beside each card below (green/yellow/red + response time) and is kept on the phone.
+        root.addView(hint(getString(R.string.fp_health_intro)), matchWrap())
+        val healthSummary = hint("").apply { tag = "fp-health-summary" }
+        val statusViews = HashMap<String, TextView>()
+        val keyFields = HashMap<String, android.widget.EditText>()
+        val accountFields = HashMap<String, android.widget.EditText>()
+        val customFields = HashMap<String, android.widget.EditText>()
+        val healthButton = smallButton(getString(R.string.fp_health_all)) {
+            val saved = com.ayar.agent.runtime.FreeProviders.Provider.entries.associateWith { p ->
+                com.ayar.agent.runtime.FreeProviders.Saved(
+                    keyFields[p.id]?.text?.toString()?.isNotBlank() == true,
+                    accountFields[p.id]?.text?.toString() ?: s.cloudflareAccountId,
+                    customFields[p.id]?.text?.toString().orEmpty())
+            }
+            val targets = com.ayar.agent.runtime.ProviderHealth.checkable(saved, s.providerStatusMap())
+            if (targets.isEmpty()) {
+                healthSummary.text = getString(R.string.fp_health_none)
+                return@smallButton
+            }
+            healthSummary.text = getString(R.string.fp_health_checking)
+            targets.forEach { statusViews[it.id]?.text = getString(R.string.fp_health_checking) }
+            // read the fields here, on the UI thread; the probes below run in the background
+            val inputs = targets.associate { p -> p.id to Triple(
+                keyFields[p.id]?.text?.toString().orEmpty(),
+                accountFields[p.id]?.text?.toString() ?: s.cloudflareAccountId,
+                customFields[p.id]?.text?.toString()) }
+            hub.scope.launch {
+                val fresh = withContext(Dispatchers.IO) {
+                    com.ayar.agent.runtime.ProviderHealth.checkAll(targets.map { it.id }) { id ->
+                        val p = com.ayar.agent.runtime.FreeProviders.byId(id)!!
+                        val input = inputs.getValue(id)
+                        val probe = com.ayar.agent.runtime.FreeProviders.probe(
+                            p, input.first, input.second, input.third,
+                            com.ayar.agent.runtime.ProviderHealth.TIMEOUT_MS)
+                        com.ayar.agent.runtime.ProviderHealth.classify(
+                            id, probe.test, probe.latencyMs, System.currentTimeMillis())
+                    }
+                }
+                s.saveProviderHealth(fresh)
+                targets.forEach { statusViews[it.id]?.text = providerStatus(it) }
+                healthSummary.text = getString(R.string.fp_health_summary,
+                    fresh.values.count { it.level == com.ayar.agent.runtime.ProviderHealth.Level.GREEN },
+                    fresh.values.count { it.level == com.ayar.agent.runtime.ProviderHealth.Level.YELLOW },
+                    fresh.values.count { it.level == com.ayar.agent.runtime.ProviderHealth.Level.RED })
+            }
+        }.apply { tag = "fp-health-all" }
+        root.addView(healthButton, matchWrap())
+        root.addView(healthSummary, matchWrap())
         for (p in com.ayar.agent.runtime.FreeProviders.Provider.entries) {
             root.addView(sectionText(p.displayName))
             root.addView(hint(getString(providerHint(p))), matchWrap())
@@ -261,6 +310,8 @@ class SettingsActivity : BaseActivity() {
             }
             root.addView(custom, matchWrap())
             val status = hint(providerStatus(p)).apply { tag = "fp-status-" + p.id }
+            keyFields[p.id] = field; customFields[p.id] = custom; statusViews[p.id] = status
+            if (account != null) accountFields[p.id] = account
             val row = horizontal(this)
             row.addView(smallButton(getString(R.string.save)) {
                 s.setFreeProviderKey(p, field.text.toString())
@@ -276,16 +327,21 @@ class SettingsActivity : BaseActivity() {
             row.addView(smallButton(getString(R.string.fp_test)) {
                 status.text = getString(R.string.fp_testing)
                 hub.scope.launch {
-                    val r = withContext(Dispatchers.IO) {
-                        com.ayar.agent.runtime.FreeProviders.testConnection(
-                            p, field.text.toString(), account?.text?.toString() ?: s.cloudflareAccountId, custom.text.toString())
+                    val probe = withContext(Dispatchers.IO) {
+                        com.ayar.agent.runtime.FreeProviders.probe(
+                            p, field.text.toString(), account?.text?.toString() ?: s.cloudflareAccountId, custom.text.toString(),
+                            com.ayar.agent.runtime.ProviderHealth.TIMEOUT_MS)
                     }
+                    // 5.14: a single test is a health result too, kept beside the card
+                    s.saveProviderHealth(mapOf(p.id to com.ayar.agent.runtime.ProviderHealth.classify(
+                        p.id, probe.test, probe.latencyMs, System.currentTimeMillis())))
+                    val r = probe.test
                     status.text = when (r) {
                         com.ayar.agent.runtime.FreeProviders.Test.Ok -> getString(R.string.fp_test_ok)
                         com.ayar.agent.runtime.FreeProviders.Test.BadKey -> getString(R.string.fp_test_bad_key)
                         com.ayar.agent.runtime.FreeProviders.Test.Quota -> getString(R.string.fp_test_quota)
                         is com.ayar.agent.runtime.FreeProviders.Test.Failed -> getString(R.string.fp_test_failed, r.why)
-                    }
+                    } + healthLine(p)?.let { "\n" + it }.orEmpty()
                 }
             })
             row.addView(smallButton(getString(R.string.fp_get_key)) {
@@ -339,9 +395,49 @@ class SettingsActivity : BaseActivity() {
             else -> Unit
         }
         val saved = hub.settings.freeProvidersSaved()[p]
-        return if (saved != null && saved.active(p)) getString(
+        val base = if (saved != null && saved.active(p)) getString(
             if (p.keyOptional && !saved.hasKey) R.string.fp_status_keyless else R.string.fp_status_ready, p.models.size)
         else getString(R.string.fp_status_none)
+        return base + healthLine(p)?.let { "\n" + it }.orEmpty()
+    }
+
+    /** 5.14: «🟢 سالم است · پاسخ در ۸۵۰ میلی‌ثانیه · همین حالا بررسی شد», while the result is fresh. */
+    private fun healthLine(p: com.ayar.agent.runtime.FreeProviders.Provider): String? {
+        val entry = hub.settings.providerHealthMap()[p.id]
+        if (!com.ayar.agent.runtime.ProviderHealth.displayable(entry, System.currentTimeMillis())) return null
+        entry!!
+        val dot = when (entry.level) {
+            com.ayar.agent.runtime.ProviderHealth.Level.GREEN -> "🟢"
+            com.ayar.agent.runtime.ProviderHealth.Level.YELLOW -> "🟡"
+            com.ayar.agent.runtime.ProviderHealth.Level.RED -> "🔴"
+        }
+        val reason = getString(when (entry.reason) {
+            com.ayar.agent.runtime.ProviderHealth.Reason.OK -> R.string.fp_health_ok
+            com.ayar.agent.runtime.ProviderHealth.Reason.SLOW -> R.string.fp_health_slow
+            com.ayar.agent.runtime.ProviderHealth.Reason.QUOTA -> R.string.fp_health_quota
+            com.ayar.agent.runtime.ProviderHealth.Reason.BAD_KEY -> R.string.fp_health_bad_key
+            com.ayar.agent.runtime.ProviderHealth.Reason.SERVER -> R.string.fp_health_server
+            com.ayar.agent.runtime.ProviderHealth.Reason.NETWORK -> R.string.fp_health_network
+            com.ayar.agent.runtime.ProviderHealth.Reason.TIMEOUT -> R.string.fp_health_timeout
+            com.ayar.agent.runtime.ProviderHealth.Reason.FAILED -> R.string.fp_health_failed
+        })
+        return getString(R.string.fp_health_line, dot, reason, latencyText(entry.latencyMs), agoText(entry.checkedAt))
+    }
+
+    private fun digits(n: String): String =
+        if (hub.settings.language == "fa") com.ayar.agent.runtime.Sizes.toPersianDigits(n) else n
+
+    private fun latencyText(ms: Long): String =
+        if (ms < 1_000L) getString(R.string.fp_health_ms, digits(ms.toString()))
+        else getString(R.string.fp_health_sec, digits(String.format(java.util.Locale.US, "%.1f", ms / 1_000.0)))
+
+    private fun agoText(checkedAt: Long): String {
+        val ageMin = ((System.currentTimeMillis() - checkedAt) / 60_000L).coerceAtLeast(0L)
+        return when {
+            ageMin < 1L -> getString(R.string.fp_health_just_now)
+            ageMin < 60L -> getString(R.string.fp_health_minutes_ago, digits(ageMin.toString()))
+            else -> getString(R.string.fp_health_hours_ago, digits((ageMin / 60L).toString()))
+        }
     }
 
     private fun tarsStatus(): String {
@@ -438,7 +534,11 @@ class SettingsActivity : BaseActivity() {
                         getString(R.string.fb_g_hidden, remote.reason(s.language == "fa"))
                     com.ayar.agent.runtime.ProviderStatus.Status.DEGRADED ->
                         getString(R.string.fb_g_degraded, remote.reason(s.language == "fa"))
-                    else -> getString(if (g.id in s.activeFreeProviderIds()) R.string.fb_g_ready else R.string.fb_g_needs_key)
+                    // 5.14: a fresh health-check red is skipped by the chain for a while
+                    else -> if (g.id in com.ayar.agent.runtime.ProviderHealth.redSkipIds(
+                            s.providerHealthMap(), System.currentTimeMillis()))
+                        getString(R.string.fb_g_health_red)
+                    else getString(if (g.id in s.activeFreeProviderIds()) R.string.fb_g_ready else R.string.fb_g_needs_key)
                 }
             }
             com.ayar.agent.chat.ModelFallback.Group.OPENROUTER -> getString(if (s.openRouterKey.isNotBlank()) R.string.fb_g_ready else R.string.fb_g_needs_key)

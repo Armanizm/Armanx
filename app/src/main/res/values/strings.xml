@@ -2008,4 +2008,24 @@
     <string name="fp_section_degraded">⚠ %1$s · رایگان · کم‌اعتماد</string>
     <string name="fb_g_hidden">پنهان‌شده از راه دور (%1$s)</string>
     <string name="fb_g_degraded">⚠ کم‌اعتماد (%1$s)</string>
+    <string name="fp_health_all">چک سلامت همه</string>
+    <string name="fp_health_intro">با یک پیام یک‌توکنی به هر ارائه‌دهندهٔ فعال، سبک‌ترین درخواست ممکن، وضعیتش سبز، زرد یا قرمز می‌شود و زمان پاسخش کنار کارت می‌نشیند؛ هزینه‌اش از سهمیهٔ رایگان حداقل است. قرمز تازه تا نیم ساعت از زنجیرهٔ جایگزین رد می‌شود و بعد خودش دوباره امتحان می‌شود؛ انتخاب دستی شما همیشه سر جایش است.</string>
+    <string name="fp_health_checking">در حال چک سلامت…</string>
+    <string name="fp_health_none">ارائه‌دهندهٔ فعالی برای چک نیست؛ اول یک کلید ذخیره کنید.</string>
+    <string name="fp_health_summary">چک سلامت تمام شد: %1$d سبز، %2$d زرد، %3$d قرمز.</string>
+    <string name="fp_health_line">%1$s %2$s · پاسخ در %3$s · %4$s</string>
+    <string name="fp_health_ok">سالم است</string>
+    <string name="fp_health_slow">کند پاسخ می‌دهد</string>
+    <string name="fp_health_quota">سهمیه یا محدودیت موقت</string>
+    <string name="fp_health_bad_key">کلید رد شد</string>
+    <string name="fp_health_server">خطای سرور ارائه‌دهنده</string>
+    <string name="fp_health_network">اتصال برقرار نشد</string>
+    <string name="fp_health_timeout">پاسخ نداد و مهلت تمام شد</string>
+    <string name="fp_health_failed">چک ناموفق بود</string>
+    <string name="fp_health_ms">%1$s میلی‌ثانیه</string>
+    <string name="fp_health_sec">%1$s ثانیه</string>
+    <string name="fp_health_just_now">همین حالا بررسی شد</string>
+    <string name="fp_health_minutes_ago">%1$s دقیقه پیش بررسی شد</string>
+    <string name="fp_health_hours_ago">%1$s ساعت پیش بررسی شد</string>
+    <string name="fb_g_health_red">🔴 در چک سلامت قرمز است؛ موقتاً از زنجیره رد می‌شود</string>
 </resources>

@@ -1987,4 +1987,24 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="fp_section_degraded">⚠ %1$s · free · degraded</string>
     <string name="fb_g_hidden">Hidden from afar (%1$s)</string>
     <string name="fb_g_degraded">⚠ Degraded (%1$s)</string>
+    <string name="fp_health_all">Check health of all</string>
+    <string name="fp_health_intro">One 1-token message to every active provider — the lightest request possible — marks it green, yellow or red with its response time beside the card; the free-quota cost is minimal. A fresh red is skipped by the fallback chain for half an hour, then tried again by itself; your manual pick always stands.</string>
+    <string name="fp_health_checking">Checking health…</string>
+    <string name="fp_health_none">No active provider to check; save a key first.</string>
+    <string name="fp_health_summary">Health check done: %1$d green, %2$d yellow, %3$d red.</string>
+    <string name="fp_health_line">%1$s %2$s · answered in %3$s · %4$s</string>
+    <string name="fp_health_ok">Healthy</string>
+    <string name="fp_health_slow">Answering slowly</string>
+    <string name="fp_health_quota">Quota or a temporary limit</string>
+    <string name="fp_health_bad_key">Key refused</string>
+    <string name="fp_health_server">Provider server error</string>
+    <string name="fp_health_network">Could not connect</string>
+    <string name="fp_health_timeout">No answer before the deadline</string>
+    <string name="fp_health_failed">Check failed</string>
+    <string name="fp_health_ms">%1$s ms</string>
+    <string name="fp_health_sec">%1$s s</string>
+    <string name="fp_health_just_now">checked just now</string>
+    <string name="fp_health_minutes_ago">checked %1$s min ago</string>
+    <string name="fp_health_hours_ago">checked %1$s h ago</string>
+    <string name="fb_g_health_red">🔴 Red in the health check; skipped by the chain for now</string>
 </resources>
