@@ -57,6 +57,7 @@ class GithubSyncActivity : BaseActivity() {
         row.addView(smallButton(getString(R.string.gh_status)) { showStatus() })
         root.addView(row, matchWrap())
         root.addView(primaryButton(getString(R.string.gh_push)) { confirmPush() }, matchWrap())
+        root.addView(smallButton(getString(R.string.gh_pull)) { confirmPull() }, matchWrap())
         status = textView("", 13.5f).apply { setPadding(0, dp(12), 0, 0) }
         root.addView(status, matchWrap())
         setContentView(ScrollView(this).apply { addView(root) })
@@ -145,6 +146,72 @@ class GithubSyncActivity : BaseActivity() {
                 busy = false
                 status.text = getString(R.string.gh_failed, e.message ?: "")
             }
+        }
+    }
+
+    /**
+     * 5.24 pull: show the status first and wait for the user's clear confirmation. Uncommitted local
+     * changes stop it honestly (nothing is overwritten); a conflict is reported with its files and
+     * the user decides — Nova never auto-resolves, forces or rewrites anything.
+     */
+    private fun confirmPull() {
+        if (busy || !saveInputs()) return
+        if (hub.settings.githubToken.isBlank()) {
+            Toast.makeText(this, R.string.gh_no_token, Toast.LENGTH_LONG).show(); return
+        }
+        busy = true; status.text = getString(R.string.loading)
+        hub.scope.launch {
+            try {
+                val summary = statusText()
+                status.text = summary
+                val (_, changed) = run(GithubSync.statusCommand(dir))
+                if (changed.lines().any { it.isNotBlank() }) {
+                    status.text = summary + "\n\n" + getString(R.string.gh_pull_dirty)
+                    busy = false
+                    return@launch
+                }
+                AlertDialog.Builder(this@GithubSyncActivity)
+                    .setTitle(R.string.gh_pull_title)
+                    .setMessage(summary + "\n\n" + getString(R.string.gh_pull_msg))
+                    .setNegativeButton(R.string.cancel) { _, _ -> busy = false }
+                    .setPositiveButton(R.string.gh_pull) { _, _ -> pull() }
+                    .setOnCancelListener { busy = false }
+                    .show()
+            } catch (e: Exception) {
+                busy = false
+                status.text = getString(R.string.gh_failed, e.message ?: "")
+            }
+        }
+    }
+
+    private fun pull() {
+        hub.scope.launch {
+            try {
+                val branch = run(GithubSync.branchCommand(dir)).second.trim().ifBlank { "main" }
+                val (ok, out) = run(GithubSync.pullCommand(dir, branch))
+                if (ok) {
+                    status.text = getString(R.string.gh_pulled, repo() ?: "")
+                    return@launch
+                }
+                val conflicts = GithubSync.parseConflicts(run(GithubSync.conflictsCommand(dir)).second)
+                if (conflicts.isNotEmpty() || run(GithubSync.mergeStateCommand(dir)).first) {
+                    status.text = getString(R.string.gh_conflict, conflicts.joinToString("\n") { "• " + it })
+                    AlertDialog.Builder(this@GithubSyncActivity)
+                        .setTitle(R.string.gh_conflict_title)
+                        .setMessage(getString(R.string.gh_conflict, conflicts.joinToString("\n") { "• " + it }))
+                        .setNegativeButton(R.string.gh_conflict_keep, null)
+                        .setPositiveButton(R.string.gh_conflict_abort) { _, _ ->
+                            hub.scope.launch {
+                                val (aok, aout) = run(GithubSync.abortMergeCommand(dir))
+                                status.text = if (aok) getString(R.string.gh_conflict_aborted)
+                                    else getString(R.string.gh_failed, aout.takeLast(400))
+                            }
+                        }
+                        .show()
+                } else {
+                    status.text = getString(R.string.gh_failed, out.takeLast(400))
+                }
+            } finally { busy = false }
         }
     }
 

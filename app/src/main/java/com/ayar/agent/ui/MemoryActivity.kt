@@ -12,6 +12,8 @@ import android.widget.TextView
 import android.widget.Toast
 import com.ayar.agent.App
 import com.ayar.agent.R
+import com.ayar.agent.files.PdfText
+import com.ayar.agent.files.PhoneFileSearch
 import com.ayar.agent.runtime.Memory
 import com.ayar.agent.runtime.Toolkit
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +33,7 @@ class MemoryActivity : BaseActivity() {
     private lateinit var search: EditText
     private var items: List<Memory.Item> = emptyList()
     private lateinit var tasteBox: LinearLayout
+    private lateinit var fileSearchBox: LinearLayout
     private var kindFilter: String? = null
     private var oldOnly = false
 
@@ -52,6 +55,16 @@ class MemoryActivity : BaseActivity() {
         root.addView(switchRow(getString(R.string.mem_use), getString(R.string.mem_use_sub), hub.settings.memoryUse) { hub.settings.memoryUse = it }, matchWrap())
         root.addView(divider(0), matchWrap())
         root.addView(switchRow(getString(R.string.mem_auto), getString(R.string.mem_auto_sub), hub.settings.memoryAuto) { hub.settings.memoryAuto = it }, matchWrap())
+
+        // 5.24 «جست‌وجوی فایل‌های من»: off by default; only folders the user picks are indexed, on the phone.
+        root.addView(sectionTitle(getString(R.string.fs_title)))
+        root.addView(hint(getString(R.string.fs_sub)), matchWrap())
+        root.addView(switchRow(getString(R.string.fs_on), getString(R.string.fs_on_sub), hub.settings.fileSearch) {
+            hub.settings.fileSearch = it; renderFileSearch()
+        }, matchWrap())
+        fileSearchBox = vertical(this)
+        root.addView(fileSearchBox, matchWrap())
+        renderFileSearch()
 
         // 5.12 taste profile cards: Nova fills them from chats, the user fixes them here (manual wins).
         root.addView(sectionTitle(getString(R.string.mem_taste)))
@@ -241,6 +254,133 @@ class MemoryActivity : BaseActivity() {
         }
     }
 
+    /** 5.24: allowed folders and the index controls; nothing is indexed until the user picks a folder. */
+    private fun renderFileSearch() {
+        if (!::fileSearchBox.isInitialized) return
+        fileSearchBox.removeAllViews()
+        val folders = hub.settings.fileSearchFolders
+        if (folders.isEmpty()) fileSearchBox.addView(hint(getString(R.string.fs_none)), matchWrap())
+        else folders.forEach { u ->
+            fileSearchBox.addView(listRow(folderLabel(android.net.Uri.parse(u)), null, null) {
+                AlertDialog.Builder(this).setTitle(R.string.fs_remove_q)
+                    .setPositiveButton(R.string.delete) { _, _ ->
+                        hub.settings.fileSearchFolders = hub.settings.fileSearchFolders - u
+                        runCatching { contentResolver.releasePersistableUriPermission(
+                            android.net.Uri.parse(u), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                        renderFileSearch()
+                    }.setNegativeButton(R.string.cancel, null).show()
+            }, matchWrap())
+        }
+        val row = horizontal(this)
+        row.addView(smallButton(getString(R.string.fs_pick)) { pickFolder() })
+        row.addView(smallButton(getString(R.string.fs_index_now)) { indexPhoneFiles() })
+        row.addView(smallButton(getString(R.string.fs_clear)) { clearPhoneIndex() })
+        fileSearchBox.addView(row, matchWrap().apply { topMargin = dp(6) })
+    }
+
+    private fun folderLabel(uri: android.net.Uri): String =
+        android.provider.DocumentsContract.getTreeDocumentId(uri).substringAfterLast(':').ifBlank { uri.lastPathSegment ?: "files" }
+
+    private fun pickFolder() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        runCatching { @Suppress("DEPRECATION") startActivityForResult(i, REQ_FOLDER) }
+    }
+
+    /** 5.24: wipe only the phone-file chunks (phone://), never the memories themselves. */
+    private fun clearPhoneIndex() {
+        AlertDialog.Builder(this).setTitle(R.string.fs_clear).setMessage(R.string.fs_clear_q)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                run(Memory.unindexCommand(PhoneFileSearch.PREFIX)) {
+                    Toast.makeText(this, R.string.fs_cleared, Toast.LENGTH_LONG).show(); load()
+                }
+            }.setNegativeButton(R.string.cancel, null).show()
+    }
+
+    /**
+     * 5.24 indexing: walk only the folders the user allowed, extract text (documents, PDF text, Persian
+     * OCR of screenshots/images when the OCR toolkit is installed) and put short chunks in the existing
+     * memory index. Caps on files, size and time; everything stays on the phone.
+     */
+    private fun indexPhoneFiles() {
+        val folders = hub.settings.fileSearchFolders
+        if (!hub.settings.fileSearch || folders.isEmpty()) {
+            Toast.makeText(this, R.string.fs_need_folder, Toast.LENGTH_LONG).show(); return
+        }
+        Toast.makeText(this, R.string.mem_indexing, Toast.LENGTH_LONG).show()
+        hub.scope.launch {
+            var done = 0; var skipped = 0; var ocrMissing = 0; var seen = 0
+            val deadline = System.currentTimeMillis() + PhoneFileSearch.MAX_SECONDS * 1000L
+            withContext(Dispatchers.IO) {
+                for (u in folders) {
+                    if (!PhoneFileSearch.allowed(hub.settings.fileSearch, folders, u)) continue
+                    val tree = android.net.Uri.parse(u)
+                    val label = folderLabel(tree)
+                    val stack = ArrayDeque<Pair<String, Int>>()
+                    stack.add(android.provider.DocumentsContract.getTreeDocumentId(tree) to 0)
+                    while (stack.isNotEmpty() && seen < PhoneFileSearch.MAX_FILES &&
+                        System.currentTimeMillis() < deadline) {
+                        val (docId, depth) = stack.removeLast()
+                        val children = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId)
+                        val cur = runCatching {
+                            contentResolver.query(children, arrayOf(
+                                android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                                android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                                android.provider.DocumentsContract.Document.COLUMN_MIME_TYPE,
+                                android.provider.DocumentsContract.Document.COLUMN_SIZE), null, null, null)
+                        }.getOrNull() ?: continue
+                        cur.use { c ->
+                            while (c.moveToNext() && seen < PhoneFileSearch.MAX_FILES &&
+                                System.currentTimeMillis() < deadline) {
+                                val id = c.getString(0) ?: continue
+                                val name = c.getString(1) ?: continue
+                                val mime = c.getString(2)
+                                val size = if (c.isNull(3)) -1L else c.getLong(3)
+                                if (mime == android.provider.DocumentsContract.Document.MIME_TYPE_DIR) {
+                                    if (depth < PhoneFileSearch.MAX_DEPTH) stack.add(id to depth + 1)
+                                    continue
+                                }
+                                val kind = PhoneFileSearch.kindOf(name, mime)
+                                if (kind == PhoneFileSearch.Kind.SKIP || !PhoneFileSearch.withinCaps(
+                                        if (size > 0) size else 1, seen)) { skipped++; continue }
+                                seen++
+                                val uri = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, id)
+                                val bytes = runCatching {
+                                    contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                                }.getOrNull()
+                                if (bytes == null || bytes.size > PhoneFileSearch.MAX_BYTES) { skipped++; continue }
+                                val text = when (kind) {
+                                    PhoneFileSearch.Kind.TEXT -> String(bytes, Charsets.UTF_8)
+                                    PhoneFileSearch.Kind.PDF -> PdfText.extract(bytes).text
+                                    PhoneFileSearch.Kind.IMAGE -> {
+                                        val tmp = tk.guestFile("/tmp/nova-fs-ocr")
+                                        runCatching { tmp.parentFile?.mkdirs(); tmp.writeBytes(bytes) }
+                                        val out = tk.runTool("timeout 120 armanx-ocr '/tmp/nova-fs-ocr' fas+eng 2>/dev/null")
+                                        tmp.delete()
+                                        if (out.isNullOrBlank()) { ocrMissing++; "" } else out
+                                    }
+                                    PhoneFileSearch.Kind.SKIP -> ""
+                                }.take(PhoneFileSearch.MAX_TEXT_CHARS)
+                                if (text.isBlank()) { skipped++; continue }
+                                val tmp = tk.guestFile("/tmp/nova-fs-text.txt")
+                                runCatching { tmp.parentFile?.mkdirs(); tmp.writeText(text) }
+                                val out = tk.runTool(Memory.indexTextCommand(
+                                    PhoneFileSearch.displayPath(label, name), "/tmp/nova-fs-text.txt"))
+                                tmp.delete()
+                                if (Memory.jsonOf(out)?.has("chunks") == true) done++ else skipped++
+                            }
+                        }
+                    }
+                }
+            }
+            if (!isFinishing && !isDestroyed) {
+                Toast.makeText(this@MemoryActivity, getString(R.string.fs_done, done, skipped, ocrMissing),
+                    Toast.LENGTH_LONG).show()
+                load()
+            }
+        }
+    }
+
     /** Index a Linux file or folder (text, code, PDF with poppler, docx with pandoc) for search. */
     private fun indexPath() {
         val e = EditText(this).apply { setText(DEFAULT_IMPORT_DIR); setSingleLine(); textDirection = android.view.View.TEXT_DIRECTION_LTR }
@@ -277,6 +417,14 @@ class MemoryActivity : BaseActivity() {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data ?: return
         if (resultCode != RESULT_OK) return
+        if (requestCode == REQ_FOLDER) {
+            runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            hub.settings.fileSearchFolders = hub.settings.fileSearchFolders + uri.toString()
+            hub.settings.fileSearch = true
+            renderFileSearch()
+            indexPhoneFiles()
+            return
+        }
         when (requestCode) {
             REQ_EXPORT -> run(Memory.exportCommand(TMP_ZIP)) { out ->
                 val ok = Memory.jsonOf(out)?.has("path") == true && runCatching {
@@ -321,6 +469,7 @@ class MemoryActivity : BaseActivity() {
     }
 
     companion object {
+        private const val REQ_FOLDER = 43
         private const val REQ_EXPORT = 41
         private const val REQ_IMPORT = 42
         private const val TMP_ZIP = "/tmp/armanx-memory-transfer.zip"

@@ -309,6 +309,11 @@ object Memory {
     fun exportCommand(out: String): String = "$CLI --json export " + q(out)
     fun importCommand(src: String, replace: Boolean): String = "$CLI --json import " + q(src) + (if (replace) " --replace" else "")
     fun indexCommand(path: String): String = "timeout 900 $CLI --json index " + q(path)
+    /** 5.24: index already-extracted text (phone file / OCR) under a display path, in the same store. */
+    fun indexTextCommand(displayPath: String, textFile: String): String =
+        "timeout 120 $CLI --json index-text --path " + q(displayPath) + " --file " + q(textFile)
+    /** 5.24: drop every indexed chunk under a path prefix (the phone-file index is phone://). */
+    fun unindexCommand(path: String): String = "$CLI --json unindex " + q(path)
     const val STATS_COMMAND = "$CLI --json stats"
     const val CLEAR_COMMAND = "$CLI --json clear --yes"
 

@@ -7,7 +7,7 @@
 # llama-server --embedding), fused by reciprocal rank. Without an embedding model it is keyword-only.
 # Everything stays on the phone. Python 3 standard library only (numpy is used when present).
 # Generated into Kotlin (runtime/MemoryScripts.kt) by scripts/gen_mem_kt.py; edit this file, then regenerate.
-import argparse, array, atexit, glob, hashlib, json, math, os, re, socket, sqlite3, subprocess, sys, time, unicodedata, urllib.request, zipfile
+import argparse, array, atexit, glob, hashlib, json, math, os, re, shutil, socket, sqlite3, subprocess, sys, time, unicodedata, urllib.request, zipfile
 
 VERSION = '5.12'
 HOME = os.environ.get('ARMANX_MEM_DIR') or os.path.join(os.path.expanduser('~'), '.armanx', 'memory')
@@ -662,6 +662,14 @@ def file_text(path):
             return subprocess.run(['pdftotext', '-enc', 'UTF-8', path, '-'], capture_output=True, timeout=300).stdout.decode('utf-8', 'replace')
         except Exception:
             return None
+    if low.endswith(('.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif')):
+        # 5.24: screenshot/image text via the optional OCR toolkit (Persian+English); absent = skipped honestly
+        if not shutil.which('armanx-ocr'):
+            return None
+        try:
+            return subprocess.run(['armanx-ocr', path, 'fas+eng'], capture_output=True, timeout=300).stdout.decode('utf-8', 'replace')
+        except Exception:
+            return None
     if low.endswith(('.docx', '.odt', '.epub')):
         try:
             return subprocess.run(['pandoc', path, '-t', 'plain'], capture_output=True, timeout=300).stdout.decode('utf-8', 'replace')
@@ -738,8 +746,31 @@ def index_path(db, root, max_mb=20):
     return done, skipped
 
 
+def index_text(db, display_path, text):
+    # 5.24: already-extracted text (a phone file or its OCR) under a display path like phone://Screenshots/a.png,
+    # in the same chunk store as guest files, so one search covers both. Re-indexing replaces the old chunks.
+    text = (text or '').strip()
+    if not text:
+        return 0
+    h = hashlib.sha256(text.encode('utf-8')).hexdigest()
+    old = db.execute('SELECT hash FROM files WHERE path=? LIMIT 1', (display_path,)).fetchone()
+    if old is not None and old['hash'] == h:
+        return 0
+    unindex(db, display_path, commit=False)
+    t = now()
+    n = 0
+    for n, c in enumerate(chunks(text[:400000])[:400]):
+        cur = db.execute('INSERT INTO files(path, hash, chunk_no, chunk, indexed) VALUES(?,?,?,?,?)',
+                         (display_path, h, n, c, t))
+        fts_put(db, 'files', cur.lastrowid, os.path.basename(display_path) + ' ' + c)
+    db.commit()
+    backfill(db, 'files', 'chunk', limit=5000)
+    return n + 1
+
+
 def unindex(db, path, commit=True):
-    path = os.path.abspath(path)
+    if '://' not in path:
+        path = os.path.abspath(path)
     rows = db.execute('SELECT id FROM files WHERE path=? OR path LIKE ?', (path, path.rstrip('/') + '/%')).fetchall()
     for r in rows:
         fts_del(db, 'files', r['id'])
@@ -873,6 +904,8 @@ def main(argv=None):
     sm = sub.add_parser('summaries'); sm.add_argument('--limit', type=int, default=50)
     ix = sub.add_parser('index', help='index a file or folder for search'); ix.add_argument('path'); ix.add_argument('--max-mb', type=int, default=20)
     ux = sub.add_parser('unindex'); ux.add_argument('path')
+    it = sub.add_parser('index-text', help='index extracted text under a display path (phone files, OCR)')
+    it.add_argument('--path', required=True); it.add_argument('--file', required=True)
     sub.add_parser('files', help='indexed files')
     ex = sub.add_parser('export'); ex.add_argument('out', help='file.zip or file.json')
     im = sub.add_parser('import'); im.add_argument('src'); im.add_argument('--replace', action='store_true')
@@ -1018,6 +1051,10 @@ def main(argv=None):
         elif c == 'index':
             done, skipped = index_path(db, args.path, args.max_mb)
             emit(args, {'indexed': done, 'skipped': skipped}, 'indexed %d file(s), skipped %d' % (len(done), len(skipped)))
+        elif c == 'index-text':
+            with open(args.file, encoding='utf-8', errors='replace') as fh:
+                n = index_text(db, args.path, fh.read())
+            emit(args, {'path': args.path, 'chunks': n}, 'indexed %d chunk(s) for %s' % (n, args.path))
         elif c == 'unindex':
             n = unindex(db, args.path)
             emit(args, {'removed_chunks': n}, 'removed %d chunk(s)' % n)
