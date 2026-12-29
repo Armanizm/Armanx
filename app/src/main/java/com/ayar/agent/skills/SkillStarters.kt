@@ -508,7 +508,7 @@ if __name__ == '__main__':
         name = "deep-read",
         title = "خواندن عمیق اینترنت",
         description = "خواندن و جست‌وجوی عمومی یوتیوب و گیت‌هاب و بیلی‌بیلی و V2EX بدون ورود به حساب و بدون کلید؛ زیرنویس یوتیوب اگر عمومی باشد. کانال‌های نیازمند حساب فعال نیستند. برای گفت‌وگوی ساده نیست.",
-        trigger = "یوتیوب ویدیو زیرنویس گیت‌هاب مخزن ایشو بیلی‌بیلی پژوهش لینک youtube video captions github repo issue bilibili v2ex research",
+        trigger = "یوتیوب ویدیو زیرنویس گیت‌هاب مخزن ایشو بیلی‌بیلی لینک بخوان خلاصه youtube video captions github repo issue bilibili v2ex",
         steps = """این مهارت برای لینک یوتیوب و گیت‌هاب و بیلی‌بیلی و V2EX و پژوهش عمومی در همین کانال‌هاست؛ برای گفت‌وگوی ساده، نظر، مقایسه و ترجمه از آن استفاده نکن. خواندن صفحهٔ عمومی معمولی با مهارت «وب بدون کلید» است. کانال‌های نیازمند ورود به حساب (توییتر، ردیت، اینستاگرام و مانندشان) در نوا فعال نیستند؛ حساب و کوکی نخواه و اگر کاربر لینکشان را داد همین را بگو.
 1. خواندن لینک: `python3 ~/.armanx/skills/deep-read/scripts/reach.py read <لینک>` — یوتیوب: اطلاعات و زیرنویس عمومی اگر در دسترس باشد (ویدیو دانلود نمی‌شود)؛ گیت‌هاب: مخزن و README یا ایشو و PR با کامنت‌ها؛ بیلی‌بیلی: اطلاعات ویدیو؛ V2EX: پست و پاسخ‌ها.
 2. جست‌وجو: `python3 ~/.armanx/skills/deep-read/scripts/reach.py search youtube|github|bilibili «پرسش کوتاه»` و برای داغ‌های V2EX: `reach.py v2ex-hot`. حداکثر ۸ نتیجه و خروجی سقف دارد.
@@ -616,6 +616,9 @@ def youtube_captions(vid):
     # Public caption tracks from the watch page; no login. Prefer fa, then en, then the first track.
     _, body = get('https://www.youtube.com/watch?v=' + vid, DESKTOP)
     page = body.decode('utf-8', 'ignore')
+    at = page.find('"captionTracks"')
+    if at >= 0:
+        page = page[at:at + 200_000]
     tracks = []
     for m in re.finditer(r'"baseUrl":"(https://www\.youtube\.com/api/timedtext[^"]+)".*?"languageCode":"([^"]+)"', page):
         tracks.append((m.group(2), m.group(1).replace('\\u0026', '&')))
