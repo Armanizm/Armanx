@@ -54,6 +54,14 @@
     <string name="agent">Mode</string>
     <string name="default_model">Default model</string>
     <string name="default_agent">Default mode</string>
+    <string name="agent_build">Build</string>
+    <string name="agent_build_desc">The default agent. Executes tools based on configured permissions.</string>
+    <string name="agent_plan">Plan</string>
+    <string name="agent_plan_desc">Read-only agent for exploring the codebase and planning work before implementation.</string>
+    <string name="agent_fast">Fast chat</string>
+    <string name="agent_fast_desc">Nova fast chat: short prompt, web only, for plain conversation</string>
+    <string name="agent_main">Main work</string>
+    <string name="agent_main_desc">Nova main chat: full work tools, lean schema set</string>
     <string name="free">free</string>
     <string name="changes">Changed files</string>
     <string name="thinking">Thinking</string>

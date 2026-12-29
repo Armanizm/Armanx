@@ -62,6 +62,14 @@
     <string name="agent">حالت</string>
     <string name="default_model">مدل پیش‌فرض</string>
     <string name="default_agent">حالت پیش‌فرض</string>
+    <string name="agent_build">ساخت</string>
+    <string name="agent_build_desc">ایجنت پیش‌فرض؛ ابزارها را با اجازه‌های تنظیم‌شده اجرا می‌کند.</string>
+    <string name="agent_plan">برنامه‌ریزی</string>
+    <string name="agent_plan_desc">فقط‌خواندنی؛ برای بررسی کد و برنامه‌ریزی پیش از اجرا.</string>
+    <string name="agent_fast">گفت‌وگوی سریع</string>
+    <string name="agent_fast_desc">چت کوتاه نوا؛ فقط وب، برای گفت‌وگوی ساده.</string>
+    <string name="agent_main">کار اصلی</string>
+    <string name="agent_main_desc">چت اصلی نوا؛ ابزارهای کامل کار با مجموعهٔ سبک‌تر.</string>
     <string name="free">رایگان</string>
     <string name="changes">فایل‌های تغییرکرده</string>
     <string name="thinking">فکر کردن</string>
