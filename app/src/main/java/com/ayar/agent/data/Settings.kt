@@ -166,6 +166,24 @@ class Settings(context: Context) {
     fun fallbackFreeProviderIds(now: Long = System.currentTimeMillis()): Set<String> =
         com.ayar.agent.runtime.ProviderHealth.fallbackIds(activeFreeProviderIds(), providerHealthMap(), now)
 
+    // ---- 5.16 «شمارندهٔ سهمیه»: today's requests/tokens per free provider (local date; a new day resets).
+    // Only provider id + counters are stored: never a key, never an error body. ----
+    var providerQuotaCache: String
+        get() = prefs.getString("provider_quota", "") ?: ""
+        set(v) = prefs.edit().putString("provider_quota", v).apply()
+    fun providerQuotaToday(now: Long = System.currentTimeMillis()): Map<String, com.ayar.agent.runtime.ProviderQuota.Entry> =
+        com.ayar.agent.runtime.ProviderQuota.decode(providerQuotaCache, com.ayar.agent.runtime.ProviderQuota.dayKey(now))
+    /** Adds one use (a model step, a health probe, a connection test) to today's counter. */
+    fun recordProviderUsage(providerId: String?, requests: Long, tokens: Long, approx: Boolean = false) {
+        if (!com.ayar.agent.runtime.ProviderQuota.known(providerId)) return
+        synchronized(QUOTA_LOCK) {
+            val now = System.currentTimeMillis()
+            val today = com.ayar.agent.runtime.ProviderQuota.dayKey(now)
+            val fresh = com.ayar.agent.runtime.ProviderQuota.record(providerQuotaToday(now), providerId!!, requests, tokens, approx)
+            providerQuotaCache = com.ayar.agent.runtime.ProviderQuota.encode(today, fresh)
+        }
+    }
+
     var builtinPassword: String
         get() = prefs.getString("builtin_pw", null)?.let { decrypt(it) } ?: ""
         set(v) = prefs.edit().putString("builtin_pw", if (v.isEmpty()) null else encrypt(v)).apply()
@@ -471,6 +489,8 @@ class Settings(context: Context) {
         const val DEFAULT_HOST = "127.0.0.1"
         const val DEFAULT_PORT = 4096
         private const val ALIAS = "ayar_server_secret"
+        /** 5.16: one lock for the quota counter, whichever Settings instance records a use. */
+        private val QUOTA_LOCK = Any()
     }
 }
 

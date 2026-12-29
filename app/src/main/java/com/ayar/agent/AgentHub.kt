@@ -194,6 +194,15 @@ class AgentHub(private val app: Context) {
     }
 
     private fun dispatch(ev: AgentEvent) {
+        // 5.16 «شمارندهٔ سهمیه»: every model step counts toward its provider's day, quiet helper
+        // sessions included; the provider comes from the event (v1) or the prompt that started it (v2).
+        if (ev is AgentEvent.Usage) runCatching {
+            val pid = ev.usage.providerId ?: com.ayar.agent.runtime.ProviderQuota.sessionProvider(ev.sessionId)
+            val t = ev.usage.tokens
+            val (requests, tokens) = com.ayar.agent.runtime.ProviderQuota.usageDelta(
+                ev.messageId, t.input + t.output + t.reasoning, ev.accumulate)
+            settings.recordProviderUsage(pid, requests, tokens)
+        }
         if (ev.sessionId != null && ev.sessionId in quietSessions) return // 4.0
         main.post {
             when (ev) {

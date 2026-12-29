@@ -105,25 +105,40 @@ object CrashUi {
         if (a.isFinishing || a.isDestroyed) return
         val f = store.pending() ?: return
         checked = true
+        // 5.16: the offer is made once — confirming, copying or dismissing all take the crash out of the
+        // pending queue, so it never asks again on the next launch.
         store.clearPending()
         val e = ReportStore.parse(f)
         val msg = a.getString(if (e.kind == ReportKind.MEMORY) R.string.crash_dialog_memory else R.string.crash_dialog_msg) +
             "\n\n" + kindLabel(a, e.kind) + ": " + e.headline.take(200)
         runCatching {
             AlertDialog.Builder(a).setTitle(R.string.crash_dialog_title).setMessage(msg)
-                .setPositiveButton(R.string.crash_copy) { _, _ -> copy(a, f) }
-                .setNeutralButton(R.string.crash_share) { _, _ -> share(a, f) }
-                .setNegativeButton(R.string.close, null).show()
+                // 5.16 «گزارش کرش یک‌ضربه‌ای»: only this confirmation opens the prepared GitHub issue;
+                // without it nothing is sent or opened anywhere.
+                .setPositiveButton(R.string.crash_issue) { _, _ -> openIssue(a, f) }
+                .setNeutralButton(R.string.crash_copy) { _, _ -> copy(a, f) }
+                .setNegativeButton(R.string.crash_dismiss, null).show()
         }
+    }
+
+    /** Opens the prepared GitHub issue (version, phone model, redacted log) in the browser. User-confirmed only. */
+    fun openIssue(a: Activity, f: File) {
+        runCatching {
+            val doc = ReportDoc.parse(f.readText())
+            val version = runCatching { a.packageManager.getPackageInfo(a.packageName, 0).versionName }.getOrNull() ?: "?"
+            val device = android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL
+            val prepared = com.ayar.agent.crash.CrashIssue.prepare(doc, version, device, CrashReporter.knownSecrets())
+            a.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(prepared.url)))
+        }.onFailure { Toast.makeText(a, R.string.crash_failed, Toast.LENGTH_LONG).show() }
     }
 
     fun view(a: Activity, f: File) {
         val text = runCatching { f.readText() }.getOrDefault("")
         val tv = a.ltrText(ReportText.cut(text, 80_000), 11.5f).apply { setTextIsSelectable(true); setPadding(a.dp(14), a.dp(10), a.dp(14), a.dp(10)) }
         AlertDialog.Builder(a).setTitle(kindLabel(a, ReportStore.parse(f).kind)).setView(ScrollView(a).apply { addView(tv) })
-            .setPositiveButton(R.string.crash_copy) { _, _ -> copy(a, f) }
-            .setNeutralButton(R.string.crash_share) { _, _ -> share(a, f) }
-            .setNegativeButton(R.string.close, null).show()
+            .setPositiveButton(R.string.crash_issue) { _, _ -> openIssue(a, f) }
+            .setNeutralButton(R.string.crash_copy) { _, _ -> copy(a, f) }
+            .setNegativeButton(R.string.crash_share) { _, _ -> share(a, f) }.show()
     }
 
     /** The compact report (≤ 12 000 chars: key info + trimmed stack + log tails) on the clipboard. */

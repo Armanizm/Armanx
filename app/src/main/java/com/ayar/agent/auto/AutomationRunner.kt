@@ -149,6 +149,13 @@ object AutomationRunner {
                         is AgentEvent.Idle -> if (sent.get()) doneRef.get().complete(null)
                         is AgentEvent.Failed -> { failure.set(ev.error); doneRef.get().complete(ev.error.message) }
                         is AgentEvent.PermissionAsked -> onPermission(ev.request)
+                        // 5.16: automation steps count toward the provider's daily quota too
+                        is AgentEvent.Usage -> runCatching {
+                            val t = ev.usage.tokens
+                            val (requests, tokens) = com.ayar.agent.runtime.ProviderQuota.usageDelta(
+                                ev.messageId, t.input + t.output + t.reasoning, ev.accumulate)
+                            settings.recordProviderUsage(ev.usage.providerId ?: model?.providerId, requests, tokens)
+                        }
                         else -> Unit
                     }
                 }
