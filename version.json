@@ -1,8 +1,8 @@
 {
-  "versionCode": 65,
-  "versionName": "5.19",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.19.apk",
-  "sha256": "8a0b7dc58f105fea1818ed9d8b1c6156168590cab8f2717f13151bedd8889dd0",
-  "notes_fa": "5.19: مهارت «تست اپ ساخته‌شده» آمد: نوا بعد از ساخت اپ خودش تست‌های پروژه و lint را اجرا و APK را بررسی می‌کند و نتیجه را روشن می‌گوید؛ نصب روی گوشی فقط با تأیید شما.",
-  "notes_en": "5.19: A test-the-built-app skill arrived: after building an app Nova runs the project tests and lint herself, checks the APK and reports plainly; installing on the phone only with your approval."
+  "versionCode": 66,
+  "versionName": "5.20",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.20.apk",
+  "sha256": "ff5213da82f8bf3972a0344684e1f92d7df98ce11cc6aac58c4a6761a8a0230b",
+  "notes_fa": "5.20: مهارت «خواندن عمیق اینترنت» آمد: نوا لینک یوتیوب و گیت‌هاب و بیلی‌بیلی و V2EX را بدون ورود به حساب خودش می‌خواند و جست‌وجو می‌کند؛ کانال‌های نیازمند حساب فعال نیستند.",
+  "notes_en": "5.20: A deep internet reading skill arrived: Nova reads and searches public YouTube, GitHub, Bilibili and V2EX herself with no login; login channels are not active."
 }
