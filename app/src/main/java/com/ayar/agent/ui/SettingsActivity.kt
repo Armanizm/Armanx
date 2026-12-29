@@ -33,6 +33,8 @@ class SettingsActivity : BaseActivity() {
         const val B_LOOK = "look"; const val B_ABOUT = "about"
         const val B_VOICE = "voice"; const val B_ADVANCED = "advanced" // 4.1
         const val B_PRIVACY = "privacy"; const val B_FALLBACK = "fallback"; const val B_STORAGE = "storage" // 4.3
+        /** 5.16: approximate tokens of one 1-token probe («ping» + the single reply token), for the quota counter. */
+        const val PROBE_TOKENS = 10L
     }
 
     private var saveMirrors: (() -> Unit)? = null
@@ -283,6 +285,8 @@ class SettingsActivity : BaseActivity() {
                     }
                 }
                 s.saveProviderHealth(fresh)
+                // 5.16: each health probe is one real request against the day's quota
+                targets.forEach { s.recordProviderUsage(it.id, 1L, PROBE_TOKENS, approx = true) }
                 targets.forEach { statusViews[it.id]?.text = providerStatus(it) }
                 healthSummary.text = getString(R.string.fp_health_summary,
                     fresh.values.count { it.level == com.ayar.agent.runtime.ProviderHealth.Level.GREEN },
@@ -335,13 +339,15 @@ class SettingsActivity : BaseActivity() {
                     // 5.14: a single test is a health result too, kept beside the card
                     s.saveProviderHealth(mapOf(p.id to com.ayar.agent.runtime.ProviderHealth.classify(
                         p.id, probe.test, probe.latencyMs, System.currentTimeMillis())))
+                    // 5.16: the connection test is one real request against the day's quota
+                    s.recordProviderUsage(p.id, 1L, PROBE_TOKENS, approx = true)
                     val r = probe.test
                     status.text = when (r) {
                         com.ayar.agent.runtime.FreeProviders.Test.Ok -> getString(R.string.fp_test_ok)
                         com.ayar.agent.runtime.FreeProviders.Test.BadKey -> getString(R.string.fp_test_bad_key)
                         com.ayar.agent.runtime.FreeProviders.Test.Quota -> getString(R.string.fp_test_quota)
                         is com.ayar.agent.runtime.FreeProviders.Test.Failed -> getString(R.string.fp_test_failed, r.why)
-                    } + healthLine(p)?.let { "\n" + it }.orEmpty()
+                    } + healthLine(p)?.let { "\n" + it }.orEmpty() + quotaLine(p)?.let { "\n" + it }.orEmpty()
                 }
             })
             row.addView(smallButton(getString(R.string.fp_get_key)) {
@@ -389,16 +395,33 @@ class SettingsActivity : BaseActivity() {
         val fa = hub.settings.language == "fa"
         when (remote?.status) {
             com.ayar.agent.runtime.ProviderStatus.Status.HIDDEN ->
-                return getString(R.string.fp_status_hidden, remote.reason(fa))
+                return getString(R.string.fp_status_hidden, remote.reason(fa)) + quotaLine(p)?.let { "\n" + it }.orEmpty()
             com.ayar.agent.runtime.ProviderStatus.Status.DEGRADED ->
-                return getString(R.string.fp_status_degraded, remote.reason(fa))
+                return getString(R.string.fp_status_degraded, remote.reason(fa)) + quotaLine(p)?.let { "\n" + it }.orEmpty()
             else -> Unit
         }
         val saved = hub.settings.freeProvidersSaved()[p]
         val base = if (saved != null && saved.active(p)) getString(
             if (p.keyOptional && !saved.hasKey) R.string.fp_status_keyless else R.string.fp_status_ready, p.models.size)
         else getString(R.string.fp_status_none)
-        return base + healthLine(p)?.let { "\n" + it }.orEmpty()
+        return base + healthLine(p)?.let { "\n" + it }.orEmpty() + quotaLine(p)?.let { "\n" + it }.orEmpty()
+    }
+
+    /**
+     * 5.16 «شمارندهٔ سهمیه»: «امروز: ۱۲ درخواست · حدود ۴۵٬۰۰۰ توکن» beside the card, plus what is left of a
+     * known shared daily cap where one exists. Tokens are labelled approximate: providers bill cache
+     * differently and probes are estimated. Nothing shown before the first use of the day.
+     */
+    private fun quotaLine(p: com.ayar.agent.runtime.FreeProviders.Provider): String? {
+        val entry = hub.settings.providerQuotaToday()[p.id] ?: return null
+        if (entry.requests == 0L && entry.tokens == 0L) return null
+        val base = getString(R.string.fp_quota_today,
+            digits(entry.requests.toString()), digits("%,d".format(java.util.Locale.US, entry.tokens)))
+        val leftReq = com.ayar.agent.runtime.ProviderQuota.remainingRequests(p.id, entry)
+        val capReq = com.ayar.agent.runtime.ProviderQuota.CAPS[p.id]?.requestsPerDay
+        return if (leftReq != null && capReq != null)
+            base + "\n" + getString(R.string.fp_quota_left_requests, digits(leftReq.toString()), digits(capReq.toString()))
+        else base
     }
 
     /** 5.14: «🟢 سالم است · پاسخ در ۸۵۰ میلی‌ثانیه · همین حالا بررسی شد», while the result is fresh. */

@@ -83,6 +83,13 @@ object GoalOnline {
                         is AgentEvent.Idle -> if (sent.get()) done.complete(null)
                         is AgentEvent.Failed -> done.complete(ev.error.message)
                         is AgentEvent.PermissionAsked -> launch { onPermission(ev.request) }
+                        // 5.16: goal steps count toward the provider's daily quota too
+                        is AgentEvent.Usage -> runCatching {
+                            val t = ev.usage.tokens
+                            val (requests, tokens) = com.ayar.agent.runtime.ProviderQuota.usageDelta(
+                                ev.messageId, t.input + t.output + t.reasoning, ev.accumulate)
+                            settings.recordProviderUsage(ev.usage.providerId ?: model?.providerId, requests, tokens)
+                        }
                         else -> Unit
                     }
                 }

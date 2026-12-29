@@ -1096,6 +1096,8 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         if (echo) state.addLocalUser(shown)
         if (echo) fb.newTurn() // 4.3: a new turn starts a new fallback chain
         fb.sent(model)
+        // 5.16: remember which provider this session talks to, for the daily quota counter
+        com.ayar.agent.runtime.ProviderQuota.noteSession(sessionId, model?.providerId)
         scheduleTimeoutWatch()
         adapter.refresh()
         updateEmptyState()
