@@ -186,11 +186,24 @@ object FreeProviders {
         else -> Test.Failed("HTTP $status")
     }
 
+    /** A probe's verdict and how long the provider took to answer (5.14 health check). */
+    data class Probe(val test: Test, val latencyMs: Long)
+
     /**
      * «آزمایش اتصال»: one 1-token chat completion. Blocking; call off the main thread. The key never appears in
      * what this returns or in any log.
      */
-    fun testConnection(p: Provider, key: String, accountId: String = "", customModel: String? = null, timeoutMs: Int = 15_000): Test {
+    fun testConnection(p: Provider, key: String, accountId: String = "", customModel: String? = null, timeoutMs: Int = 15_000): Test =
+        probe(p, key, accountId, customModel, timeoutMs).test
+
+    /** [testConnection] with the response time measured, for the 5.14 health check. */
+    fun probe(p: Provider, key: String, accountId: String = "", customModel: String? = null, timeoutMs: Int = 15_000): Probe {
+        val started = System.nanoTime()
+        val test = probeOnce(p, key, accountId, customModel, timeoutMs)
+        return Probe(test, (System.nanoTime() - started) / 1_000_000L)
+    }
+
+    private fun probeOnce(p: Provider, key: String, accountId: String, customModel: String?, timeoutMs: Int): Test {
         if (key.isBlank() && !p.keyOptional) return Test.BadKey
         if (p.needsAccountId && accountId.isBlank()) return Test.Failed("account id missing")
         return try {

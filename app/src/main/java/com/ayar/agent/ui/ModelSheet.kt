@@ -188,14 +188,16 @@ class ModelSheet(
                     ModelCatalog.Section.PROVIDER -> when {
                         r.title == com.ayar.agent.runtime.LocalLlm.PROVIDER_NAME -> ctx.getString(R.string.offline_provider_label)
                         r.title.equals(com.ayar.agent.runtime.Tars.PROVIDER_ID, true) -> ctx.getString(R.string.tars_section) // 4.2: «Tars · paid»
-                        // 5.8: free providers by name, marked free; 5.13: degraded ones carry a badge
+                        // 5.8: free providers by name, marked free; 5.13: degraded ones carry a badge;
+                        // 5.14: the health dot and response time sit beside the provider while fresh
                         com.ayar.agent.runtime.FreeProviders.byId(r.title) != null ->
-                            if (settings.providerStatusMap()[r.title]?.status ==
+                            (if (settings.providerStatusMap()[r.title]?.status ==
                                 com.ayar.agent.runtime.ProviderStatus.Status.DEGRADED)
                                 ctx.getString(R.string.fp_section_degraded,
                                     com.ayar.agent.runtime.FreeProviders.byId(r.title)!!.displayName)
                             else ctx.getString(R.string.fp_section,
-                                com.ayar.agent.runtime.FreeProviders.byId(r.title)!!.displayName)
+                                com.ayar.agent.runtime.FreeProviders.byId(r.title)!!.displayName)) +
+                                healthBadge(r.title)
                         else -> Bidi.ltr(r.title)
                     }
                 }
@@ -216,6 +218,21 @@ class ModelSheet(
                 }
             }
         }
+    }
+
+    /** 5.14: « · 🟢 850ms» beside a free provider, while its health result is fresh. */
+    private fun healthBadge(providerId: String): String {
+        val entry = settings.providerHealthMap()[providerId]
+        if (!com.ayar.agent.runtime.ProviderHealth.displayable(entry, System.currentTimeMillis())) return ""
+        entry!!
+        val dot = when (entry.level) {
+            com.ayar.agent.runtime.ProviderHealth.Level.GREEN -> "🟢"
+            com.ayar.agent.runtime.ProviderHealth.Level.YELLOW -> "🟡"
+            com.ayar.agent.runtime.ProviderHealth.Level.RED -> "🔴"
+        }
+        val latency = if (entry.latencyMs < 1_000L) "${entry.latencyMs}ms"
+            else String.format(java.util.Locale.US, "%.1fs", entry.latencyMs / 1_000.0)
+        return " · " + dot + " " + Bidi.ltr(latency)
     }
 
     companion object {

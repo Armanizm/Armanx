@@ -186,7 +186,7 @@ object AutomationRunner {
                 val chain = ModelFallback.chain(models, model, ModelFallback.parseOrder(settings.fallbackOrder),
                     settings.openRouterKey.isNotBlank(), settings.tarsKey.isNotBlank(),
                     if (settings.mode == ServerMode.BUILTIN && llm.anyReady()) offlineInfo()?.first else null,
-                    settings.activeFreeProviderIds())
+                    settings.fallbackFreeProviderIds()) // 5.14: fresh health-check reds are skipped for a while
                 val next = ModelFallback.next(chain, tried, com.ayar.agent.chat.FallbackCooling.map, System.currentTimeMillis())
                     ?: return rec(RunStatus.FAILED, session.id, AutoCodec.summarize(err))
                 tried.add(next.key)

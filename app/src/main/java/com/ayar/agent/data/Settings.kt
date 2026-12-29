@@ -150,6 +150,22 @@ class Settings(context: Context) {
     fun providerStatusMap(): Map<String, com.ayar.agent.runtime.ProviderStatus.Entry> =
         com.ayar.agent.runtime.ProviderStatus.cached(this)
 
+    // ---- 5.14 «چک سلامت ارائه‌دهنده‌ها»: last probe result per provider (level/reason/latency/time only,
+    // never a key). A fresh red leaves the fallback chain for a while; the picker and manual picks stay. ----
+    var providerHealthCache: String
+        get() = prefs.getString("provider_health", "") ?: ""
+        set(v) = prefs.edit().putString("provider_health", v).apply()
+    fun providerHealthMap(): Map<String, com.ayar.agent.runtime.ProviderHealth.Entry> =
+        com.ayar.agent.runtime.ProviderHealth.decode(providerHealthCache)
+    /** Merges fresh probe results over the stored ones and saves. */
+    fun saveProviderHealth(fresh: Map<String, com.ayar.agent.runtime.ProviderHealth.Entry>) {
+        if (fresh.isEmpty()) return
+        providerHealthCache = com.ayar.agent.runtime.ProviderHealth.encode(providerHealthMap() + fresh)
+    }
+    /** The fallback chain's providers: active, not hidden from afar, and not fresh-red from the health check. */
+    fun fallbackFreeProviderIds(now: Long = System.currentTimeMillis()): Set<String> =
+        com.ayar.agent.runtime.ProviderHealth.fallbackIds(activeFreeProviderIds(), providerHealthMap(), now)
+
     var builtinPassword: String
         get() = prefs.getString("builtin_pw", null)?.let { decrypt(it) } ?: ""
         set(v) = prefs.edit().putString("builtin_pw", if (v.isEmpty()) null else encrypt(v)).apply()
