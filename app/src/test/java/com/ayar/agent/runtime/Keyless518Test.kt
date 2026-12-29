@@ -66,7 +66,8 @@ class Keyless518Test {
         File(root, SkillStore.STARTERS_MARKER).writeText("1")
         File(root, SkillStore.PROJECT_WORK_MARKER).writeText("1")
         val s = SkillStore(root, clock = { 5000L })
-        assertEquals(1, s.seedStarters())
+        // 5.19 seeds «تست اپ ساخته‌شده» on the same path, so a 5.17 install gets both once
+        assertEquals(2, s.seedStarters())
         val got = s.get("keyless-web")!!
         assertEquals("وب بدون کلید", got.title)
         assertEquals("starter", got.source)
