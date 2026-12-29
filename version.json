@@ -1,8 +1,8 @@
 {
-  "versionCode": 63,
-  "versionName": "5.17",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.17.apk",
-  "sha256": "bbfa162a0a62f93e00d700ea38a4d78dff829db26a3b0f17b1fe18457c7d48b8",
-  "notes_fa": "5.17: FreeModel به‌عنوان ارائه‌دهندهٔ اختیاری رایگان آمد: ماهی ۱٬۰۰۰٬۰۰۰ توکن رایگان با کلید خودتان، با هشدار روشن دربارهٔ واسطه بودن و تأیید تلگرام. مهارت سبک «کار پروژه» هم آمد؛ نوا برای ساخت صفحه و اپ و کد خودش انتخابش می‌کند و برای گفت‌وگوی ساده سراغش نمی‌رود.",
-  "notes_en": "5.17: FreeModel arrived as an optional free provider: 1,000,000 free tokens a month with your own key, with a clear warning about the gateway and its Telegram verification. A light project-work skill arrived too; Nova picks it herself for building pages, apps and code, and never for plain chat."
+  "versionCode": 64,
+  "versionName": "5.18",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.18.apk",
+  "sha256": "36b747d8104cdd51c2e5a82d711fbb11716ecf3625c2fb57577553310b6357f5",
+  "notes_fa": "5.18: مهارت سبک «وب بدون کلید» آمد: نوا برای خبر و اطلاعات روز و خواندن لینک و PDF عمومی خودش انتخابش می‌کند، بدون کلید و حساب و با زنجیرهٔ جایگزین؛ برای گفت‌وگوی ساده سراغش نمی‌رود.",
+  "notes_en": "5.18: A light keyless-web skill arrived: Nova picks it herself for news, current facts and reading public links and PDFs, with no key, no account and a fallback chain; never for plain chat."
 }
