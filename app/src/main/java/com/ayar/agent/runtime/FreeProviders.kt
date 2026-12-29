@@ -114,8 +114,10 @@ object FreeProviders {
             "https://freemodel.in/v1",
             "https://freemodel.in/register",
             listOf(
-                Model("deepseek-v4.1-flash-1017", "DeepSeek V4.1 Flash (Free)", 1_000_000),
+                // 5.26: GLM first — the probe uses the first model and DeepSeek is slow on FreeModel
+                // (about 15 s to first token, 503 when busy) while GLM answers in about 3 s
                 Model("glm-5.3-flash", "GLM-5.3 Flash (Free)", 1_000_000),
+                Model("deepseek-v4.1-flash-1017", "DeepSeek V4.1 Flash (Free)", 1_000_000),
                 Model("gpt-6-luna", "GPT-6 Luna (Free)", 1_000_000),
                 Model("grok-4.7", "Grok 4.7 (Free)", 128_000),
                 Model("gpt-6.2-astra", "GPT-6.2 Astra (Free)", 128_000),
@@ -180,6 +182,8 @@ object FreeProviders {
         object Ok : Test()
         object BadKey : Test()
         object Quota : Test()
+        /** 5.26: HTTP 503 — the provider is busy right now; the key is not broken, try again later. */
+        object Busy : Test()
         data class Failed(val why: String) : Test()
     }
 
@@ -195,6 +199,7 @@ object FreeProviders {
         in 200..299 -> Test.Ok
         401, 403 -> Test.BadKey
         402, 429 -> Test.Quota
+        503 -> Test.Busy
         else -> Test.Failed("HTTP $status")
     }
 

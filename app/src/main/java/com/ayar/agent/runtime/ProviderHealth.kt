@@ -28,7 +28,7 @@ object ProviderHealth {
 
     enum class Level { GREEN, YELLOW, RED }
 
-    enum class Reason { OK, SLOW, QUOTA, BAD_KEY, SERVER, NETWORK, TIMEOUT, FAILED }
+    enum class Reason { OK, SLOW, QUOTA, BUSY, BAD_KEY, SERVER, NETWORK, TIMEOUT, FAILED }
 
     data class Entry(
         val providerId: String,
@@ -51,6 +51,8 @@ object ProviderHealth {
             FreeProviders.Test.Ok ->
                 if (latency > SLOW_MS) Level.YELLOW to Reason.SLOW else Level.GREEN to Reason.OK
             FreeProviders.Test.Quota -> Level.YELLOW to Reason.QUOTA
+            // 5.26: a 503 is a busy provider, not a broken key: yellow, «شلوغ، بعداً دوباره»
+            FreeProviders.Test.Busy -> Level.YELLOW to Reason.BUSY
             FreeProviders.Test.BadKey -> Level.RED to Reason.BAD_KEY
             is FreeProviders.Test.Failed -> Level.RED to when {
                 test.why.startsWith("HTTP 5") -> Reason.SERVER

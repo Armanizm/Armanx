@@ -28,7 +28,7 @@ class LightSkills517Test {
         assertTrue(FreeProviders.Saved(hasKey = true).active(p))
         // catalogue checked on freemodel.in 2026-12-29; no Claude model (Arman's rule)
         assertEquals(
-            listOf("deepseek-v4.1-flash-1017", "glm-5.3-flash", "gpt-6-luna", "grok-4.7", "gpt-6.2-astra"),
+            listOf("glm-5.3-flash", "deepseek-v4.1-flash-1017", "gpt-6-luna", "grok-4.7", "gpt-6.2-astra"),
             p.models.map { it.id },
         )
         assertTrue(p.models.none { it.id.contains("claude", ignoreCase = true) })

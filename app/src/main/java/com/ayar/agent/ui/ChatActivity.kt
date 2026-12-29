@@ -869,6 +869,9 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         if (ev.sessionId != null && ev.sessionId != sessionId) return
         if (ev is AgentEvent.Renamed) { title = ev.title; hub.settings.lastSessionTitle = ev.title; return }
         if (ev is AgentEvent.HistoryChanged) { loadHistory(); return }
+        // 5.26: the provider says "no key" while a key is saved on the phone — it has not reached the
+        // running server yet. Show «کلید هنوز به سرور نرسیده» with a restart button, not the raw error.
+        if (ev is AgentEvent.Failed && maybeKeyNotReached(ev.error)) { refreshControls(); updateEmptyState(); return }
         val wasBusy = state.busy
         val atEnd = atBottom()
         when (val ch = state.apply(ev)) {
@@ -1217,6 +1220,36 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     private var fallbackTriedFor: String? = null
 
     /** An online model failed (quota / network): resend the same message to the offline model, once, with a notice. */
+    private var keyNotReachedShownAt = 0L
+
+    /**
+     * 5.26: a saved key that never reached OpenCode (saved while work was running, before the pending
+     * restart). The provider answers "no key" / 401 although the key is on the phone: say
+     * «کلید هنوز به سرور نرسیده» and offer «الان ریستارت کن» instead of the raw English error.
+     * An explicit no-key message wins over the Tars-expiry reading; a bare Tars 401 stays Tars expiry.
+     */
+    private fun maybeKeyNotReached(err: ServerError): Boolean {
+        if (hub.settings.mode != com.ayar.agent.data.ServerMode.BUILTIN) return false
+        val pid = fb.current?.providerId ?: selectedModel()?.providerId ?: state.lastProviderId ?: return false
+        val s = hub.settings
+        val saved = when {
+            pid == com.ayar.agent.runtime.Tars.PROVIDER_ID -> s.tarsKey.isNotBlank()
+            pid == "openrouter" -> s.openRouterKey.isNotBlank()
+            else -> com.ayar.agent.runtime.FreeProviders.byId(pid)?.let { s.freeProviderKey(it).isNotBlank() } ?: false
+        }
+        if (!com.ayar.agent.runtime.KeyRestart.keyNotReached(err.status, err.message, saved)) return false
+        if (pid == com.ayar.agent.runtime.Tars.PROVIDER_ID &&
+            !com.ayar.agent.runtime.KeyRestart.saysNoKey(err.message)) return false
+        val now = System.currentTimeMillis()
+        if (now - keyNotReachedShownAt < 10_000L) return true // the same failure often arrives twice
+        keyNotReachedShownAt = now
+        state.addNotice(getString(R.string.fp_key_not_reached)); adapter.refresh(); scrollToEnd()
+        AlertDialog.Builder(this).setMessage(R.string.fp_key_not_reached)
+            .setPositiveButton(R.string.fp_restart_now) { _, _ -> hub.restartServerNow() }
+            .setNegativeButton(R.string.cancel, null).show()
+        return true
+    }
+
     /** 4.2: a Tars model refused the key (they expire after 30 days): say so and offer Settings → online model. */
     private fun maybeTarsKeyExpired(err: ServerError): Boolean {
         val pid = selectedModel()?.providerId ?: state.lastProviderId

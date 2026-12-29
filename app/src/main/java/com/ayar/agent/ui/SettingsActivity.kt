@@ -181,6 +181,7 @@ class SettingsActivity : BaseActivity() {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://openrouter.ai/keys"))) }
         })
         root.addView(row, matchWrap())
+        root.addView(keyRestartRow(), matchWrap()) // 5.26: pending key restart note + restart now
         addTars(root)
         addFreeProviders(root) // 5.8: Gemini/Groq/Cloudflare/Z.ai/NVIDIA/Cohere/SambaNova/Kilo/Requesty
         addRemoteServer(root) // 5.25: «سرور راه دور» (https only, off by default, built-in fallback)
@@ -234,6 +235,7 @@ class SettingsActivity : BaseActivity() {
         })
         root.addView(row, matchWrap())
         root.addView(status, matchWrap())
+        root.addView(keyRestartRow(), matchWrap()) // 5.26
     }
 
 
@@ -347,6 +349,7 @@ class SettingsActivity : BaseActivity() {
                         com.ayar.agent.runtime.FreeProviders.Test.Ok -> getString(R.string.fp_test_ok)
                         com.ayar.agent.runtime.FreeProviders.Test.BadKey -> getString(R.string.fp_test_bad_key)
                         com.ayar.agent.runtime.FreeProviders.Test.Quota -> getString(R.string.fp_test_quota)
+                        com.ayar.agent.runtime.FreeProviders.Test.Busy -> getString(R.string.fp_test_busy)
                         is com.ayar.agent.runtime.FreeProviders.Test.Failed -> getString(R.string.fp_test_failed, r.why)
                     } + healthLine(p)?.let { "\n" + it }.orEmpty() + quotaLine(p)?.let { "\n" + it }.orEmpty()
                 }
@@ -356,6 +359,7 @@ class SettingsActivity : BaseActivity() {
             })
             root.addView(row, matchWrap())
             root.addView(status, matchWrap())
+            root.addView(keyRestartRow(), matchWrap()) // 5.26
         }
     }
 
@@ -506,6 +510,7 @@ class SettingsActivity : BaseActivity() {
             com.ayar.agent.runtime.ProviderHealth.Reason.OK -> R.string.fp_health_ok
             com.ayar.agent.runtime.ProviderHealth.Reason.SLOW -> R.string.fp_health_slow
             com.ayar.agent.runtime.ProviderHealth.Reason.QUOTA -> R.string.fp_health_quota
+            com.ayar.agent.runtime.ProviderHealth.Reason.BUSY -> R.string.fp_health_busy
             com.ayar.agent.runtime.ProviderHealth.Reason.BAD_KEY -> R.string.fp_health_bad_key
             com.ayar.agent.runtime.ProviderHealth.Reason.SERVER -> R.string.fp_health_server
             com.ayar.agent.runtime.ProviderHealth.Reason.NETWORK -> R.string.fp_health_network
@@ -538,10 +543,41 @@ class SettingsActivity : BaseActivity() {
         return if (n > 0) getString(R.string.tars_status_n, n) else getString(R.string.tars_status_unknown)
     }
 
-    /** 4.1: the OpenRouter key lives in the server's environment: a running built-in server restarts to pick it up. */
+    /**
+     * 4.1/5.26: provider keys live in the server's environment, so a running built-in server restarts to
+     * pick a saved key up. While a chat or goal is running the restart is marked pending instead of
+     * killing that work (or silently never happening): it runs by itself when the last session ends,
+     * and the card shows «کلید ذخیره شد؛ بعد از تمام شدن کار فعلی فعال می‌شود» with a restart-now button.
+     */
     private fun applyServerEnv() {
-        val server = App.server
-        if (hub.settings.mode == ServerMode.BUILTIN && server.isRunning) hub.scope.launch { server.restart(); hub.disconnect(); hub.autoConnect() }
+        hub.requestKeyRestart()
+        refreshKeyRestartRows()
+    }
+
+    private val keyRestartRows = mutableListOf<View>()
+
+    /** 5.26: the pending-restart note + «الان ریستارت کن» (with confirmation) shown on a key card. */
+    private fun keyRestartRow(): LinearLayout {
+        val row = vertical(this, 0).apply { tag = "fp-key-restart" }
+        row.addView(hint(getString(R.string.fp_key_pending)), matchWrap())
+        row.addView(smallButton(getString(R.string.fp_restart_now)) {
+            android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.fp_restart_now)
+                .setMessage(R.string.fp_restart_confirm)
+                .setPositiveButton(R.string.fp_restart_now) { _, _ ->
+                    hub.restartServerNow()
+                    refreshKeyRestartRows()
+                    android.widget.Toast.makeText(this, R.string.fp_restarting, android.widget.Toast.LENGTH_LONG).show()
+                }
+                .setNegativeButton(R.string.cancel, null).show()
+        }, matchWrap())
+        row.gone(!hub.keyRestartPending)
+        keyRestartRows += row
+        return row
+    }
+
+    private fun refreshKeyRestartRows() {
+        keyRestartRows.forEach { it.gone(!hub.keyRestartPending) }
     }
 
     // ---- 4.3 «حریم خصوصی» ----
