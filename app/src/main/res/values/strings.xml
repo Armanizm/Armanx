@@ -2112,4 +2112,18 @@
     <string name="gh_conflict_keep">نگه دار، خودم حل می‌کنم</string>
     <string name="gh_conflict_abort">لغو ادغام</string>
     <string name="gh_conflict_aborted">ادغام لغو شد؛ پروژه به حالت قبل از pull برگشت.</string>
+    <string name="remote_title">سرور راه دور</string>
+    <string name="remote_hint">OpenCode روی یک لینوکس راه دور (مثل سندباکس رایگان Altare) اجرا می‌شود و چت به آن وصل می‌شود. پیش‌فرض خاموش است؛ لینوکس داخلی گوشی پیش‌فرض و جایگزین خودکار می‌ماند. فقط آدرس https پذیرفته می‌شود و رمز فقط روی گوشی و رمزنگاری‌شده می‌ماند. توانایی‌های گوشی و مدل آفلاین همیشه روی خود گوشی می‌مانند.</string>
+    <string name="remote_on">استفاده از سرور راه دور</string>
+    <string name="remote_on_hint">وقتی روشن و در دسترس باشد، درخواست‌های چت به سرور راه دور می‌روند.</string>
+    <string name="remote_url_hint">آدرس سرور (https://…)</string>
+    <string name="remote_pw_hint">رمز سرور</string>
+    <string name="remote_bad_url">آدرس درست نیست؛ فقط آدرس https کامل پذیرفته می‌شود.</string>
+    <string name="remote_saved">سرور راه دور ذخیره شد.</string>
+    <string name="remote_testing">در حال آزمایش اتصال…</string>
+    <string name="remote_test_ok">اتصال برقرار شد؛ سرور راه دور پاسخ داد.</string>
+    <string name="remote_test_bad_pw">سرور رمز را رد کرد؛ رمز را بررسی کنید.</string>
+    <string name="remote_test_fail">سرور راه دور پاسخ نداد؛ آدرس و روشن بودن سندباکس را بررسی کنید.</string>
+    <string name="remote_badge">راه دور</string>
+    <string name="remote_fallback_notice">سرور راه دور در دسترس نبود؛ با لینوکس داخلی گوشی ادامه دادم.</string>
 </resources>

@@ -62,17 +62,43 @@ class AgentHub(private val app: Context) {
     fun addLinkListener(l: (Link) -> Unit) { linkListeners.add(l) }
     fun removeLinkListener(l: (Link) -> Unit) { linkListeners.remove(l) }
 
-    /** Detects the server version and (re)starts the event stream. Throws [ApiException] on failure. */
-    suspend fun connect(config: ConnectionConfig = settings.connection()): OpenCodeApi {
+    /** 5.25: the remote server is the one in use right now (header badge; phone tools stay local). */
+    @Volatile var remoteInUse = false
+        private set
+    /** 5.25: one short Persian notice is owed to the chat after a remote → built-in fallback. */
+    @Volatile var remoteFallbackNotice = false
+    private var remoteDownUntil = 0L
+
+    /**
+     * Detects the server version and (re)starts the event stream. Throws [ApiException] on failure.
+     * 5.25: when the remote server is on but unreachable (timeout or 5xx), fall back automatically to
+     * the built-in server, skip the dead remote for a few minutes, and owe the chat one short notice.
+     * A wrong password is reported, not hidden. Explicit configs (connect screen) never fall back.
+     */
+    suspend fun connect(config: ConnectionConfig? = null): OpenCodeApi {
+        val cfg = config ?: run {
+            val c = settings.connection()
+            if (c.remote && System.currentTimeMillis() < remoteDownUntil && settings.onboardingDone)
+                settings.builtinConnection() else c
+        }
         setLink(Link.CONNECTING)
         val client = try {
-            Detector.detect(config)
+            Detector.detect(cfg)
         } catch (e: ApiException) {
+            if (config == null && cfg.remote &&
+                com.ayar.agent.runtime.RemoteServer.fallbackable(e.kind, e.httpStatus) && settings.onboardingDone
+            ) {
+                remoteDownUntil = System.currentTimeMillis() + com.ayar.agent.runtime.RemoteServer.DOWN_SKIP_MS
+                remoteFallbackNotice = true
+                runCatching { App.server.startAsync() }
+                return connect(settings.builtinConnection())
+            }
             lastStreamError = e
             setLink(Link.DISCONNECTED); throw e
         }
         api = client
-        connectedDirectory = config.directory
+        remoteInUse = cfg.remote
+        connectedDirectory = cfg.directory
         startStream(client)
         return client
     }
@@ -147,7 +173,7 @@ class AgentHub(private val app: Context) {
 
     fun disconnect() {
         connectJob?.cancel(); connectJob = null
-        streamJob?.cancel(); streamJob = null; api = null
+        streamJob?.cancel(); streamJob = null; api = null; remoteInUse = false
         busySessions.clear(); pendingPermissions.clear()
         setLink(Link.DISCONNECTED)
         AgentService.stop(app)

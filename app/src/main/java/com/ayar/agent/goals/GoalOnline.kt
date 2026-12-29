@@ -108,7 +108,9 @@ object GoalOnline {
         }
         try {
             delay(500)
-            val phone = if (com.ayar.agent.phone.PhoneSettings(ctx).allowOnline) com.ayar.agent.phone.PhoneAccess.exposedSpecs(ctx, online = true).map { it.name } else emptyList()
+            // 5.25: phone abilities never run on the remote server; they stay local, always
+            val phone = if (com.ayar.agent.runtime.RemoteServer.phoneToolsAllowed(com.ayar.agent.App.hub.remoteInUse) &&
+                com.ayar.agent.phone.PhoneSettings(ctx).allowOnline) com.ayar.agent.phone.PhoneAccess.exposedSpecs(ctx, online = true).map { it.name } else emptyList()
             api.prompt(ses.id, prompt(g, ck, lastCycle, session, phone), model, null)
             sent.set(true)
             // whichever comes first: the end, an unanswered approval, or the time budget

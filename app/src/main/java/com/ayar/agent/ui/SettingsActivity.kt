@@ -183,6 +183,7 @@ class SettingsActivity : BaseActivity() {
         root.addView(row, matchWrap())
         addTars(root)
         addFreeProviders(root) // 5.8: Gemini/Groq/Cloudflare/Z.ai/NVIDIA/Cohere/SambaNova/Kilo/Requesty
+        addRemoteServer(root) // 5.25: «سرور راه دور» (https only, off by default, built-in fallback)
         root.addView(section(R.string.set_online))
         addConnection(root)
     }
@@ -356,6 +357,72 @@ class SettingsActivity : BaseActivity() {
             root.addView(row, matchWrap())
             root.addView(status, matchWrap())
         }
+    }
+
+    /**
+     * 5.25 «سرور راه دور»: OpenCode on a remote Linux box over https (for example the free Altare
+     * sandbox behind its tunnel). Off by default; https only; the password is stored encrypted like
+     * the other keys and never logged. When it is on but unreachable, chat falls back to the built-in
+     * server by itself (AgentHub) with one short notice.
+     */
+    private fun addRemoteServer(root: LinearLayout) {
+        val s = hub.settings
+        root.addView(section(R.string.remote_title))
+        root.addView(hint(getString(R.string.remote_hint)), matchWrap())
+        root.addView(switchRow(getString(R.string.remote_on), getString(R.string.remote_on_hint), s.remoteEnabled) { on ->
+            s.remoteEnabled = on
+            hub.disconnect()
+            if (on) hub.autoConnect()
+        }.apply { tag = "remote-switch" }, matchWrap())
+        val urlField = android.widget.EditText(this).apply {
+            setSingleLine(); hint = getString(R.string.remote_url_hint); tag = "remote-url"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+            textDirection = View.TEXT_DIRECTION_LTR
+            if (s.remoteUrl.isNotBlank()) setText(s.remoteUrl)
+        }
+        root.addView(urlField, matchWrap())
+        val pwField = passwordField(getString(R.string.remote_pw_hint), "remote-pw", s.remotePassword)
+        root.addView(pwField, matchWrap())
+        val status = hint("").apply { tag = "remote-status" }
+        fun save(): Boolean {
+            val url = urlField.text.toString().trim()
+            if (url.isNotEmpty() && !com.ayar.agent.runtime.RemoteServer.validUrl(url)) {
+                status.text = getString(R.string.remote_bad_url)
+                return false
+            }
+            s.remoteUrl = url
+            s.remotePassword = pwField.text.toString()
+            return true
+        }
+        val row = horizontal(this)
+        row.addView(smallButton(getString(R.string.save)) {
+            if (save()) {
+                hub.disconnect()
+                if (s.remoteEnabled) hub.autoConnect()
+                android.widget.Toast.makeText(this, R.string.remote_saved, android.widget.Toast.LENGTH_LONG).show()
+            }
+        })
+        row.addView(smallButton(getString(R.string.test_connection)) {
+            if (!save()) return@smallButton
+            val cfg = com.ayar.agent.runtime.RemoteServer.connection(s.remoteUrl, s.remotePassword)
+            if (cfg == null) {
+                status.text = getString(R.string.remote_bad_url)
+                return@smallButton
+            }
+            status.text = getString(R.string.remote_testing)
+            hub.scope.launch {
+                status.text = try {
+                    com.ayar.agent.api.Detector.detect(cfg)
+                    getString(R.string.remote_test_ok)
+                } catch (e: com.ayar.agent.api.ApiException) {
+                    getString(if (e.kind == com.ayar.agent.api.FailureKind.UNAUTHORIZED) R.string.remote_test_bad_pw else R.string.remote_test_fail)
+                } catch (_: Exception) {
+                    getString(R.string.remote_test_fail)
+                }
+            }
+        })
+        root.addView(row, matchWrap())
+        root.addView(status, matchWrap())
     }
 
     private fun sectionText(label: String): TextView = textView(label, 13.5f, R.color.muted, bold = true).apply {

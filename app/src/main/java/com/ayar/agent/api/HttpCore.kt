@@ -19,6 +19,10 @@ data class ConnectionConfig(
     val password: String,
     val username: String = "opencode",
     val directory: String? = null,
+    /** 5.25: this is the remote server (https tunnel); failure falls back to the built-in server. */
+    val remote: Boolean = false,
+    /** 5.25: path prefix of a remote URL (usually empty; a tunnel serves at its root). */
+    val pathPrefix: String = "",
 ) {
     fun baseUrl(): HttpUrl? {
         val t = host.trim()
@@ -26,7 +30,8 @@ data class ConnectionConfig(
         val scheme = if (t.startsWith("https://", ignoreCase = true)) "https" else "http"
         val h = t.replace(Regex("^https?://", RegexOption.IGNORE_CASE), "").trimEnd('/')
         if (h.isEmpty() || port !in 1..65535) return null
-        return "$scheme://$h:$port/".toHttpUrlOrNull()
+        val prefix = pathPrefix.trim().trimEnd('/').let { if (it.isEmpty() || it.startsWith("/")) it else "/$it" }
+        return "$scheme://$h:$port$prefix/".toHttpUrlOrNull()
     }
 
     /** 4.7: plain http to a host other than this phone (LAN / internet): still allowed, but the user is warned. */

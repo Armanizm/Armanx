@@ -453,8 +453,25 @@ class Settings(context: Context) {
         com.ayar.agent.runtime.Passwords.random().also { offlineApiKey = it }
     }
 
-    /** Something to connect to: a saved external server, or the built-in one once onboarding finished. */
-    val canConnect: Boolean get() = if (mode == ServerMode.BUILTIN) onboardingDone else configured
+    // ---- 5.25 «سرور راه دور»: an OpenCode server on a remote Linux box over https. Off by default;
+    // the built-in Linux stays the default and the fallback. The password is Keystore-encrypted like
+    // the other keys and is never logged. Works on armeabi-v7a phones too (no built-in Linux needed). ----
+    var remoteEnabled: Boolean
+        get() = prefs.getBoolean("remote_on", false)
+        set(v) = prefs.edit().putBoolean("remote_on", v).apply()
+    var remoteUrl: String
+        get() = prefs.getString("remote_url", "") ?: ""
+        set(v) = prefs.edit().putString("remote_url", v.trim()).apply()
+    var remotePassword: String
+        get() = prefs.getString("remote_pw", null)?.let { decrypt(it) } ?: ""
+        set(v) = prefs.edit().putString("remote_pw", if (v.isEmpty()) null else encrypt(v)).apply()
+    /** The remote connection when it is on and the URL is a clean https URL, else null. */
+    fun remoteConnection(): ConnectionConfig? =
+        if (remoteEnabled) com.ayar.agent.runtime.RemoteServer.connection(remoteUrl, remotePassword) else null
+
+    /** Something to connect to: the remote server when on, a saved external server, or the built-in one. */
+    val canConnect: Boolean get() = remoteConnection() != null ||
+        if (mode == ServerMode.BUILTIN) onboardingDone else configured
 
     /** Generates the built-in password on first use. */
     fun ensureBuiltinPassword(): String = builtinPassword.ifEmpty {
@@ -462,15 +479,17 @@ class Settings(context: Context) {
     }
 
     fun connection(): ConnectionConfig =
-        if (mode == ServerMode.BUILTIN) builtinConnection()
-        else ConnectionConfig(host, port, password, username, directory.ifBlank { null })
+        remoteConnection()
+            ?: if (mode == ServerMode.BUILTIN) builtinConnection()
+            else ConnectionConfig(host, port, password, username, directory.ifBlank { null })
 
     fun builtinConnection(directory: String? = builtinDirectory): ConnectionConfig =
         ConnectionConfig("127.0.0.1", builtinPort, ensureBuiltinPassword(), "opencode", directory?.ifBlank { null })
 
     /** The folder new chats use in the current mode. */
     var activeDirectory: String
-        get() = if (mode == ServerMode.BUILTIN) builtinDirectory else directory
+        get() = if (remoteConnection() != null) com.ayar.agent.runtime.RemoteServer.DEFAULT_DIRECTORY
+            else if (mode == ServerMode.BUILTIN) builtinDirectory else directory
         set(v) { if (mode == ServerMode.BUILTIN) builtinDirectory = v else directory = v }
 
     private fun key(): SecretKey {
