@@ -1,12 +1,12 @@
 ایجنت هوش مصنوعی فارسی روی خود گوشی: مدل آفلاین، لینوکس داخلی و OpenCode
 
-# نوا (Nova) — نسخهٔ ۵.۱۲
+# نوا (Nova) — نسخهٔ ۵.۱۳
 
 > Nova (formerly Armanx, originally Ayar) — نوا (پیش‌تر آرمانکس، در آغاز ایار). از ۵.۴ نام برنامه **Nova** و آیکونش جغد نواست؛ شناسهٔ بسته و کلید امضا عوض نشده‌اند، پس به‌روزرسانی درجا و داده‌ها سر جایشان می‌مانند.
 
 برنامهٔ اندروید فارسی (راست‌به‌چپ، با انگلیسی کامل) که یک لینوکس اوبونتوی داخلی (proot)، سرور **OpenCode** و یک **مدل آفلاین** (llama.cpp) را روی خود گوشی اجرا می‌کند و از آن‌ها یک ایجنت با حافظهٔ مشترک می‌سازد.
 
-- نسخه: **5.12** (versionCode **58**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
+- نسخه: **5.13** (versionCode **59**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
 - آزمون‌ها: همهٔ آزمون‌های واحد و صفحه (Robolectric) پیش از هر انتشار در GitHub Actions اجرا می‌شوند
 - معماری: لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی گوشی‌های **armeabi-v7a** برنامه نصب می‌شود ولی این دو بخش کار نمی‌کنند.
 
@@ -20,8 +20,9 @@
 <img src="docs/screens-5.8/07-skills.jpg" width="200" alt="مهارت‌ها / Skills">
 </p>
 
-## تازه‌ها / What's new (5.0 – 5.12)
+## تازه‌ها / What's new (5.0 – 5.13)
 
+- **۵.۱۳ فهرست ارائه‌دهنده‌ها از راه دور:** فایل `providers.json` روی مخزن، کنار `version.json`، روزی یک بار خوانده می‌شود؛ اگر ارائه‌دهنده‌ای بمیرد یا پولی شود بدون نسخهٔ جدید پنهان می‌شود و کلید ذخیره‌شده‌ات سر جایش می‌ماند. کم‌اعتمادها با نشان ⚠ و دلیل دیده می‌شوند. فایل فقط می‌تواند پنهان یا کم‌اعتماد کند و نمی‌تواند آدرس، مدل یا کلید تازه تزریق کند.
 - **۵.۱۲ حافظه و شناخت سلیقه:** پروفایل سلیقهٔ ساخت‌یافته (لحن، قالب پاسخ، علاقه‌ها، پروژه‌ها، چیزهایی که دوست ندارید) که نوا از گفتگوها پر می‌کند و شما اصلاحش می‌کنید؛ نشان «از حافظه استفاده شد» زیر پاسخ و فراموشی کنترل‌شده. همه روی گوشی و بدون توکن اضافه.
 - **۵.۱۱ حذف LLM7.io:** چون دیگر رایگان نیست حذف شد، بدون جایگزین؛ کلید ذخیره‌شده‌اش خودکار پاک می‌شود و بقیهٔ ارائه‌دهنده‌ها سر جایشان‌اند.
 - **۵.۱۰ راهنمای راه‌اندازی:** راه‌اندازی کاربر جدید قدم‌به‌قدم با چک‌لیست زندهٔ نصب و قدم‌های اختیاری؛ از تنظیمات هم در دسترس است.
@@ -81,16 +82,16 @@
 | `app/` | پروژهٔ Gradle (rootProject هنوز `Ayar`)، سورس، آزمون‌ها، کتابخانه‌های Termux، proot/talloc در `jniLibs/` |
 | `scripts/` | اسکریپت‌های داخل لینوکس (`armanx-mem`، `armanx-wiki`، `armanx-skill`)، تولید رشته‌ها، `fetch_runtime.sh` |
 | `docs/` | یادداشت‌های هر نسخه، عکس‌ها، مجوزها، `BUILDING.md`، `GITHUB-SETUP-fa.md`، راهنمای کامل برنامه `README-app-fa.md` |
-| `CHANGELOG.md` | تاریخچهٔ نسخه‌ها از ۲.۶.۱ تا ۵.۱۲ |
+| `CHANGELOG.md` | تاریخچهٔ نسخه‌ها از ۲.۶.۱ تا ۵.۱۳ |
 
 ---
 
 ## English summary
 
 **Nova** — a Persian AI agent that runs on the phone itself: offline model, built-in Linux and OpenCode.
-Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **5.12** (versionCode 58);
+Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **5.13** (versionCode 59);
 all unit and Robolectric screen tests run in GitHub Actions before every release. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
-phone, with an offline agent mode, hands-free voice conversation (4.5), scheduled jobs created from chat with a confirmation card (4.6), fast replies and a low-token core (5.3–5.5), a living Nova avatar (5.7), a hub of free online providers with automatic fallback (5.8), a step-by-step setup guide (5.10), a learned taste profile with controlled forgetting (5.12), shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
+phone, with an offline agent mode, hands-free voice conversation (4.5), scheduled jobs created from chat with a confirmation card (4.6), fast replies and a low-token core (5.3–5.5), a living Nova avatar (5.7), a hub of free online providers with automatic fallback (5.8), a step-by-step setup guide (5.10), a learned taste profile with controlled forgetting (5.12), a free-provider list that updates from a remote providers.json without a release (5.13), shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
 terminal, file manager and editor. The built-in Linux and offline model need arm64-v8a; on armeabi-v7a they do not work.
 
 The sensitive permissions above (all-files access, exact alarms, package installs, accessibility) are fine for direct APK
