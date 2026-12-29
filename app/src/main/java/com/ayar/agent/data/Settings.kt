@@ -135,7 +135,20 @@ class Settings(context: Context) {
             com.ayar.agent.runtime.FreeProviders.Saved(freeProviderKey(it).isNotBlank(), cloudflareAccountId, freeProviderCustomModel(it))
         }
     fun activeFreeProviderIds(): Set<String> =
-        freeProvidersSaved().filter { (p, s) -> s.active(p) }.keys.map { it.id }.toSet()
+        com.ayar.agent.runtime.ProviderStatus.activeIds(
+            freeProvidersSaved().filter { (p, s) -> s.active(p) }.keys.map { it.id }.toSet(),
+            providerStatusMap())
+
+    // ---- 5.13 «فهرست ارائه‌دهنده‌ها از راه دور»: cached providers.json + last daily check.
+    // The cache only ever hides/degrades a known provider; saved keys above are never touched by it. ----
+    var providersStatusCache: String
+        get() = prefs.getString("providers_status", "") ?: ""
+        set(v) = prefs.edit().putString("providers_status", v).apply()
+    var providersStatusCheckedAt: Long
+        get() = prefs.getLong("providers_status_at", 0L)
+        set(v) = prefs.edit().putLong("providers_status_at", v).apply()
+    fun providerStatusMap(): Map<String, com.ayar.agent.runtime.ProviderStatus.Entry> =
+        com.ayar.agent.runtime.ProviderStatus.cached(this)
 
     var builtinPassword: String
         get() = prefs.getString("builtin_pw", null)?.let { decrypt(it) } ?: ""

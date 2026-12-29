@@ -1982,4 +1982,9 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="fp_hint_requesty">Free models capped at 200 requests a day and 20 a minute for new accounts, no card; the quota is shared across all free models and some models use data for training.</string>
     <string name="fb_g_kilo">Kilo Gateway (free, no key)</string>
     <string name="fb_g_requesty">Requesty (free)</string>
+    <string name="fp_status_hidden">This provider is currently hidden from afar (%1$s); it is out of the model list and the fallback chain, but its key and settings stay on the phone so everything is in place if it returns.</string>
+    <string name="fp_status_degraded">⚠ Degraded: %1$s</string>
+    <string name="fp_section_degraded">⚠ %1$s · free · degraded</string>
+    <string name="fb_g_hidden">Hidden from afar (%1$s)</string>
+    <string name="fb_g_degraded">⚠ Degraded (%1$s)</string>
 </resources>
