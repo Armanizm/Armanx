@@ -63,7 +63,7 @@ class DesignPreviewGithub523Test {
             SkillStore.VOICE_TEXT_MARKER, SkillStore.MIRROR_INSTALL_MARKER,
         )) File(root, m).writeText("1")
         val s = SkillStore(root, clock = { 5000L })
-        assertEquals(1, s.seedStarters())
+        assertEquals(2, s.seedStarters())
         val got = s.get("ui-design")!!
         assertEquals("طراحی رابط", got.title)
         assertEquals("starter", got.source)

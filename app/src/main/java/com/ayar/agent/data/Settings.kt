@@ -307,6 +307,14 @@ class Settings(context: Context) {
     var memoryAuto: Boolean
         get() = prefs.getBoolean("mem_auto", true)
         set(v) = prefs.edit().putBoolean("mem_auto", v).apply()
+    /** 5.24 «جست‌وجوی فایل‌های من»: off by default; only folders the user picks are indexed, on the phone. */
+    var fileSearch: Boolean
+        get() = prefs.getBoolean("file_search", false)
+        set(v) = prefs.edit().putBoolean("file_search", v).apply()
+    /** 5.24: the SAF tree URIs the user explicitly allowed for file search (one per line). */
+    var fileSearchFolders: List<String>
+        get() = (prefs.getString("file_search_folders", "") ?: "").lines().filter { it.isNotBlank() }
+        set(v) = prefs.edit().putString("file_search_folders", v.distinct().joinToString("\n")).apply()
     /** 4.0: the main chat's mode (online OpenCode / offline on-phone model), switched only by the user. */
     var chatMode: com.ayar.agent.chat.ChatMode
         get() = com.ayar.agent.chat.ChatMode.of(prefs.getString("chat_mode", null))

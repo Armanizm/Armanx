@@ -2068,4 +2068,27 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="gh_status_behind">GitHub is ahead by %1$d; bring those changes in first so nothing is overwritten. No push happens.</string>
     <string name="gh_status_ahead">Ready to push: %1$d</string>
     <string name="gh_status_synced">In sync with GitHub.</string>
+    <string name="fs_title">Search my files</string>
+    <string name="fs_sub">Nova searches inside your phone files and screenshots so answers can come from your own documents. It is off by default; only folders you pick are indexed and the index stays only on this phone. Document and PDF text and Persian OCR of images are read.</string>
+    <string name="fs_on">Phone file search</string>
+    <string name="fs_on_sub">While off, no folder is indexed.</string>
+    <string name="fs_none">No folder allowed yet.</string>
+    <string name="fs_pick">Pick a folder</string>
+    <string name="fs_index_now">Index now</string>
+    <string name="fs_clear">Clear the file index</string>
+    <string name="fs_clear_q">Clear the phone-file index? The files themselves and your memories are untouched.</string>
+    <string name="fs_cleared">The phone-file index was cleared.</string>
+    <string name="fs_remove_q">Remove this folder from search permission?</string>
+    <string name="fs_need_folder">Turn phone file search on and pick a folder first.</string>
+    <string name="fs_done">Indexing done: %1$d indexed, %2$d skipped, %3$d images left without OCR (the OCR tool is not installed).</string>
+    <string name="gh_pull">Bring changes (pull)</string>
+    <string name="gh_pull_title">Bring the GitHub changes?</string>
+    <string name="gh_pull_msg">Changes from your repository come into this project. If there is a conflict, the files are listed and nothing is overwritten without your say. Continue?</string>
+    <string name="gh_pull_dirty">The project has uncommitted changes; push them or set them aside first. Pull did not run, so nothing is overwritten.</string>
+    <string name="gh_pulled">Changes from %1$s brought in. ✓</string>
+    <string name="gh_conflict_title">Conflict while bringing changes</string>
+    <string name="gh_conflict">These files changed both on the phone and on GitHub, and Nova does not decide for you:\n%1$s\n\nYou can abort the merge so the project returns exactly to its previous state, or keep it and resolve the files yourself.</string>
+    <string name="gh_conflict_keep">Keep it, I will resolve</string>
+    <string name="gh_conflict_abort">Abort the merge</string>
+    <string name="gh_conflict_aborted">Merge aborted; the project is back to its state before the pull.</string>
 </resources>

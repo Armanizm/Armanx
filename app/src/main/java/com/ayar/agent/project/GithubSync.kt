@@ -65,6 +65,27 @@ object GithubSync {
             "-c user.name='Nova' -c user.email='nova@localhost' commit -q -m ${q(message)}) && " +
             "${git(dir)} $CRED push -u origin ${q(branch)}"
 
+    /** 5.24: unmerged (conflicted) paths, one per line; empty output means no conflict. */
+    fun conflictsCommand(dir: String) = "${git(dir)} diff --name-only --diff-filter=U | head -50"
+
+    /** 5.24: true while a merge is in progress (MERGE_HEAD exists), i.e. a conflict waits for the user. */
+    fun mergeStateCommand(dir: String) = "${git(dir)} rev-parse -q --verify MERGE_HEAD"
+
+    /**
+     * 5.24 pull, run only after the user's confirmation and a clean-tree check by the caller:
+     * fast-forward when possible, otherwise a real merge commit. Never force, never rebase away
+     * local work, and a conflict stops here for the user — nothing is auto-resolved or overwritten.
+     */
+    fun pullCommand(dir: String, branch: String): String =
+        "${git(dir)} $CRED pull --no-rebase --no-edit origin ${q(branch)}"
+
+    /** 5.24: give up an in-progress merge, restoring the exact pre-pull state (the user's escape hatch). */
+    fun abortMergeCommand(dir: String) = "${git(dir)} merge --abort"
+
+    /** Conflicted paths from [conflictsCommand] output, capped so the report stays readable. */
+    fun parseConflicts(out: String): List<String> =
+        out.lines().map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(50)
+
     /** Ahead/behind from [countsCommand] output ("3\t1"), or null when it cannot be read. */
     fun parseCounts(out: String): Pair<Int, Int>? {
         val p = out.trim().split(Regex("\\s+"))
