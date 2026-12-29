@@ -2007,8 +2007,10 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="fp_status_keyless">Active with no key needed; %1$d free models in the model list. An optional key raises the quota.</string>
     <string name="fp_hint_kilo">Works with no account and no key: free models with the kilo-auto/free router, about 200 requests an hour per IP; a key is optional. Privacy: some free models collect data to improve the service; do not send sensitive text.</string>
     <string name="fp_hint_requesty">Free models capped at 200 requests a day and 20 a minute for new accounts, no card; the quota is shared across all free models and some models use data for training.</string>
+    <string name="fp_hint_freemodel">Free plan: 1,000,000 tokens a month and 30 requests a minute on the free models, no card; sign-up asks for a one-time Telegram verification. It is an independent gateway and prompts pass through its server, so send nothing sensitive; how long the free quota lasts is unknown. The Astra model burns several times the tokens.</string>
     <string name="fb_g_kilo">Kilo Gateway (free, no key)</string>
     <string name="fb_g_requesty">Requesty (free)</string>
+    <string name="fb_g_freemodel">FreeModel (free)</string>
     <string name="fp_status_hidden">This provider is currently hidden from afar (%1$s); it is out of the model list and the fallback chain, but its key and settings stay on the phone so everything is in place if it returns.</string>
     <string name="fp_status_degraded">⚠ Degraded: %1$s</string>
     <string name="fp_section_degraded">⚠ %1$s · free · degraded</string>

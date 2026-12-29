@@ -387,6 +387,7 @@ class SettingsActivity : BaseActivity() {
         com.ayar.agent.runtime.FreeProviders.Provider.SAMBANOVA -> R.string.fp_hint_sambanova
         com.ayar.agent.runtime.FreeProviders.Provider.KILO -> R.string.fp_hint_kilo
         com.ayar.agent.runtime.FreeProviders.Provider.REQUESTY -> R.string.fp_hint_requesty
+        com.ayar.agent.runtime.FreeProviders.Provider.FREEMODEL -> R.string.fp_hint_freemodel
     }
 
     private fun providerStatus(p: com.ayar.agent.runtime.FreeProviders.Provider): String {
@@ -535,6 +536,7 @@ class SettingsActivity : BaseActivity() {
         com.ayar.agent.chat.ModelFallback.Group.GROQ -> R.string.fb_g_groq
         com.ayar.agent.chat.ModelFallback.Group.CLOUDFLARE -> R.string.fb_g_cloudflare
         com.ayar.agent.chat.ModelFallback.Group.REQUESTY -> R.string.fb_g_requesty
+        com.ayar.agent.chat.ModelFallback.Group.FREEMODEL -> R.string.fb_g_freemodel
         com.ayar.agent.chat.ModelFallback.Group.COHERE -> R.string.fb_g_cohere
         com.ayar.agent.chat.ModelFallback.Group.SAMBANOVA -> R.string.fb_g_sambanova
         com.ayar.agent.chat.ModelFallback.Group.OPENROUTER -> R.string.fb_g_openrouter
@@ -550,6 +552,7 @@ class SettingsActivity : BaseActivity() {
             com.ayar.agent.chat.ModelFallback.Group.ZAI,
             com.ayar.agent.chat.ModelFallback.Group.NVIDIA, com.ayar.agent.chat.ModelFallback.Group.GROQ,
             com.ayar.agent.chat.ModelFallback.Group.CLOUDFLARE, com.ayar.agent.chat.ModelFallback.Group.REQUESTY,
+            com.ayar.agent.chat.ModelFallback.Group.FREEMODEL,
             com.ayar.agent.chat.ModelFallback.Group.COHERE, com.ayar.agent.chat.ModelFallback.Group.SAMBANOVA -> {
                 val remote = s.providerStatusMap()[g.id]
                 when (remote?.status) {

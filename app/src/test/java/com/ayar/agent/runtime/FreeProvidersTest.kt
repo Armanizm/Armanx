@@ -73,10 +73,10 @@ class FreeProvidersTest {
         assertTrue(FreeProviders.testConnection(FreeProviders.Provider.CLOUDFLARE, "k") is FreeProviders.Test.Failed)
     }
 
-    @Test fun nineProvidersWithDistinctIdsAndEnvs() {
-        assertEquals(9, FreeProviders.Provider.entries.size)
-        assertEquals(9, FreeProviders.Provider.entries.map { it.id }.distinct().size)
-        assertEquals(9, FreeProviders.Provider.entries.map { it.env }.distinct().size)
+    @Test fun tenProvidersWithDistinctIdsAndEnvs() {
+        assertEquals(10, FreeProviders.Provider.entries.size)
+        assertEquals(10, FreeProviders.Provider.entries.map { it.id }.distinct().size)
+        assertEquals(10, FreeProviders.Provider.entries.map { it.env }.distinct().size)
         assertEquals(FreeProviders.Provider.NVIDIA, FreeProviders.byId("nvidia-free"))
         assertEquals(FreeProviders.Provider.KILO, FreeProviders.byId("kilo-free"))
     }

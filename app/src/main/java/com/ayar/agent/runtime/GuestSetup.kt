@@ -178,6 +178,7 @@ object GuestSetup {
     /** 3.4 «مهارت‌ها»: the user's saved procedures, for online models too (`armanx-skill`, written by the app). */
     const val SKILLS_SECTION = "\n## Nova skills (the user's saved procedures)\n\n" +
         "- Before a multi-step task run `armanx-skill list`; if a skill fits, `armanx-skill load <name>` and follow its steps.\n" +
+        "- For building or fixing a page, app or code project, load `project-work` first and follow it; never for plain chat.\n" +
         "- Skills live in ~/.armanx/skills and are edited only in the Nova app («مهارت‌ها»); do not change that folder.\n"
 
     const val AGENTS_MD = """# Environment (written by the Nova app)

@@ -10,6 +10,7 @@
     "cohere-free": {"status": "ok"},
     "sambanova-free": {"status": "ok"},
     "kilo-free": {"status": "ok"},
-    "requesty-free": {"status": "ok"}
+    "requesty-free": {"status": "ok"},
+    "freemodel-free": {"status": "ok"}
   }
 }

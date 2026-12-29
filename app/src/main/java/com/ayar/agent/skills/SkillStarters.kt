@@ -1,6 +1,6 @@
 package com.ayar.agent.skills
 
-/** 3.4: the five starter skills (added once; the user may edit or delete them). */
+/** 3.4: the starter skills (added once; the user may edit or delete them). 5.17 adds project-work. */
 object SkillStarters {
     val SORT_DOWNLOADS = Skill(
         name = "sort-downloads",
@@ -139,7 +139,27 @@ echo "== uptime"; uptime 2>/dev/null
 7. پایان: به فارسی بگو کدام فایل‌ها و چرا تغییر کرد، و یادآوری کن که «بازگرداندن» هر گام را برمی‌گرداند و «خروجی زیپ» پروژهٔ تغییرکرده را با پچ می‌سازد.""",
     )
 
-    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE)
+
+    /**
+     * 5.17 «کار پروژه»: the light Persian project-work skill (the principles of Superpowers and anti-slop, kept
+     * short for free models). Nova picks it herself for building/fixing a page, app or code project; the trigger
+     * and description say when, and the steps say when not to use it (plain chat never pays for it).
+     */
+    val PROJECT_WORK = Skill(
+        name = "project-work",
+        title = "کار پروژه",
+        description = "برای ساخت یا اصلاح صفحه، اپ یا پروژهٔ کد: طراحی کوتاه، برنامهٔ چک‌لیستی، تست قبل از تحویل و بازبینی، بدون خروجی قالبی. برای گفت‌وگوی ساده نیست.",
+        trigger = "ساخت صفحه اپ برنامه کد پروژه طراحی تست بازبینی اصلاح قابلیت build page app code project design test review feature ui",
+        steps = """این مهارت فقط برای ساخت یا اصلاح صفحه، اپ یا پروژهٔ کد است؛ برای گفت‌وگوی ساده، سؤال و جواب و ترجمه از آن استفاده نکن.
+1. طراحی کوتاه: قبل از کد، در چند خط بگو چه می‌سازی، برای چه کسی و چه چیزی نمی‌سازی. اگر خواسته روشن است از کاربر سؤال اضافه نپرس؛ اگر مبهم است فقط یک سؤال کوتاه بپرس.
+2. برنامهٔ چک‌لیستی: کار را به قدم‌های کوچک قابل بررسی بشکن و همان‌جا نشان بده؛ هر قدم که تمام شد تیکش بزن.
+3. جهت طراحی از پروفایل سلیقهٔ کاربر و حافظه بیاید (رنگ، لحن، سادگی)، نه از قالب آماده. خروجی قالبی ممنوع: آمار و عدد ساختگی، متن تبلیغاتی توخالی، کارت و بخش بی‌دلیل، ایموجی تزئینی و کامنت‌هایی که کد را تکرار می‌کنند را حذف کن؛ هر عنصر باید دلیل داشته باشد.
+4. کوچک بساز: اول کمترین نسخهٔ کارآمد، بعد اگر لازم بود گسترش بده. فایل‌های موجود را با ویرایش کوچک تغییر بده، نه بازنویسی کامل.
+5. تست قبل از تحویل: تست یا بررسی موجود پروژه را اجرا کن؛ اگر تست نیست، دست‌کم مسیر اصلی را خودت بررسی کن و نتیجه را همان‌طور که هست بگو، نه «حتماً کار می‌کند».
+6. بازبینی پایانی: یک بار خروجی را مثل منتقد بخوان — چیزی قالبی، اضافه یا ناتمام مانده؟ اصلاحش کن، بعد تحویل بده: چه ساخته شد، چطور بررسی شد، چه چیزی بیرون از این نسخه ماند.""",
+    )
+
+    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE, PROJECT_WORK)
 
     /** 4.2: English title and description of each starter (the steps stay as written: only the model reads them). */
     val EN: Map<String, Pair<String, String>> = mapOf(
@@ -147,6 +167,7 @@ echo "== uptime"; uptime 2>/dev/null
         PDF_SUMMARY.name to ("PDF summary" to "Extracts the text of a PDF (OCR for scanned PDFs), writes a short summary with the main points and saves it."),
         PHONE_STATUS.name to ("Phone status report" to "A short report of battery, storage, Linux memory and the largest folders on the phone (read only; changes nothing)."),
         ANALYZE_SOURCE.name to ("Analyze project source" to "Reviews an app's source (a project opened from a zip): structure, languages, build files, entry points and main parts, then writes a short report; changes nothing."),
+        PROJECT_WORK.name to ("Project work" to "For building or fixing a page, app or code project: a short design, a checklist plan, testing before delivery and a review, with no template-shaped output. Not for plain chat."),
         APPLY_CODE_CHANGE.name to ("Apply a code change" to "Makes one specific change in the project source (fix a bug, add a feature, change a text) with small edit_file edits; every step can be undone, and the changes are explained at the end."),
     )
 
