@@ -13,6 +13,48 @@ object ShareIntake {
 
     enum class Kind { IMAGE, AUDIO, VIDEO, PDF, TEXT, FILE }
 
+    /** 5.15: the ready-made instruction the user picks on the share sheet; nothing is sent until they press send. */
+    enum class Action { NONE, SUMMARIZE, TRANSLATE, EXPLAIN, REMEMBER }
+
+    const val MAX_FILES = 10
+    const val MAX_FILE_BYTES = 50L * 1024 * 1024
+    const val MAX_TOTAL_BYTES = 100L * 1024 * 1024
+    const val MAX_TEXT_CHARS = 20_000
+
+    /** Executables and installers are never taken in from a share; everything else the agent can inspect as a file. */
+    fun isSupported(name: String?, mime: String?): Boolean {
+        val m = mime?.lowercase().orEmpty()
+        val ext = name?.substringAfterLast('.', "")?.lowercase().orEmpty()
+        if (m in setOf("application/vnd.android.package-archive", "application/x-executable", "application/x-msdownload")) return false
+        return ext !in setOf("apk", "exe", "msi", "dmg", "bat", "cmd", "com", "scr")
+    }
+
+    data class Sized(val item: Item, val bytes: Long?)
+    data class Plan(val accepted: List<Int>, val unsupported: Int, val tooBig: Int, val overCount: Int)
+
+    /** Which shared files may be copied: supported, at most [MAX_FILES], each at most [MAX_FILE_BYTES], together [MAX_TOTAL_BYTES]. */
+    fun plan(files: List<Sized>): Plan {
+        val ok = ArrayList<Int>(); var unsupported = 0; var tooBig = 0; var over = 0; var total = 0L
+        files.forEachIndexed { i, f ->
+            when {
+                !isSupported(f.item.name, f.item.mime) -> unsupported++
+                ok.size >= MAX_FILES -> over++
+                (f.bytes ?: 0L) > MAX_FILE_BYTES || total + (f.bytes ?: 0L) > MAX_TOTAL_BYTES -> tooBig++
+                else -> { ok += i; total += f.bytes ?: 0L }
+            }
+        }
+        return Plan(ok, unsupported, tooBig, over)
+    }
+
+    /** The composer body with the chosen ready-made [instruction] in front (blank for [Action.NONE]). */
+    fun withAction(body: String, instruction: String): String =
+        listOf(instruction.trim(), body.trim()).filter { it.isNotEmpty() }.joinToString("\n\n")
+
+    /** Pending (pre-setup) drafts name files as {{pending:<name>}}; swap in the real guest paths after setup. */
+    fun fillPending(draft: String, paths: Map<String, String>): String =
+        paths.entries.fold(draft) { acc, (name, path) -> acc.replace("{{pending:$name}}", path) }
+
+
     /** One shared file: its display name (may be null) and MIME type (may be null or a wildcard). */
     data class Item(val name: String?, val mime: String?)
 
@@ -29,7 +71,7 @@ object ShareIntake {
             t.contains(s) -> t
             else -> "$s\n$t"
         }
-        return out.takeIf { it.isNotEmpty() }
+        return out.take(MAX_TEXT_CHARS).takeIf { it.isNotEmpty() }
     }
 
     fun inboxDir(date: LocalDate): String = "$INBOX/$date"

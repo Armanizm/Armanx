@@ -1878,6 +1878,23 @@
     <string name="share_hint_text">این فایل را بخوان.</string>
     <string name="share_hint_file">این فایل را بررسی کن.</string>
     <string name="share_hint_files">این فایل‌ها را بررسی کن.</string>
+    <string name="share_action">نوا چه کار کند؟</string>
+    <string name="share_action_none">فقط بفرست به گفتگو</string>
+    <string name="share_action_summarize">خلاصه کن</string>
+    <string name="share_action_translate">ترجمه کن</string>
+    <string name="share_action_explain">توضیح بده</string>
+    <string name="share_action_remember">نگه دار در حافظه</string>
+    <string name="share_do_summarize">این را خلاصه کن:</string>
+    <string name="share_do_translate">این را به فارسی ترجمه کن:</string>
+    <string name="share_do_explain">این را ساده توضیح بده:</string>
+    <string name="share_do_remember">این را در حافظه نگه دار:</string>
+    <string name="share_new_chat">گفتگوی تازه</string>
+    <string name="share_current_chat">ادامهٔ گفتگوی فعلی</string>
+    <string name="share_unsupported">%1$d فایل پشتیبانی نمی‌شود و نیامد.</string>
+    <string name="share_too_big">%1$d فایل از سقف حجم گذشت و نیامد؛ هر فایل حداکثر ۵۰ مگابایت.</string>
+    <string name="share_too_many">فقط %1$d فایل اول آمد.</string>
+    <string name="share_pending_note">راه‌اندازی هنوز تمام نشده؛ فایل‌ها روی گوشی نگه داشته می‌شوند تا بعد از راه‌اندازی به گفتگو برسند.</string>
+    <string name="share_pending_saved">نگه داشته شد؛ بعد از تمام شدن راه‌اندازی به گفتگو می‌رسد.</string>
     <!-- 4.5 voice conversation -->
     <string name="vc_input_lang">زبان گفتار به نوشتار</string>
     <string name="vc_open">گفت‌وگوی صوتی</string>
