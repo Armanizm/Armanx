@@ -552,6 +552,11 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         when (l) {
             AgentHub.Link.CONNECTED -> {
                 linkLine.visibility = View.GONE
+                // 5.25: one short notice after a remote → built-in fallback, then never again for it
+                if (hub.remoteFallbackNotice) {
+                    hub.remoteFallbackNotice = false
+                    state.addNotice(getString(R.string.remote_fallback_notice)); adapter.refresh(); scrollToEnd()
+                }
                 // back after a drop: catch up on everything missed
                 if (prev != null && prev != AgentHub.Link.CONNECTED) { loadHistory(); loadPickers() }
                 if ((tabs != null || projectDir != null) && sessionId.isEmpty()) createMainSession() // 4.0 / 4.1

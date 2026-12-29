@@ -2091,4 +2091,18 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="gh_conflict_keep">Keep it, I will resolve</string>
     <string name="gh_conflict_abort">Abort the merge</string>
     <string name="gh_conflict_aborted">Merge aborted; the project is back to its state before the pull.</string>
+    <string name="remote_title">Remote server</string>
+    <string name="remote_hint">OpenCode runs on a remote Linux box (like the free Altare sandbox) and chat connects to it. Off by default; the built-in phone Linux stays the default and the automatic fallback. Only an https address is accepted, and the password stays only on the phone, encrypted. Phone abilities and the offline model always stay on the phone itself.</string>
+    <string name="remote_on">Use the remote server</string>
+    <string name="remote_on_hint">When on and reachable, chat requests go to the remote server.</string>
+    <string name="remote_url_hint">Server address (https://…)</string>
+    <string name="remote_pw_hint">Server password</string>
+    <string name="remote_bad_url">That address is not usable; only a complete https address is accepted.</string>
+    <string name="remote_saved">Remote server saved.</string>
+    <string name="remote_testing">Testing the connection…</string>
+    <string name="remote_test_ok">Connected; the remote server answered.</string>
+    <string name="remote_test_bad_pw">The server refused the password; check the password.</string>
+    <string name="remote_test_fail">The remote server did not answer; check the address and that the sandbox is awake.</string>
+    <string name="remote_badge">Remote</string>
+    <string name="remote_fallback_notice">The remote server was unreachable; I continued with the built-in phone Linux.</string>
 </resources>

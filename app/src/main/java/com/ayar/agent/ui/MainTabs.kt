@@ -198,7 +198,11 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             isClickable = true; isFocusable = true
             addView(lucide(if (online) R.drawable.ic_l_cloud else R.drawable.ic_l_smartphone, 16, color(if (online) R.color.proj_1 else R.color.tag_green)),
                 LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginEnd = dp(6) })
-            addView(textView(getString(if (online) R.string.mode_online else R.string.mode_offline), 13.5f).apply { medium(); maxLines = 1 })
+            // 5.25: «راه دور» badge while the remote server is the one in use
+            addView(textView(
+                getString(if (online) R.string.mode_online else R.string.mode_offline) +
+                    if (online && App.hub.remoteInUse) " · " + getString(R.string.remote_badge) else "",
+                13.5f).apply { medium(); maxLines = 1; tag = "mode-chip-text" })
             contentDescription = getString(R.string.mode_switch_desc, getString(if (online) R.string.mode_online else R.string.mode_offline),
                 getString(if (online) R.string.mode_offline else R.string.mode_online))
             setOnClickListener { switchMode(a) }
