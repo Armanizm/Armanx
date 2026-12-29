@@ -73,7 +73,7 @@ class TestBuiltApp519Test {
         File(root, SkillStore.KEYLESS_WEB_MARKER).writeText("1")
         val s = SkillStore(root, clock = { 5000L })
         // 5.20 seeds deep-read on the same path, so a 5.18 install gets both once
-        assertEquals(5, s.seedStarters())
+        assertEquals(6, s.seedStarters())
         val got = s.get("test-built-app")!!
         assertEquals("تست اپ ساخته‌شده", got.title)
         assertEquals("starter", got.source)

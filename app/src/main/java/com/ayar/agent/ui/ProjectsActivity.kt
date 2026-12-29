@@ -193,6 +193,14 @@ class ProjectsList(private val a: BaseActivity, private val onOpened: () -> Unit
                 startActivity(Intent(this, TerminalActivity::class.java).putExtra(TerminalActivity.EXTRA_CWD, e.dir))
             }
         }
+        if (e.local) {
+            items += getString(R.string.preview_title) to {
+                startActivity(Intent(this, PreviewActivity::class.java).putExtra(PreviewActivity.EXTRA_DIR, e.dir))
+            }
+            items += getString(R.string.gh_title) to {
+                startActivity(Intent(this, GithubSyncActivity::class.java).putExtra(PreviewActivity.EXTRA_DIR, e.dir))
+            }
+        }
         items += getString(R.string.copy_path) to { copyToClipboard(e.dir) }
         if (deletable(e)) items += getString(R.string.proj_delete) to { confirmDelete(e) }
         AlertDialog.Builder(this).setTitle(e.name)

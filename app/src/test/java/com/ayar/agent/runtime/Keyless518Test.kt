@@ -67,7 +67,7 @@ class Keyless518Test {
         File(root, SkillStore.PROJECT_WORK_MARKER).writeText("1")
         val s = SkillStore(root, clock = { 5000L })
         // 5.19/5.20 seed test-built-app and deep-read on the same path, so a 5.17 install gets all once
-        assertEquals(6, s.seedStarters())
+        assertEquals(7, s.seedStarters())
         val got = s.get("keyless-web")!!
         assertEquals("وب بدون کلید", got.title)
         assertEquals("starter", got.source)

@@ -1,6 +1,6 @@
 package com.ayar.agent.skills
 
-/** 3.4: the starter skills (added once; the user may edit or delete them). 5.17 project-work, 5.18 keyless-web, 5.19 test-built-app, 5.20 deep-read, 5.21 persian-writing-light and voice-text, 5.22 mirror-install. */
+/** 3.4: the starter skills (added once; the user may edit or delete them). 5.17 project-work, 5.18 keyless-web, 5.19 test-built-app, 5.20 deep-read, 5.21 persian-writing-light and voice-text, 5.22 mirror-install, 5.23 ui-design. */
 object SkillStarters {
     val SORT_DOWNLOADS = Skill(
         name = "sort-downloads",
@@ -1076,7 +1076,28 @@ if __name__ == '__main__':
         fail('کاربرد: mirror.py check pip|npm|apt  یا  mirror.py install pip|npm|apt <بسته…>  یا  mirror.py init-config')"""),
     )
 
-    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE, PROJECT_WORK, KEYLESS_WEB, TEST_BUILT_APP, DEEP_READ, PERSIAN_WRITING, VOICE_TEXT, MIRROR_INSTALL)
+    /**
+     * 5.23 «طراحی رابط»: the light Persian UI-design skill (the idea of UI/UX Pro Max, MIT; own light
+     * version, its big database stays out and no code is copied). Nova picks it herself when building a
+     * page, app or interface, beside «کار پروژه»; plain chat never pays for it.
+     */
+    val UI_DESIGN = Skill(
+        name = "ui-design",
+        title = "طراحی رابط",
+        description = "طراحی رابط کاربری صفحه و اپ: کنتراست و فاصله و تایپوگرافی، وضعیت خالی و بارگذاری و خطا، راست‌به‌چپ فارسی و چک‌لیست دسترسی‌پذیری و تحویل. برای گفت‌وگوی ساده نیست.",
+        trigger = "طراحی رابط کاربری ظاهر رنگ چیدمان ui ux design interface layout landing dashboard",
+        steps = """این مهارت وقتی است که صفحه، اپ یا رابط کاربری می‌سازی یا ظاهرش را اصلاح می‌کنی؛ کنار مهارت «کار پروژه» استفاده‌اش کن. برای گفت‌وگوی ساده و کار بدون رابط از آن استفاده نکن.
+1. اول جهت طراحی را از سلیقهٔ کاربر و خود محصول بگیر: یک رنگ اصلی، یک رنگ تأکید و پس‌زمینهٔ روشن یا تیره؛ پالت آمادهٔ قالبی و گرادیان بنفش‌صورتی هوش مصنوعی ممنوع. اگر کاربر سلیقه‌ای گفته همان را نگه دار.
+2. کنتراست: متن اصلی روی پس‌زمینه دست‌کم ۴٫۵ به ۱ و متن بزرگ و آیکن دست‌کم ۳ به ۱؛ متن خاکستری کم‌رنگ روی سفید نگذار. حالت تیره را جدا بررسی کن، نه وارونهٔ روشن.
+3. فاصله و چیدمان: شبکهٔ فاصلهٔ ثابت (۴ یا ۸)، حاشیهٔ یکدست، یک ستون در موبایل و هدف لمسی دست‌کم ۴۴dp؛ متن و دکمه نباید بریده یا روی هم بیفتند و در عرض باریک گوشی هم سالم بمانند.
+4. تایپوگرافی: حداکثر دو خانوادهٔ فونت، اندازه‌های محدود و سلسله‌مراتب روشن (عنوان، متن، توضیح)؛ خط فارسی بلندتر و فاصلهٔ خط بیشتر می‌خواهد.
+5. هر سه حالت را بساز: خالی (پیام روشن و قدم بعدی)، بارگذاری (نشانهٔ انتظار، نه صفحهٔ سفید) و خطا (علت به زبان ساده و دکمهٔ تلاش دوباره)؛ دکمهٔ در حال انجام هم غیرفعال و معلوم باشد.
+6. فارسی و راست‌به‌چپ: جهت و تراز راست، عدد و تاریخ و مبلغ با قالب فارسی، نیم‌فاصله و ی و ک فارسی؛ آیکن جهت‌دار (پیکان برگشت) را وارونه کن و متن لاتین داخل جمله را درست نگه دار.
+7. دسترسی‌پذیری: برچسب خوانا برای دکمه و آیکن، تمرکز قابل دیدن، حرکت و انیمیشن با احترام به «حذف انیمیشن» سیستم و ایموجی به‌جای آیکن نه.
+8. چک‌لیست تحویل: کنتراست، حالت‌های سه‌گانه، راست‌به‌چپ، عرض موبایل، متن بریده‌نشده و دکمه‌های قابل لمس را یک بار بررسی کن؛ بعد از ساخت صفحهٔ وب، دکمهٔ پیش‌نمایش زنده را به کاربر پیشنهاد کن تا خودش ببیند.""",
+    )
+
+    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE, PROJECT_WORK, KEYLESS_WEB, TEST_BUILT_APP, DEEP_READ, PERSIAN_WRITING, VOICE_TEXT, MIRROR_INSTALL, UI_DESIGN)
 
     /** 4.2: English title and description of each starter (the steps stay as written: only the model reads them). */
     val EN: Map<String, Pair<String, String>> = mapOf(
@@ -1091,6 +1112,7 @@ if __name__ == '__main__':
         PERSIAN_WRITING.name to ("Persian writing" to "Writing and editing Persian text in the right register (formal or colloquial), reports, letters and Persian-English translation, spelling and half-spaces, with no AI-shaped traces. Not for plain chat."),
         MIRROR_INSTALL.name to ("Install via mirror" to "Installing pip, npm and apt packages through the fastest healthy public mirror, falling back to the next one on failure; for slow or limited networks and failed installs. Not for plain chat."),
         VOICE_TEXT.name to ("Text for voice" to "Preparing Persian text for voiceover and text-to-speech: spoken rewriting, numbers, dates and amounts spelled out, and diacritics only on ambiguous words. Not for readable text."),
+        UI_DESIGN.name to ("UI design" to "Designing a page or app interface: contrast, spacing and typography, empty, loading and error states, Persian right-to-left, and an accessibility and delivery checklist. Not for plain chat."),
         APPLY_CODE_CHANGE.name to ("Apply a code change" to "Makes one specific change in the project source (fix a bug, add a feature, change a text) with small edit_file edits; every step can be undone, and the changes are explained at the end."),
     )
 

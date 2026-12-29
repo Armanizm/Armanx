@@ -40,6 +40,13 @@ object AppLinks {
                 if (!exists) { Toast.makeText(a, a.getString(R.string.al_no_project, dir.substringAfterLast('/')), Toast.LENGTH_LONG).show(); return true }
                 ProjectChat.open(a, dir)
             }
+            "preview", "github-sync" -> {
+                val dir = AppLink.safeProjectDir(t.params["dir"])
+                if (dir == null) { Toast.makeText(a, R.string.al_bad_link, Toast.LENGTH_SHORT).show(); return true }
+                go(if (t.name == "preview") PreviewActivity::class.java else GithubSyncActivity::class.java) {
+                    putExtra(PreviewActivity.EXTRA_DIR, dir)
+                }
+            }
             "new-project" -> go(NewProjectActivity::class.java)
             "projects", "chat" -> MainTabs.openMain(a, if (t.name == "projects") com.ayar.agent.chat.TabNav.Tab.PROJECTS else com.ayar.agent.chat.TabNav.Tab.CHAT)
             "offline-model" -> go(OfflineModelActivity::class.java)

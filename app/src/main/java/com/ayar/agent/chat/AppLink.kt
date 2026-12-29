@@ -14,12 +14,14 @@ object AppLink {
     /** Short rule for the small offline models (each prompt token costs time on a phone). */
     const val PROMPT_SHORT = "To open an app screen, add a Markdown link shown as a button: " +
         "[پروژه](armanx://open/project?dir=/root/projects/NAME), [مدل آفلاین](armanx://open/offline-model), " +
-        "[فایل‌ها](armanx://open/files), [به‌روزرسانی](armanx://do/update-all). No other armanx:// links."
+        "[فایل‌ها](armanx://open/files), [پیش‌نمایش](armanx://open/preview?dir=/root/projects/NAME), " +
+        "[به‌روزرسانی](armanx://do/update-all). No other armanx:// links."
 
     /** Screens a chip may open. */
     val SCREENS = setOf(
         "project", "new-project", "projects", "offline-model", "toolchain", "apk", "automation", "goals", "files",
         "terminal", "linux", "toolkit", "memory", "skills", "phone", "settings", "advanced", "models", "tools", "chat",
+        "preview", "github-sync",
     )
 
     /** Actions a chip may start (each confirms first). */

@@ -2038,4 +2038,34 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="fp_health_minutes_ago">checked %1$s min ago</string>
     <string name="fp_health_hours_ago">checked %1$s h ago</string>
     <string name="fb_g_health_red">🔴 Red in the health check; skipped by the chain for now</string>
+    <!-- 5.23: live web preview and GitHub project backup -->
+    <string name="preview_title">Live preview</string>
+    <string name="preview_reload">Reload</string>
+    <string name="preview_none">There is no web page to preview in this project.</string>
+    <string name="preview_none_hint">When Nova builds a page (index.html in the project folder), it shows here inside the app.</string>
+    <string name="preview_external_title">Link outside the preview</string>
+    <string name="preview_external_msg">This link leaves the project and opens in the browser:\n%1$s</string>
+    <string name="preview_external_open">Open</string>
+    <string name="gh_title">GitHub sync</string>
+    <string name="gh_hint">This project is backed up to your own GitHub repository. Pushing happens only with your confirmation, and nothing is overwritten without permission.</string>
+    <string name="gh_repo_hint">Repository: owner/repo</string>
+    <string name="gh_token_hint">GitHub token</string>
+    <string name="gh_token_hint2">The token stays on this phone, encrypted; never send it in chat. A token with write access to this repository is enough.</string>
+    <string name="gh_connect">Connect</string>
+    <string name="gh_status">Status</string>
+    <string name="gh_push">Back up (push)</string>
+    <string name="gh_push_title">Push to GitHub?</string>
+    <string name="gh_push_msg">The project changes are committed and sent to your repository. Continue?</string>
+    <string name="gh_bad_repo">That repository name is not right; write it as owner/repo.</string>
+    <string name="gh_no_token">Enter your GitHub token first.</string>
+    <string name="gh_connected">Connected to %1$s.</string>
+    <string name="gh_pushed">Backed up to %1$s. ✓</string>
+    <string name="gh_failed">It did not work:\n%1$s</string>
+    <string name="gh_status_repo">Repository %1$s · branch %2$s</string>
+    <string name="gh_status_clean">No uncommitted changes.</string>
+    <string name="gh_status_changed">Uncommitted changes: %1$d</string>
+    <string name="gh_status_new">This branch is not on GitHub yet; the first push creates it.</string>
+    <string name="gh_status_behind">GitHub is ahead by %1$d; bring those changes in first so nothing is overwritten. No push happens.</string>
+    <string name="gh_status_ahead">Ready to push: %1$d</string>
+    <string name="gh_status_synced">In sync with GitHub.</string>
 </resources>
