@@ -30,7 +30,9 @@ class RemoteServer525Test {
     @Test fun remoteConnectionIsHttpsAndMarkedRemote() {
         val c = RemoteServer.connection("https://t-ab12cd34.go.altare.global", "pw")!!
         assertTrue(c.remote)
-        assertEquals("https://t-ab12cd34.go.altare.global:443/", c.baseUrl().toString())
+        // OkHttp omits the default https port in the printed URL
+        assertEquals("https://t-ab12cd34.go.altare.global/", c.baseUrl().toString())
+        assertEquals(443, c.baseUrl()!!.port)
         assertEquals("opencode", c.username)
         assertEquals(RemoteServer.DEFAULT_DIRECTORY, c.directory)
         val prefixed = RemoteServer.connection("https://example.org:8443/oc/", "pw")!!
