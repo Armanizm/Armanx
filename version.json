@@ -1,8 +1,8 @@
 {
-  "versionCode": 69,
-  "versionName": "5.23",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.23.apk",
-  "sha256": "5948158d11428379356ea59b713031f0d7b46e08d5ce7e59da63eff2233dc241",
-  "notes_fa": "5.23: سه مورد در یک نسخه: مهارت «طراحی رابط» برای ساخت صفحه و اپ، «پیش‌نمایش زنده» پروژهٔ وب داخل برنامه و «همگام‌سازی با گیت‌هاب» برای پشتیبان‌گیری پروژه در مخزن خودتان با تأیید شما.",
-  "notes_en": "5.23: Three things in one version: a UI-design skill for building pages and apps, a live in-app preview of web projects, and GitHub sync to back a project up to your own repository with your confirmation."
+  "versionCode": 70,
+  "versionName": "5.24",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.24.apk",
+  "sha256": "45c63a305b684c33b72efa0cbb99c4d74e23013c8d2c720d2a24f4f7aa6c541c",
+  "notes_fa": "5.24: دو مورد در یک نسخه: «جست‌وجوی فایل‌های من» داخل سندها و اسکرین‌شات‌های گوشی، فقط در پوشه‌هایی که خودتان اجازه دهید؛ و «آوردن تغییرهای گیت‌هاب» (pull) با گزارش روشن تعارض و بدون بازنویسی بی‌اجازه.",
+  "notes_en": "5.24: Two things in one version: search my files inside your phone documents and screenshots, only in folders you allow; and bringing GitHub changes (pull) with a plain conflict report and no overwriting without your say."
 }
