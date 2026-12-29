@@ -1,8 +1,8 @@
 {
-  "versionCode": 60,
-  "versionName": "5.14",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.14.apk",
-  "sha256": "043e8355aab5ba6233d36a5a40a18fbcdaa252b12a7bb7b0bfb1d48110236e5f",
-  "notes_fa": "5.14: چک سلامت ارائه‌دهنده‌ها آمد: دکمهٔ «چک سلامت همه» در تنظیمات با یک پیام یک‌توکنی وضعیت هر ارائه‌دهندهٔ فعال را سبز، زرد یا قرمز می‌کند و زمان پاسخش را کنار کارت و در انتخاب مدل نشان می‌دهد؛ قرمز تازه تا نیم ساعت از زنجیرهٔ جایگزین رد می‌شود و انتخاب دستی شما همیشه سر جایش است.",
-  "notes_en": "5.14: Provider health check arrived: “Check health of all” in Settings marks every active provider green, yellow or red with one 1-token message, showing response time beside its card and in the model picker; a fresh red is skipped by the fallback chain for half an hour and your manual pick always stands."
+  "versionCode": 61,
+  "versionName": "5.15",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.15.apk",
+  "sha256": "a7d227b1aa70aa94b5c0ad29823fa8bf490537e540c919aa3a20a36c9495ec88",
+  "notes_fa": "5.15: اشتراک‌گذاری به نوا کامل شد: از منوی Share هر برنامه متن، لینک، PDF یا عکس بفرستید و همان‌جا بگویید خلاصه، ترجمه، توضیح یا نگه‌داری در حافظه، در گفتگوی تازه یا ادامهٔ فعلی. سقف فایل روشن است و اشتراک قبل از راه‌اندازی هم گم نمی‌شود.",
+  "notes_en": "5.15: Share to Nova is complete: from any app's Share menu send text, a link, a PDF or a photo and choose summarize, translate, explain or keep in memory, in a new chat or the current one. File caps are clear and a share before setup is never lost."
 }
