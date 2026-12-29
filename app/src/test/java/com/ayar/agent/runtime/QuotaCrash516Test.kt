@@ -98,7 +98,9 @@ class QuotaCrash516Test {
     }
 
     @Test fun issueUrlIsCappedAndSaysSo() {
-        val big = (1..400).joinToString("\n") { "at com.ayar.agent.Deep.frame$it(Deep.kt:$it) some longer log text here" }
+        // not stack frames: StackText.trim keeps only 14 «at …» frames, so a frame-only log would
+        // already fit the URL cap and never exercise the shortening path
+        val big = (1..400).joinToString("\n") { "log line $it from com.ayar.agent.Deep with some longer text here" }
         val prepared = CrashIssue.prepare(crashDoc(big), "5.16", "POCO")
         assertTrue(prepared.url.length <= CrashIssue.MAX_URL)
         assertTrue(prepared.truncated)
