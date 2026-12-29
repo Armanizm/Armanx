@@ -2007,6 +2007,12 @@
     <string name="fp_test_quota">کلید معتبر است ولی سهمیهٔ رایگان فعلاً تمام شده.</string>
     <string name="fp_test_failed">آزمایش ناموفق بود (%1$s).</string>
     <string name="fp_key_saved">کلید ذخیره شد.</string>
+    <string name="fp_key_pending">کلید ذخیره شد؛ بعد از تمام شدن کار فعلی فعال می‌شود</string>
+    <string name="fp_restart_now">الان ریستارت کن</string>
+    <string name="fp_restart_confirm">ریستارت سرور، گفت‌وگوی در حال اجرا را متوقف می‌کند. کلید ذخیره‌شده بعد از ریستارت فعال می‌شود.</string>
+    <string name="fp_restarting">سرور در حال ریستارت است؛ کلید ذخیره‌شده فعال می‌شود.</string>
+    <string name="fp_key_not_reached">کلید هنوز به سرور نرسیده؛ با ریستارت سرور فعال می‌شود.</string>
+    <string name="fp_test_busy">ارائه‌دهنده شلوغ است؛ کلید خراب نیست، بعداً دوباره امتحان کنید.</string>
     <string name="fp_key_removed">کلید حذف شد.</string>
     <string name="fp_status_ready">فعال؛ %1$d مدل رایگان در فهرست مدل‌ها.</string>
     <string name="fp_status_none">کلید ذخیره نشده؛ این ارائه‌دهنده خاموش است.</string>
@@ -2048,6 +2054,7 @@
     <string name="fp_health_ok">سالم است</string>
     <string name="fp_health_slow">کند پاسخ می‌دهد</string>
     <string name="fp_health_quota">سهمیه یا محدودیت موقت</string>
+    <string name="fp_health_busy">شلوغ، بعداً دوباره</string>
     <string name="fp_health_bad_key">کلید رد شد</string>
     <string name="fp_health_server">خطای سرور ارائه‌دهنده</string>
     <string name="fp_health_network">اتصال برقرار نشد</string>

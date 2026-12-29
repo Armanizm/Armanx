@@ -250,6 +250,48 @@ class AgentHub(private val app: Context) {
         }
     }
 
+    // ---- 5.26: a saved key reaches OpenCode only in the server environment at start, so saving one
+    // while work is running marks a restart pending instead of silently keeping the old environment.
+    private val keyRestart = com.ayar.agent.runtime.KeyRestart.Tracker()
+    private var keyRestartJob: Job? = null
+
+    /** A key restart is waiting for the current work to finish (Settings shows the note + button). */
+    val keyRestartPending: Boolean get() = keyRestart.pending
+
+    /**
+     * A key (or the Cloudflare account id) changed: restart the built-in server now when it is idle,
+     * otherwise mark it pending and restart by itself as soon as the last busy session ends, then
+     * reconnect like the OpenRouter path always did.
+     */
+    fun requestKeyRestart(): com.ayar.agent.runtime.KeyRestart.Decision {
+        val builtin = settings.mode == com.ayar.agent.data.ServerMode.BUILTIN
+        val decision = keyRestart.request(builtin && App.server.isRunning, busySessions.size)
+        when (decision) {
+            com.ayar.agent.runtime.KeyRestart.Decision.NOW -> restartServerNow()
+            com.ayar.agent.runtime.KeyRestart.Decision.PENDING -> watchKeyRestart()
+            com.ayar.agent.runtime.KeyRestart.Decision.NONE -> Unit
+        }
+        return decision
+    }
+
+    /** «الان ریستارت کن»: restart at once even while work is running (the caller confirms first). */
+    fun restartServerNow() {
+        keyRestart.clear()
+        keyRestartJob?.cancel(); keyRestartJob = null
+        if (settings.mode != com.ayar.agent.data.ServerMode.BUILTIN || !App.server.isRunning) return
+        scope.launch { App.server.restart(); disconnect(); autoConnect() }
+    }
+
+    private fun watchKeyRestart() {
+        if (keyRestartJob?.isActive == true) return
+        keyRestartJob = scope.launch {
+            while (isActive && keyRestart.pending) {
+                if (keyRestart.onBusyChanged(busySessions.size)) { restartServerNow(); break }
+                delay(500)
+            }
+        }
+    }
+
     fun markBusy(sessionId: String) {
         if (busySessions.add(sessionId)) AgentService.refresh(app)
     }

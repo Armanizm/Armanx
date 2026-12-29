@@ -1986,6 +1986,12 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="fp_test_quota">The key is valid but the free quota is used up for now.</string>
     <string name="fp_test_failed">Test failed (%1$s).</string>
     <string name="fp_key_saved">Key saved.</string>
+    <string name="fp_key_pending">Key saved; it becomes active when the current work finishes</string>
+    <string name="fp_restart_now">Restart now</string>
+    <string name="fp_restart_confirm">Restarting the server stops the running chat. The saved key becomes active after the restart.</string>
+    <string name="fp_restarting">The server is restarting; the saved key becomes active.</string>
+    <string name="fp_key_not_reached">The key has not reached the server yet; restarting the server activates it.</string>
+    <string name="fp_test_busy">The provider is busy; the key is fine, try again later.</string>
     <string name="fp_key_removed">Key removed.</string>
     <string name="fp_status_ready">Active; %1$d free models in the model list.</string>
     <string name="fp_status_none">No key saved; this provider is off.</string>
@@ -2027,6 +2033,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="fp_health_ok">Healthy</string>
     <string name="fp_health_slow">Answering slowly</string>
     <string name="fp_health_quota">Quota or a temporary limit</string>
+    <string name="fp_health_busy">Busy, try again later</string>
     <string name="fp_health_bad_key">Key refused</string>
     <string name="fp_health_server">Provider server error</string>
     <string name="fp_health_network">Could not connect</string>

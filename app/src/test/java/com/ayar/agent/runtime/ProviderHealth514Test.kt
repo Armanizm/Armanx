@@ -27,7 +27,7 @@ class ProviderHealth514Test {
         // key refused, server error, no connection, timeout: red with a short reason code
         assertEquals(ProviderHealth.Reason.BAD_KEY, c(FreeProviders.Test.BadKey, 300).reason)
         assertEquals(ProviderHealth.Level.RED, c(FreeProviders.Test.BadKey, 300).level)
-        assertEquals(ProviderHealth.Reason.SERVER, c(FreeProviders.Test.Failed("HTTP 503"), 300).reason)
+        assertEquals(ProviderHealth.Reason.SERVER, c(FreeProviders.Test.Failed("HTTP 500"), 300).reason)
         assertEquals(ProviderHealth.Reason.NETWORK, c(FreeProviders.Test.Failed("UnknownHostException"), 300).reason)
         assertEquals(ProviderHealth.Reason.TIMEOUT, c(FreeProviders.Test.Failed("SocketTimeoutException"), 300).reason)
         assertEquals(ProviderHealth.Reason.FAILED, c(FreeProviders.Test.Failed("SSLException"), 300).reason)
