@@ -1,8 +1,8 @@
 {
-  "versionCode": 67,
-  "versionName": "5.21",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.21.apk",
-  "sha256": "7b21b468a9265e738b318f16f05fcf2d4bdbf0ec79f8df1f72ba0f5c023a9f05",
-  "notes_fa": "5.21: دو مهارت سبک فارسی آمد: «نگارش فارسی» برای نوشتن و ویرایش و ترجمه با لحن درست و نیم‌فاصله، و «متن برای صدا» برای آماده‌سازی متن گویندگی؛ نوا خودش هر وقت لازم بود انتخابشان می‌کند.",
-  "notes_en": "5.21: Two light Persian skills arrived: Persian writing for writing, editing and translation in the right register, and text-for-voice for preparing narration; Nova picks them herself when a task needs them."
+  "versionCode": 68,
+  "versionName": "5.22",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.22.apk",
+  "sha256": "d392eaa77c15609362c795c968b21e6b7137196e115560e2ef498ffb07aee73d",
+  "notes_fa": "5.22: مهارت «نصب با آینه» آمد: نوا هنگام نصب بسته با pip و npm و apt روی شبکهٔ کند یا محدود، خودش سریع‌ترین آینهٔ سالم را پیدا می‌کند و هنگام شکست سراغ آینهٔ بعدی می‌رود.",
+  "notes_en": "5.22: An install-via-mirror skill arrived: when installing pip, npm and apt packages on a slow or limited network, Nova finds the fastest healthy mirror herself and falls back to the next one on failure."
 }
