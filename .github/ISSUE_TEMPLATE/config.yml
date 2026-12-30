@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: گزارش آسیب‌پذیری امنیتی / Security vulnerability
+    url: https://github.com/Armanizm/Nova_AI/security/advisories/new
+    about: آسیب‌پذیری را عمومی گزارش نکنید؛ از مسیر خصوصی استفاده کنید. / Do not report vulnerabilities publicly; use the private path.
