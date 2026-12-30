@@ -75,7 +75,7 @@ class ToolchainInstaller(private val context: Context, private val rt: LinuxRunt
 
     fun remainingSteps(): List<ToolchainStep> = ToolchainStep.remaining(done())
 
-    private fun prefs() = LinuxRuntime.Prefs(true, settings.sharedFolder, settings.httpProxy.ifBlank { null })
+    private fun prefs() = LinuxRuntime.Prefs(true, settings.sharedFolder, settings.httpProxy.ifBlank { null }, phoneStorage = settings.phoneStorageInLinux)
     private fun downloader() = HttpDownloader.withProxy(Installer.proxyOf(settings.httpProxy))
     private fun mirrors() = ToolchainMirrors(settings.sdkMirror.ifBlank { null }, settings.gradleMirror.ifBlank { null }, settings.githubMirror.ifBlank { null })
 

@@ -170,7 +170,7 @@ class NewProjectActivity : BaseActivity() {
         val dlg = AlertDialog.Builder(this).setTitle(R.string.proj_creating).setMessage("…").setCancelable(false).show()
         val dir = GuestSetup.projectPath(name)
         val st = hub.settings
-        val prefs = LinuxRuntime.Prefs(st.link2symlink, st.sharedFolder, st.httpProxy.ifBlank { null })
+        val prefs = LinuxRuntime.Prefs(st.link2symlink, st.sharedFolder, st.httpProxy.ifBlank { null }, phoneStorage = st.phoneStorageInLinux)
         val rt = App.server.runtime
         hub.scope.launch {
             val error: String? = try {

@@ -1256,7 +1256,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
                 host.writeBytes(bytes)
                 val sb = StringBuilder()
                 val s = hub.settings
-                val r = rt.run("$PDFTOTEXT -enc UTF-8 -nopgbrk '$tmpName' - 2>/dev/null", LinuxRuntime.Prefs(s.link2symlink, s.sharedFolder, s.httpProxy.ifBlank { null })) { line ->
+                val r = rt.run("$PDFTOTEXT -enc UTF-8 -nopgbrk '$tmpName' - 2>/dev/null", LinuxRuntime.Prefs(s.link2symlink, s.sharedFolder, s.httpProxy.ifBlank { null }, phoneStorage = s.phoneStorageInLinux)) { line ->
                     if (sb.length < OfflineFiles.MAX_TEXT_CHARS + 1000) sb.append(line).append('\n')
                 }
                 if (r.ok && sb.isNotBlank()) return sb.toString()

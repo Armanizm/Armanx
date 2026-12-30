@@ -98,7 +98,7 @@ class LinuxRuntime(private val context: Context) {
     }
 
     /** Reads the settings that shape every command (link2symlink, shared folder, proxy). */
-    data class Prefs(val link2symlink: Boolean, val sharedFolder: Boolean, val proxy: String?, val phoneStorage: Boolean = true)
+    data class Prefs(val link2symlink: Boolean, val sharedFolder: Boolean, val proxy: String?, val phoneStorage: Boolean = false) // #37: whole phone storage in the guest is opt-in
 
     /** 2.4: what a PTY (terminal tab) needs to start the same proot command a [ProcessBuilder] would run. */
     data class PtySpec(val executable: String, val args: List<String>, val env: List<String>, val hostCwd: String)

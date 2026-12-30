@@ -304,6 +304,7 @@ abstract class BaseActivity : androidx.activity.ComponentActivity() {
     override fun onResume() {
         super.onResume()
         SharedFolderUi.onResume(this) // 2.3.1: Download/Armanx move + one-time notice
+        AutoApproveChoiceUi.onResume(this) // #37: one-time explicit auto-approve choice for existing installs
         // 3.0.1: breadcrumb for crash reports + «برنامه به‌طور غیرمنتظره بسته شد» after a crash
         com.ayar.agent.crash.CrashReporter.screen(javaClass.simpleName)
         CrashUi.maybeShowPending(this)

@@ -24,7 +24,7 @@ class Installer(private val rt: LinuxRuntime, private val settings: Settings) {
     fun requiredSpace(): Long = SpaceBudget.required(remainingSteps())
 
     private fun prefs(forceL2s: Boolean = false) =
-        LinuxRuntime.Prefs(forceL2s || settings.link2symlink, settings.sharedFolder, settings.httpProxy.ifBlank { null })
+        LinuxRuntime.Prefs(forceL2s || settings.link2symlink, settings.sharedFolder, settings.httpProxy.ifBlank { null }, phoneStorage = settings.phoneStorageInLinux)
 
     private fun downloader() = HttpDownloader.withProxy(proxyOf(settings.httpProxy))
 

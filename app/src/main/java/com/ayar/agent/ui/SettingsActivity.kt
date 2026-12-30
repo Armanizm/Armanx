@@ -954,6 +954,17 @@ class SettingsActivity : BaseActivity() {
             if (on && !server.runtime.sharedFolderAllowed()) askAllFiles()
             if (server.isRunning) hub.scope.launch { server.restart() }
         })
+        // #37: the whole phone storage inside the guest Linux is a separate opt-in from the shared folder
+        adv.addView(switchRow(getString(R.string.pref_phone_storage), getString(R.string.pref_phone_storage_hint), s.phoneStorageInLinux) { on ->
+            fun apply() {
+                s.phoneStorageInLinux = on
+                if (on && !server.runtime.sharedFolderAllowed()) askAllFiles()
+                if (server.isRunning) hub.scope.launch { server.restart() } // binds are set at server start
+            }
+            if (on) android.app.AlertDialog.Builder(this).setTitle(R.string.pref_phone_storage).setMessage(R.string.phone_storage_warning)
+                .setPositiveButton(R.string.ok) { _, _ -> apply() }.setNegativeButton(R.string.cancel) { _, _ -> recreate() }.show()
+            else apply()
+        })
         // 2.3.1: where it is, and a way to change it
         val pathText = hint(SharedFolderUi.layoutText(this)).apply { setPadding(0, dp(2), 0, dp(4)) }
         adv.addView(pathText, matchWrap())
