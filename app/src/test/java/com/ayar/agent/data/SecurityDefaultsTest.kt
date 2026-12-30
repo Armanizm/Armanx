@@ -45,12 +45,30 @@ class SecurityDefaultsTest {
 
     @Test fun configAsksWhenOffAndAllowsOnlyWhenExplicitlyOn() {
         val off = JSONObject(GuestSetup.opencodeConfig(autoApprove = false)).getJSONObject("permission")
-        for (k in listOf("bash", "edit", "webfetch", "external_directory")) assertEquals(k, "ask", off.getString(k))
+        for (k in listOf("bash", "edit", "external_directory")) assertEquals(k, "ask", off.getString(k))
         val on = JSONObject(GuestSetup.opencodeConfig(autoApprove = true)).getJSONObject("permission")
-        for (k in listOf("bash", "edit", "webfetch", "external_directory")) assertEquals(k, "allow", on.getString(k))
+        for (k in listOf("bash", "edit", "webfetch", "websearch", "external_directory")) assertEquals(k, "allow", on.getString(k))
         // toggling off rewrites an existing allow config back to ask, keeping the rest
         val rewritten = JSONObject(GuestSetup.opencodeConfig(autoApprove = false, existing = GuestSetup.opencodeConfig(autoApprove = true)))
         assertEquals("ask", rewritten.getJSONObject("permission").getString("bash"))
         assertEquals(false, GuestSetup.isAutoApprove(rewritten.toString()))
+    }
+
+    @Test fun readOnlyWebNeverAsksSoSearchDoesNotNag() {
+        // weather/search = websearch + webfetch; both allow even with autoApprove off, in private mode too,
+        // while shell/file actions still ask (private mode: pattern map whose `*` base is ask)
+        for (privateMode in listOf(false, true)) {
+            val p = JSONObject(GuestSetup.opencodeConfig(autoApprove = false, privateMode = privateMode)).getJSONObject("permission")
+            for (k in listOf("websearch", "webfetch")) assertEquals(k, "allow", p.getString(k))
+            assertEquals("ask", com.ayar.agent.runtime.PrivateMode.baseOf(p.opt("bash")))
+            assertEquals("ask", p.getString("edit"))
+            assertEquals("ask", com.ayar.agent.runtime.PrivateMode.baseOf(p.opt("external_directory")))
+        }
+        // an old ask-mode config (webfetch=ask, no websearch) is upgraded on rewrite
+        val old = """{"permission":{"bash":"ask","edit":"ask","webfetch":"ask","external_directory":"ask"}}"""
+        val p = JSONObject(GuestSetup.opencodeConfig(autoApprove = false, existing = old)).getJSONObject("permission")
+        assertEquals("allow", p.getString("webfetch"))
+        assertEquals("allow", p.getString("websearch"))
+        assertEquals("ask", p.getString("bash"))
     }
 }
