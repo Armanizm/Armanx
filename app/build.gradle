@@ -24,7 +24,7 @@ android {
         applicationId 'com.ayar.agent'
         minSdk 26
         targetSdk 36
-        versionCode 73
+        versionCode 74
         versionName '5.27'
         resourceConfigurations += ['fa', 'en']
     }

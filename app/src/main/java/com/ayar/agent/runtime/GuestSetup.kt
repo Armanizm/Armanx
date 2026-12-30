@@ -40,8 +40,11 @@ object GuestSetup {
     }
 
     /**
-     * OpenCode's global config. With [autoApprove] bash/edit/webfetch run without asking (the phone's Linux is the
-     * agent's own sandbox); otherwise they ask, and the app shows the approval card. Auto-update is off: Ayar updates it.
+     * OpenCode's global config. Permission tiers: read-only web (websearch/webfetch) always runs without asking —
+     * a plain weather/search question must not nag, and a GET cannot read files or keys by itself (that still
+     * needs an approved bash/edit/external_directory). Everything that can change or leave the sandbox
+     * (bash/edit/external_directory) follows [autoApprove]: allow only on the user's explicit choice, otherwise
+     * ask, and the app shows the approval card (once/always/reject). Auto-update is off: Ayar updates it.
      */
     fun opencodeConfig(autoApprove: Boolean, existing: String? = null, local: LocalLlm.ProviderSpec? = null,
                        tars: List<Tars.Model> = emptyList(), tarsKey: Boolean = false, privateMode: Boolean = false,
@@ -52,8 +55,10 @@ object GuestSetup {
         o.put("autoupdate", false)
         val a = if (autoApprove) "allow" else "ask"
         val perm = o.optJSONObject("permission") ?: JSONObject()
-        for (k in listOf("bash", "edit", "webfetch")) perm.put(k, a)
-        perm.put("external_directory", if (autoApprove) "allow" else "ask")
+        for (k in listOf("bash", "edit", "external_directory")) perm.put(k, a)
+        // read-only web tier: allow in both modes (websearch was unset before, so it fell back to OpenCode's
+        // default; setting both explicitly keeps a search+fetch from asking twice)
+        for (k in listOf("websearch", "webfetch")) perm.put(k, "allow")
         // 4.1 (OpenCode 2): the interactive «question» tool would wait for an answer the app cannot give; the agent
         // asks in plain text instead
         perm.put("question", "deny")
