@@ -1,12 +1,16 @@
 ایجنت هوش مصنوعی فارسی روی خود گوشی: مدل آفلاین، لینوکس داخلی و OpenCode
 
-# نوا (Nova) — نسخهٔ ۵.۱۵
+# نوا (Nova) — نسخهٔ ۵.۲۶
 
 > Nova (formerly Armanx, originally Ayar) — نوا (پیش‌تر آرمانکس، در آغاز ایار). از ۵.۴ نام برنامه **Nova** و آیکونش جغد نواست؛ شناسهٔ بسته و کلید امضا عوض نشده‌اند، پس به‌روزرسانی درجا و داده‌ها سر جایشان می‌مانند.
 
 برنامهٔ اندروید فارسی (راست‌به‌چپ، با انگلیسی کامل) که یک لینوکس اوبونتوی داخلی (proot)، سرور **OpenCode** و یک **مدل آفلاین** (llama.cpp) را روی خود گوشی اجرا می‌کند و از آن‌ها یک ایجنت با حافظهٔ مشترک می‌سازد.
 
-- نسخه: **5.15** (versionCode **61**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
+[![PR checks](https://github.com/Armanizm/Nova_AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Armanizm/Nova_AI/actions/workflows/ci.yml)
+[![Auto release](https://github.com/Armanizm/Nova_AI/actions/workflows/auto-release.yml/badge.svg)](https://github.com/Armanizm/Nova_AI/actions/workflows/auto-release.yml)
+[![Latest release](https://img.shields.io/github/v/release/Armanizm/Nova_AI)](https://github.com/Armanizm/Nova_AI/releases/latest)
+
+- نسخه: **5.26** (versionCode **72**) · حداقل اندروید ۸ (API 26) · هدف API 36 · Kotlin + Android Views
 - آزمون‌ها: همهٔ آزمون‌های واحد و صفحه (Robolectric) پیش از هر انتشار در GitHub Actions اجرا می‌شوند
 - معماری: لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی گوشی‌های **armeabi-v7a** برنامه نصب می‌شود ولی این دو بخش کار نمی‌کنند.
 
@@ -20,8 +24,23 @@
 <img src="docs/screens-5.8/07-skills.jpg" width="200" alt="مهارت‌ها / Skills">
 </p>
 
-## تازه‌ها / What's new (5.0 – 5.15)
+> عکس‌ها از نسخهٔ ۵.۸‌اند و رابط فعلی ممکن است کمی فرق داشته باشد؛ عکس تازه در راه است.
+> Screenshots are from 5.8; the current UI may differ slightly.
 
+## تازه‌ها / What's new (5.0 – 5.26)
+
+- **بعد از ۵.۲۶ (در main، هنوز منتشر نشده) پیش‌فرض امنیتی:** `autoApprove` دیگر پیش‌فرض روشن نیست؛ نصب تازه با تأیید شروع می‌شود و نصب موجود یک بار انتخاب صریح می‌بیند. حالت خصوصی با دسترسی کامل به فایل‌ها پیش‌فرض روشن است و «کل حافظهٔ گوشی داخل لینوکس» opt-in جدا و پیش‌فرض خاموش شد. جزئیات: بخش «پیش‌فرض‌های امنیتی» پایین و ایشوی #37.
+- **۵.۲۶ کلید ذخیره‌شده واقعاً فعال می‌شود:** ریستارت لازم بعد از ذخیرهٔ کلید در صف می‌ماند و خودش انجام می‌شود، با دکمهٔ «الان ریستارت کن»؛ آزمایش FreeModel سریع‌تر و 503 «شلوغ، بعداً دوباره» شد.
+- **۵.۲۵ سرور راه دور:** اتصال اختیاری به OpenCode روی لینوکس راه دور (فقط https، رمز رمزنگاری‌شده روی گوشی) با بازگشت خودکار به لینوکس داخلی.
+- **۵.۲۴ جست‌وجوی فایل‌های من و آوردن تغییرهای گیت‌هاب:** جست‌وجوی معنایی داخل فایل‌های انتخابی گوشی (پیش‌فرض خاموش، نمایه فقط روی گوشی) و pull از مخزن خودتان با تأیید.
+- **۵.۲۳ طراحی رابط، پیش‌نمایش زنده و پشتیبان گیت‌هاب:** مهارت طراحی رابط، دیدن پروژهٔ وب داخل برنامه و پشتیبان هر پروژه در مخزن گیت‌هاب خودتان.
+- **۵.۲۲ نصب با آینه:** انتخاب خودکار سریع‌ترین آینهٔ سالم pip/npm/apt هنگام نصب داخل لینوکس گوشی.
+- **۵.۲۱ نگارش فارسی و متن برای صدا:** دو مهارت سبک فارسی برای نوشتن/ویرایش و آماده‌کردن متن برای خواندن با صدا.
+- **۵.۲۰ خواندن عمیق اینترنت:** خواندن عمومی یوتیوب/گیت‌هاب/بیلی‌بیلی/V2EX بدون ورود به حساب؛ کانال‌های نیازمند ورود عمداً نیستند.
+- **۵.۱۹ تست اپ ساخته‌شده:** تست فنی اپ اندرویدی ساخته‌شده داخل لینوکس گوشی و گزارش روشن نتیجه.
+- **۵.۱۸ وب بدون کلید:** جست‌وجو و خواندن وب عمومی بدون کلید و حساب، با زنجیرهٔ جایگزین.
+- **۵.۱۷ FreeModel و مهارت کار پروژه:** ارائه‌دهندهٔ اختیاری FreeModel و مهارت سبک کار پروژه.
+- **۵.۱۶ شمارندهٔ سهمیه و گزارش کرش:** مصرف امروز هر ارائه‌دهنده و گزارش کرش یک‌ضربه‌ای فقط با تأیید شما.
 - **۵.۱۵ اشتراک‌گذاری به نوا:** از منوی Share هر برنامه‌ای متن، لینک، PDF یا عکس را به نوا بفرستید و همان‌جا بگویید خلاصه، ترجمه، توضیح یا نگه‌داری در حافظه کند و در گفتگوی تازه یا ادامهٔ فعلی برود؛ متن آماده در کادر پیام می‌نشیند و تا ارسال نکنید چیزی به مدل نمی‌رود. سقف فایل روشن است (۱۰ فایل، هر کدام ۵۰ مگابایت، روی هم ۱۰۰ مگابایت) و اشتراک قبل از پایان راه‌اندازی هم گم نمی‌شود.
 - **۵.۱۴ چک سلامت ارائه‌دهنده‌ها:** دکمهٔ «چک سلامت همه» با یک پیام یک‌توکنی وضعیت هر ارائه‌دهنده را سبز/زرد/قرمز می‌کند، با زمان پاسخ و دلیل کوتاه؛ قرمز تازه نیم ساعت از زنجیرهٔ جایگزین رد می‌شود و انتخاب دستی همیشه مقدم است.
 - **۵.۱۳ فهرست ارائه‌دهنده‌ها از راه دور:** فایل `providers.json` روی مخزن، کنار `version.json`، روزی یک بار خوانده می‌شود؛ اگر ارائه‌دهنده‌ای بمیرد یا پولی شود بدون نسخهٔ جدید پنهان می‌شود و کلید ذخیره‌شده‌ات سر جایش می‌ماند. کم‌اعتمادها با نشان ⚠ و دلیل دیده می‌شوند. فایل فقط می‌تواند پنهان یا کم‌اعتماد کند و نمی‌تواند آدرس، مدل یا کلید تازه تزریق کند.
@@ -35,7 +54,7 @@
 - **۵.۵ کم‌مصرف:** سقف خروجی ابزارها، فشرده‌سازی سبک‌تر و ایجنت لاغرتر برای چت اصلی، تا توکن کمتری مصرف شود.
 - **۵.۳ پاسخ سریع:** پیام‌های چتی و سؤال‌ها به ایجنت سبک می‌روند و کارهای واقعی (فایل، کد، ترمینال، پروژه) روی ایجنت کامل می‌مانند.
 - **۵.۰–۵.۴ نوا:** نام برنامه Nova و آیکونش جغد نوا شد، و نوا بالای وسط چت نشست.
-- EN: share to Nova (5.15), provider health check (5.14), memory and taste profile (5.12), LLM7.io removed (5.11), step-by-step setup guide (5.10), creator card and Nova_AI updater (5.9), free-provider hub with a longer automatic fallback chain (5.8), living animated avatar (5.7), true-black theme (5.6), low-token core (5.5), fast replies (5.3), Nova rebrand (5.0–5.4).
+- EN: security defaults after 5.26 (autoApprove off by default, one-time explicit choice, phone-storage opt-in; unreleased, in main), saved key really activates (5.26), remote server (5.25), search my files + GitHub pull (5.24), UI design + live preview + GitHub backup (5.23), install via mirror (5.22), Persian writing + text-for-voice (5.21), deep internet reading (5.20), test the built app (5.19), keyless web (5.18), FreeModel + project-work skill (5.17), quota counter + crash report (5.16), share to Nova (5.15), provider health check (5.14), memory and taste profile (5.12), LLM7.io removed (5.11), step-by-step setup guide (5.10), creator card and Nova_AI updater (5.9), free-provider hub with a longer automatic fallback chain (5.8), living animated avatar (5.7), true-black theme (5.6), low-token core (5.5), fast replies (5.3), Nova rebrand (5.0–5.4).
 
 ## امکانات / Features
 
@@ -52,6 +71,21 @@
 | اشتراک‌گذاری به نوا | از منوی Share هر برنامه متن، لینک، PDF یا عکس را بفرستید و کار دلخواه (خلاصه، ترجمه، توضیح، حافظه) را انتخاب کنید | Share text, links, PDFs and photos into Nova |
 | پاسخ سریع و کم‌مصرف | چت ساده با ایجنت سبک، کارهای واقعی با ایجنت کامل؛ خروجی ابزارها و حافظه سبک‌تر | Fast mode and low-token core |
 | کار از داخل چت | ایجنت کارها را از چت انجام می‌دهد و برای صفحه‌ها دکمه می‌گذارد (`armanx://`)؛ ترمینال، فایل‌ها، ابزار ساخت APK و… در «تنظیمات ← پیشرفته» | Chat-first: the agent acts from the chat and adds screen buttons; terminal, files, APK toolchain etc. under Settings → Advanced |
+
+## نصب و به‌روزرسانی / Install & update
+
+- آخرین APK امضاشده از [GitHub Releases](https://github.com/Armanizm/Nova_AI/releases/latest) دانلود و دستی نصب می‌شود (نصب از منابع ناشناس را اندروید خودش می‌پرسد). هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود، چون شناسهٔ بسته (`com.ayar.agent`) و کلید امضا ثابت‌اند.
+- به‌روزرسان داخل برنامه نسخهٔ تازه را خودش پیشنهاد می‌دهد و پیش از نصب SHA-256 و گواهی امضا را بررسی می‌کند؛ نصب فقط با تأیید شماست.
+- لینوکس داخلی و مدل آفلاین فقط روی **arm64-v8a** کار می‌کنند؛ روی armeabi-v7a برنامه نصب می‌شود ولی آن دو بخش کار نمی‌کنند (سرور راه دور روی آن هم کار می‌کند).
+- EN: download the latest signed APK from GitHub Releases and install it manually; updates install in place (same package id and signing key). The in-app updater offers new versions and verifies SHA-256 and the signing certificate before installing, only with your confirmation.
+
+## پیش‌فرض‌های امنیتی / Security defaults
+
+- **تأیید خودکار فرمان‌ها (`autoApprove`) پیش‌فرض خاموش است.** مدل آنلاین بدون تأیید شما فرمان شل اجرا نمی‌کند؛ روشن‌کردنش انتخاب صریح شماست و هشدار روشن دارد. نصب‌های موجود بعد از به‌روزرسانی یک بار همین انتخاب را صریح می‌بینند و تا جواب ندهند، حالت «با تأیید» فعال است.
+- **«کل حافظهٔ گوشی داخل لینوکس» opt-in جدا و پیش‌فرض خاموش است**؛ پوشهٔ مشترک از آن جداست. حالت خصوصی وقتی دسترسی به همهٔ فایل‌ها داده شده، پیش‌فرض روشن است.
+- توانایی‌های گوشی (مخاطبان، مکان، کنترل صفحه و…) همه پیش‌فرض خاموش و اختیاری‌اند. کلیدهای API رمزنگاری‌شده فقط روی گوشی می‌مانند و آنالیتیکسی در کار نیست.
+- گزارش آسیب‌پذیری: [`SECURITY.md`](SECURITY.md).
+- EN: autoApprove is off by default — the online model runs no shell command without your confirmation, and existing installs get a one-time explicit choice after updating. Whole-phone-storage access inside the guest Linux is a separate opt-in, off by default. Phone abilities are opt-in and off by default; API keys stay encrypted on the phone; no analytics. See `SECURITY.md`.
 
 ## مجوزهای حساس / Sensitive permissions
 
@@ -85,16 +119,16 @@
 | `app/` | پروژهٔ Gradle (rootProject هنوز `Ayar`)، سورس، آزمون‌ها، کتابخانه‌های Termux، proot/talloc در `jniLibs/` |
 | `scripts/` | اسکریپت‌های داخل لینوکس (`armanx-mem`، `armanx-wiki`، `armanx-skill`)، تولید رشته‌ها، `fetch_runtime.sh` |
 | `docs/` | یادداشت‌های هر نسخه، عکس‌ها، مجوزها، `BUILDING.md`، `GITHUB-SETUP-fa.md`، راهنمای کامل برنامه `README-app-fa.md` |
-| `CHANGELOG.md` | تاریخچهٔ نسخه‌ها از ۲.۶.۱ تا ۵.۱۵ |
+| `CHANGELOG.md` | تاریخچهٔ نسخه‌ها از ۲.۶.۱ تا ۵.۲۶ |
 
 ---
 
 ## English summary
 
 **Nova** — a Persian AI agent that runs on the phone itself: offline model, built-in Linux and OpenCode.
-Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **5.15** (versionCode 61);
+Android app (package `com.ayar.agent`, Kotlin + Android Views, minSdk 26, targetSdk 36), version **5.26** (versionCode 72);
 all unit and Robolectric screen tests run in GitHub Actions before every release. It runs a proot Ubuntu, an OpenCode server and a llama.cpp model on the
-phone, with an offline agent mode, hands-free voice conversation (4.5), scheduled jobs created from chat with a confirmation card (4.6), fast replies and a low-token core (5.3–5.5), a living Nova avatar (5.7), a hub of free online providers with automatic fallback (5.8), a step-by-step setup guide (5.10), a learned taste profile with controlled forgetting (5.12), a free-provider list that updates from a remote providers.json without a release (5.13), a provider health check (5.14), sharing text, links, PDFs and photos into Nova from any app (5.15), shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
+phone, with an offline agent mode, hands-free voice conversation (4.5), scheduled jobs created from chat with a confirmation card (4.6), fast replies and a low-token core (5.3–5.5), a living Nova avatar (5.7), a hub of free online providers with automatic fallback (5.8), a step-by-step setup guide (5.10), a learned taste profile with controlled forgetting (5.12), a free-provider list that updates from a remote providers.json without a release (5.13), a provider health check (5.14), sharing text, links, PDFs and photos into Nova from any app (5.15), quota counter and one-tap crash report (5.16), FreeModel and project-work skill (5.17), keyless web (5.18), test the built app (5.19), deep internet reading (5.20), Persian writing and text-for-voice (5.21), install via mirror (5.22), UI design, live preview and GitHub backup (5.23), search-my-files and GitHub pull (5.24), remote server mode (5.25), saved keys really activating (5.26), and safer security defaults in main after 5.26 (autoApprove off by default with a one-time explicit choice, phone-storage opt-in), shared long-term memory, background goals, opt-in phone abilities, skills, project mode,
 terminal, file manager and editor. The built-in Linux and offline model need arm64-v8a; on armeabi-v7a they do not work.
 
 The sensitive permissions above (all-files access, exact alarms, package installs, accessibility) are fine for direct APK
