@@ -15,7 +15,7 @@ object ReviewStore {
 
     private val rt get() = App.server.runtime
 
-    fun prefs() = App.hub.settings.let { LinuxRuntime.Prefs(it.link2symlink, it.sharedFolder, it.httpProxy.ifBlank { null }) }
+    fun prefs() = App.hub.settings.let { LinuxRuntime.Prefs(it.link2symlink, it.sharedFolder, it.httpProxy.ifBlank { null }, phoneStorage = it.phoneStorageInLinux) }
 
     fun hostFor(guest: String): File? =
         GuestMap.hostFor(guest, rt.rootfs, if (rt.sharedFolderAllowed()) rt.sharedHostDir() else null)

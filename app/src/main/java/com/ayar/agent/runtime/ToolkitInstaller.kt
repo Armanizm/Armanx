@@ -95,7 +95,7 @@ class ToolkitInstaller(
     fun guestFile(path: String): java.io.File = rt.guest(path)
     fun sttReady() = installed(Toolkit.STT)
 
-    private fun prefs() = LinuxRuntime.Prefs(settings.link2symlink, settings.sharedFolder, settings.httpProxy.ifBlank { null })
+    private fun prefs() = LinuxRuntime.Prefs(settings.link2symlink, settings.sharedFolder, settings.httpProxy.ifBlank { null }, phoneStorage = settings.phoneStorageInLinux)
     private fun downloader() = HttpDownloader.withProxy(Installer.proxyOf(settings.httpProxy))
 
     /** Installs [item] (and the Wikipedia file [zimId] for «دانش آفلاین»); resumes downloads after a cancel. */

@@ -135,7 +135,7 @@ class LocalLlmController(
             runCatching { rt.guest(Memory.PROFILE).takeIf { it.isFile }?.readText()?.take(8000) }.getOrNull().orEmpty())
     }
 
-    private fun prefs() = LinuxRuntime.Prefs(settings.link2symlink, settings.sharedFolder, settings.httpProxy.ifBlank { null })
+    private fun prefs() = LinuxRuntime.Prefs(settings.link2symlink, settings.sharedFolder, settings.httpProxy.ifBlank { null }, phoneStorage = settings.phoneStorageInLinux)
     private fun downloader() = HttpDownloader.withProxy(Installer.proxyOf(settings.httpProxy))
 
     // ---------------------------------------------------------------- download / install

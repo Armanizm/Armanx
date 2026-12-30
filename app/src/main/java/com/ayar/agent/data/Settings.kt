@@ -2,6 +2,8 @@ package com.ayar.agent.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
+import android.os.Environment
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -204,10 +206,30 @@ class Settings(context: Context) {
     var builtinDirectory: String
         get() = prefs.getString("builtin_dir", "/root/projects") ?: "/root/projects"
         set(v) = prefs.edit().putString("builtin_dir", v).apply()
-    /** «تأیید خودکار دستورها»: OpenCode config allows bash/edit/webfetch without asking (built-in only). */
+    /**
+     * «تأیید خودکار دستورها»: OpenCode config allows bash/edit/webfetch without asking (built-in only).
+     * Security fix (#37): OFF by default on a fresh install, and an existing install that never made an
+     * explicit choice reads as off until the one-time choice dialog is answered ([AutoApproveChoiceUi]);
+     * only an explicit user choice (that dialog, Settings, or the composer) can turn it on.
+     */
     var autoApprove: Boolean
-        get() = prefs.getBoolean("auto_approve", true)
-        set(v) = prefs.edit().putBoolean("auto_approve", v).apply()
+        get() = SecurityDefaults.effectiveAutoApprove(autoApproveStored, autoApproveChoiceDone)
+        set(v) = prefs.edit().putBoolean("auto_approve", v).putBoolean("auto_approve_choice_done", true).apply()
+    /** The raw stored value, or null when the user never touched the switch (the old default was on). */
+    val autoApproveStored: Boolean?
+        get() = if (prefs.contains("auto_approve")) prefs.getBoolean("auto_approve", false) else null
+    /** The one-time explicit choice after the #37 update was answered (or never needed). */
+    var autoApproveChoiceDone: Boolean
+        get() = prefs.getBoolean("auto_approve_choice_done", false)
+        set(v) = prefs.edit().putBoolean("auto_approve_choice_done", v).apply()
+    /**
+     * #37: the WHOLE phone storage (/sdcard, /storage/emulated/0) inside the guest Linux is its own
+     * opt-in, separate from the shared Download/Armanx folder. Off by default; also needs Android's
+     * "All files access" before anything is bound.
+     */
+    var phoneStorageInLinux: Boolean
+        get() = prefs.getBoolean("phone_storage_linux", false)
+        set(v) = prefs.edit().putBoolean("phone_storage_linux", v).apply()
     var wakeLock: Boolean
         get() = prefs.getBoolean("wake_lock", false)
         set(v) = prefs.edit().putBoolean("wake_lock", v).apply()
@@ -429,8 +451,14 @@ class Settings(context: Context) {
     var jobsDailyCap: Int
         get() = prefs.getInt("jobs_daily_cap", com.ayar.agent.auto.JobCaps.DEFAULT_DAILY_CAP)
         set(v) = prefs.edit().putInt("jobs_daily_cap", v).apply()
+    /**
+     * 4.3 «حالت خصوصی». #37: with "All files access" granted it defaults ON until the user explicitly
+     * turns it off (the stored value always wins); without that access it defaults off.
+     */
     var privateMode: Boolean
-        get() = prefs.getBoolean("private_mode", false)
+        get() = SecurityDefaults.privateModeDefault(
+            if (prefs.contains("private_mode")) prefs.getBoolean("private_mode", false) else null,
+            Build.VERSION.SDK_INT >= 30 && runCatching { Environment.isExternalStorageManager() }.getOrDefault(false))
         set(v) = prefs.edit().putBoolean("private_mode", v).apply()
     /** 4.4: Nova tools (wiki, memory, OCR, speech) offered to the online model through MCP (on by default). */
     var armanxTools: Boolean

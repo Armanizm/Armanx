@@ -83,7 +83,7 @@ class TerminalActivity : BaseActivity(), TerminalSessionClient, TerminalViewClie
 
     private fun defaultCwd() = hub.settings.builtinDirectory.ifBlank { GuestSetup.PROJECTS }
 
-    private fun linuxPrefs() = hub.settings.let { LinuxRuntime.Prefs(it.link2symlink, it.sharedFolder, it.httpProxy.ifBlank { null }) }
+    private fun linuxPrefs() = hub.settings.let { LinuxRuntime.Prefs(it.link2symlink, it.sharedFolder, it.httpProxy.ifBlank { null }, phoneStorage = it.phoneStorageInLinux) }
 
     // ---------------------------------------------------------------- layout
 

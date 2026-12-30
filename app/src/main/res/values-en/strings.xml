@@ -298,7 +298,14 @@ You can use an external server.</string>
     <string name="env_freed">Freed %1$s</string>
     <string name="pref_auto_approve">Run actions without asking</string>
     <string name="pref_auto_approve_hint">The agent runs commands, edits files and fetches web pages without asking (built-in Linux only).</string>
-    <string name="auto_approve_warning">⚠️ With this on, the agent runs any command inside the built-in Linux and changes files without asking. The built-in Linux is separate from the rest of the phone, but the shared folder (if on) and anything in your projects may be changed or deleted, and the agent can reach the internet. Keep it on only if you trust the model and your prompts.</string>
+    <string name="auto_approve_warning">⚠️ With this on, the agent runs any command inside the built-in Linux and changes files without asking. The built-in Linux is separate from the rest of the phone, but the shared folder and the whole phone storage (if on) and anything in your projects may be changed or deleted, and the agent can reach the internet. Keep it on only if you trust the model and your prompts.</string>
+    <string name="aa_choice_title">Keep automatic command approval on, or turn it off?</string>
+    <string name="aa_choice_body">Until now, “Run actions without asking” was on by default: the online model could run commands, move or delete files and send things to the internet without your confirmation. If a page or file the model reads contains a hidden instruction, it could run without asking.\n\nFrom this version it is off by default, and it stays off until you choose. You can change it any time in Settings.</string>
+    <string name="aa_choice_keep_on">Keep it on</string>
+    <string name="aa_choice_turn_off">Turn it off (recommended)</string>
+    <string name="pref_phone_storage">Whole phone storage inside Linux</string>
+    <string name="pref_phone_storage_hint">The whole phone storage (/sdcard) is visible inside the built-in Linux, separate from the Nova folder in Download. Off by default; also needs “All files access”.</string>
+    <string name="phone_storage_warning">⚠️ With this on, the whole phone storage — photos, downloads and documents — is reachable by the agent inside the built-in Linux, not just the Nova folder. Turn it on only if you really need it; the shared folder is enough for most work.</string>
     <string name="pref_autostart">Start automatically</string>
     <string name="pref_autostart_hint">Get the agent ready when the app opens.</string>
     <string name="pref_wakelock">Keep working with the screen off</string>

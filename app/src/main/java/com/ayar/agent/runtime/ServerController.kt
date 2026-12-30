@@ -201,7 +201,7 @@ class ServerController(private val context: Context, private val settings: Setti
         }
     }
 
-    private fun prefs() = LinuxRuntime.Prefs(settings.link2symlink, settings.sharedFolder, settings.httpProxy.ifBlank { null })
+    private fun prefs() = LinuxRuntime.Prefs(settings.link2symlink, settings.sharedFolder, settings.httpProxy.ifBlank { null }, phoneStorage = settings.phoneStorageInLinux)
 
     /** Starts the server (no-op when it is already up). Returns once it answers the health check or failed. */
     suspend fun start(): Boolean {
