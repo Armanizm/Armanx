@@ -79,6 +79,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             tag = "header-nova-menu"
             setOnClickListener { showMainMenu() }
             contentDescription = getString(R.string.mn_desc)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         }
         outer.addView(nova, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
         outer
