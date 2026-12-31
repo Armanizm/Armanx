@@ -9,7 +9,7 @@ package com.ayar.agent.agent
  */
 object AgentPhone {
     private val PATH_ARGS = listOf("path", "src", "dest", "out")
-    private val MENTION = Regex("""(^|[\s'"=:(])(/sdcard|/storage|~/storage|/root/storage)(/|\b|$)""")
+    private val MENTION = Regex("""(^|[\s'"=:(<>|;&])(/sdcard|/storage|~/storage|/root/storage)(/|\b|$)""")
 
     /** The first phone path among a tool call's path arguments (resolved), or null. */
     fun phonePathIn(call: ToolCall, ws: String = AgentPaths.WORKSPACE): String? {
