@@ -26,6 +26,13 @@ object AgentPhone {
     /** A shell command / python code that touches the phone storage. */
     fun mentionsPhone(text: String): Boolean = MENTION.containsMatchIn(text)
 
+    /** Returns the user-facing denial when either independent gate is closed; null means access is allowed. */
+    fun accessDeniedMessage(path: String, wholePhoneOptIn: Boolean, allFilesAccess: Boolean): String? = when {
+        !wholePhoneOptIn -> optInDeniedMessage(path)
+        !allFilesAccess -> deniedMessage(path)
+        else -> null
+    }
+
     /** Whole-phone access is a separate opt-in from Android's broad-storage permission. */
     fun optInDeniedMessage(path: String): String =
         "Error: whole-phone storage access is disabled ($path). The user must explicitly enable " +
