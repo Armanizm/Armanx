@@ -222,7 +222,7 @@ class Screens42Test {
     @Test fun chatMenusAreShortAndTheSameInBothModes() {
         fun topLabels(mode: ChatMode, name: String): List<String> {
             val (a, _) = projectsTab(false, "en", mode)
-            a.window.decorView.findViewWithTag<View>("tab-chat").performClick(); idle()
+            priv<MainTabs>(a, "tabs").select(com.ayar.agent.chat.TabNav.Tab.CHAT); idle()
             val b = a as BaseActivity
             b.invalidateOptionsMenu(); idle(); shadowOf(b).optionsMenu
             val d = b.showBranchMenu()!!
