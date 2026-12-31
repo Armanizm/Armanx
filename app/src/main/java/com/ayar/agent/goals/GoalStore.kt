@@ -3,6 +3,9 @@ package com.ayar.agent.goals
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.UUID
 
 /**
@@ -80,8 +83,18 @@ class GoalStore(val root: File) {
 
     private fun atomic(f: File, text: String) {
         val tmp = File(f.parentFile, f.name + ".tmp")
-        tmp.writeText(text)
-        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+        try {
+            tmp.writeText(text)
+            try {
+                Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            } catch (_: AtomicMoveNotSupportedException) {
+                // Same-directory replacement is still preferable to deleting the last good copy first.
+                Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+        } finally {
+            // A failed write/move must leave the previous destination intact and not accumulate stale temp files.
+            if (tmp.exists()) tmp.delete()
+        }
     }
 
     companion object {
