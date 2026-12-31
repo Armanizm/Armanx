@@ -13,7 +13,27 @@ import java.util.UUID
  * the current cycle). Every write goes to a temp file first and is renamed over the old one, so a kill mid-write never
  * leaves half a file. One lock for the whole store (goals change rarely; sessions are minutes long).
  */
-class GoalStore(val root: File) {
+internal interface GoalStoreFileOps {
+    fun write(file: File, text: String)
+    fun move(source: File, target: File, atomic: Boolean)
+}
+
+private object NioGoalStoreFileOps : GoalStoreFileOps {
+    override fun write(file: File, text: String) = file.writeText(text)
+
+    override fun move(source: File, target: File, atomic: Boolean) {
+        if (atomic) {
+            Files.move(source.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } else {
+            Files.move(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+}
+
+class GoalStore internal constructor(
+    val root: File,
+    private val fileOps: GoalStoreFileOps = NioGoalStoreFileOps,
+) {
     private val lock = Any()
 
     fun dir(id: String) = File(root, safe(id))
@@ -84,12 +104,12 @@ class GoalStore(val root: File) {
     private fun atomic(f: File, text: String) {
         val tmp = File(f.parentFile, f.name + ".tmp")
         try {
-            tmp.writeText(text)
+            fileOps.write(tmp, text)
             try {
-                Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                fileOps.move(tmp, f, atomic = true)
             } catch (_: AtomicMoveNotSupportedException) {
                 // Same-directory replacement is still preferable to deleting the last good copy first.
-                Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                fileOps.move(tmp, f, atomic = false)
             }
         } finally {
             // A failed write/move must leave the previous destination intact and not accumulate stale temp files.
