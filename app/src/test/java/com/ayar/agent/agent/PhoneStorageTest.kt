@@ -54,6 +54,11 @@ class PhoneStorageTest {
         assertTrue(AgentPhone.mentionsPhone("du -sh ~/storage/Download"))
         assertTrue(AgentPhone.mentionsPhone("find '/storage/emulated/0/DCIM' -name '*.jpg'"))
         assertTrue(AgentPhone.mentionsPhone("ls /storage/1234-ABCD/DCIM"))
+        // Shell redirections and pipelines can reference phone storage without whitespace before the path.
+        assertTrue(AgentPhone.mentionsPhone("cat >/sdcard/Download/out.txt"))
+        assertTrue(AgentPhone.mentionsPhone("cat 2>/storage/1234-ABCD/log.txt"))
+        assertTrue(AgentPhone.mentionsPhone("cat</sdcard/Download/in.txt"))
+        assertTrue(AgentPhone.mentionsPhone("printf x | tee /sdcard/Download/out.txt"))
         assertFalse(AgentPhone.mentionsPhone("ls /root/armanx-agent"))
         assertTrue(AgentPhone.deniedMessage("/sdcard/Download").contains("اجازهٔ دسترسی به همهٔ فایل‌ها"))
     }
