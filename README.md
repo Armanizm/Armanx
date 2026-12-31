@@ -82,11 +82,11 @@
 
 ## پیش‌فرض‌های امنیتی / Security defaults
 
-- **تأیید خودکار فرمان‌ها (`autoApprove`) پیش‌فرض خاموش است.** مدل آنلاین بدون تأیید شما فرمان شل اجرا نمی‌کند؛ روشن‌کردنش انتخاب صریح شماست و هشدار روشن دارد. نصب‌های موجود بعد از به‌روزرسانی یک بار همین انتخاب را صریح می‌بینند و تا جواب ندهند، حالت «با تأیید» فعال است.
+- **تأیید خودکار فرمان‌ها (`autoApprove`) پیش‌فرض خاموش است.** مدل آنلاین بدون تأیید شما فرمان شل اجرا نمی‌کند؛ روشن‌کردنش انتخاب صریح شماست و هشدار روشن دارد. نصب‌های موجود بعد از به‌روزرسانی یک بار همین انتخاب را صریح می‌بینند و تا جواب ندهند، حالت «با تأیید» فعال است. فقط جستجو و خواندن وب (فقط خواندنی) بدون پرسیدن انجام می‌شود تا سؤال ساده‌ای مثل آب‌وهوا اجازه نخواهد؛ دستور، ویرایش فایل و دسترسی بیرون از پروژه همچنان تأیید می‌خواهد.
 - **«کل حافظهٔ گوشی داخل لینوکس» opt-in جدا و پیش‌فرض خاموش است**؛ پوشهٔ مشترک از آن جداست. حالت خصوصی وقتی دسترسی به همهٔ فایل‌ها داده شده، پیش‌فرض روشن است.
 - توانایی‌های گوشی (مخاطبان، مکان، کنترل صفحه و…) همه پیش‌فرض خاموش و اختیاری‌اند. کلیدهای API رمزنگاری‌شده فقط روی گوشی می‌مانند و آنالیتیکسی در کار نیست.
 - گزارش آسیب‌پذیری: [`SECURITY.md`](SECURITY.md).
-- EN: autoApprove is off by default — the online model runs no shell command without your confirmation, and existing installs get a one-time explicit choice after updating. Whole-phone-storage access inside the guest Linux is a separate opt-in, off by default. Phone abilities are opt-in and off by default; API keys stay encrypted on the phone; no analytics. See `SECURITY.md`.
+- EN: autoApprove is off by default — the online model runs no shell command without your confirmation, and existing installs get a one-time explicit choice after updating. Only read-only web search/fetch runs without asking, so a plain weather question does not prompt; shell, edits and outside-project access still ask. Whole-phone-storage access inside the guest Linux is a separate opt-in, off by default. Phone abilities are opt-in and off by default; API keys stay encrypted on the phone; no analytics. See `SECURITY.md`.
 
 ## مجوزهای حساس / Sensitive permissions
 
