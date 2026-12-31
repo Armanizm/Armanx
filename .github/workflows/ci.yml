@@ -58,6 +58,11 @@ jobs:
           } > app/keystore.properties
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
+      - name: Embedded scripts in sync
+        run: |
+          python3 scripts/gen_scripts_kt.py
+          git diff --exit-code -- app/src/main/java/com/ayar/agent/runtime/GeneratedScripts.kt || { echo "::error::GeneratedScripts.kt is out of sync with scripts/ (run scripts/gen_scripts_kt.py)"; exit 1; }
+
       - name: Unit tests
         working-directory: app
         run: |
