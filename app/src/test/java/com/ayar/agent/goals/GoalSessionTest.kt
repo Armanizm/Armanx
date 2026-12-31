@@ -293,6 +293,27 @@ class GoalSessionTest {
         assertFalse(java.io.File(GoalStore(root).dir("g1"), "goal.json.tmp").exists())
     }
 
+    @Test fun store_fallback_move_failure_preserves_previous_file_and_cleans_temp() {
+        val root = tmp.newFolder("fallback-failure")
+        val stable = newGoal().copy(title = "stable")
+        GoalStore(root).save(stable)
+        val failing = GoalStore(root, object : GoalStoreFileOps {
+            override fun write(file: java.io.File, text: String) = file.writeText(text)
+            override fun move(source: java.io.File, target: java.io.File, atomic: Boolean) {
+                if (atomic) throw AtomicMoveNotSupportedException(source.path, target.path, "simulated filesystem")
+                throw IOException("fallback move failed")
+            }
+        })
+        try {
+            failing.save(stable.copy(title = "must-not-replace"))
+            fail("expected fallback move failure")
+        } catch (expected: IOException) {
+            assertEquals("fallback move failed", expected.message)
+        }
+        assertEquals("stable", GoalStore(root).get("g1")!!.title)
+        assertFalse(java.io.File(GoalStore(root).dir("g1"), "goal.json.tmp").exists())
+    }
+
     @Test fun store_survives_a_damaged_file() {
         val st = GoalStore(tmp.newFolder("bad"))
         st.save(newGoal())
