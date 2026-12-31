@@ -1,8 +1,8 @@
 {
-  "versionCode": 72,
-  "versionName": "5.26",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.26.apk",
-  "sha256": "5152b415b24bfd2ce7f110221e04a31ed33f0b8f73a8f57976058c141f597ddc",
-  "notes_fa": "5.26: کلید ذخیره‌شده واقعاً فعال می‌شود: اگر هنگام ذخیره کاری در حال اجرا باشد ریستارت لازم بعد از تمام شدنش خودش انجام می‌شود و دکمهٔ «الان ریستارت کن» هم هست؛ آزمایش FreeModel هم با مدل سریع‌تر و پیام «شلوغ، بعداً دوباره» برای 503.",
-  "notes_en": "5.26: A saved key really becomes active: saving one while work is running queues the needed restart for when it finishes, with a restart-now button too; the FreeModel test uses its faster model and calls a 503 busy, try again later."
+  "versionCode": 74,
+  "versionName": "5.27",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.27.apk",
+  "sha256": "e6d6347e2bfe15dd78399360f02c6d18bcfc11bc0be6c7d6f56c069060c127dc",
+  "notes_fa": "5.27: تغییر مهم: تأیید خودکار فرمان‌های مدل آنلاین دیگر پیش‌فرض روشن نیست. بعد از به‌روزرسانی یک بار انتخاب صریح می‌بینید و تا جواب ندهید حالت امن «با تأیید» فعال است. کل حافظهٔ گوشی داخل لینوکس هم opt-in جدا و پیش‌فرض خاموش شد. جستجو و خواندن وب (فقط خواندنی) دیگر اجازه نمی‌خواهد؛ دستور و ویرایش فایل همچنان تأیید می‌خواهد.",
+  "notes_en": "5.27: Important: auto-approve for the online model's commands is no longer on by default. After updating you will see a one-time explicit choice; until you answer, safe ask-first mode is active. Whole-phone-storage access in the guest Linux is now a separate opt-in, off by default. Read-only web search/fetch no longer asks; shell and file edits still ask."
 }

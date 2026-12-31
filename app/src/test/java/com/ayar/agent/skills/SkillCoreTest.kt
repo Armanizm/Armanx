@@ -71,7 +71,7 @@ class SkillCoreTest {
 
     @Test fun starters_once_twelve_valid_and_deletions_respected() {
         val s = store()
-        assertEquals(14, s.seedStarters())
+        assertEquals(15, s.seedStarters())
         for (k in SkillStarters.ALL) assertNull(k.name, SkillValidate.check(k))
         assertTrue(s.get("analyze-source-project")!!.title == "تحلیل سورس پروژه")
         assertTrue(s.get("apply-code-change")!!.title == "اعمال تغییر در کد")
