@@ -176,14 +176,20 @@ class AgentExec(
         // 3.0.1: phone paths without "All files access": a clear message instead of "not found" / an empty folder
         val phoneArg = AgentPhone.phonePathIn(call, ws)
         if (phoneArg != null) {
-            if (!settings.phoneStorageInLinux) return@withContext ToolResult(false, AgentPhone.optInDeniedMessage(phoneArg))
-            if (!storageGranted()) { storageDenied = true; return@withContext ToolResult(false, AgentPhone.deniedMessage(phoneArg)) }
+            val denied = AgentPhone.accessDeniedMessage(phoneArg, settings.phoneStorageInLinux, storageGranted())
+            if (denied != null) {
+                if (settings.phoneStorageInLinux) storageDenied = !storageGranted()
+                return@withContext ToolResult(false, denied)
+            }
         }
         if (call.name == AgentTools.RUN_SHELL || call.name == AgentTools.PYTHON) {
             val text = call.str("command") + " " + call.str("code")
             if (AgentPhone.mentionsPhone(text)) {
-                if (!settings.phoneStorageInLinux) return@withContext ToolResult(false, AgentPhone.optInDeniedMessage("/sdcard"))
-                if (!storageGranted()) { storageDenied = true; return@withContext ToolResult(false, AgentPhone.deniedMessage("/sdcard")) }
+                val denied = AgentPhone.accessDeniedMessage("/sdcard", settings.phoneStorageInLinux, storageGranted())
+                if (denied != null) {
+                    if (settings.phoneStorageInLinux) storageDenied = !storageGranted()
+                    return@withContext ToolResult(false, denied)
+                }
             }
         }
         // 3.4 «بازگرداندن»: a step snapshot before anything changes project files
