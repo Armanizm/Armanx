@@ -57,6 +57,15 @@ class PhoneStorageTest {
         assertTrue(AgentPhone.deniedMessage("/sdcard/Download").contains("اجازهٔ دسترسی به همهٔ فایل‌ها"))
     }
 
+    @Test fun wholePhoneStorageRequiresBothIndependentGates() {
+        assertTrue(AgentPhone.accessDeniedMessage("/sdcard/Download", false, true)!!.contains("whole-phone storage access is disabled"))
+        assertTrue(AgentPhone.accessDeniedMessage("/sdcard/Download", true, false)!!.contains("All files access"))
+        assertEquals(null, AgentPhone.accessDeniedMessage("/sdcard/Download", true, true))
+        // The shared Download/Armanx mount is intentionally not classified as whole-phone storage.
+        assertFalse(AgentPaths.isPhone("/root/armanx/Projects"))
+        assertFalse(AgentPaths.isPhone("/root/projects/shared"))
+    }
+
     @Test fun promptNamesTheDownloadFolder() {
         val tools = AgentTools.available(ToolEnv(python = true))
         val on = AgentPrompt.system(tools, AgentPaths.WORKSPACE, 15, null, phoneStorage = true)
