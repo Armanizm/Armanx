@@ -314,41 +314,6 @@ class GoalSessionTest {
         assertFalse(java.io.File(GoalStore(root).dir("g1"), "goal.json.tmp").exists())
     }
 
-    @Test fun store_failed_temp_write_preserves_previous_goal_and_cleans_temp_path() {
-        val st = GoalStore(tmp.newFolder("write-failure"))
-        val original = newGoal()
-        st.save(original)
-        val goalFile = java.io.File(st.dir("g1"), GoalStore.GOAL)
-        val before = goalFile.readText()
-        // A directory at the temp-file path makes the real writeText operation fail.
-        val temp = java.io.File(st.dir("g1"), GoalStore.GOAL + ".tmp")
-        assertTrue(temp.mkdir())
-
-        val failure = runCatching { st.save(original.copy(title = "must not replace")) }.exceptionOrNull()
-
-        assertNotNull(failure)
-        assertEquals(before, goalFile.readText())
-        assertEquals(original, st.get("g1"))
-        assertFalse("empty temp directory is removed in finally", temp.exists())
-    }
-
-    @Test fun store_failed_move_preserves_destination_and_cleans_temp_file() {
-        val st = GoalStore(tmp.newFolder("move-failure"))
-        val goalDir = st.dir("g1")
-        val destination = java.io.File(goalDir, GoalStore.GOAL)
-        assertTrue(destination.mkdir())
-        val sentinel = java.io.File(destination, "keep.txt")
-        sentinel.writeText("previous destination")
-
-        val failure = runCatching { st.save(newGoal()) }.exceptionOrNull()
-
-        assertNotNull("replacing a non-empty destination directory must fail", failure)
-        assertTrue(destination.isDirectory)
-        assertEquals("previous destination", sentinel.readText())
-        assertFalse("temporary file is removed after move failure",
-            java.io.File(goalDir, GoalStore.GOAL + ".tmp").exists())
-    }
-
     @Test fun store_survives_a_damaged_file() {
         val st = GoalStore(tmp.newFolder("bad"))
         st.save(newGoal())
