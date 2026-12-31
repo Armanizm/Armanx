@@ -26,6 +26,12 @@ object AgentPhone {
     /** A shell command / python code that touches the phone storage. */
     fun mentionsPhone(text: String): Boolean = MENTION.containsMatchIn(text)
 
+    /** Whole-phone access is a separate opt-in from Android's broad-storage permission. */
+    fun optInDeniedMessage(path: String): String =
+        "Error: whole-phone storage access is disabled ($path). The user must explicitly enable " +
+            "\"کل حافظهٔ گوشی داخل لینوکس\" in Nova's advanced settings before this path can be used. " +
+            "The shared Download/Armanx folder remains available separately. Do not retry this path in this run."
+
     fun deniedMessage(path: String): String =
         "Error: no permission for phone storage ($path). Android's \"All files access\" is not granted to Nova, so " +
             "/sdcard (Downloads = /sdcard/Download) cannot be read or written. Tell the user in Persian: " +
