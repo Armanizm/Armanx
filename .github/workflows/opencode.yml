@@ -28,10 +28,15 @@ jobs:
       - run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - uses: anomalyco/opencode/github@latest
+      # Pinned to OpenCode 1.19.6: 2.x removed `opencode github run`, which the action calls.
+      - name: Install OpenCode 1.19.6
+        run: |
+          curl -fsSL https://opencode.ai/install | VERSION=1.19.6 bash
+          echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+      - name: Run OpenCode
+        run: opencode github run
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-        with:
-          model: opencode/deepseek-v4.1-flash-free
-          use_github_token: true
+          MODEL: opencode/deepseek-v4.1-flash-free
+          USE_GITHUB_TOKEN: "true"
