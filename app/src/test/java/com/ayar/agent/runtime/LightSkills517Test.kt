@@ -91,7 +91,7 @@ class LightSkills517Test {
         File(root, SkillStore.STARTERS_MARKER).writeText("1")
         val s = SkillStore(root, clock = { 5000L })
         // 5.18-5.21 seed keyless-web, test-built-app, deep-read and the two Persian skills on the same path, so an old install gets all once
-        assertEquals(9, s.seedStarters())
+        assertEquals(10, s.seedStarters())
         val got = s.get("project-work")!!
         assertEquals("کار پروژه", got.title)
         assertEquals("starter", got.source)

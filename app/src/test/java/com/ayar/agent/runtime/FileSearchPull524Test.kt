@@ -59,7 +59,7 @@ class FileSearchPull524Test {
             SkillStore.VOICE_TEXT_MARKER, SkillStore.MIRROR_INSTALL_MARKER, SkillStore.UI_DESIGN_MARKER,
         )) File(root, m).writeText("1")
         val s = SkillStore(root, clock = { 5000L })
-        assertEquals(1, s.seedStarters())
+        assertEquals(2, s.seedStarters())
         val got = s.get("my-files-search")!!
         assertEquals("جست‌وجوی فایل‌های من", got.title)
         assertEquals("starter", got.source)
