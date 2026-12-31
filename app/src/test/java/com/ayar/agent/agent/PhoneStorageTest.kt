@@ -53,6 +53,7 @@ class PhoneStorageTest {
         assertTrue(AgentPhone.mentionsPhone("ls -la /sdcard/Download"))
         assertTrue(AgentPhone.mentionsPhone("du -sh ~/storage/Download"))
         assertTrue(AgentPhone.mentionsPhone("find '/storage/emulated/0/DCIM' -name '*.jpg'"))
+        assertTrue(AgentPhone.mentionsPhone("ls /storage/1234-ABCD/DCIM"))
         assertFalse(AgentPhone.mentionsPhone("ls /root/armanx-agent"))
         assertTrue(AgentPhone.deniedMessage("/sdcard/Download").contains("اجازهٔ دسترسی به همهٔ فایل‌ها"))
     }
