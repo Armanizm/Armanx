@@ -48,6 +48,9 @@ class PhoneStorageTest {
         fun call(name: String, vararg kv: Pair<String, String>) = ToolCall("c", name, JSONObject().apply { kv.forEach { put(it.first, it.second) } })
         assertEquals("/sdcard/Download", AgentPhone.phonePathIn(call(AgentTools.LIST, "path" to "/sdcard/Download")))
         assertEquals("/sdcard/Download/x.txt", AgentPhone.phonePathIn(call(AgentTools.COPY, "src" to "a.txt", "dest" to "/sdcard/Download/x.txt")))
+        // Normalization must happen before the storage policy check: traversal can resolve into phone storage.
+        assertEquals("/sdcard/Download/secret.txt", AgentPhone.phonePathIn(call(AgentTools.READ,
+            "path" to "/root/armanx-agent/../../sdcard/Download/secret.txt")))
         assertNull(AgentPhone.phonePathIn(call(AgentTools.READ, "path" to "notes.txt")))
         assertNull(AgentPhone.phonePathIn(call(AgentTools.RUN_SHELL, "command" to "ls /sdcard")))
         assertTrue(AgentPhone.mentionsPhone("ls -la /sdcard/Download"))
@@ -59,7 +62,11 @@ class PhoneStorageTest {
         assertTrue(AgentPhone.mentionsPhone("cat 2>/storage/1234-ABCD/log.txt"))
         assertTrue(AgentPhone.mentionsPhone("cat</sdcard/Download/in.txt"))
         assertTrue(AgentPhone.mentionsPhone("printf x | tee /sdcard/Download/out.txt"))
+        assertTrue(AgentPhone.mentionsPhone("printf x; cat /storage/1234-ABCD/DCIM/a.jpg"))
         assertFalse(AgentPhone.mentionsPhone("ls /root/armanx-agent"))
+        // Prefix lookalikes are ordinary paths, not phone-storage roots.
+        assertFalse(AgentPhone.mentionsPhone("cat /storageX/private.txt"))
+        assertFalse(AgentPhone.mentionsPhone("cat /sdcard-backup/private.txt"))
         assertTrue(AgentPhone.deniedMessage("/sdcard/Download").contains("اجازهٔ دسترسی به همهٔ فایل‌ها"))
     }
 
