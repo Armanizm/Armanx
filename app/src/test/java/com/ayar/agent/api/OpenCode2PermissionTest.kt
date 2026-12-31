@@ -59,7 +59,9 @@ class OpenCode2PermissionTest {
         val on = GuestSetup.opencodeConfig(true, local = LocalLlm.ProviderSpec(listOf(LocalLlm.DEFAULT_MODEL), 8765, "k", 8192))
         val off = JSONObject(GuestSetup.opencodeConfig(false, on, LocalLlm.ProviderSpec(listOf(LocalLlm.DEFAULT_MODEL), 8765, "k", 8192)))
         val p = off.getJSONObject("permission")
-        for (k in listOf("bash", "edit", "webfetch", "external_directory")) assertEquals(k, "ask", p.getString(k))
+        for (k in listOf("bash", "edit", "external_directory")) assertEquals(k, "ask", p.getString(k))
+        // read-only web tier: search/fetch never ask, so a plain question does not nag twice
+        for (k in listOf("websearch", "webfetch")) assertEquals(k, "allow", p.getString(k))
         assertEquals(false, GuestSetup.isAutoApprove(off.toString()))
         assertTrue(off.getJSONObject("provider").has(LocalLlm.PROVIDER_ID))
         // the offline agents stay in the config, but they are only for the on-phone model
