@@ -40,13 +40,12 @@ import java.io.File
  * the user flips it ([switchMode]); it replaces the host with the other mode's main chat, without animation.
  */
 class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
-    val nav = TabNav(Tab.CHAT)
+    val nav = TabNav(Tab.of(a.intent.getStringExtra(EXTRA_TAB)))
     private lateinit var frame: FrameLayout
     private var chat: View? = null
     private var projectsPanel: View? = null
     private var projects: ProjectsList? = null
     private var history: HistoryList? = null
-    private val tabLabels = HashMap<Tab, TextView>()
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() { if (nav.back()) apply() }
     }
