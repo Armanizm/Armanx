@@ -131,8 +131,8 @@ class Screens42Test {
         App.hub.settings.mainSessionId = "s1"
         val cls = if (mode == ChatMode.OFFLINE) OfflineChatActivity::class.java else ChatActivity::class.java
         val a = Robolectric.buildActivity(cls, Intent(App.instance, cls).putExtra(MainTabs.EXTRA_MAIN, true)).setup().get(); idle()
-        a.window.decorView.findViewWithTag<View>("tab-projects").performClick(); idle()
         val tabs = priv<MainTabs>(a, "tabs")
+        tabs.select(com.ayar.agent.chat.TabNav.Tab.PROJECTS); idle()
         val h = priv<HistoryList>(tabs, "history")
         h.showForTest(sessions(lang == "fa"), chats(lang == "fa")); idle()
         return a to h
