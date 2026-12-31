@@ -85,7 +85,7 @@ class PersianSkills521Test {
         File(root, SkillStore.TEST_BUILT_APP_MARKER).writeText("1")
         File(root, SkillStore.DEEP_READ_MARKER).writeText("1")
         val s = SkillStore(root, clock = { 5000L })
-        assertEquals(5, s.seedStarters())
+        assertEquals(6, s.seedStarters())
         val writing = s.get("persian-writing-light")!!
         assertEquals("نگارش فارسی", writing.title)
         assertEquals("starter", writing.source)

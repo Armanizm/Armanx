@@ -1116,7 +1116,30 @@ if __name__ == '__main__':
 5. نمایه فقط روی گوشی است و هیچ فایلی از گوشی بیرون نمی‌رود؛ این را اگر کاربر پرسید روشن بگو.""",
     )
 
-    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE, PROJECT_WORK, KEYLESS_WEB, TEST_BUILT_APP, DEEP_READ, PERSIAN_WRITING, VOICE_TEXT, MIRROR_INSTALL, UI_DESIGN, MY_FILES_SEARCH)
+    /**
+     * 5.28 «کدنویسی فشرده»: a light lean-coding skill based on the nano-coding idea of NVlabs/nanolize
+     * (Apache-2.0; own condensed Persian rewrite, no code copied). Nova picks it herself for writing,
+     * fixing or refactoring code, including project mode and building Android apps inside Linux; plain
+     * chat and non-code writing never pay for it.
+     */
+    val NANO_CODING = Skill(
+        name = "nano-coding",
+        title = "کدنویسی فشرده",
+        description = "کدنویسی فشرده و تمیز: نقشهٔ شعاع اثر، ساخت فقط محدودهٔ خواسته‌شده، نردبان بازاستفاده، بدون کلاس‌های تک‌مصرفی و ساختار تخت، یک تست کوچک و یک بار تا توقف؛ شامل حالت پروژه و ساخت اپ اندروید داخل لینوکس. برای گفت‌وگوی ساده و نوشتن غیرکد نیست.",
+        trigger = "کد کدنویسی فشرده تمیز بازنویسی رفع باگ اصلاح ساخت پروژه اسکریپت nano coding lean compact refactor fix bug rewrite code script",
+        steps = """این مهارت برای نوشتن، ساختن، اصلاح یا بازنویسی کد است — در حالت پروژه و ساخت اپ اندروید داخل لینوکس هم؛ برای گفت‌وگوی ساده و نوشتن غیرکد از آن استفاده نکن.
+1. اول شعاع اثر را نقشه کن: درخواست، کد لمس‌شده و فراخوان‌ها را بخوان و محل‌های اثر (فراخوان‌ها، تست‌ها، فیکسچرها، کانفیگ‌ها) را نام ببر و پوشه‌های نامرتبط را نگرد. در کد موجود لایه‌ها و قراردادها و نام‌گذاری مخزن را نگه دار و ریشهٔ باگ را یک بار در کد مشترک درست کن.
+2. فقط محدودهٔ خواسته‌شده را بساز: قابلیت و گزینه و حالت و قلاب نخواسته اضافه نکن؛ خواستهٔ مبهم کوچک‌ترین هستهٔ کارآمد را می‌گیرد.
+3. نردبان بازاستفاده، اولین گزینهٔ کارآمد: نخواسته را حذف کن، بعد کد موجود مخزن، بعد کتابخانهٔ استاندارد و پلتفرم، بعد بسته‌های نصب‌شدهٔ محیط (برای چند خط وابستگی تازه اضافه نکن) و آخر کمترین کد مستقیم با کمترین گزینه‌ها.
+4. بدون تشریفات تک‌مصرفی: برای کلاس یا واسط یا کارخانه یا پوششی که فقط یک فراخوان دارد نساز؛ تا فراخوان دوم نیامده تابع ساده و دادهٔ خالص و مقدار بومی (dict، tuple، آرایه، dataclass) کافی است.
+5. پروژهٔ تازه: ساختار تخت (عمق حداکثر ۱) با یک تا سه فایل به‌هم‌پیوسته و بدون پوشهٔ base و factory و manager و adapter؛ یک حلقهٔ اصلی روشن روی یک شکل دادهٔ مشترک و کانفیگ ساده با مقدارهای مستقیم. از حالت دوم به بعد بخش مشترک را یک بار بنویس و تفاوت را پارامتر کن؛ برای چند مورد داده‌محور یک جدول ثابت و خوانا بساز.
+6. درستی و مرزها: معنی دقیق (x is None وقتی صفر و رشتهٔ خالی و لیست خالی معتبرند)، خطای روشن روی ورودی نامعتبر، فرار از تزریق و پرس‌وجوی پارامتری و نوشتن فایل با فایل موقت و جابه‌جایی اتمیک؛ محاسبهٔ ثابت را از حلقهٔ داغ بیرون ببر.
+7. یک بار، یک بررسی، بعد توقف: همهٔ محل‌های اثر را با هم به‌روز کن. فقط برای منطق غیرساده (شرط، حلقه، تجزیه‌گر، مرز، اپ تازه) یک تست کوچک اضافه کن؛ ویرایش ساده تست نمی‌خواهد. وقتی سبز شد دست نگه دار و دور دوم نرو.
+8. پایان را در یک تا دو خط بگو: چه بخش‌هایی عمداً انجام نشد یا بررسی نشد و چه چیزی تست نشد.
+بر اساس ایدهٔ nano-coding از NVlabs/nanolize با مجوز Apache-2.0؛ نسخهٔ سبک و بازنویسی‌شدهٔ نوا.""",
+    )
+
+    val ALL = listOf(SORT_DOWNLOADS, PDF_SUMMARY, PHONE_STATUS, ANALYZE_SOURCE, APPLY_CODE_CHANGE, PROJECT_WORK, KEYLESS_WEB, TEST_BUILT_APP, DEEP_READ, PERSIAN_WRITING, VOICE_TEXT, MIRROR_INSTALL, UI_DESIGN, MY_FILES_SEARCH, NANO_CODING)
 
     /** 4.2: English title and description of each starter (the steps stay as written: only the model reads them). */
     val EN: Map<String, Pair<String, String>> = mapOf(
@@ -1133,6 +1156,7 @@ if __name__ == '__main__':
         VOICE_TEXT.name to ("Text for voice" to "Preparing Persian text for voiceover and text-to-speech: spoken rewriting, numbers, dates and amounts spelled out, and diacritics only on ambiguous words. Not for readable text."),
         UI_DESIGN.name to ("UI design" to "Designing a page or app interface: contrast, spacing and typography, empty, loading and error states, Persian right-to-left, and an accessibility and delivery checklist. Not for plain chat."),
         MY_FILES_SEARCH.name to ("Search my files" to "Semantic search inside the user's own phone files and screenshots, only in folders the user allowed; document and PDF text and Persian OCR of images. Not for plain chat."),
+        NANO_CODING.name to ("Nano coding" to "Lean, compact coding: map blast radius first, build only the requested scope, reuse ladder, no single-caller classes or wrappers, flat structure for new projects, one small test for non-trivial logic, one pass then stop; includes project mode and building Android apps inside Linux. Not for plain chat or non-code writing."),
         APPLY_CODE_CHANGE.name to ("Apply a code change" to "Makes one specific change in the project source (fix a bug, add a feature, change a text) with small edit_file edits; every step can be undone, and the changes are explained at the end."),
     )
 

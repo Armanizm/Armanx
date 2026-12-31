@@ -309,7 +309,7 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
     /** The starter skills, once per install (deleting them later is respected). */
     fun seedStarters(fa: Boolean = true): Int = synchronized(lock) {
         val marker = File(root, STARTERS_MARKER)
-        if (marker.isFile) return seedProjectWork(fa) + seedKeylessWeb(fa) + seedTestBuiltApp(fa) + seedDeepRead(fa) + seedPersianWriting(fa) + seedVoiceText(fa) + seedMirrorInstall(fa) + seedUiDesign(fa) + seedMyFilesSearch(fa)
+        if (marker.isFile) return seedProjectWork(fa) + seedKeylessWeb(fa) + seedTestBuiltApp(fa) + seedDeepRead(fa) + seedPersianWriting(fa) + seedVoiceText(fa) + seedMirrorInstall(fa) + seedUiDesign(fa) + seedMyFilesSearch(fa) + seedNanoCoding(fa)
         root.mkdirs()
         var n = 0
         val now = clock()
@@ -326,6 +326,7 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
         File(root, VOICE_TEXT_MARKER).writeText(now.toString())
         File(root, MIRROR_INSTALL_MARKER).writeText(now.toString())
         File(root, UI_DESIGN_MARKER).writeText(now.toString())
+        File(root, NANO_CODING_MARKER).writeText(now.toString())
         syncAll()
         n
     }
@@ -511,6 +512,26 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
         return n
     }
 
+    /**
+     * 5.28: installs that already seeded the starters get «کدنویسی فشرده» once, so Nova knows it exists
+     * and picks it herself for coding, fixing and refactoring. Deleting it later is respected.
+     */
+    private fun seedNanoCoding(fa: Boolean): Int {
+        val marker = File(root, NANO_CODING_MARKER)
+        if (marker.isFile) return 0
+        root.mkdirs()
+        val now = clock()
+        var n = 0
+        if (read(SkillStarters.NANO_CODING.name) == null) {
+            val v = SkillStarters.shown(SkillStarters.NANO_CODING, fa)
+                .copy(created = now, updated = now, source = "starter", note = "starter")
+            write(v); snapshot(v); n = 1
+        }
+        marker.writeText(now.toString())
+        if (n > 0) syncAll()
+        return n
+    }
+
     private fun atomic(f: File, text: String) {
         f.parentFile?.mkdirs()
         val tmp = File(f.parentFile, f.name + ".tmp")
@@ -530,6 +551,7 @@ class SkillStore(val root: File, private val sync: SkillSync = SkillSync { }, pr
         const val MIRROR_INSTALL_MARKER = ".starter-mirror-install"
         const val UI_DESIGN_MARKER = ".starter-ui-design"
         const val MY_FILES_SEARCH_MARKER = ".starter-my-files-search"
+        const val NANO_CODING_MARKER = ".starter-nano-coding"
         const val KEEP_VERSIONS = 20
         const val MAX_ENTRIES = 300; const val MAX_FILE = 64_000L; const val MAX_TOTAL = 2_000_000L
     }
