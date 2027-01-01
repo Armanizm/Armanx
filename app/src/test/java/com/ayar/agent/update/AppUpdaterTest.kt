@@ -52,4 +52,18 @@ class AppUpdaterTest {
         assertEquals("نسخهٔ پایدار", info.notes)
         assertEquals(listOf(AppUpdater.RELEASE_VERSION_URL, AppUpdater.VERSION_URL), calls)
     }
+
+    @Test fun fallsBackWhenReleaseMetadataFailsValidation() {
+        val calls = mutableListOf<String>()
+        val info = AppUpdater.loadInfo(false) { url ->
+            calls += url
+            if (url == AppUpdater.RELEASE_VERSION_URL) {
+                """{"versionCode":81,"versionName":"5.34","apk":"https://evil.example/Armanx.apk","sha256":"bad"}"""
+            } else {
+                """{"versionCode":80,"versionName":"5.33","apk":"https://github.com/Armanizm/Nova_AI/releases/download/v5.33/Armanx-5.33.apk","sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}"""
+            }
+        }
+        assertEquals(80L, info.code)
+        assertEquals(listOf(AppUpdater.RELEASE_VERSION_URL, AppUpdater.VERSION_URL), calls)
+    }
 }
