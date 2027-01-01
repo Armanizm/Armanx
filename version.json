@@ -1,8 +1,8 @@
 {
-  "versionCode": 75,
-  "versionName": "5.28",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.28.apk",
-  "sha256": "17edd747e3b53e45ffdefb205c89da9a480db1294359bf66933a42af41db6837",
-  "notes_fa": "5.28: تغییر مهم: تأیید خودکار فرمان‌های مدل آنلاین دیگر پیش‌فرض روشن نیست. بعد از به‌روزرسانی یک بار انتخاب صریح می‌بینید و تا جواب ندهید حالت امن «با تأیید» فعال است. کل حافظهٔ گوشی داخل لینوکس هم opt-in جدا و پیش‌فرض خاموش شد. جستجو و خواندن وب (فقط خواندنی) دیگر اجازه نمی‌خواهد؛ دستور و ویرایش فایل همچنان تأیید می‌خواهد.",
-  "notes_en": "5.28: Important: auto-approve for the online model's commands is no longer on by default. After updating you will see a one-time explicit choice; until you answer, safe ask-first mode is active. Whole-phone-storage access in the guest Linux is now a separate opt-in, off by default. Read-only web search/fetch no longer asks; shell and file edits still ask."
+  "versionCode": 76,
+  "versionName": "5.29",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.29.apk",
+  "sha256": "ecff7bdb709a3fd0eee1a97ce63b2a7c4cb82c47e2a35cb30b7df3ebbf44b5de",
+  "notes_fa": "5.29: تغییر مهم: تأیید خودکار فرمان‌های مدل آنلاین دیگر پیش‌فرض روشن نیست. بعد از به‌روزرسانی یک بار انتخاب صریح می‌بینید و تا جواب ندهید حالت امن «با تأیید» فعال است. کل حافظهٔ گوشی داخل لینوکس هم opt-in جدا و پیش‌فرض خاموش شد. جستجو و خواندن وب (فقط خواندنی) دیگر اجازه نمی‌خواهد؛ دستور و ویرایش فایل همچنان تأیید می‌خواهد.",
+  "notes_en": "5.29: Important: auto-approve for the online model's commands is no longer on by default. After updating you will see a one-time explicit choice; until you answer, safe ask-first mode is active. Whole-phone-storage access in the guest Linux is now a separate opt-in, off by default. Read-only web search/fetch no longer asks; shell and file edits still ask."
 }
