@@ -50,7 +50,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         override fun handleOnBackPressed() { if (nav.back()) apply() }
     }
 
-    /** 5.1: Nova lives at the top centre of the chat (between the tabs), not beside messages. */
+    /** 5.1: Nova stays in the physical top-right corner of the chat header, never beside messages. */
     val nova: NovaView = NovaView(a, circular = true).apply { tag = "header-nova" }
 
     /** Nova's live face, driven by the chat screen from the run's real status. */
@@ -72,8 +72,8 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             tag = "header-brand"
             setTextColor(color(R.color.text))
         }
-        outer.addView(brand, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL).apply {
-            marginStart = dp(54)
+        outer.addView(brand, FrameLayout.LayoutParams(-2, -2, Gravity.LEFT or Gravity.CENTER_VERTICAL).apply {
+            marginEnd = dp(54)
         })
         nova.apply {
             tag = "header-nova-menu"
@@ -81,7 +81,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             contentDescription = getString(R.string.mn_desc)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         }
-        outer.addView(nova, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.START or Gravity.CENTER_VERTICAL))
+        outer.addView(nova, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.RIGHT or Gravity.CENTER_VERTICAL))
         outer
     }
 
