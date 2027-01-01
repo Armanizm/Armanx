@@ -268,10 +268,11 @@ class InlineSpeechInput(
         return try {
             if (!SpeechRecognizer.isRecognitionAvailable(appContext)) false
             else {
-                val r = if (android.os.Build.VERSION.SDK_INT >= 31 &&
+                val onDevice = if (android.os.Build.VERSION.SDK_INT >= 31 &&
                     SpeechRecognizer.isOnDeviceRecognitionAvailable(appContext)) {
-                    SpeechRecognizer.createOnDeviceSpeechRecognizer(appContext)
-                } else SpeechRecognizer.createSpeechRecognizer(appContext)
+                    runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(appContext) }.getOrNull()
+                } else null
+                val r = onDevice ?: SpeechRecognizer.createSpeechRecognizer(appContext)
                 recognizer = r
                 r.setRecognitionListener(object : RecognitionListener {
                     override fun onReadyForSpeech(params: Bundle?) = Unit
