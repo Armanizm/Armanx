@@ -19,9 +19,8 @@ import kotlinx.coroutines.launch
  */
 object Composer35 {
     /**
-     * 3.5.1: every child fits inside the card at any width (360dp phones, long model names, large fonts): the model chip
-     * sits in a weighted slot and shrinks (its name ends in one «…»), the fixed buttons never move or get cut, and the
-     * card keeps the same 16dp inner padding on every side ([Tok.PAD]; the round buttons' own touch padding included).
+     * Composer layout: the text field sits above equally sized attachment and send/stop buttons; the card keeps
+     * consistent inner padding ([Tok.PAD]) and the fixed buttons never move or get cut.
      * Nothing in the card clips: the send button's soft shadow may draw over the card edge.
      */
     fun card(a: Activity, input: EditText, attach: View, shield: View, send: View): LinearLayout {
@@ -41,9 +40,9 @@ object Composer35 {
         fun add(v: View, lp: LinearLayout.LayoutParams) { (v.parent as? android.view.ViewGroup)?.removeView(v); row.addView(v, lp) }
         add(attach, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)).apply { marginStart = -a.dp(10) })
         add(shield, LinearLayout.LayoutParams(a.dp(Tok.SHIELD), a.dp(Tok.SHIELD)).apply { marginStart = a.dp(2) })
-        shield.visibility = View.GONE // 4.1: minimal composer (＋, model, mic, send); approvals live in Settings → پیشرفته → عامل
+        shield.visibility = View.GONE // Minimal composer: attachment and send/stop; approvals remain in advanced settings.
         row.addView(View(a), LinearLayout.LayoutParams(0, a.dp(1), 1f))
-        add(send, LinearLayout.LayoutParams(a.dp(Tok.SEND), a.dp(Tok.SEND)).apply { marginStart = a.dp(4) })
+        add(send, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)).apply { marginStart = a.dp(4) })
         card.addView(row, matchWrap().apply { topMargin = a.dp(4) })
         return card
     }
