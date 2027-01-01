@@ -30,14 +30,13 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * 4.0 main screen: the app opens straight on the chat. The main chat activity of the current mode (ChatActivity online,
- * OfflineChatActivity offline, started with [EXTRA_MAIN]) is the one host: the action bar holds the settings gear and
- * the tabs «چت» · «پروژه‌ها» (4.1: no «ابزارها» tab: the agent opens tools from the chat with in-chat buttons, and the
- * full list stays in Settings → «پیشرفته»). The tabs swap views inside one frame (no new activity, so switching is
- * instant and the chat keeps its scroll, draft and streaming answer). «پروژه‌ها» is the [ProjectsList] plus the history
- * of past chats of every folder ([HistoryList]); tapping a project opens its own chat ([ProjectChat]), never the main
- * one. Back on Projects returns to Chat; Back on Chat leaves the app ([TabNav]). The online/offline switch is a chip in the chat's header row and only
- * the user flips it ([switchMode]); it replaces the host with the other mode's main chat, without animation.
+ * Main chat host: the app opens straight on Chat. The main chat activity of the current mode (ChatActivity online,
+ * OfflineChatActivity offline, started with [EXTRA_MAIN]) keeps the conversation as the primary surface. Nova's owl
+ * opens the secondary menu (Projects, Settings and More); Projects swaps into the [ProjectsList] and [HistoryList]
+ * inside the same frame, so the chat keeps its scroll, draft and streaming answer. Tapping a project opens its own
+ * chat ([ProjectChat]), never the main one. Back on Projects returns to Chat; Back on Chat leaves the app ([TabNav]).
+ * The online/offline switch is a chip in the chat header and only the user flips it ([switchMode]); it replaces the
+ * host with the other mode's main chat, without animation.
  */
 class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     val nav = TabNav(Tab.of(a.intent.getStringExtra(EXTRA_TAB)))
@@ -46,85 +45,62 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     private var projectsPanel: View? = null
     private var projects: ProjectsList? = null
     private var history: HistoryList? = null
-    private val tabLabels = HashMap<Tab, TextView>()
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() { if (nav.back()) apply() }
     }
 
-    /** 5.1: Nova lives at the top centre of the chat (between the tabs), not beside messages. */
+    /** 5.1: Nova stays in the physical top-right corner of the chat header, never beside messages. */
     val nova: NovaView = NovaView(a, circular = true).apply { tag = "header-nova" }
 
     /** Nova's live face, driven by the chat screen from the run's real status. */
     fun setNovaState(state: NovaState) { if (nova.state != state) nova.setState(state) }
 
-    /** The tab bar (goes into the action bar). */
+    /** The compact chat header (goes into the action bar). */
     val bar: View = buildBar()
 
     init { a.onBackPressedDispatcher.addCallback(a, back) }
 
-    private lateinit var menuButton: View
-
+    /** A quiet single-entry header: Nova's owl is the menu and the only persistent navigation control. */
     private fun buildBar(): View = with(a) {
-        // 5.6: Nova sits at the exact centre of the screen (under the camera). The bar is symmetric:
-        // settings gear at the start edge (right in Persian), the ⋮ at the end edge (left in Persian),
-        // both 48dp, the tab pill centred between them and Nova overlaid on the bar's own centre.
-        // The platform action-bar ⋮ is hidden in the main chat (BaseActivity.branchMenuInCustomBar),
-        // so nothing outside this view can push her off-centre.
-        val outer = FrameLayout(this).apply { setPadding(dp(8), dp(2), dp(8), dp(2)); tag = "main-tabs" }
-        val seg = horizontal(this).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(4), dp(4), dp(4), dp(4))
-            background = rounded(color(R.color.chip_bg), Tok.PILL, outline())
+        val outer = FrameLayout(this).apply {
+            setPadding(dp(12), dp(2), dp(12), dp(2))
+            tag = "main-chat-header"
         }
-        // the tabs split around a Nova-sized gap; each tab keeps half the remaining width
-        for ((t, label) in listOf(Tab.CHAT to R.string.tab_chat, Tab.PROJECTS to R.string.tab_projects)) {
-            val tv = textView(getString(label), 15f).apply {
-                medium(); gravity = Gravity.CENTER; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
-                textAlignment = View.TEXT_ALIGNMENT_CENTER // 4.0.1: textView() sets TEXT_START, which beat gravity
-                setPadding(dp(6), dp(10), dp(6), dp(10)); minHeight = dp(44)
-                isClickable = true; isFocusable = true; tag = "tab-" + t.key
-                setOnClickListener { select(t) }
-            }
-            tabLabels[t] = tv
-            seg.addView(tv, LinearLayout.LayoutParams(0, -2, 1f))
-            if (t == Tab.CHAT) seg.addView(View(this).apply { tag = "nova-gap" },
-                LinearLayout.LayoutParams(dp(NOVA_HEADER_DP), dp(1)))
+        val brand = textView("Nova", 17f).apply {
+            medium()
+            tag = "header-brand"
+            setTextColor(color(R.color.text))
         }
-        // tab pill centred between the two 48dp edge buttons (equal margins keep its centre = screen centre)
-        outer.addView(seg, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply {
-            marginStart = dp(54); marginEnd = dp(54)
+        outer.addView(brand, FrameLayout.LayoutParams(-2, -2, Gravity.LEFT or Gravity.CENTER_VERTICAL).apply {
+            marginEnd = dp(54)
         })
-        fun edgeButton(tag: String, icon: Int, desc: Int, onClick: () -> Unit) = FrameLayout(this).apply {
-            this.tag = tag; isClickable = true; isFocusable = true
-            contentDescription = getString(desc)
-            background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(color(R.color.accent_soft)),
-                rounded(color(R.color.chip_bg), Tok.PILL, outline()), null)
-            addView(lucide(icon, 20), FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-            setOnClickListener { onClick() }
+        nova.apply {
+            tag = "header-nova-menu"
+            setOnClickListener { showMainMenu() }
+            contentDescription = getString(R.string.mn_desc)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         }
-        val gear = edgeButton("tab-settings", R.drawable.ic_l_settings, R.string.settings) {
-            startActivity(android.content.Intent(this@with, SettingsActivity::class.java))
-        }
-        outer.addView(gear, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.START or Gravity.CENTER_VERTICAL))
-        menuButton = edgeButton("tab-menu", R.drawable.ic_l_ellipsis_vertical, R.string.mn_desc) {
-            if (showBranchMenu() == null) openOptionsMenu()
-        }
-        outer.addView(menuButton, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.END or Gravity.CENTER_VERTICAL))
-        // Nova last, overlaid on the exact centre of the whole bar
-        outer.addView(nova, FrameLayout.LayoutParams(dp(NOVA_HEADER_DP), dp(NOVA_HEADER_DP), Gravity.CENTER))
-        styleTabs()
+        outer.addView(nova, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.RIGHT or Gravity.CENTER_VERTICAL))
         outer
     }
 
-    private fun styleTabs() = with(a) {
-        if (::menuButton.isInitialized) menuButton.visibility = if (nav.current == Tab.CHAT) View.VISIBLE else View.GONE
-        for ((t, tv) in tabLabels) {
-            val on = t == nav.current
-            tv.background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(color(R.color.accent_soft)),
-                if (on) rounded(color(R.color.home_card), Tok.PILL, outline()) else null, rounded(android.graphics.Color.WHITE, Tok.PILL))
-            tv.setTextColor(color(if (on) R.color.text else R.color.muted))
-            tv.isSelected = on
-            tv.contentDescription = tv.text.toString() + if (on) ", " + getString(R.string.tab_selected) else ""
+    /** Secondary destinations live behind Nova, never as permanent tabs. */
+    private fun showMainMenu() = with(a) {
+        val popup = android.widget.PopupMenu(this, nova)
+        popup.menu.add(0, MENU_PROJECTS, 0, getString(R.string.tab_projects))
+        popup.menu.add(0, MENU_SETTINGS, 1, getString(R.string.settings))
+        popup.menu.add(0, MENU_MORE, 2, getString(R.string.mn_desc))
+        popup.setOnMenuItemClickListener { item -> handleMainMenuSelection(item.itemId) }
+        popup.show()
+    }
+
+    /** Keep menu routing in one testable place so every destination stays reachable from Nova. */
+    internal fun handleMainMenuSelection(itemId: Int): Boolean = with(a) {
+        when (itemId) {
+            MENU_PROJECTS -> { select(Tab.PROJECTS); true }
+            MENU_SETTINGS -> { startActivity(Intent(this, SettingsActivity::class.java)); true }
+            MENU_MORE -> { openOptionsMenu(); true }
+            else -> false
         }
     }
 
@@ -139,7 +115,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
 
     fun select(t: Tab) { if (nav.select(t)) apply() }
 
-    /** Shows the current tab: swaps visibility (instant), refreshes the panel, keeps Back and the ⋮ in step. */
+    /** Shows the selected destination: swaps visibility (instant), refreshes Projects, and updates Back handling. */
     private fun apply() {
         if (!::frame.isInitialized) return
         val t = nav.current
@@ -152,11 +128,10 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             refresh()
         }
         back.isEnabled = nav.handlesBack
-        styleTabs()
         a.invalidateOptionsMenu()
     }
 
-    /** True while the chat's ⋮ menu belongs on screen. */
+    /** True while the main conversation is the visible destination. */
     val chatShowing: Boolean get() = nav.current == Tab.CHAT
 
     /** Screen came back (onStart): the visible panel re-reads its data. */
@@ -171,6 +146,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         if (projectsPanel != null) return
         with(a) {
             val root = vertical(this, 16)
+            root.addView(filterChip(getString(R.string.tab_chat), null, caret = false) { select(Tab.CHAT) }.apply { tag = "projects-back-to-chat" }, wrapWrap().apply { bottomMargin = dp(10) })
             root.addView(sectionLabel(getString(R.string.my_projects)), matchWrap())
             val p = ProjectsList(a) { }
             projects = p
@@ -211,9 +187,14 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
 
     companion object {
         /** 5.7: Nova's frame in the main header (84dp in 5.6); larger, with the artwork inset inside her full dark circle so her ears survive the clip. */
-        const val NOVA_HEADER_DP = 96
+        internal const val MENU_PROJECTS = 1
+        internal const val MENU_SETTINGS = 2
+        internal const val MENU_MORE = 3
 
-        /** The main chat of its mode (tabs, one ongoing thread). */
+        /** Retained for callers that previously positioned the mascot in the tab strip. */
+        const val NOVA_HEADER_DP = 44
+
+        /** The main chat of its mode (one ongoing thread with secondary destinations behind Nova). */
         const val EXTRA_MAIN = "main_chat"
         const val EXTRA_TAB = "main_tab"
 

@@ -83,32 +83,38 @@ class Screens40Test {
         return a
     }
 
-    @Test fun mainOfflineChatHasTabsAndBackReturnsToChat() {
+    @Test fun mainOfflineChatUsesOwlMenuAndBackReturnsToChat() {
         val a = mainOffline(false, "fa")
         val decor = a.window.decorView
-        assertNotNull("tabs in the bar", decor.findViewWithTag<View>("main-tabs"))
+        assertNotNull("chat-first header", decor.findViewWithTag<View>("main-chat-header"))
+        assertNotNull("Nova brand", decor.findViewWithTag<View>("header-brand"))
         assertNotNull("online/offline chip", decor.findViewWithTag<View>("mode-chip"))
-        assertNotNull("5.1: Nova at the top centre, between the tabs", decor.findViewWithTag<View>("header-nova"))
-        // 5.7: Nova's frame is 96dp, overlaid on the exact centre of the symmetric bar
-        val nova = decor.findViewWithTag<View>("header-nova")
+        val nova = decor.findViewWithTag<View>("header-nova-menu")
+        assertNotNull("small circular Nova owl is the menu trigger", nova)
+        assertTrue("owl menu is clickable", nova.isClickable)
         val density = decor.resources.displayMetrics.density
-        assertTrue("5.7: header Nova at least 92dp, was ${nova.layoutParams.width / density}dp",
-            nova.layoutParams.width >= (92 * density).toInt())
-        assertEquals("nova gap matches her size", nova.layoutParams.width,
-            decor.findViewWithTag<View>("nova-gap").layoutParams.width)
-        val novaGravity = (nova.layoutParams as android.widget.FrameLayout.LayoutParams).gravity
-        assertEquals("Nova centred on the whole bar", android.view.Gravity.CENTER, novaGravity)
-        val gearGravity = (decor.findViewWithTag<View>("tab-settings").layoutParams as android.widget.FrameLayout.LayoutParams).gravity
-        val menuGravity = (decor.findViewWithTag<View>("tab-menu").layoutParams as android.widget.FrameLayout.LayoutParams).gravity
-        assertTrue("settings at the start edge", gearGravity and android.view.Gravity.START != 0)
-        assertTrue("ellipsis at the end edge", menuGravity and android.view.Gravity.END != 0)
+        assertEquals("small owl avatar is 44dp", (44 * density).toInt(), nova.layoutParams.width)
+        val owlGravity = (nova.layoutParams as android.widget.FrameLayout.LayoutParams).gravity
+        assertTrue("owl stays at the physical right edge in Persian RTL", owlGravity and android.view.Gravity.RIGHT != 0)
+        val brand = decor.findViewWithTag<View>("header-brand")
+        val brandGravity = (brand.layoutParams as android.widget.FrameLayout.LayoutParams).gravity
+        assertTrue("brand stays at the physical left edge", brandGravity and android.view.Gravity.LEFT != 0)
+        val mainTabs = priv<MainTabs>(a, "tabs")
+        assertTrue("Projects menu item is handled", mainTabs.handleMainMenuSelection(MainTabs.MENU_PROJECTS))
+        idle()
+        assertEquals(View.VISIBLE, decor.findViewWithTag<View>("tab-projects-panel").visibility)
+        assertTrue("Settings menu item is handled", mainTabs.handleMainMenuSelection(MainTabs.MENU_SETTINGS))
+        assertEquals(com.ayar.agent.ui.SettingsActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
+        assertTrue("More menu item is handled", mainTabs.handleMainMenuSelection(MainTabs.MENU_MORE))
+        assertFalse("unknown menu item is ignored", mainTabs.handleMainMenuSelection(-1))
+        mainTabs.select(com.ayar.agent.chat.TabNav.Tab.CHAT); idle()
         assertEquals("the main thread is remembered", priv<OfflineChatViewModel>(a, "vm").chat.id, App.hub.settings.mainOfflineChatId)
         val frame = decor.findViewWithTag<android.widget.FrameLayout>("main-frame")
         val chat = frame.getChildAt(0)
         assertEquals(View.VISIBLE, chat.visibility)
 
         assertNull("4.1: no Tools tab", decor.findViewWithTag<View>("tab-tools"))
-        decor.findViewWithTag<View>("tab-projects").performClick(); idle()
+        mainTabs.select(com.ayar.agent.chat.TabNav.Tab.PROJECTS); idle()
         assertEquals(View.VISIBLE, decor.findViewWithTag<View>("tab-projects-panel").visibility)
         assertEquals(View.GONE, chat.visibility)
         assertNotNull("4.2: one history list (empty state or rows)", decor.findViewWithTag<View>("history-more"))
@@ -144,8 +150,8 @@ class Screens40Test {
         val i = Intent(App.instance, ChatActivity::class.java).putExtra(MainTabs.EXTRA_MAIN, true)
         val a = Robolectric.buildActivity(ChatActivity::class.java, i).setup().get(); idle()
         assertFalse(a.isFinishing)
-        assertNotNull(a.window.decorView.findViewWithTag<View>("main-tabs"))
-        assertNotNull("5.1: Nova at the top centre, between the tabs", a.window.decorView.findViewWithTag<View>("header-nova"))
+        assertNotNull(a.window.decorView.findViewWithTag<View>("main-chat-header"))
+        assertNotNull("Nova owl menu trigger", a.window.decorView.findViewWithTag<View>("header-nova-menu"))
         val vm = priv<Any>(a, "vm")
         assertEquals("ses_main_40", vm.javaClass.getMethod("getSessionId").invoke(vm))
         shot(a, "05-main-online-en-light")
@@ -156,5 +162,8 @@ class Screens40Test {
         val i = Intent(App.instance, OfflineChatActivity::class.java)
         val a = Robolectric.buildActivity(OfflineChatActivity::class.java, i).setup().get(); idle()
         assertEquals(null, a.window.decorView.findViewWithTag<View>("main-tabs"))
+        val nova = a.window.decorView.findViewWithTag<View>("header-nova")
+        assertNotNull("secondary chat keeps the compact Nova avatar", nova)
+        assertEquals("secondary chat Nova avatar is 44dp", (44 * a.resources.displayMetrics.density).toInt(), nova.layoutParams.width)
     }
 }

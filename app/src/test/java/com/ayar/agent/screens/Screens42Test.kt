@@ -131,8 +131,8 @@ class Screens42Test {
         App.hub.settings.mainSessionId = "s1"
         val cls = if (mode == ChatMode.OFFLINE) OfflineChatActivity::class.java else ChatActivity::class.java
         val a = Robolectric.buildActivity(cls, Intent(App.instance, cls).putExtra(MainTabs.EXTRA_MAIN, true)).setup().get(); idle()
-        a.window.decorView.findViewWithTag<View>("tab-projects").performClick(); idle()
         val tabs = priv<MainTabs>(a, "tabs")
+        tabs.select(com.ayar.agent.chat.TabNav.Tab.PROJECTS); idle()
         val h = priv<HistoryList>(tabs, "history")
         h.showForTest(sessions(lang == "fa"), chats(lang == "fa")); idle()
         return a to h
@@ -222,7 +222,7 @@ class Screens42Test {
     @Test fun chatMenusAreShortAndTheSameInBothModes() {
         fun topLabels(mode: ChatMode, name: String): List<String> {
             val (a, _) = projectsTab(false, "en", mode)
-            a.window.decorView.findViewWithTag<View>("tab-chat").performClick(); idle()
+            priv<MainTabs>(a, "tabs").select(com.ayar.agent.chat.TabNav.Tab.CHAT); idle()
             val b = a as BaseActivity
             b.invalidateOptionsMenu(); idle(); shadowOf(b).optionsMenu
             val d = b.showBranchMenu()!!
