@@ -49,8 +49,13 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         override fun handleOnBackPressed() { if (nav.back()) apply() }
     }
 
-    /** 5.1: Nova stays in the physical top-right corner of the chat header, never beside messages. */
-    val nova: NovaView = NovaView(a, circular = true).apply { tag = "header-nova" }
+    /** Nova sits directly below the chat-info card and opens the secondary navigation menu. */
+    val nova: NovaView = NovaView(a, circular = true).apply {
+        tag = "header-nova-menu"
+        setOnClickListener { showMainMenu() }
+        contentDescription = a.getString(R.string.mn_desc)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+    }
 
     /** Nova's live face, driven by the chat screen from the run's real status. */
     fun setNovaState(state: NovaState) { if (nova.state != state) nova.setState(state) }
@@ -60,35 +65,14 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
 
     init { a.onBackPressedDispatcher.addCallback(a, back) }
 
-    /** A quiet single-entry header: Nova's owl is the menu and the only persistent navigation control. */
-    private fun buildBar(): View = with(a) {
-        val outer = FrameLayout(this).apply {
-            setPadding(dp(12), dp(2), dp(12), dp(2))
-            tag = "main-chat-header"
-        }
-        val brand = textView("Nova", 17f).apply {
-            medium()
-            tag = "header-brand"
-            setTextColor(color(R.color.text))
-        }
-        outer.addView(brand, FrameLayout.LayoutParams(-2, -2, Gravity.LEFT or Gravity.CENTER_VERTICAL).apply {
-            marginEnd = dp(54)
-        })
-        nova.apply {
-            tag = "header-nova-menu"
-            setOnClickListener { showMainMenu() }
-            contentDescription = getString(R.string.mn_desc)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-        }
-        outer.addView(nova, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.RIGHT or Gravity.CENTER_VERTICAL))
-        outer
-    }
+    /** The main chat has no branded action-bar row; its chat info and Nova are arranged in the content. */
+    private fun buildBar(): View = FrameLayout(a).apply { tag = "main-chat-header-placeholder" }
 
     /** Secondary destinations live behind Nova, never as permanent tabs. */
     private fun showMainMenu() = with(a) {
         val popup = android.widget.PopupMenu(this, nova)
         popup.menu.add(0, MENU_PROJECTS, 0, getString(R.string.tab_projects))
-        popup.menu.add(0, MENU_SETTINGS, 1, getString(R.string.settings))
+        popup.menu.add(0, MENU_SETTINGS, 1, getString(R.string.app_settings))
         popup.menu.add(0, MENU_MORE, 2, getString(R.string.mn_desc))
         popup.setOnMenuItemClickListener { item -> handleMainMenuSelection(item.itemId) }
         popup.show()
