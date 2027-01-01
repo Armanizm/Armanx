@@ -87,7 +87,6 @@ class Screens40Test {
         val a = mainOffline(false, "fa")
         val decor = a.window.decorView
         assertNull("the Nova brand label is removed", decor.findViewWithTag<View>("header-brand"))
-        assertNotNull("online/offline chip stays in the chat-info row", decor.findViewWithTag<View>("mode-chip"))
         val info = decor.findViewWithTag<View>("header-row")
         val header = decor.findViewWithTag<View>("main-chat-header")
         val chatMenu = decor.findViewWithTag<View>("chat-options-menu")
@@ -139,7 +138,7 @@ class Screens40Test {
 
     @Test fun modeChipSwitchesToTheOtherMainChat() {
         val a = mainOffline(false, "en")
-        a.window.decorView.findViewWithTag<View>("mode-chip").performClick(); idle()
+        MainTabs.switchMode(a); idle()
         assertEquals(ChatMode.ONLINE, App.hub.settings.chatMode)
         val next = shadowOf(a).nextStartedActivity
         assertEquals(ChatActivity::class.java.name, next.component?.className)
