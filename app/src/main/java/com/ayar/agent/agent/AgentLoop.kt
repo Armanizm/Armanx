@@ -232,9 +232,6 @@ class AgentLoop(
         // Write-ahead checkpoint before crossing the side-effect boundary. A process death after
         // this point leaves STARTED, which recovery treats as UNKNOWN and never replays automatically.
         checkpoint(s, call, AgentToolCheckpoint.State.STARTED, "")
-        val timedOut = try {
-            false
-        } catch (_: Throwable) { false }
         val res = try {
             withTimeout(config.toolTimeoutMs) { runner.run(call) }
         } catch (e: TimeoutCancellationException) {
