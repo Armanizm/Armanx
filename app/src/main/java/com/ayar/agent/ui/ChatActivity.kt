@@ -1858,7 +1858,6 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             Entry.AGENT -> pickAgent()
             Entry.REFRESH -> { loadHistory(); loadPickers() }
             Entry.HELP -> showHelp()
-            Entry.SETTINGS -> startActivity(Intent(this, SettingsActivity::class.java))
             Entry.PERSONA, Entry.AGENT_MODE, Entry.THINKING, Entry.PRIVATE, Entry.AGENT_RUNS -> Unit // offline only
         }
         return true
