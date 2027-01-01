@@ -1,5 +1,10 @@
 # تاریخچهٔ نسخه‌ها / Changelog
 
+## 5.32 — versionCode 79 — 2027-01-01 — «جغد در مرکز، تنظیمات در دسترس‌تر»
+
+- سرصفحهٔ چت مرتب شد: منوی سه‌نقطه در چپ، آواتار جغد Nova دقیقاً در مرکز و چرخ‌دندهٔ تنظیمات در راست قرار گرفت؛ جایگاه‌ها در رابط فارسی و انگلیسی ثابت می‌مانند. گزینهٔ تنظیمات از منوی جغد و منوی سه‌نقطه حذف شد و از چرخ‌دنده در دسترس است.
+- EN: Reworked the chat header: the three-dot menu stays on the left, Nova's owl is centered, and a dedicated Settings gear sits on the right. Physical positions remain consistent in Persian and English; Settings is removed from the owl and overflow menus and is opened from the gear.
+
 ## 5.31 — versionCode 78 — 2027-01-01 — «منوی جغد ساده‌تر و کادر نوشتار متعادل‌تر»
 
 - منوی جغد خلوت‌تر شد و گزینه‌های مربوط به مدل و وضعیت گفتگو از آن حذف شدند؛ دسترسی‌های اصلی Nova در منو باقی ماندند. دکمهٔ ارسال/توقف هم‌اندازهٔ دکمهٔ پیوست شد، بدون تغییر آیکون، رنگ یا عملکرد. متن راهنمای کادر نوشتار در فارسی و انگلیسی حفظ شد.
