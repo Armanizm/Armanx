@@ -264,36 +264,40 @@ class InlineSpeechInput(
     private var recognizer: SpeechRecognizer? = null
     private var finished = false
 
-    fun start(): Boolean = try {
-        if (!SpeechRecognizer.isRecognitionAvailable(appContext)) return false
-        val r = if (android.os.Build.VERSION.SDK_INT >= 31 &&
-            SpeechRecognizer.isOnDeviceRecognitionAvailable(appContext)) {
-            SpeechRecognizer.createOnDeviceSpeechRecognizer(appContext)
-        } else SpeechRecognizer.createSpeechRecognizer(appContext)
-        recognizer = r
-        r.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) = Unit
-            override fun onBeginningOfSpeech() = Unit
-            override fun onRmsChanged(rmsdB: Float) = Unit
-            override fun onBufferReceived(buffer: ByteArray?) = Unit
-            override fun onEndOfSpeech() = Unit
-            override fun onError(error: Int) { finishError(error) }
-            override fun onResults(results: Bundle?) {
-                finish(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull())
+    fun start(): Boolean {
+        return try {
+            if (!SpeechRecognizer.isRecognitionAvailable(appContext)) false
+            else {
+                val r = if (android.os.Build.VERSION.SDK_INT >= 31 &&
+                    SpeechRecognizer.isOnDeviceRecognitionAvailable(appContext)) {
+                    SpeechRecognizer.createOnDeviceSpeechRecognizer(appContext)
+                } else SpeechRecognizer.createSpeechRecognizer(appContext)
+                recognizer = r
+                r.setRecognitionListener(object : RecognitionListener {
+                    override fun onReadyForSpeech(params: Bundle?) = Unit
+                    override fun onBeginningOfSpeech() = Unit
+                    override fun onRmsChanged(rmsdB: Float) = Unit
+                    override fun onBufferReceived(buffer: ByteArray?) = Unit
+                    override fun onEndOfSpeech() = Unit
+                    override fun onError(error: Int) { finishError(error) }
+                    override fun onResults(results: Bundle?) {
+                        finish(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull())
+                    }
+                    override fun onPartialResults(partialResults: Bundle?) = Unit
+                    override fun onEvent(eventType: Int, params: Bundle?) = Unit
+                })
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, languageTag)
+                    .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                    .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+                    .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                r.startListening(intent)
+                true
             }
-            override fun onPartialResults(partialResults: Bundle?) = Unit
-            override fun onEvent(eventType: Int, params: Bundle?) = Unit
-        })
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, languageTag)
-            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
-            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-        r.startListening(intent)
-        true
-    } catch (_: Exception) { release(); false }
+        } catch (_: Exception) { release(); false }
+    }
 
     /** Ask the recognizer to finalize the current utterance; its result callback inserts the text. */
     fun stop() { runCatching { recognizer?.stopListening() }.onFailure { finishError(SpeechRecognizer.ERROR_CLIENT) } }
