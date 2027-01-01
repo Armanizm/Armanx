@@ -202,7 +202,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
             pressable()
             setOnClickListener { onSend() }
         }
-        micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { onMic() }
+        micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { onMic() }.apply { tag = "composer-mic" }
         micBtn.setOnLongClickListener { chooseDictationLanguage(); true }
         shield = Composer35.Shield(this, online = false)
         val composer = Composer35.card(this, input, attachBtn, shield!!.view, sendBtn, micBtn)
