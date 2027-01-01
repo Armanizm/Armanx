@@ -101,6 +101,24 @@ class PollinationsImageApi(
         return if (models.isEmpty()) ModelsResult.Failed(response.status) else ModelsResult.Ready(models)
     }
 
+    /**
+     * Anonymous Classic route: no key/account/payment. Pollinations currently limits it to one image per 45s/IP,
+     * scales within 768x768 and serves the Sana model with a visible wordmark.
+     */
+    fun generateClassic(prompt: String, width: Int = 768, height: Int = 768): GenerateResult {
+        if (prompt.isBlank()) return GenerateResult.Failed(400, "invalid_request")
+        val path = URLEncoder.encode(prompt.trim(), "UTF-8").replace("+", "%20")
+        val w = width.coerceIn(256, 768)
+        val h = height.coerceIn(256, 768)
+        val response = request("https://image.pollinations.ai/prompt/$path?width=$w&height=$h", accept = "image/*")
+        if (response.status !in 200..299) {
+            return GenerateResult.Failed(response.status, if (response.status == 402) "free_limit" else "http_error")
+        }
+        val mime = response.mimeType.substringBefore(';').trim().lowercase()
+        if (!mime.startsWith("image/") || response.bytes.isEmpty()) return GenerateResult.Failed(response.status, "invalid_image_response")
+        return GenerateResult.Ready(response.bytes, mime)
+    }
+
     /** Generates one image and accepts only image bytes from Pollinations-owned HTTPS hosts after redirects. */
     fun generate(token: String, prompt: String, model: String, width: Int = 1024, height: Int = 1024): GenerateResult {
         if (!token.startsWith("sk_") || prompt.isBlank() || model.isBlank()) return GenerateResult.Failed(400, "invalid_request")
@@ -151,30 +169,65 @@ class PollinationsImageApi(
         token: String? = null,
         accept: String = "application/json",
     ): Response {
-        val c = URL(url).openConnection() as HttpURLConnection
-        c.connectTimeout = timeoutMs
-        c.readTimeout = timeoutMs
-        c.instanceFollowRedirects = true
-        c.requestMethod = method
-        c.setRequestProperty("Accept", accept)
-        token?.let { c.setRequestProperty("Authorization", "Bearer $it") }
-        if (body != null) {
-            c.doOutput = true
-            c.setRequestProperty("Content-Type", contentType ?: "application/json")
+        var current = runCatching { URL(url) }.getOrNull() ?: return Response(0, "", ByteArray(0), "")
+        var currentMethod = method
+        var currentBody = body
+        for (hop in 0..5) {
+            if (!urlAllowed(current.toString())) return Response(0, "", ByteArray(0), "")
+            val c = current.openConnection() as? HttpURLConnection ?: return Response(0, "", ByteArray(0), "")
+            c.connectTimeout = timeoutMs
+            c.readTimeout = timeoutMs
+            c.instanceFollowRedirects = false
+            c.requestMethod = currentMethod
+            c.setRequestProperty("Accept", accept)
+            token?.let { c.setRequestProperty("Authorization", "Bearer $it") }
+            if (currentBody != null) {
+                c.doOutput = true
+                c.setRequestProperty("Content-Type", contentType ?: "application/json")
+            }
+            try {
+                if (currentBody != null) c.outputStream.use { it.write(currentBody.toByteArray(Charsets.UTF_8)) }
+                val status = c.responseCode
+                if (status in 300..399) {
+                    val location = c.getHeaderField("Location")
+                    c.disconnect()
+                    if (currentMethod != "GET" || location.isNullOrBlank() || hop == 5) return Response(status, "", ByteArray(0), "")
+                    val next = runCatching { URL(current, location) }.getOrNull() ?: return Response(0, "", ByteArray(0), "")
+                    if (!urlAllowed(next.toString())) return Response(0, "", ByteArray(0), "")
+                    current = next
+                    currentMethod = "GET"
+                    currentBody = null
+                    continue
+                }
+                val stream = if (status in 200..299) c.inputStream else c.errorStream
+                val maxBytes = if (status in 200..299 && accept.startsWith("image/")) MAX_IMAGE_BYTES else MAX_ERROR_BYTES
+                val bytes = stream?.use { readBounded(it, maxBytes) } ?: ByteArray(0)
+                val mime = c.contentType.orEmpty()
+                val text = if (accept == "application/json" || status !in 200..299) String(bytes, Charsets.UTF_8) else ""
+                return Response(status, text, bytes, mime)
+            } catch (_: Exception) {
+                return Response(0, "", ByteArray(0), "")
+            } finally {
+                c.disconnect()
+            }
         }
-        return try {
-            if (body != null) c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
-            val status = c.responseCode
-            if (!urlAllowed(c.url.toString())) return Response(0, "", ByteArray(0), "")
-            val stream = if (status in 200..299) c.inputStream else c.errorStream
-            val bytes = stream?.use { it.readBytes() } ?: ByteArray(0)
-            val mime = c.contentType.orEmpty()
-            val text = if (accept == "application/json" || status !in 200..299) String(bytes, Charsets.UTF_8) else ""
-            Response(status, text, bytes, mime)
-        } catch (_: Exception) {
-            Response(0, "", ByteArray(0), "")
-        } finally {
-            c.disconnect()
+        return Response(0, "", ByteArray(0), "")
+    }
+
+    private fun readBounded(input: java.io.InputStream, maxBytes: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(32 * 1024)
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) break
+            if (out.size() + n > maxBytes) throw java.io.IOException("response_too_large")
+            out.write(buffer, 0, n)
         }
+        return out.toByteArray()
+    }
+
+    private companion object Limits {
+        const val MAX_IMAGE_BYTES = 24 * 1024 * 1024
+        const val MAX_ERROR_BYTES = 64 * 1024
     }
 }
