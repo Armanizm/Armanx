@@ -107,7 +107,7 @@
 
 ## انتشار / Releases
 
-این مخزن **عمومی** است. APK امضاشدهٔ هر نسخه در **GitHub Releases** (برچسب `vX.Y`) و همچنین در پوشهٔ `apk/` همین مخزن گذاشته می‌شود، چون به‌روزرسان داخل برنامه `version.json` و APK را از شاخهٔ `main` (raw) می‌خواند و SHA-256 و گواهی امضا را بررسی می‌کند. کلیدهای امضا هرگز commit نمی‌شوند.
+این مخزن **عمومی** است. APK امضاشده و فایل `version.json` هر نسخه به‌عنوان دارایی‌های **GitHub Releases** (برچسب `vX.Y`) منتشر می‌شوند. به‌روزرسان نسخه‌های تازه ابتدا فراداده را از آخرین Release می‌خواند و در صورت نبودن آن به raw شاخهٔ `main` برمی‌گردد؛ فایل `version.json` در main فعلاً برای سازگاری نصب‌های قدیمی نگه داشته می‌شود و آدرس APK آن به دارایی Release اشاره می‌کند. APKهای قدیمی پوشهٔ `apk/` در مرحلهٔ جداگانه، پس از دورهٔ مهاجرت، از شاخهٔ اصلی حذف خواهند شد. SHA-256 و گواهی امضا پیش از نصب همچنان بررسی می‌شوند. کلیدهای امضا هرگز commit نمی‌شوند.
 
 ## مجوز / License
 
@@ -133,5 +133,5 @@ phone, with an offline agent mode, hands-free voice conversation (4.5), schedule
 terminal, file manager and editor. The built-in Linux and offline model need arm64-v8a; on armeabi-v7a they do not work.
 
 The sensitive permissions above (all-files access, exact alarms, package installs, accessibility) are fine for direct APK
-distribution but would likely be rejected on Google Play. The repo is public. Signed APKs go to GitHub Releases and to `apk/` in this repo, because the in-app updater downloads from raw `main` (and checks SHA-256 and the signing certificate).
+distribution but would likely be rejected on Google Play. The repo is public. Signed APKs and release metadata are attached to GitHub Releases. The root `version.json` remains on raw `main` as a compatibility fallback for older installs; the updater checks SHA-256 and the signing certificate before installation. Historical APKs are being removed from the current tree in a later migration phase.
 Build: see `docs/BUILDING.md`. Signing keys are never committed. License: Apache-2.0; third-party components keep their own licenses (`THIRD-PARTY-NOTICES.md`).
