@@ -389,11 +389,8 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { startVoice() }
         micBtn.setOnLongClickListener { chooseVoiceLanguage(); true }
         val sh = Composer35.Shield(this, online = true).also { shield = it }
-        val modelChip = header?.chip ?: View(this)
-        val composer = Composer35.card(this, input, attachBtn, sh.view, modelChip, micBtn, sendBtn)
+        val composer = Composer35.card(this, input, attachBtn, sh.view, sendBtn)
         inputRow.addView(composer, matchWrap())
-        // 4.5: hands-free voice conversation
-        Composer35.addVoice(this, composer, micBtn, iconButton(R.drawable.ic_l_audio_lines, getString(R.string.vc_open)) { VoiceModeView.open(this, voiceHost) })
         root.addView(inputRow, matchWrap())
         setContentView(tabs?.wrap(root) ?: root) // 4.0
     }
