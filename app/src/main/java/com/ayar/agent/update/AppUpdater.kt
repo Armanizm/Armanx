@@ -29,6 +29,7 @@ import kotlin.concurrent.thread
  * update always installs over the current app and keeps its data.
  */
 object AppUpdater {
+    const val RELEASE_VERSION_URL = "https://github.com/Armanizm/Nova_AI/releases/latest/download/version.json"
     const val VERSION_URL = "https://raw.githubusercontent.com/Armanizm/Nova_AI/main/version.json"
     private const val PREFS = "armanx_update"
     private const val DAY = 86_400_000L
@@ -97,6 +98,14 @@ object AppUpdater {
         } finally { c.disconnect() }
     }
 
+    /** Prefer latest Release metadata; keep raw main as a fallback for older and transitional releases. */
+    internal fun loadInfo(fa: Boolean, fetch: (String) -> String): Info {
+        val release = runCatching { parse(fetch(RELEASE_VERSION_URL), fa) }
+        return release.getOrElse { parse(fetch(VERSION_URL), fa) }
+    }
+
+    private fun latestInfo(fa: Boolean): Info = loadInfo(fa, ::get)
+
     private fun fa(ctx: Context) = ctx.resources.configuration.locales[0].language == "fa"
 
     /** Silent check (Home), at most once a day; shows the dialog only once per new version. */
@@ -106,7 +115,7 @@ object AppUpdater {
         if (now - p.getLong("last", 0L) < DAY) return
         p.edit().putLong("last", now).apply()
         thread(name = "armanx-update", isDaemon = true) {
-            val info = try { parse(get(VERSION_URL), fa(a)) } catch (_: Exception) { return@thread }
+            val info = try { latestInfo(fa(a)) } catch (_: Exception) { return@thread }
             if (info.code <= currentCode(a) || p.getLong("shown", 0L) == info.code) return@thread
             main.post {
                 if (a.isFinishing || a.isDestroyed) return@post
