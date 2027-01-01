@@ -1862,6 +1862,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             Entry.NEW_CHAT -> onNewSession()
             Entry.STOP -> userStop()
             Entry.MODEL -> openModelSheet()
+            Entry.IMAGE_STUDIO -> startActivity(Intent(this, ImageStudioActivity::class.java))
             Entry.RENAME -> rename()
             Entry.UNDO -> confirmUndo()
             Entry.COMPACT -> onCompact()
