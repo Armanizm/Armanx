@@ -135,6 +135,8 @@ class PollinationsImageApi(
         const val AUTH_BASE = "https://enter.pollinations.ai"
         const val API_BASE = "https://gen.pollinations.ai"
         private val ALLOWED_HOSTS = setOf("enter.pollinations.ai", "gen.pollinations.ai", "media.pollinations.ai", "image.pollinations.ai")
+        private const val MAX_IMAGE_BYTES = 24 * 1024 * 1024
+        private const val MAX_ERROR_BYTES = 64 * 1024
 
         fun parseImageModels(body: String): List<ImageModel> = runCatching {
             val trimmed = body.trim()
@@ -226,8 +228,4 @@ class PollinationsImageApi(
         return out.toByteArray()
     }
 
-    private companion object Limits {
-        const val MAX_IMAGE_BYTES = 24 * 1024 * 1024
-        const val MAX_ERROR_BYTES = 64 * 1024
-    }
 }
