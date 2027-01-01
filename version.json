@@ -1,8 +1,8 @@
 {
-  "versionCode": 78,
-  "versionName": "5.31",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.31.apk",
-  "sha256": "ab74829a8210d90d0ca38c9ba0ce7a75da41c95b9795c6e36f931c56f5aaf2f8",
-  "notes_fa": "5.31: منوی جغد Nova ساده‌تر شد و گزینه‌های مربوط به مدل و وضعیت گفتگو از آن جدا شدند. دکمهٔ ارسال/توقف هم‌اندازهٔ دکمهٔ پیوست شد، بدون تغییر ظاهر اصلی یا عملکرد آن.",
-  "notes_en": "5.31: The Nova owl menu is simpler, with chat-specific model and status entries removed. The send/stop button now matches the attachment button's size without changing its appearance or behavior."
+  "versionCode": 79,
+  "versionName": "5.32",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.32.apk",
+  "sha256": "f0c5e4eab943832e560880bef27057e104321a34d4db332cb02fb35cbf1a7bb9",
+  "notes_fa": "5.32: سرصفحهٔ چت مرتب شد: منوی سه‌نقطه چپ، جغد Nova وسط و چرخ‌دندهٔ تنظیمات راست. تنظیمات فقط از چرخ‌دنده در دسترس است.",
+  "notes_en": "5.32: The chat header now places the three-dot menu left, Nova's owl in the center, and a dedicated Settings gear right. Settings is opened from the gear."
 }
