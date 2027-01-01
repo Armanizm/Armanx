@@ -122,12 +122,15 @@ class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
         // 3.5.1: the chat's bar is see-through (its list never scrolls under it), so the canvas runs unbroken behind the card
         ab.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
         ab.setDisplayShowTitleEnabled(false)
-        ab.setDisplayShowCustomEnabled(true)
         if (tabs != null) {
-            ab.setDisplayHomeAsUpEnabled(false) // 4.0: the main chat is the app's first screen (no ←)
-            ab.setCustomView(tabs, ActionBar.LayoutParams(-1, -2, Gravity.START or Gravity.CENTER_VERTICAL))
+            // Main chat: move the complete chat-info row into the content, above Nova; no separate top action bar.
+            ab.setDisplayHomeAsUpEnabled(false)
             row.setPadding(a.dp(Tok.GAP_L), a.dp(2), a.dp(Tok.GAP_L), a.dp(2))
-        } else ab.setCustomView(row, ActionBar.LayoutParams(-1, -2, Gravity.START or Gravity.CENTER_VERTICAL))
+            ab.hide()
+        } else {
+            ab.setDisplayShowCustomEnabled(true)
+            ab.setCustomView(row, ActionBar.LayoutParams(-1, -2, Gravity.START or Gravity.CENTER_VERTICAL))
+        }
     }
 
     /** 4.3: «🔒 خصوصی» pill while private mode is on (tap: what it does, turn off). */
