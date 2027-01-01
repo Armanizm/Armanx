@@ -52,7 +52,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     val nova: NovaView = NovaView(a, circular = true).apply {
         tag = "header-nova-menu"
         setOnClickListener { showMainMenu() }
-        contentDescription = a.getString(R.string.app_settings)
+        contentDescription = a.getString(R.string.app_name)
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
     }
 
@@ -96,8 +96,22 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             }
         }
         addView(chatMenu, LinearLayout.LayoutParams(a.dp(48), a.dp(48)))
-        addView(View(a), LinearLayout.LayoutParams(0, 1, 1f))
-        addView(nova, LinearLayout.LayoutParams(a.dp(48), a.dp(48)))
+        val owlSlot = FrameLayout(a).apply {
+            tag = "centered-nova-slot"
+            addView(nova, FrameLayout.LayoutParams(a.dp(48), a.dp(48), Gravity.CENTER))
+        }
+        addView(owlSlot, LinearLayout.LayoutParams(0, a.dp(48), 1f))
+        val settings = android.widget.FrameLayout(a).apply {
+            tag = "header-settings"
+            isClickable = true; isFocusable = true
+            contentDescription = a.getString(R.string.app_settings)
+            background = android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(a.color(R.color.accent_soft)), null, null)
+            addView(a.lucide(R.drawable.ic_l_settings, 22, a.color(R.color.icon)),
+                FrameLayout.LayoutParams(a.dp(24), a.dp(24), Gravity.CENTER))
+            setOnClickListener { a.startActivity(Intent(a, SettingsActivity::class.java)) }
+        }
+        addView(settings, LinearLayout.LayoutParams(a.dp(48), a.dp(48)))
     }
 
     /** Nova menu: quota, online/offline mode and app-wide destinations. Chat model controls live in ⋮. */
@@ -108,7 +122,6 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         if (openQuota != null) popup.menu.add(0, MENU_QUOTA, 0, getString(R.string.usage_details_title))
         popup.menu.add(0, MENU_SWITCH_MODE, 1, getString(R.string.mode_switch_desc, getString(current), getString(other)))
         popup.menu.add(0, MENU_PROJECTS, 2, getString(R.string.tab_projects))
-        popup.menu.add(0, MENU_SETTINGS, 3, getString(R.string.app_settings))
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 MENU_QUOTA -> { openQuota?.invoke(); true }
@@ -123,7 +136,6 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     internal fun handleMainMenuSelection(itemId: Int): Boolean = with(a) {
         when (itemId) {
             MENU_PROJECTS -> { select(Tab.PROJECTS); true }
-            MENU_SETTINGS -> { startActivity(Intent(this, SettingsActivity::class.java)); true }
             else -> false
         }
     }
@@ -212,7 +224,6 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     companion object {
         /** 5.7: Nova's frame in the main header (84dp in 5.6); larger, with the artwork inset inside her full dark circle so her ears survive the clip. */
         internal const val MENU_PROJECTS = 1
-        internal const val MENU_SETTINGS = 2
         internal const val MENU_MODE_INFO = 4
         internal const val MENU_MODEL_INFO = 5
         internal const val MENU_MODEL = 6
