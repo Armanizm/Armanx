@@ -18,11 +18,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.fail
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.IOException
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.ZoneId
 
 /**
@@ -219,6 +224,94 @@ class GoalSessionTest {
         assertTrue(d.id != "g1"); assertEquals(GoalState.PAUSED, d.state); assertEquals(0, d.cycle); assertTrue(st.results(d.id).isEmpty())
         assertEquals(2, st.all().size)
         st.delete("g1"); assertEquals(null, st.get("g1")); assertEquals(1, st.all().size)
+    }
+
+    @Test fun store_write_failure_preserves_previous_file_and_cleans_partial_temp() {
+        val root = tmp.newFolder("write-failure")
+        val stable = newGoal().copy(title = "stable")
+        GoalStore(root).save(stable)
+        val failing = GoalStore(root, object : GoalStoreFileOps {
+            override fun write(file: java.io.File, text: String) {
+                file.writeText("partial")
+                throw IOException("simulated disk full")
+            }
+            override fun move(source: java.io.File, target: java.io.File, atomic: Boolean) {
+                fail("move must not run after a failed temp write")
+            }
+        })
+        try {
+            failing.save(stable.copy(title = "corrupt"))
+            fail("expected write failure")
+        } catch (expected: IOException) {
+            assertEquals("simulated disk full", expected.message)
+        }
+        assertEquals("stable", GoalStore(root).get("g1")!!.title)
+        assertFalse(java.io.File(GoalStore(root).dir("g1"), "goal.json.tmp").exists())
+    }
+
+    @Test fun store_falls_back_when_atomic_move_is_unsupported() {
+        val root = tmp.newFolder("move-fallback")
+        val stable = newGoal().copy(title = "before")
+        GoalStore(root).save(stable)
+        var atomicAttempts = 0
+        var fallbackAttempts = 0
+        val fallback = GoalStore(root, object : GoalStoreFileOps {
+            override fun write(file: java.io.File, text: String) = file.writeText(text)
+            override fun move(source: java.io.File, target: java.io.File, atomic: Boolean) {
+                if (atomic) {
+                    atomicAttempts++
+                    throw AtomicMoveNotSupportedException(source.path, target.path, "simulated filesystem")
+                }
+                fallbackAttempts++
+                Files.move(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+        })
+        fallback.save(stable.copy(title = "after"))
+        assertEquals(1, atomicAttempts)
+        assertEquals(1, fallbackAttempts)
+        assertEquals("after", GoalStore(root).get("g1")!!.title)
+        assertFalse(java.io.File(GoalStore(root).dir("g1"), "goal.json.tmp").exists())
+    }
+
+    @Test fun store_move_failure_preserves_previous_file_and_cleans_temp() {
+        val root = tmp.newFolder("move-failure")
+        val stable = newGoal().copy(title = "stable")
+        GoalStore(root).save(stable)
+        val failing = GoalStore(root, object : GoalStoreFileOps {
+            override fun write(file: java.io.File, text: String) = file.writeText(text)
+            override fun move(source: java.io.File, target: java.io.File, atomic: Boolean) {
+                throw IOException(if (atomic) "atomic move failed" else "fallback move failed")
+            }
+        })
+        try {
+            failing.save(stable.copy(title = "must-not-replace"))
+            fail("expected move failure")
+        } catch (expected: IOException) {
+            assertEquals("atomic move failed", expected.message)
+        }
+        assertEquals("stable", GoalStore(root).get("g1")!!.title)
+        assertFalse(java.io.File(GoalStore(root).dir("g1"), "goal.json.tmp").exists())
+    }
+
+    @Test fun store_fallback_move_failure_preserves_previous_file_and_cleans_temp() {
+        val root = tmp.newFolder("fallback-failure")
+        val stable = newGoal().copy(title = "stable")
+        GoalStore(root).save(stable)
+        val failing = GoalStore(root, object : GoalStoreFileOps {
+            override fun write(file: java.io.File, text: String) = file.writeText(text)
+            override fun move(source: java.io.File, target: java.io.File, atomic: Boolean) {
+                if (atomic) throw AtomicMoveNotSupportedException(source.path, target.path, "simulated filesystem")
+                throw IOException("fallback move failed")
+            }
+        })
+        try {
+            failing.save(stable.copy(title = "must-not-replace"))
+            fail("expected fallback move failure")
+        } catch (expected: IOException) {
+            assertEquals("fallback move failed", expected.message)
+        }
+        assertEquals("stable", GoalStore(root).get("g1")!!.title)
+        assertFalse(java.io.File(GoalStore(root).dir("g1"), "goal.json.tmp").exists())
     }
 
     @Test fun store_survives_a_damaged_file() {
