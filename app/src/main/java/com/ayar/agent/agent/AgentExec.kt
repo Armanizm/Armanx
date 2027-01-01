@@ -41,7 +41,7 @@ class AgentExec(
         for (c in listOf("armanx-wiki", "armanx-mem", "armanx-ocr", "armanx-tts", "armanx-stt")) if (guestHas("/usr/local/bin/$c")) cmds += c
         for (c in listOf("rg", "fd", "fdfind", "curl", "w3m")) if (guestHas("/usr/bin/$c") || guestHas("/usr/local/bin/$c")) cmds += c
         return ToolEnv(cmds, python = guestHas("/usr/bin/python3"), network = settings.agentNetwork && "curl" in cmds, memoryWritable = memoryWritable,
-            phoneStorage = storageGranted(), phone = com.ayar.agent.phone.PhoneAccess.exposedSpecs(com.ayar.agent.App.instance)) // 3.3
+            phoneStorage = settings.phoneStorageInLinux && storageGranted(), phone = com.ayar.agent.phone.PhoneAccess.exposedSpecs(com.ayar.agent.App.instance)) // 3.3
     }
 
     // ---------------------------------------------------------------- paths
@@ -73,7 +73,10 @@ class AgentExec(
     }
 
     override fun inWorkspace(path: String) = AgentPaths.under(path, ws)
-    override fun exists(path: String) = runCatching { host(path).exists() }.getOrDefault(false)
+    override fun exists(path: String): Boolean {
+        if (AgentPaths.isPhone(AgentPaths.resolve(path, ws)) && (!settings.phoneStorageInLinux || !storageGranted())) return false
+        return runCatching { host(path).exists() }.getOrDefault(false)
+    }
     // ---------------------------------------------------------------- 3.4 project mode
 
     /** The project folder on the host when [ws] is a source project (/root/projects/<name>), else null. */
@@ -99,8 +102,13 @@ class AgentExec(
         }.filter { it.isNotEmpty() && !it.startsWith(".armanx") }
     }
 
-    override fun preview(call: ToolCall): String? = if (call.name != AgentTools.EDIT_FILE) null else runCatching { editResult(call).diff.ifBlank { "(no change)" } }
-        .getOrElse { "⚠ " + (it.message ?: it.javaClass.simpleName) }
+    override fun preview(call: ToolCall): String? {
+        if (call.name != AgentTools.EDIT_FILE) return null
+        val path = AgentPaths.resolve(call.str("path"), ws)
+        if (AgentPaths.isPhone(path) && (!settings.phoneStorageInLinux || !storageGranted())) return null
+        return runCatching { editResult(call).diff.ifBlank { "(no change)" } }
+            .getOrElse { "⚠ " + (it.message ?: it.javaClass.simpleName) }
+    }
 
     private fun editResult(call: ToolCall): com.ayar.agent.project.CodeEdit.Result {
         val f = host(call.str("path"))
@@ -167,10 +175,22 @@ class AgentExec(
         rt.guest(ws).mkdirs()
         // 3.0.1: phone paths without "All files access": a clear message instead of "not found" / an empty folder
         val phoneArg = AgentPhone.phonePathIn(call, ws)
-        if (phoneArg != null && !storageGranted()) { storageDenied = true; return@withContext ToolResult(false, AgentPhone.deniedMessage(phoneArg)) }
+        if (phoneArg != null) {
+            val denied = AgentPhone.accessDeniedMessage(phoneArg, settings.phoneStorageInLinux, storageGranted())
+            if (denied != null) {
+                if (settings.phoneStorageInLinux) storageDenied = !storageGranted()
+                return@withContext ToolResult(false, denied)
+            }
+        }
         if (call.name == AgentTools.RUN_SHELL || call.name == AgentTools.PYTHON) {
             val text = call.str("command") + " " + call.str("code")
-            if (AgentPhone.mentionsPhone(text) && !storageGranted()) { storageDenied = true; return@withContext ToolResult(false, AgentPhone.deniedMessage("/sdcard")) }
+            if (AgentPhone.mentionsPhone(text)) {
+                val denied = AgentPhone.accessDeniedMessage("/sdcard", settings.phoneStorageInLinux, storageGranted())
+                if (denied != null) {
+                    if (settings.phoneStorageInLinux) storageDenied = !storageGranted()
+                    return@withContext ToolResult(false, denied)
+                }
+            }
         }
         // 3.4 «بازگرداندن»: a step snapshot before anything changes project files
         val rels = touched(call)
