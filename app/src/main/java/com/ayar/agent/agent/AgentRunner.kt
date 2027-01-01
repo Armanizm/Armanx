@@ -104,7 +104,7 @@ object AgentRunner {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     @Volatile var visibleChat: String? = null
 
-    val active: Boolean get() = current?.state == State.RUNNING
+    val active: Boolean get() = AgentRunGate.isBusy(current?.state?.name, job?.isActive == true)
 
     fun addListener(l: () -> Unit) { listeners += l }
     fun removeListener(l: () -> Unit) { listeners -= l }
@@ -121,6 +121,7 @@ object AgentRunner {
     }
 
     /** Starts a run for [task] in [chat] (the user message is already in the chat). */
+    @Synchronized
     fun start(ctx: Context, chat: OfflineChat, task: String) {
         if (active) return
         val app = ctx.applicationContext
@@ -237,6 +238,7 @@ object AgentRunner {
      * 3.2: a background goal session in the same single run slot as chat runs (foreground service, wake lock, stop button,
      * «اجازه»/«رد» via [decide], logs). [body] does the work; this only owns the slot. False when the slot is taken.
      */
+    @Synchronized
     fun startGoal(ctx: Context, run: Run, body: suspend (Run, AgentExec) -> Unit): Boolean {
         if (active) return false
         val app = ctx.applicationContext
