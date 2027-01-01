@@ -176,6 +176,9 @@
     </plurals>
     <string name="attach_total_too_big">Attachments together must stay under %1$s.</string>
     <string name="voice_input">Voice input</string>
+    <string name="voice_no_speech">No speech was recognized. Please try again.</string>
+    <string name="voice_error">Speech recognition failed. Check your phone’s speech service.</string>
+    <string name="voice_permission_denied">Microphone permission is required for voice typing.</string>
     <string name="voice_prompt_fa">به فارسی صحبت کنید…</string>
     <string name="voice_prompt_en">Speak in English…</string>
     <string name="voice_unavailable">No speech recognition service on this phone. Install or enable the Google app (or Speech Services by Google), or use your keyboard’s microphone key.</string>
