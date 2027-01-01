@@ -177,7 +177,7 @@ class ImageStudioActivity : BaseActivity() {
                     var finished = false
                     repeat(attempts) {
                         delay(interval * 1000L)
-                        if (!dialog.isShowing || isFinishing) return@launch
+                        if (isFinishing) return@launch
                         when (val poll = withContext(Dispatchers.IO) { api.pollDeviceToken(code.deviceCode) }) {
                             is PollinationsImageApi.DevicePoll.Authorized -> {
                                 settings.pollinationsToken = poll.token
@@ -192,18 +192,21 @@ class ImageStudioActivity : BaseActivity() {
                             is PollinationsImageApi.DevicePoll.SlowDown -> interval = maxOf(interval + 5L, poll.intervalSeconds)
                             PollinationsImageApi.DevicePoll.Expired -> {
                                 dialog.dismiss()
+                                connect.isEnabled = true
                                 status.text = getString(R.string.image_connect_expired)
                                 finished = true
                                 return@launch
                             }
                             PollinationsImageApi.DevicePoll.Denied -> {
                                 dialog.dismiss()
+                                connect.isEnabled = true
                                 status.text = getString(R.string.image_connect_denied)
                                 finished = true
                                 return@launch
                             }
                             is PollinationsImageApi.DevicePoll.Failed -> {
                                 dialog.dismiss()
+                                connect.isEnabled = true
                                 status.text = getString(R.string.image_connect_failed, poll.status)
                                 finished = true
                                 return@launch
