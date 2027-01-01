@@ -51,6 +51,7 @@ class Layout351Test {
         val mic = if (withMic) a.iconButton(R.drawable.ic_l_mic, a.getString(R.string.voice_input)) {}.apply { tag = "composer-mic" } else null
         val shield = Composer35.Shield(a, online = true)
         val card = Composer35.card(a, input, attach, shield.view, send, mic)
+        assertEquals("approval control remains hidden", View.GONE, shield.view.visibility)
         val root = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(a.dp(10), 0, a.dp(10), 0)
@@ -81,11 +82,11 @@ class Layout351Test {
             val mic = if (withMic) row.getChildAt(1) else null
             val promptIndex = if (withMic) 2 else 1
             val promptView = row.getChildAt(promptIndex)
-            val prompt = promptView as EditText
             val send = row.getChildAt(promptIndex + 1)
             assertEquals("all composer controls share one row", if (withMic) 4 else 3, row.childCount)
             if (withMic) assertEquals("dictation follows attachment", "composer-mic", mic?.tag)
             assertTrue("prompt is between the action controls", promptView is EditText)
+            val prompt = promptView as EditText
             assertEquals("Ask Nova hint", a.getString(R.string.cp_hint), prompt.hint.toString())
             assertEquals("multiline prompt cap", 6, prompt.maxLines)
             assertEquals("first-strong text direction", View.TEXT_DIRECTION_FIRST_STRONG, prompt.textDirection)
@@ -97,7 +98,6 @@ class Layout351Test {
             if (!rtl) assertTrue("$what: send stays inside card", sx + send.width <= card.width - card.paddingRight + a.dp(6))
             else assertTrue("$what: send stays inside card", sx >= card.paddingLeft - a.dp(6))
             assertEquals("model chip is removed", null, card.findViewWithTag<View>("model-slot"))
-            assertEquals("approval control stays hidden", View.GONE, card.findViewWithTag<View>("shield")?.visibility ?: View.GONE)
         }
     }
 
