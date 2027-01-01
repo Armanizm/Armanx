@@ -118,8 +118,8 @@ jobs:
       - name: Prepare release metadata
         if: steps.ver.outputs.go == 'true'
         env:
-          VER: \${{ steps.ver.outputs.name }}
-          CODE: \${{ steps.ver.outputs.code }}
+          VER: ${{ steps.ver.outputs.name }}
+          CODE: ${{ steps.ver.outputs.code }}
         run: |
           python3 - <<'PY'
           import json, os, re, hashlib
@@ -147,8 +147,8 @@ jobs:
       - name: GitHub Release
         if: steps.ver.outputs.go == 'true'
         env:
-          GH_TOKEN: \${{ github.token }}
-          VER: \${{ steps.ver.outputs.name }}
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.ver.outputs.name }}
         run: |
           python3 - <<'PY' > notes.md
           import re
@@ -166,7 +166,7 @@ jobs:
       - name: Publish compatibility version.json to main
         if: steps.ver.outputs.go == 'true'
         env:
-          VER: \${{ steps.ver.outputs.name }}
+          VER: ${{ steps.ver.outputs.name }}
         run: |
           cp out/version.json version.json
           git config user.name "github-actions[bot]"
