@@ -86,8 +86,9 @@ class Ui352Test {
             assertEquals(null, a.window.decorView.findViewWithTag<View>("chip-text"))
             val composerRow = a.window.decorView.findViewWithTag<ViewGroup>("composer-row")
             assertNotNull("unified composer row", composerRow)
-            assertEquals("attachment, prompt field, and send/stop", 3, composerRow.childCount)
-            assertEquals(null, a.window.decorView.findViewWithTag<View>("mic"))
+            assertEquals("attachment, dictation, prompt field, and send/stop", 4, composerRow.childCount)
+            assertNotNull("inline dictation control", a.window.decorView.findViewWithTag<View>("composer-mic"))
+            assertEquals("dictation follows attachment", "composer-mic", composerRow.getChildAt(1).tag)
             // «راهنما» / Help is in the ⋮ menu
             val menu = org.robolectric.fakes.RoboMenu(a)
             a.onCreateOptionsMenu(menu)
