@@ -1,4 +1,4 @@
 {
-  "fa": "تایپ صوتی سریع به کادر نوشتار اضافه شد؛ گفتار به متن در محل نشانگر درج می‌شود و بدون ارسال خودکار، قابل ویرایش است. این قابلیت در حالت آنلاین و آفلاین در دسترس است.",
-  "en": "Fast inline voice dictation is now available in online and offline chat. Speech is inserted at the cursor for review and editing; it is never sent automatically."
+  "fa": "تصویرساز داخلی نوا اضافه شد: ساخت تصویر از متن با Pollinations در حالت رایگان بدون حساب، انتخاب نسبت تصویر، پیش‌نمایش و ذخیره در گالری.",
+  "en": "Nova now includes an image studio: generate images from text with Pollinations’ free no-account mode, choose an aspect ratio, preview results, and save them to your gallery."
 }

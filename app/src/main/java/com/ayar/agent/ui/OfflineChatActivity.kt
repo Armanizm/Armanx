@@ -1014,6 +1014,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
             ChatChrome.Entry.NEW_CHAT -> newChat()
             ChatChrome.Entry.STOP -> stopNow()
             ChatChrome.Entry.MODEL -> startActivity(Intent(this, OfflineModelActivity::class.java))
+            ChatChrome.Entry.IMAGE_STUDIO -> startActivity(Intent(this, ImageStudioActivity::class.java))
             ChatChrome.Entry.RENAME -> renameChat()
             ChatChrome.Entry.PERSONA -> editPersona()
             ChatChrome.Entry.SHARE -> shareLastAnswer()

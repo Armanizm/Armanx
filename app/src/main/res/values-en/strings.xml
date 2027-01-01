@@ -2122,4 +2122,20 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="remote_test_fail">The remote server did not answer; check the address and that the sandbox is awake.</string>
     <string name="remote_badge">Remote</string>
     <string name="remote_fallback_notice">The remote server was unreachable; I continued with the built-in phone Linux.</string>
+    <string name="image_studio">Image studio</string>
+    <string name="image_studio_intro">Describe your image and Nova will create it with Pollinations. Free mode needs no account and allows one image every 45 seconds per IP.</string>
+    <string name="image_prompt_hint">For example: a futuristic owl on a city rooftop, cinematic lighting, highly detailed…</string>
+    <string name="image_generate">Generate image</string>
+    <string name="image_generating">Generating image…</string>
+    <string name="image_ready">Image ready.</string>
+    <string name="image_save">Save to gallery</string>
+    <string name="image_saved">Image saved to Pictures/Nova.</string>
+    <string name="image_prompt_required">Describe the image first.</string>
+    <string name="image_free_limit">The free limit has been reached. Try again in about 45 seconds.</string>
+    <string name="image_failed">Image generation failed. Check your connection and quota (code %1$d).</string>
+    <string name="image_save_failed">Could not save the image.</string>
+    <string name="image_square">Square · 1:1</string>
+    <string name="image_portrait">Portrait · 3:4</string>
+    <string name="image_landscape">Landscape · 4:3</string>
+    <string name="image_preview">Image preview</string>
 </resources>
