@@ -17,6 +17,15 @@ class AgentCoreTest {
         .put("choices", JSONArray().put(JSONObject().put("message", message).put("finish_reason", finish)))
         .put("usage", JSONObject().put("prompt_tokens", 120).put("completion_tokens", 30)).toString()
 
+    @Test fun runSlotStaysBusyUntilFinalizationCoroutineCompletes() {
+        assertTrue(AgentRunGate.isBusy("RUNNING", false))
+        assertTrue(AgentRunGate.isBusy("DONE", true))
+        assertTrue(AgentRunGate.isBusy("FAILED", true))
+        assertTrue(AgentRunGate.isBusy(null, true))
+        assertFalse(AgentRunGate.isBusy("DONE", false))
+        assertFalse(AgentRunGate.isBusy("STOPPED", false))
+    }
+
     // ---------------------------------------------------------------- parsing
 
     @Test fun openAiToolCallWithStringArguments() {
