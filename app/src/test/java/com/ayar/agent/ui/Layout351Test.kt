@@ -80,12 +80,13 @@ class Layout351Test {
             val attach = row.getChildAt(0)
             val mic = if (withMic) row.getChildAt(1) else null
             val promptIndex = if (withMic) 2 else 1
-            val prompt = row.getChildAt(promptIndex)
+            val promptView = row.getChildAt(promptIndex)
+            val prompt = promptView as EditText
             val send = row.getChildAt(promptIndex + 1)
             assertEquals("all composer controls share one row", if (withMic) 4 else 3, row.childCount)
             if (withMic) assertEquals("dictation follows attachment", "composer-mic", mic?.tag)
-            assertTrue("prompt is between the action controls", prompt is EditText)
-            assertEquals("Ask Nova hint", a.getString(R.string.cp_hint), (prompt as EditText).hint.toString())
+            assertTrue("prompt is between the action controls", promptView is EditText)
+            assertEquals("Ask Nova hint", a.getString(R.string.cp_hint), prompt.hint.toString())
             assertEquals("multiline prompt cap", 6, prompt.maxLines)
             assertEquals("first-strong text direction", View.TEXT_DIRECTION_FIRST_STRONG, prompt.textDirection)
             assertEquals("attachment target size", a.dp(Tok.ICON_BTN), attach.width)
