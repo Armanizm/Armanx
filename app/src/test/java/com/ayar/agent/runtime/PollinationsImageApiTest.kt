@@ -25,6 +25,8 @@ class PollinationsImageApiTest {
         assertTrue(PollinationsImageApi.urlAllowed("https://media.pollinations.ai/file.png"))
         assertTrue(PollinationsImageApi.urlAllowed("https://enter.pollinations.ai/api/device/token"))
         assertFalse(PollinationsImageApi.urlAllowed("http://gen.pollinations.ai/image/test"))
+        assertFalse(PollinationsImageApi.urlAllowed("https://gen.pollinations.ai:8443/image/test"))
+        assertFalse(PollinationsImageApi.urlAllowed("https://user@gen.pollinations.ai/image/test"))
         assertFalse(PollinationsImageApi.urlAllowed("https://evil.example/image.png"))
         assertFalse(PollinationsImageApi.urlAllowed("https://gen.pollinations.ai.evil.example/image.png"))
     }
