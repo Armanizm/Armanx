@@ -86,19 +86,22 @@ class Screens40Test {
     @Test fun mainOfflineChatUsesOwlMenuAndBackReturnsToChat() {
         val a = mainOffline(false, "fa")
         val decor = a.window.decorView
-        assertNotNull("chat-first header", decor.findViewWithTag<View>("main-chat-header"))
-        assertNotNull("Nova brand", decor.findViewWithTag<View>("header-brand"))
-        assertNotNull("online/offline chip", decor.findViewWithTag<View>("mode-chip"))
+        assertNull("the Nova brand label is removed", decor.findViewWithTag<View>("header-brand"))
+        assertNotNull("online/offline chip stays in the chat-info row", decor.findViewWithTag<View>("mode-chip"))
+        val info = decor.findViewWithTag<View>("header-row")
         val nova = decor.findViewWithTag<View>("header-nova-menu")
-        assertNotNull("small circular Nova owl is the menu trigger", nova)
+        assertNotNull("chat-info card is present", info)
+        assertNotNull("Nova owl is the menu trigger", nova)
         assertTrue("owl menu is clickable", nova.isClickable)
         val density = decor.resources.displayMetrics.density
-        assertEquals("small owl avatar is 44dp", (44 * density).toInt(), nova.layoutParams.width)
-        val owlGravity = (nova.layoutParams as android.widget.FrameLayout.LayoutParams).gravity
-        assertTrue("owl stays at the physical right edge in Persian RTL", owlGravity and android.view.Gravity.RIGHT != 0)
-        val brand = decor.findViewWithTag<View>("header-brand")
-        val brandGravity = (brand.layoutParams as android.widget.FrameLayout.LayoutParams).gravity
-        assertTrue("brand stays at the physical left edge", brandGravity and android.view.Gravity.LEFT != 0)
+        assertEquals("owl avatar is 48dp", (48 * density).toInt(), nova.layoutParams.width)
+        assertTrue("chat info is positioned above Nova", info.parent === nova.parent)
+        val content = info.parent as android.view.ViewGroup
+        assertTrue("chat-info row precedes the owl", content.indexOfChild(info) < content.indexOfChild(nova))
+        val owlGravity = (nova.layoutParams as android.widget.LinearLayout.LayoutParams).gravity
+        assertTrue("owl is centred below the chat-info row", owlGravity and android.view.Gravity.CENTER_HORIZONTAL != 0)
+        assertEquals("menu settings label is localized as Settings", "تنظیمات", a.getString(com.ayar.agent.R.string.app_settings))
+        assertFalse("main chat action bar is hidden", a.actionBar?.isShowing ?: true)
         val mainTabs = priv<MainTabs>(a, "tabs")
         assertTrue("Projects menu item is handled", mainTabs.handleMainMenuSelection(MainTabs.MENU_PROJECTS))
         idle()
