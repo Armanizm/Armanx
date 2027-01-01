@@ -1,5 +1,10 @@
 # تاریخچهٔ نسخه‌ها / Changelog
 
+## 5.30 — versionCode 77 — 2027-01-01 — «بازطراحی گفت‌وگوی Nova»
+
+- رابط چت خلوت‌تر شد: نوار اطلاعات اضافی حذف شد، منوی سه‌نقطهٔ سمت چپ گزینه‌های مخصوص گفتگو را باز می‌کند و منوی جغد سمت راست دسترسی یکپارچه به تنظیمات، مدل، سهمیه، حالت آنلاین/آفلاین و پروژه‌ها می‌دهد. کادر نوشتار یکپارچه شد و انتخاب مدل و میکروفون از آن برداشته شدند.
+- EN: Nova's chat UI is cleaner: the extra information strip is gone, the left overflow menu opens conversation actions, and the right owl menu centralizes Settings, model, quota, online/offline mode and Projects. The composer is unified, with model selection and microphone removed from the input area.
+
 همهٔ نسخه‌ها با شناسهٔ `com.ayar.agent` و همان کلید امضا (گواهی SHA-256 با `3d24a406b4909943…` شروع می‌شود) ساخته شده‌اند،
 پس هر نسخه روی نسخهٔ قبلی به‌روزرسانی می‌شود. جزئیات کامل هر نسخه: `docs/<نسخه>-notes.md`.
 
