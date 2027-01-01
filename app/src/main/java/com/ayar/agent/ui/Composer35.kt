@@ -14,9 +14,8 @@ import com.ayar.agent.agent.ApprovalLevel
 import kotlinx.coroutines.launch
 
 /**
- * 3.5 composer: one rounded card with the text on top and a row under it: ＋ (attach), the approval «shield» chip
- * (quick switch of the approval mode), the model chip ▾, then mic and the round send / stop button. The activities
- * keep their own views and logic (send, stop, voice, attachments); this only arranges them.
+ * Minimal unified composer: one rounded card with the text field, attachment action and send / stop button.
+ * Model selection lives in Nova's owl menu; voice input controls are intentionally absent from the composer.
  */
 object Composer35 {
     /**
@@ -25,7 +24,7 @@ object Composer35 {
      * card keeps the same 16dp inner padding on every side ([Tok.PAD]; the round buttons' own touch padding included).
      * Nothing in the card clips: the send button's soft shadow may draw over the card edge.
      */
-    fun card(a: Activity, input: EditText, attach: View, shield: View, model: View, mic: View, send: View): LinearLayout {
+    fun card(a: Activity, input: EditText, attach: View, shield: View, send: View): LinearLayout {
         input.hint = a.getString(R.string.cp_hint)
         input.setPadding(a.dp(4), a.dp(4), a.dp(4), a.dp(4))
         val pad = a.dp(Tok.PAD)
@@ -43,23 +42,10 @@ object Composer35 {
         add(attach, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)).apply { marginStart = -a.dp(10) })
         add(shield, LinearLayout.LayoutParams(a.dp(Tok.SHIELD), a.dp(Tok.SHIELD)).apply { marginStart = a.dp(2) })
         shield.visibility = View.GONE // 4.1: minimal composer (＋, model, mic, send); approvals live in Settings → پیشرفته → عامل
-        // weighted slot: the chip keeps its natural width when there is room and shrinks (never pushes) when not
-        val slot = android.widget.FrameLayout(a).apply { tag = "model-slot"; clipChildren = false }
-        (model.parent as? android.view.ViewGroup)?.removeView(model)
-        slot.addView(model, android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.START))
-        row.addView(slot, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = a.dp(Tok.GAP); marginEnd = a.dp(4) })
-        add(mic, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)))
+        row.addView(View(a), LinearLayout.LayoutParams(0, a.dp(1), 1f))
         add(send, LinearLayout.LayoutParams(a.dp(Tok.SEND), a.dp(Tok.SEND)).apply { marginStart = a.dp(4) })
         card.addView(row, matchWrap().apply { topMargin = a.dp(4) })
         return card
-    }
-
-    /** 4.5: the voice-conversation button, right before the mic in the composer row. */
-    fun addVoice(a: Activity, card: LinearLayout, mic: View, voice: View) {
-        val row = card.findViewWithTag<LinearLayout>("composer-row") ?: return
-        (voice.parent as? android.view.ViewGroup)?.removeView(voice)
-        val at = row.indexOfChild(mic).let { if (it < 0) row.childCount else it }
-        row.addView(voice, at, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)))
     }
 
     /** The round shield button; [refresh] re-reads the mode (after a change). */
