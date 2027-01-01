@@ -225,4 +225,30 @@ class AgentLoopTest {
         assertEquals(s, AgentStep.from(s.json()))
         assertEquals(15, AgentConfig.steps(15)); assertEquals(3, AgentConfig.steps(0)); assertEquals(40, AgentConfig.steps(99))
     }
+    @Test fun toolCancellationLeavesOnlyWriteAheadCheckpoint() = runBlocking {
+        val model = Script(listOf(ModelReply("", calls = listOf(tc("run_shell", "command" to "sleep 100")))))
+        val t = Tools(delayMs = 60_000)
+        val states = ArrayList<AgentToolCheckpoint.State>()
+        val loop = AgentLoop(model, t, allow, tools, cfg().copy(toolTimeoutMs = 120_000),
+            checkpoint = { _, _, state, _ -> states += state })
+        val d = async { loop.run("s", emptyList(), "t") }
+        delay(150)
+        d.cancel()
+        try { d.await() } catch (_: CancellationException) {}
+        assertEquals(listOf(AgentToolCheckpoint.State.STARTED), states)
+    }
+
+    @Test fun successfulToolWritesStartedThenSucceeded() = runBlocking {
+        val model = Script(listOf(
+            ModelReply("", calls = listOf(tc("list_dir", "path" to "."))),
+            ModelReply("done")
+        ))
+        val states = ArrayList<AgentToolCheckpoint.State>()
+        val loop = AgentLoop(model, Tools(), allow, tools, cfg(),
+            checkpoint = { _, _, state, _ -> states += state })
+        val result = loop.run("s", emptyList(), "t")
+        assertEquals(StopReason.DONE, result.reason)
+        assertEquals(listOf(AgentToolCheckpoint.State.STARTED, AgentToolCheckpoint.State.SUCCEEDED), states)
+    }
+
 }
