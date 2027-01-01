@@ -3,6 +3,11 @@ package com.ayar.agent.agent
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** A run owns the shared execution slot until its coroutine has fully completed finalization. */
+object AgentRunGate {
+    fun isBusy(runState: String?, jobActive: Boolean): Boolean = jobActive || runState == "RUNNING"
+}
+
 /*
  * 3.0 «حالت عامل»: the pure logic of the offline agent (no Android): tool specs, tool-call parsing for llama-server's
  * OpenAI format and the raw Qwen / Gemma formats, approval classification, output caps, the context budget and the
