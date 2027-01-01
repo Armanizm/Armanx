@@ -22,6 +22,7 @@ object ChatMenu {
         Entry.NEW_CHAT -> R.string.new_session
         Entry.STOP -> R.string.stop
         Entry.MODEL -> R.string.switch_model
+        Entry.IMAGE_STUDIO -> R.string.image_studio
         Entry.RENAME -> R.string.rename
         Entry.PERSONA -> R.string.ochat_persona
         Entry.UNDO -> R.string.undo
@@ -45,6 +46,7 @@ object ChatMenu {
         Slot.NEW_CHAT -> R.string.new_session
         Slot.STOP -> R.string.stop
         Slot.MODEL -> R.string.mn_model
+        Slot.IMAGE_STUDIO -> R.string.image_studio
         Slot.THIS_CHAT -> R.string.mn_session
         Slot.MORE -> R.string.mn_more
     }
@@ -53,6 +55,7 @@ object ChatMenu {
         Slot.NEW_CHAT -> R.drawable.ic_l_square_pen
         Slot.STOP -> R.drawable.ic_l_x
         Slot.MODEL -> R.drawable.ic_l_cpu
+        Slot.IMAGE_STUDIO -> R.drawable.ic_l_image
         Slot.THIS_CHAT -> R.drawable.ic_l_message_square
         Slot.MORE -> R.drawable.ic_l_layers
     }
