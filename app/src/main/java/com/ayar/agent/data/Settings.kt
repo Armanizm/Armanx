@@ -100,6 +100,18 @@ class Settings(context: Context) {
         get() = prefs.getString("gh_token", null)?.let { decrypt(it) } ?: ""
         set(v) = prefs.edit().putString("gh_token", if (v.isBlank()) null else encrypt(v.trim())).apply()
 
+    /** Pollinations user-authorized image-generation token; encrypted with Android Keystore and never sent to OpenCode. */
+    var pollinationsToken: String
+        get() = prefs.getString("pollinations_token", null)?.let { decrypt(it) } ?: ""
+        set(v) = prefs.edit().putString("pollinations_token", if (v.isBlank()) null else encrypt(v.trim())).apply()
+    /** Pollinations BYOP token expiry (epoch millis); expired credentials are never reused. */
+    var pollinationsTokenExpiresAt: Long
+        get() = prefs.getLong("pollinations_token_expires_at", 0L)
+        set(v) = prefs.edit().putLong("pollinations_token_expires_at", v).apply()
+    fun clearPollinationsToken() {
+        prefs.edit().remove("pollinations_token").remove("pollinations_token_expires_at").apply()
+    }
+
     /** 5.23: the GitHub repository ("owner/repo") a project backs up to; not a secret. */
     fun githubRepoFor(dir: String): String = prefs.getString("gh_repo_" + dir.trimEnd('/'), "") ?: ""
     fun setGithubRepoFor(dir: String, repo: String) =
