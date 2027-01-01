@@ -37,6 +37,8 @@ import com.ayar.agent.chat.ThreadMemory
 import com.ayar.agent.runtime.LocalModel
 import com.ayar.agent.runtime.Toolkit
 import com.ayar.agent.text.Markdown
+import com.ayar.agent.text.SpeechText
+import com.ayar.agent.voice.InlineSpeechInput
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -74,6 +76,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
     private lateinit var sendBtn: android.widget.ImageView
     private lateinit var attachBtn: android.widget.ImageView
     private lateinit var micBtn: android.widget.ImageView
+    private var speechInput: InlineSpeechInput? = null
     private var shield: Composer35.Shield? = null // 3.5
     private var header: ChatHeader? = null // 3.1: title + offline model chip
     private lateinit var ocrBtn: TextView
@@ -199,9 +202,10 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
             pressable()
             setOnClickListener { onSend() }
         }
-        micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { onMic() }
+        micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { onMic() }.apply { tag = "composer-mic" }
+        micBtn.setOnLongClickListener { chooseDictationLanguage(); true }
         shield = Composer35.Shield(this, online = false)
-        val composer = Composer35.card(this, input, attachBtn, shield!!.view, sendBtn)
+        val composer = Composer35.card(this, input, attachBtn, shield!!.view, sendBtn, micBtn)
         row.addView(composer, matchWrap())
         root.addView(row, matchWrap())
         setContentView(tabs?.wrap(root) ?: root) // 4.0
@@ -335,8 +339,8 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         AgentRunner.addListener(onAgent); AgentRunner.visibleChat = chat.id; renderAgent()
     }
     override fun onStop() {
-        super.onStop(); VoiceModeView.closeFor(this); llm.removeListener(onChange)
-        AgentRunner.removeListener(onAgent); AgentRunner.visibleChat = null; list.removeCallbacks(agentTick); if (recorder?.recording == true) stopRecording(transcribe = false)
+        super.onStop(); speechInput?.cancel(); speechInput = null; if (::micBtn.isInitialized) renderDictationButton(false); VoiceModeView.closeFor(this); llm.removeListener(onChange)
+        AgentRunner.removeListener(onAgent); AgentRunner.visibleChat = null; list.removeCallbacks(agentTick)
         maybeRemember(chat, leaving = true) // 2.9: summary + new memories when the chat is left
     }
 
@@ -747,79 +751,57 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         }
     }
 
-    // ---------------------------------------------------------------- 2.8 voice notes
-
-    private var recorder: VoiceRecorder? = null
+    // ---------------------------------------------------------------- inline voice dictation
 
     private fun onMic() {
-        if (recorder?.recording == true) { stopRecording(transcribe = true); return }
-        if (!App.server.toolkit.sttReady()) { androidSpeech(); return }
+        if (speechInput != null) { speechInput?.stop(); return }
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_MIC); return
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_MIC)
+            return
         }
-        startRecording()
+        startDictation()
+    }
+
+    private fun startDictation() {
+        val lang = hub.settings.voiceLang
+        val recognizer = InlineSpeechInput(this, lang.tag,
+            onResult = { spoken ->
+                speechInput = null; renderDictationButton(false)
+                if (spoken.isNullOrBlank()) { Toast.makeText(this, R.string.voice_no_speech, Toast.LENGTH_SHORT).show(); return@InlineSpeechInput }
+                val result = SpeechText.insert(input.text.toString(), input.selectionStart, input.selectionEnd, spoken)
+                input.setText(result.text); input.setSelection(result.cursor.coerceIn(0, input.text.length)); input.requestFocus()
+            },
+            onError = {
+                speechInput = null; renderDictationButton(false)
+                Toast.makeText(this, R.string.voice_error, Toast.LENGTH_LONG).show()
+            })
+        if (!recognizer.start()) {
+            AlertDialog.Builder(this).setTitle(R.string.voice_input).setMessage(R.string.voice_unavailable)
+                .setPositiveButton(R.string.ok, null).show()
+            return
+        }
+        speechInput = recognizer
+        renderDictationButton(true)
+    }
+
+    private fun renderDictationButton(active: Boolean) {
+        micBtn.setImageResource(if (active) R.drawable.ic_l_circle_stop else R.drawable.ic_l_mic)
+        micBtn.imageTintList = android.content.res.ColorStateList.valueOf(color(if (active) R.color.error_text else R.color.icon))
+        micBtn.contentDescription = getString(if (active) R.string.stop else R.string.voice_input)
+    }
+
+    private fun chooseDictationLanguage() {
+        val next = hub.settings.voiceLang.other()
+        hub.settings.voiceLang = next
+        Toast.makeText(this, getString(R.string.voice_lang_now, getString(if (next == com.ayar.agent.data.VoiceLang.FA) R.string.lang_fa else R.string.lang_en)), Toast.LENGTH_SHORT).show()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (VoiceModeView.onPermission(this, requestCode, grantResults)) return // 4.5
         if (requestCode != REQ_MIC) return
-        if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startRecording()
-        else { Toast.makeText(this, R.string.ochat_mic_denied, Toast.LENGTH_LONG).show(); androidSpeech() }
-    }
-
-    private fun startRecording() {
-        val f = File(cacheDir, "voice-note.wav")
-        val r = VoiceRecorder(f)
-        if (!r.start()) { Toast.makeText(this, R.string.ochat_mic_failed, Toast.LENGTH_LONG).show(); return }
-        recorder = r
-        micBtn.setImageResource(R.drawable.ic_l_circle_stop)
-        micBtn.imageTintList = android.content.res.ColorStateList.valueOf(color(R.color.error_text))
-        micBtn.contentDescription = getString(R.string.ochat_mic_stop)
-        Toast.makeText(this, R.string.ochat_mic_recording, Toast.LENGTH_SHORT).show()
-    }
-
-    private fun stopRecording(transcribe: Boolean) {
-        val r = recorder ?: return
-        recorder = null
-        micBtn.setImageResource(R.drawable.ic_l_mic); micBtn.imageTintList = android.content.res.ColorStateList.valueOf(color(R.color.icon)); micBtn.contentDescription = getString(R.string.voice_input)
-        val wav = r.stop()
-        if (!transcribe || wav == null) return
-        val tk = App.server.toolkit
-        micBtn.isEnabled = false
-        val busy = Toast.makeText(this, R.string.ochat_stt_running, Toast.LENGTH_LONG); busy.show()
-        hub.scope.launch {
-            val guest = "/tmp/armanx-voice-${System.nanoTime()}.wav"
-            val host = App.server.runtime.guest(guest)
-            val text = try {
-                withContext(Dispatchers.IO) { host.parentFile?.mkdirs(); wav.copyTo(host, overwrite = true) }
-                val lang = if (hub.settings.voiceLang == com.ayar.agent.data.VoiceLang.EN) "en" else "fa"
-                tk.runTool("armanx-stt ${com.ayar.agent.runtime.GuestSetup.q(guest)} $lang")?.let { OfflineImages.cleanTranscript(it) }
-            } catch (e: CancellationException) { throw e } catch (_: Exception) { null } finally {
-                withContext(Dispatchers.IO) { host.delete(); wav.delete() }
-            }
-            busy.cancel()
-            micBtn.isEnabled = true
-            if (text.isNullOrBlank()) { Toast.makeText(this@OfflineChatActivity, R.string.ochat_stt_empty, Toast.LENGTH_LONG).show(); return@launch }
-            val res = com.ayar.agent.text.SpeechText.insert(input.text.toString(), input.selectionStart, input.selectionEnd, text)
-            input.setText(res.text); input.setSelection(res.cursor.coerceIn(0, input.text.length)); input.requestFocus()
-        }
-    }
-
-    /** Android's own speech input (the 2.7 behaviour), when whisper is not installed. */
-    private fun androidSpeech() {
-        val lang = hub.settings.voiceLang
-        val i = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lang.tag)
-            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang.tag)
-            .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-        try {
-            @Suppress("DEPRECATION") startActivityForResult(i, REQ_SPEECH)
-        } catch (_: Exception) {
-            AlertDialog.Builder(this).setTitle(R.string.voice_input).setMessage(R.string.ochat_voice_unavailable)
-                .setPositiveButton(R.string.ok, null).show()
-        }
+        if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startDictation()
+        else Toast.makeText(this, R.string.ochat_mic_denied, Toast.LENGTH_LONG).show()
     }
 
     /** The assistant's bubble: a column of prose and code blocks, plus a status line at the end. */
@@ -1111,12 +1093,6 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
     @Deprecated("Activity result API needs androidx.activity; this screen is a plain Activity")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQ_SPEECH && resultCode == RESULT_OK && data != null) {
-            val spoken = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return
-            val r = com.ayar.agent.text.SpeechText.insert(input.text.toString(), input.selectionStart, input.selectionEnd, spoken)
-            input.setText(r.text); input.setSelection(r.cursor.coerceIn(0, input.text.length)); input.requestFocus()
-            return
-        }
         if (requestCode != REQ_PICK || resultCode != RESULT_OK || data == null) return
         val uris = ArrayList<Uri>()
         data.clipData?.let { cd -> for (k in 0 until cd.itemCount) cd.getItemAt(k).uri?.let { uris += it } }
@@ -1650,7 +1626,6 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         private const val STATE_CHAT = "chat_id"
         private const val REQ_PICK = 7
         private const val REQ_MIC = 8
-        private const val REQ_SPEECH = 9
         private const val PDFTOTEXT = "/usr/bin/pdftotext"
         /** 3.4: zips up to this size are attached (kept as a copy; the context only gets the summary). */
         const val MAX_ZIP_BYTES = 300L * 1024 * 1024

@@ -81,10 +81,10 @@ class ChatChromeTest {
         val f = listOf(File("src/main/java/com/ayar/agent/ui/ChatActivity.kt"), File("app/src/main/java/com/ayar/agent/ui/ChatActivity.kt")).first { it.exists() }
         val src = f.readText()
         assertFalse("chip row helper is back", "addChip(" in src)
-        // 5.8: the unified composer contains no model or microphone controls.
-        assertTrue("unified composer signature", "Composer35.card(this, input, attachBtn, sh.view, sendBtn)" in src)
+        // The unified composer keeps model selection out of the input row and exposes inline dictation.
+        assertTrue("unified composer signature", "Composer35.card(this, input, attachBtn, sh.view, sendBtn, micBtn)" in src)
         assertFalse("model chip is not wired into the composer", "modelChip" in src)
-        assertFalse("microphone is not wired into the composer", "addVoice(" in src)
+        assertTrue("inline dictation is tagged for UI verification", "tag = \"composer-mic\"" in src)
         assertTrue("⋮ menu uses ChatChrome", "ChatChrome.MenuCtx" in src)
     }
 }

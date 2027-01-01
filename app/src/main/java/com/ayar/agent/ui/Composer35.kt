@@ -19,10 +19,10 @@ import kotlinx.coroutines.launch
  */
 object Composer35 {
     /**
-     * The prompt, attachment and send/stop controls share one compact card. Both action targets use the same
+     * The prompt, attachment, dictation and send/stop controls share one compact card. Both action targets use the same
      * dimensions, while the prompt expands into the remaining width. The card never clips button ripples.
      */
-    fun card(a: Activity, input: EditText, attach: View, shield: View, send: View): LinearLayout {
+    fun card(a: Activity, input: EditText, attach: View, shield: View, send: View, mic: View? = null): LinearLayout {
         input.hint = a.getString(R.string.cp_hint)
         input.setPadding(a.dp(4), a.dp(4), a.dp(4), a.dp(4))
         input.minHeight = a.dp(Tok.ICON_BTN)
@@ -45,6 +45,7 @@ object Composer35 {
         add(attach, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)).apply {
             marginStart = -a.dp(6)
         })
+        mic?.let { add(it, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN))) }
         add(input, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
             marginStart = a.dp(4); marginEnd = a.dp(4)
         })

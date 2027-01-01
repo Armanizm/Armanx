@@ -191,6 +191,9 @@
     </plurals>
     <string name="attach_total_too_big">مجموع پیوست‌ها نباید از %1$s بیشتر شود.</string>
     <string name="voice_input">گفتار به نوشتار</string>
+    <string name="voice_no_speech">صدایی تشخیص داده نشد؛ دوباره امتحان کن.</string>
+    <string name="voice_error">تشخیص گفتار انجام نشد. سرویس گفتار گوشی را بررسی کن.</string>
+    <string name="voice_permission_denied">برای تایپ صوتی باید اجازهٔ میکروفون داده شود.</string>
     <string name="voice_prompt_fa">به فارسی صحبت کنید…</string>
     <string name="voice_prompt_en">Speak in English…</string>
     <string name="voice_unavailable">روی این گوشی سرویس تشخیص گفتار پیدا نشد. برنامهٔ Google (یا «Speech Services by Google») را نصب یا فعال کنید، یا از دکمهٔ میکروفون صفحه‌کلید استفاده کنید.</string>
