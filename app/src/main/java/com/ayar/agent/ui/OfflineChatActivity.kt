@@ -111,6 +111,8 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
 
     // 4.0: the main chat (tabs, one ongoing offline thread); null for any other chat
     private var tabs: MainTabs? = null
+    /** Shared three-control header for historical/project chats; not a main-thread navigation host. */
+    private var headerControls: MainTabs? = null
     /** 4.0: this is the main offline thread (rolling summary, only the newest turns go to the model). */
     private val mainThread: Boolean get() = tabs != null && chat.id == hub.settings.mainOfflineChatId
     /** 4.1: this screen is a project's own offline chat ([ProjectChat]); null for the main / other chats. */
@@ -125,19 +127,23 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         super.onCreate(savedInstanceState)
         vm = androidx.lifecycle.ViewModelProvider(this)[OfflineChatViewModel::class.java]
         if (MainTabs.isMain(this)) tabs = MainTabs(this, com.ayar.agent.chat.ChatMode.OFFLINE) // 4.0
-        else projectDir = intent.getStringExtra(ProjectChat.EXTRA_PROJECT)?.trimEnd('/')?.takeIf { it.isNotBlank() } // 4.1
-        header = ChatHeader(this) { startActivity(Intent(this, OfflineModelActivity::class.java)) }.also { it.install(tabs?.bar) }
+        else {
+            projectDir = intent.getStringExtra(ProjectChat.EXTRA_PROJECT)?.trimEnd('/')?.takeIf { it.isNotBlank() } // 4.1
+            headerControls = MainTabs(this, com.ayar.agent.chat.ChatMode.OFFLINE)
+        }
+        header = ChatHeader(this) { startActivity(Intent(this, OfflineModelActivity::class.java)) }.also { it.install((tabs ?: headerControls)?.bar) }
         projectDir?.let { header?.pinProject(ProjectChat.name(it)) } // 4.1: «📁 project» at the top of a project's chat
         title = getString(R.string.llm_chat_title)
         val root = vertical(this)
         // 5.8: clean split header — chat actions left, Nova controls right.
-        tabs?.let { t ->
+        (tabs ?: headerControls)?.let { t ->
             t.configureOwlActions(
                 modelLabel = answeringModel().title,
                 onModel = { startActivity(Intent(this, OfflineModelActivity::class.java)) },
                 onQuota = null
             )
             root.addView(t.bar, matchWrap())
+            if (tabs == null) header?.row?.let { root.addView(it, matchWrap()) }
         }
         // 3.5.2: no status strip under the header (the user asked for less clutter): the model name and its loading
         // state live only in the composer chip; agent / persona / private / thinking are the ⋮ menu's checkmarks.
