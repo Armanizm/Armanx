@@ -37,7 +37,6 @@ object ChatMenu {
         Entry.AGENT_RUNS -> R.string.agent_runs
         Entry.REFRESH -> R.string.refresh
         Entry.HELP -> R.string.ochat_help
-        Entry.SETTINGS -> R.string.app_settings
     })
 
     fun checkable(e: Entry) = e == Entry.AGENT_MODE || e == Entry.THINKING || e == Entry.PRIVATE || e == Entry.PRIVATE_MODE
@@ -48,7 +47,6 @@ object ChatMenu {
         Slot.MODEL -> R.string.mn_model
         Slot.THIS_CHAT -> R.string.mn_session
         Slot.MORE -> R.string.mn_more
-        Slot.SETTINGS -> R.string.app_settings
     }
 
     private fun slotIcon(s: Slot) = when (s) {
@@ -57,7 +55,6 @@ object ChatMenu {
         Slot.MODEL -> R.drawable.ic_l_cpu
         Slot.THIS_CHAT -> R.drawable.ic_l_message_square
         Slot.MORE -> R.drawable.ic_l_layers
-        Slot.SETTINGS -> R.drawable.ic_l_settings
     }
 
     /** onCreateOptionsMenu: every entry (visibility is set in [prepare]). */
