@@ -2143,4 +2143,20 @@
     <string name="remote_test_fail">سرور راه دور پاسخ نداد؛ آدرس و روشن بودن سندباکس را بررسی کنید.</string>
     <string name="remote_badge">راه دور</string>
     <string name="remote_fallback_notice">سرور راه دور در دسترس نبود؛ با لینوکس داخلی گوشی ادامه دادم.</string>
+    <string name="image_studio">تصویرساز</string>
+    <string name="image_studio_intro">توضیح تصویر را بنویس؛ نوا آن را با Pollinations می‌سازد. حالت رایگان بدون حساب در دسترس است و هر ۴۵ ثانیه برای هر IP یک تصویر می‌دهد.</string>
+    <string name="image_prompt_hint">مثلاً: یک جغد آینده‌نگر روی بام شهر، نورپردازی سینمایی، جزئیات بالا…</string>
+    <string name="image_generate">ساخت تصویر</string>
+    <string name="image_generating">در حال ساخت تصویر…</string>
+    <string name="image_ready">تصویر آماده شد.</string>
+    <string name="image_save">ذخیره در گالری</string>
+    <string name="image_saved">تصویر در پوشهٔ Pictures/Nova ذخیره شد.</string>
+    <string name="image_prompt_required">اول توضیح تصویر را بنویس.</string>
+    <string name="image_free_limit">سهمیهٔ رایگان استفاده شده؛ حدود ۴۵ ثانیه بعد دوباره امتحان کن.</string>
+    <string name="image_failed">ساخت تصویر ناموفق بود. اتصال اینترنت و سهمیه را بررسی کن (کد %1$d).</string>
+    <string name="image_save_failed">ذخیرهٔ تصویر انجام نشد.</string>
+    <string name="image_square">مربع · ۱:۱</string>
+    <string name="image_portrait">عمودی · ۳:۴</string>
+    <string name="image_landscape">افقی · ۴:۳</string>
+    <string name="image_preview">پیش‌نمایش تصویر</string>
 </resources>
