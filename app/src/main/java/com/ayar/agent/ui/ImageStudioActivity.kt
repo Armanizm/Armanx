@@ -168,7 +168,7 @@ class ImageStudioActivity : BaseActivity() {
                         .setPositiveButton(R.string.image_open_browser) { _, _ ->
                             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(code.verificationUri))) }
                         }
-                        .setNegativeButton(android.R.string.cancel, null)
+                        .setNegativeButton(android.R.string.cancel) { _, _ -> authorizationJob?.cancel(); connect.isEnabled = true }
                         .create()
                     dialog.setOnCancelListener { authorizationJob?.cancel(); connect.isEnabled = true }
                     dialog.show()
