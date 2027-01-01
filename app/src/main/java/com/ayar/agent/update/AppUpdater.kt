@@ -40,7 +40,7 @@ object AppUpdater {
 
     /** 4.7: largest update APK accepted. */
     const val MAX_BYTES = 200L * 1024 * 1024
-    private val HOSTS = setOf("github.com", "raw.githubusercontent.com", "objects.githubusercontent.com")
+    private val HOSTS = setOf("github.com", "raw.githubusercontent.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com")
 
     /** 4.7: only https downloads from GitHub. Pure, unit-tested. */
     fun urlAllowed(url: String): Boolean = runCatching {
