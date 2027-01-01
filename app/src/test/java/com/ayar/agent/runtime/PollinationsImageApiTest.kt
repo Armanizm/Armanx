@@ -14,6 +14,17 @@ class PollinationsImageApiTest {
         assertEquals("Fast", models.first().name)
     }
 
+    @Test fun accepts_catalogues_that_use_name_as_the_model_id() {
+        val models = PollinationsImageApi.parseImageModels(
+            """{"data":[{"name":"community/artist/portrait","title":"Portrait Studio","source":"community","description":"A community image model","health":{"status":"degraded"}}]}"""
+        )
+        assertEquals(1, models.size)
+        assertEquals("community/artist/portrait", models.single().id)
+        assertEquals("Portrait Studio", models.single().name)
+        assertEquals("community", models.single().source)
+        assertEquals("degraded", models.single().health)
+    }
+
     @Test fun empty_or_invalid_catalog_is_safe() {
         assertTrue(PollinationsImageApi.parseImageModels("not-json").isEmpty())
         assertTrue(PollinationsImageApi.parseImageModels("""{"data":[]}""").isEmpty())
