@@ -149,5 +149,8 @@ class Screens40Test {
         val i = Intent(App.instance, OfflineChatActivity::class.java)
         val a = Robolectric.buildActivity(OfflineChatActivity::class.java, i).setup().get(); idle()
         assertEquals(null, a.window.decorView.findViewWithTag<View>("main-tabs"))
+        val nova = a.window.decorView.findViewWithTag<View>("header-nova")
+        assertNotNull("secondary chat keeps the compact Nova avatar", nova)
+        assertEquals("secondary chat Nova avatar is 44dp", (44 * a.resources.displayMetrics.density).toInt(), nova.layoutParams.width)
     }
 }
