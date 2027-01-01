@@ -1,4 +1,4 @@
 {
-  "fa": "منوی جغد Nova ساده‌تر شد و گزینه‌های مربوط به مدل و وضعیت گفتگو از آن جدا شدند. دکمهٔ ارسال/توقف هم‌اندازهٔ دکمهٔ پیوست شد، بدون تغییر ظاهر اصلی یا عملکرد آن.",
-  "en": "The Nova owl menu is simpler, with chat-specific model and status entries removed. The send/stop button now matches the attachment button's size without changing its appearance or behavior."
+  "fa": "سرصفحهٔ چت مرتب شد: منوی سه‌نقطه چپ، جغد Nova وسط و چرخ‌دندهٔ تنظیمات راست. تنظیمات فقط از چرخ‌دنده در دسترس است.",
+  "en": "The chat header now places the three-dot menu left, Nova's owl in the center, and a dedicated Settings gear right. Settings is opened from the gear."
 }
