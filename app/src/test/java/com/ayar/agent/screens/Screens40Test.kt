@@ -168,13 +168,17 @@ class Screens40Test {
         shot(a, "05-main-online-en-light")
     }
 
-    @Test fun plainChatsHaveNoTabs() {
+    @Test fun plainChatsUseTheSharedHeaderWithoutMainTabs() {
         prefs(false, "en")
         val i = Intent(App.instance, OfflineChatActivity::class.java)
         val a = Robolectric.buildActivity(OfflineChatActivity::class.java, i).setup().get(); idle()
-        assertEquals(null, a.window.decorView.findViewWithTag<View>("main-tabs"))
-        val nova = a.window.decorView.findViewWithTag<View>("header-nova")
-        assertNotNull("secondary chat keeps the compact Nova avatar", nova)
-        assertEquals("secondary chat Nova avatar is 44dp", (44 * a.resources.displayMetrics.density).toInt(), nova.layoutParams.width)
+        val decor = a.window.decorView
+        assertEquals(null, decor.findViewWithTag<View>("main-tabs"))
+        assertNotNull("historical chat has the shared three-control header", decor.findViewWithTag<View>("main-chat-header"))
+        assertNotNull("historical chat has the left chat menu", decor.findViewWithTag<View>("chat-options-menu"))
+        val nova = decor.findViewWithTag<View>("header-nova-menu")
+        assertNotNull("historical chat keeps Nova centered in the shared header", nova)
+        assertNotNull("historical chat has the right Settings gear", decor.findViewWithTag<View>("header-settings"))
+        assertEquals("shared header Nova slot is 48dp", (48 * a.resources.displayMetrics.density).toInt(), nova.layoutParams.width)
     }
 }
