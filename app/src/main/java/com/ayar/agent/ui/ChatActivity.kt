@@ -268,7 +268,11 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         val root = vertical(this)
         // 5.8: clean split header — chat actions left, Nova controls right.
         tabs?.let { t ->
-            t.configureOwlActions(onModel = { openModelSheet() }, onQuota = { showUsageDetails() })
+            t.configureOwlActions(
+                modelLabel = selectedModel()?.name ?: getString(R.string.default_model),
+                onModel = { openModelSheet() },
+                onQuota = { showUsageDetails() }
+            )
             root.addView(t.bar, matchWrap())
         }
 
