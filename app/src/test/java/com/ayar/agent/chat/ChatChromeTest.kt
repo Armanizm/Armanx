@@ -15,7 +15,7 @@ class ChatChromeTest {
     @Test fun top_level_is_short_and_the_same_in_both_modes() {
         val o = ChatChrome.topLevel(on).map { it.first }
         val f = ChatChrome.topLevel(off).map { it.first }
-        assertEquals(listOf(ChatChrome.Slot.NEW_CHAT, ChatChrome.Slot.MODEL, ChatChrome.Slot.THIS_CHAT, ChatChrome.Slot.MORE), o)
+        assertEquals(listOf(ChatChrome.Slot.NEW_CHAT, ChatChrome.Slot.MODEL, ChatChrome.Slot.IMAGE_STUDIO, ChatChrome.Slot.THIS_CHAT, ChatChrome.Slot.MORE), o)
         assertEquals("4.2: same order online and offline", o, f)
         assertTrue(ChatChrome.topLevel(on.copy(busy = true)).size <= 6)
         assertTrue(ChatChrome.topLevel(off.copy(busy = true)).size <= 6)
