@@ -28,7 +28,7 @@ import java.time.Duration
 
 /**
  * Composer layout: attachment and send controls fit inside the unified composer at 360dp and 411dp in LTR and RTL.
- * Model selection and voice input are intentionally absent from the composer; raw ISO session titles stay hidden.
+ * Model selection and voice input are absent; the approval shield remains hidden in the row; raw ISO session titles stay hidden.
  */
 @RunWith(RobolectricTestRunner::class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
@@ -91,7 +91,7 @@ class Layout351Test {
             val (sx, _) = offsetIn(send, card)
             if (!rtl) assertTrue("$what: send ends at ${sx + send.width}, card inner edge ${card.width - card.paddingRight}", sx + send.width <= card.width - card.paddingRight)
             else assertTrue("$what: send starts at $sx, card inner edge ${card.paddingLeft}", sx >= card.paddingLeft)
-            assertEquals("only attachment, spacer and send remain in the composer row", 3, row.childCount)
+            assertEquals("attachment, hidden shield, spacer and send remain in the composer row", 4, row.childCount)
             assertEquals("model chip is removed", null, card.findViewWithTag<View>("model-slot"))
             assertEquals("mic is removed", null, card.findViewWithTag<View>("mic"))
         }
@@ -106,7 +106,7 @@ class Layout351Test {
         val card = composer(a, rtl = false)
         assertEquals(null, card.findViewWithTag<View>("model-slot"))
         assertEquals(null, card.findViewWithTag<View>("mic"))
-        assertEquals(3, card.findViewWithTag<ViewGroup>("composer-row").childCount)
+        assertEquals(4, card.findViewWithTag<ViewGroup>("composer-row").childCount)
     }
 
     @Config(qualifiers = "w411dp-h914dp-xxhdpi")
