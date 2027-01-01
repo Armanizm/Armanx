@@ -23,4 +23,26 @@ class AppUpdaterTest {
 
     @Test fun fallsBackToPlainNotes() =
         assertEquals("x", AppUpdater.parse("""{"versionCode":1,"apk":"u","notes":"x"}""", fa = true).notes)
+
+    @Test fun prefersLatestReleaseMetadata() {
+        val calls = mutableListOf<String>()
+        val info = AppUpdater.loadInfo(false) { url ->
+            calls += url
+            """{"versionCode":81,"versionName":"5.34","apk":"https://github.com/Armanizm/Nova_AI/releases/download/v5.34/Armanx-5.34.apk","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","notes_en":"release"}"""
+        }
+        assertEquals(81L, info.code)
+        assertEquals(listOf(AppUpdater.RELEASE_VERSION_URL), calls)
+    }
+
+    @Test fun fallsBackToRawMainWhenReleaseMetadataIsUnavailable() {
+        val calls = mutableListOf<String>()
+        val info = AppUpdater.loadInfo(true) { url ->
+            calls += url
+            if (url == AppUpdater.RELEASE_VERSION_URL) error("release asset unavailable")
+            """{"versionCode":80,"versionName":"5.33","apk":"https://github.com/Armanizm/Nova_AI/releases/download/v5.33/Armanx-5.33.apk","sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","notes_fa":"نسخهٔ پایدار"}"""
+        }
+        assertEquals(80L, info.code)
+        assertEquals("نسخهٔ پایدار", info.notes)
+        assertEquals(listOf(AppUpdater.RELEASE_VERSION_URL, AppUpdater.VERSION_URL), calls)
+    }
 }
