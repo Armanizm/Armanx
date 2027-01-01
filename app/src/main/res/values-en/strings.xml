@@ -304,8 +304,8 @@ You can use an external server.</string>
     <string name="aa_choice_keep_on">Keep it on</string>
     <string name="aa_choice_turn_off">Turn it off (recommended)</string>
     <string name="pref_phone_storage">Whole phone storage inside Linux</string>
-    <string name="pref_phone_storage_hint">The whole phone storage (/sdcard) is visible inside the built-in Linux, separate from the Nova folder in Download. Off by default; also needs “All files access”.</string>
-    <string name="phone_storage_warning">⚠️ With this on, the whole phone storage — photos, downloads and documents — is reachable by the agent inside the built-in Linux, not just the Nova folder. Turn it on only if you really need it; the shared folder is enough for most work.</string>
+    <string name="pref_phone_storage_hint">The whole phone storage (/sdcard) is available to the built-in Linux and offline agent file tools, separate from the Nova folder in Download. Off by default; also needs “All files access”.</string>
+    <string name="phone_storage_warning">⚠️ With this on, the whole phone storage — photos, downloads and documents — is reachable by the agent through the built-in Linux and offline file tools, not just the Nova folder. Turn it on only if you really need it; the shared folder is enough for most work.</string>
     <string name="pref_autostart">Start automatically</string>
     <string name="pref_autostart_hint">Get the agent ready when the app opens.</string>
     <string name="pref_wakelock">Keep working with the screen off</string>

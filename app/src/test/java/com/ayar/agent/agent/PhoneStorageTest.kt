@@ -46,8 +46,15 @@ class PhoneStorageTest {
 
     @Test fun phonePathsInToolCalls() {
         fun call(name: String, vararg kv: Pair<String, String>) = ToolCall("c", name, JSONObject().apply { kv.forEach { put(it.first, it.second) } })
+        // Every offline file-tool operation must expose its phone path to the shared opt-in gate.
+        val phone = "/sdcard/Download/item.txt"
         assertEquals("/sdcard/Download", AgentPhone.phonePathIn(call(AgentTools.LIST, "path" to "/sdcard/Download")))
-        assertEquals("/sdcard/Download/x.txt", AgentPhone.phonePathIn(call(AgentTools.COPY, "src" to "a.txt", "dest" to "/sdcard/Download/x.txt")))
+        for (tool in listOf(AgentTools.READ, AgentTools.WRITE, AgentTools.DELETE, AgentTools.SEARCH)) {
+            assertEquals(tool, phone, AgentPhone.phonePathIn(call(tool, "path" to phone)))
+        }
+        assertEquals(phone, AgentPhone.phonePathIn(call(AgentTools.MOVE, "src" to phone, "dest" to "archive/item.txt")))
+        assertEquals(phone, AgentPhone.phonePathIn(call(AgentTools.COPY, "src" to "a.txt", "dest" to phone)))
+        assertEquals(phone, AgentPhone.phonePathIn(call(AgentTools.COPY, "src" to phone, "dest" to "archive/item.txt")))
         // Normalization must happen before the storage policy check: traversal can resolve into phone storage.
         assertEquals("/sdcard/Download/secret.txt", AgentPhone.phonePathIn(call(AgentTools.READ,
             "path" to "/root/armanx-agent/../../sdcard/Download/secret.txt")))
