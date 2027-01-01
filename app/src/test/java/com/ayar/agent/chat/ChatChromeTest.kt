@@ -57,7 +57,7 @@ class ChatChromeTest {
     @Test fun no_menu_entries_for_screens_the_tabs_or_the_agent_open() {
         // 4.2: past chats are the «پروژه‌ها» tab; goals, skills, phone, memory, crash reports are in Settings → «پیشرفته»
         val names = Entry.entries.map { it.name }
-        for (gone in listOf("SESSIONS", "MORE", "SAVED", "GOALS", "SKILLS", "PHONE", "MEMORY", "CRASH_REPORTS", "PROJECT", "COMMANDS", "COPY", "OFFLINE_CHAT"))
+        for (gone in listOf("SESSIONS", "MORE", "SAVED", "GOALS", "SKILLS", "PHONE", "MEMORY", "CRASH_REPORTS", "PROJECT", "COMMANDS", "COPY", "OFFLINE_CHAT", "SETTINGS"))
             assertFalse(gone, gone in names)
     }
 
