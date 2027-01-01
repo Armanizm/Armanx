@@ -13,7 +13,7 @@ object ChatChrome {
      * (armanx:// buttons) or from Settings → «پیشرفته», so neither has a menu entry here.
      */
     enum class Entry {
-        NEW_CHAT, STOP, MODEL,
+        NEW_CHAT, STOP, MODEL, IMAGE_STUDIO,
         // «این گفتگو»
         RENAME, PERSONA, UNDO, COMPACT, FILES, SHARE, PRIVATE_MODE, DELETE,
         // «بیشتر»
@@ -25,6 +25,7 @@ object ChatChrome {
         NEW_CHAT(listOf(Entry.NEW_CHAT)),
         STOP(listOf(Entry.STOP)),
         MODEL(listOf(Entry.MODEL)),
+        IMAGE_STUDIO(listOf(Entry.IMAGE_STUDIO)),
         // 4.3: «حالت خصوصی» (online: OpenCode's folder rules; the offline chat has its own «گفتگوی خصوصی» in «بیشتر»)
         THIS_CHAT(listOf(Entry.RENAME, Entry.PERSONA, Entry.UNDO, Entry.COMPACT, Entry.FILES, Entry.SHARE, Entry.PRIVATE_MODE, Entry.DELETE)),
         MORE(listOf(Entry.AGENT, Entry.AGENT_MODE, Entry.THINKING, Entry.PRIVATE, Entry.AGENT_RUNS, Entry.REFRESH, Entry.HELP)),
