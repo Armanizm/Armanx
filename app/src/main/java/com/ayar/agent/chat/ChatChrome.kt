@@ -18,7 +18,6 @@ object ChatChrome {
         RENAME, PERSONA, UNDO, COMPACT, FILES, SHARE, PRIVATE_MODE, DELETE,
         // «بیشتر»
         AGENT, AGENT_MODE, THINKING, PRIVATE, AGENT_RUNS, REFRESH, HELP,
-        SETTINGS,
     }
 
     /** A top-level slot of the ⋮ sheet: one entry, or a branch («این گفتگو» / «بیشتر») of several. */
@@ -29,7 +28,6 @@ object ChatChrome {
         // 4.3: «حالت خصوصی» (online: OpenCode's folder rules; the offline chat has its own «گفتگوی خصوصی» in «بیشتر»)
         THIS_CHAT(listOf(Entry.RENAME, Entry.PERSONA, Entry.UNDO, Entry.COMPACT, Entry.FILES, Entry.SHARE, Entry.PRIVATE_MODE, Entry.DELETE)),
         MORE(listOf(Entry.AGENT, Entry.AGENT_MODE, Entry.THINKING, Entry.PRIVATE, Entry.AGENT_RUNS, Entry.REFRESH, Entry.HELP)),
-        SETTINGS(listOf(Entry.SETTINGS)),
     }
 
     /** What the screen can offer now. */
