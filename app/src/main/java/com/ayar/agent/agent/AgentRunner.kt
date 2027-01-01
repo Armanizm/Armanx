@@ -98,7 +98,7 @@ object AgentRunner {
                   /** 3.4: edit_file's diff for the approval card. */ val preview: String? = null)
 
     @Volatile var current: Run? = null; private set
-    private var job: Job? = null
+    @Volatile private var job: Job? = null
     private var exec: AgentExec? = null
     private val listeners = LinkedHashSet<() -> Unit>()
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
