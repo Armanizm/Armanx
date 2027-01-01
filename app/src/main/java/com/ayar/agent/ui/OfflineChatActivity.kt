@@ -776,7 +776,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
                 Toast.makeText(this, R.string.voice_error, Toast.LENGTH_LONG).show()
             })
         if (!recognizer.start()) {
-            AlertDialog.Builder(this).setTitle(R.string.voice_input).setMessage(R.string.ochat_voice_unavailable)
+            AlertDialog.Builder(this).setTitle(R.string.voice_input).setMessage(R.string.voice_unavailable)
                 .setPositiveButton(R.string.ok, null).show()
             return
         }
