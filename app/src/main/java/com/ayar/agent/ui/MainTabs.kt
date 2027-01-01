@@ -32,7 +32,8 @@ import java.io.File
 /**
  * Main chat host: the app opens straight on Chat. The main chat activity of the current mode (ChatActivity online,
  * OfflineChatActivity offline, started with [EXTRA_MAIN]) keeps the conversation as the primary surface. The left
- * three-dot button opens chat-specific actions; Nova's owl opens model, quota, online/offline, Projects and Settings.
+ * three-dot button opens chat-specific actions; Nova's centered owl opens quota, online/offline and Projects, while
+ * the dedicated gear on the right opens Settings.
  * Projects swaps into [ProjectsList] and [HistoryList] inside the same frame, so the chat keeps its scroll, draft and
  * streaming answer. Tapping a project opens its own chat ([ProjectChat]), never the main one. Back on Projects
  * returns to Chat; Back on Chat leaves the app ([TabNav]).
@@ -69,7 +70,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
 
     fun setNovaState(state: NovaState) { if (nova.state != state) nova.setState(state) }
 
-    /** Physical LTR row: ⋮ stays left and Nova stays right, including in Persian RTL. */
+    /** Physical LTR row: ⋮ left, Nova centered, Settings gear right, including in Persian RTL. */
     val bar: View = buildBar()
 
     init { a.onBackPressedDispatcher.addCallback(a, back) }
