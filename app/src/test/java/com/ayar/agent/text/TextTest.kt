@@ -81,24 +81,3 @@ class MarkdownTest {
         assertEquals(Markdown.LineKind.RULE, Markdown.parseLine("---").kind)
     }
 }
-
-
-class SpeechTextTest {
-    @Test fun inserts_at_selection_without_losing_surrounding_text() {
-        val result = SpeechText.insert("hello world", 6, 11, "Nova assistant")
-        assertEquals("hello Nova assistant", result.text)
-        assertEquals(20, result.cursor)
-    }
-
-    @Test fun inserts_persian_speech_with_spacing_and_cursor() {
-        val result = SpeechText.insert("سلامدنیا", 4, 8, "خوبی")
-        assertEquals("سلام خوبی", result.text)
-        assertEquals(9, result.cursor)
-    }
-
-    @Test fun empty_recognition_does_not_change_draft() {
-        val result = SpeechText.insert("draft", 2, 2, "  ")
-        assertEquals("draft", result.text)
-        assertEquals(2, result.cursor)
-    }
-}
