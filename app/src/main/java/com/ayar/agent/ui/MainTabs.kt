@@ -59,7 +59,10 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     private var openModel: (() -> Unit)? = null
     private var openQuota: (() -> Unit)? = null
 
-    fun configureOwlActions(onModel: () -> Unit, onQuota: (() -> Unit)?) {
+    private var currentModelLabel: String = ""
+
+    fun configureOwlActions(modelLabel: String, onModel: () -> Unit, onQuota: (() -> Unit)?) {
+        currentModelLabel = modelLabel
         openModel = onModel
         openQuota = onQuota
     }
@@ -103,11 +106,12 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         val current = if (mode == ChatMode.ONLINE) R.string.mode_online else R.string.mode_offline
         val other = if (mode == ChatMode.ONLINE) R.string.mode_offline else R.string.mode_online
         popup.menu.add(0, MENU_MODE_INFO, 0, getString(current)).isEnabled = false
-        popup.menu.add(0, MENU_MODEL, 1, getString(R.string.switch_model))
-        if (openQuota != null) popup.menu.add(0, MENU_QUOTA, 2, getString(R.string.usage_details_title))
-        popup.menu.add(0, MENU_SWITCH_MODE, 3, getString(R.string.mode_switch_desc, getString(current), getString(other)))
-        popup.menu.add(0, MENU_PROJECTS, 4, getString(R.string.tab_projects))
-        popup.menu.add(0, MENU_SETTINGS, 5, getString(R.string.app_settings))
+        popup.menu.add(0, MENU_MODEL_INFO, 1, getString(R.string.menu_model, currentModelLabel)).isEnabled = false
+        popup.menu.add(0, MENU_MODEL, 2, getString(R.string.switch_model))
+        if (openQuota != null) popup.menu.add(0, MENU_QUOTA, 3, getString(R.string.usage_details_title))
+        popup.menu.add(0, MENU_SWITCH_MODE, 4, getString(R.string.mode_switch_desc, getString(current), getString(other)))
+        popup.menu.add(0, MENU_PROJECTS, 5, getString(R.string.tab_projects))
+        popup.menu.add(0, MENU_SETTINGS, 6, getString(R.string.app_settings))
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 MENU_MODEL -> { openModel?.invoke(); true }
@@ -214,7 +218,8 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         internal const val MENU_PROJECTS = 1
         internal const val MENU_SETTINGS = 2
         internal const val MENU_MODE_INFO = 4
-        internal const val MENU_MODEL = 5
+        internal const val MENU_MODEL_INFO = 5
+        internal const val MENU_MODEL = 6
         internal const val MENU_QUOTA = 6
         internal const val MENU_SWITCH_MODE = 7
 
