@@ -271,6 +271,10 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         tabs?.let { t -> header?.let { h ->
             h.row.addView(t.modeChip(), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
             root.addView(h.row, matchWrap())
+            root.addView(t.nova, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(4); bottomMargin = dp(4)
+            })
         } }
 
         // ---- usage / quota (3.5.1): a thin line + small caption inside the header card, shown only when there is
