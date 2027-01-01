@@ -359,7 +359,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         attachScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(attachStrip); visibility = View.GONE }
         root.addView(attachScroll, matchWrap())
 
-        // ---- composer (3.5: one rounded card — text on top; ＋, approval shield, model chip ▾, mic, send under it) ----
+        // ---- composer: one rounded row — attachment, inline dictation, Ask Nova, existing send / stop ----
         val inputRow = vertical(this).apply { setPadding(dp(10), dp(4), dp(10), dp(10)) }
         input = EditText(this).apply {
             imeOptions = EditorInfo.IME_ACTION_NONE
