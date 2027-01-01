@@ -157,7 +157,8 @@ class PollinationsImageApi(
 
         fun urlAllowed(url: String): Boolean = runCatching {
             val u = URL(url)
-            u.protocol.equals("https", true) && u.host.lowercase() in ALLOWED_HOSTS
+            u.protocol.equals("https", true) && u.userInfo == null && (u.port == -1 || u.port == 443) &&
+                u.host.lowercase() in ALLOWED_HOSTS
         }.getOrDefault(false)
     }
 
@@ -182,7 +183,8 @@ class PollinationsImageApi(
             c.instanceFollowRedirects = false
             c.requestMethod = currentMethod
             c.setRequestProperty("Accept", accept)
-            token?.let { c.setRequestProperty("Authorization", "Bearer $it") }
+            token?.takeIf { current.host.equals(URL(url).host, ignoreCase = true) }
+                ?.let { c.setRequestProperty("Authorization", "Bearer $it") }
             if (currentBody != null) {
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", contentType ?: "application/json")
