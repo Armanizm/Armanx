@@ -84,10 +84,10 @@ class Layout351Test {
                     x >= 0 && x + v.width <= card.width && y >= 0 && y + v.height <= card.height)
                 assertTrue("$what: ${v.javaClass.simpleName} tag=${v.tag} squeezed to ${v.width}", v.width > 0 || v is EditText)
             }
-            // the round send / stop button is whole: 48dp, inside the card padding
+            // send / stop matches the attachment control size, inside the card padding
             val row = card.findViewWithTag<ViewGroup>("composer-row")
             val send = row.getChildAt(row.childCount - 1)
-            assertEquals(what, a.dp(Tok.SEND), send.width)
+            assertEquals(what, a.dp(Tok.ICON_BTN), send.width)
             val (sx, _) = offsetIn(send, card)
             if (!rtl) assertTrue("$what: send ends at ${sx + send.width}, card inner edge ${card.width - card.paddingRight}", sx + send.width <= card.width - card.paddingRight)
             else assertTrue("$what: send starts at $sx, card inner edge ${card.paddingLeft}", sx >= card.paddingLeft)
