@@ -15,11 +15,8 @@ import com.ayar.agent.chat.ChatTitles
 /**
  * Chat header (online and offline chat), in the platform action bar's custom view so the ⋮ stays where Android puts it.
  *
- * 3.5.1: a surface card like every other card ([surfaceCard], radius [Tok.R_L], flat, hairline outline) on the canvas:
- * friendly title (never a raw "New session - <ISO>"), a «project · model» subtitle, and — only when there is something
- * to say — a thin context line with a small caption (the 3.5 opaque full-width band under the header is gone).
- * The model chip itself lives in the composer (placed by the chat screen); it shows a short name with one «…» at most
- * and a separate «رایگان» tag.
+ * 3.5.1: a quiet surface card on the canvas with a friendly title and project subtitle.
+ * Model selection is exposed from Nova's owl menu; the compact composer stays focused on writing and sending.
  */
 class ChatHeader(private val a: Activity, private val onModel: () -> Unit) {
     val title: TextView = a.textView("", 16f).apply {
