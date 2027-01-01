@@ -18,14 +18,28 @@ import kotlinx.coroutines.launch
  * Model selection lives in Nova's owl menu; voice input controls are intentionally absent from the composer.
  */
 object Composer35 {
+    /** Keep prompt typography, direction, hint and touch height identical in online and offline chat. */
+    fun configureInput(a: Activity, input: EditText) {
+        input.background = null
+        input.setHintTextColor(a.color(R.color.muted))
+        input.setTextColor(a.color(R.color.text))
+        input.inputType = android.text.InputType.TYPE_CLASS_TEXT or
+            android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        input.maxLines = 6
+        input.minHeight = a.dp(Tok.ICON_BTN)
+        input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, App.hub.settings.fontSize.sp(16f))
+        input.textDirection = View.TEXT_DIRECTION_FIRST_STRONG
+        input.textAlignment = View.TEXT_ALIGNMENT_TEXT_START
+        input.hint = a.getString(R.string.cp_hint)
+    }
+
     /**
      * The prompt, attachment, dictation and send/stop controls share one compact card. Both action targets use the same
      * dimensions, while the prompt expands into the remaining width. The card never clips button ripples.
      */
     fun card(a: Activity, input: EditText, attach: View, shield: View, send: View, mic: View? = null): LinearLayout {
-        input.hint = a.getString(R.string.cp_hint)
+        configureInput(a, input)
         input.setPadding(a.dp(4), a.dp(4), a.dp(4), a.dp(4))
-        input.minHeight = a.dp(Tok.ICON_BTN)
         val card = vertical(a).apply {
             tag = "composer"
             background = a.raisedSurface(Tok.R_L)
