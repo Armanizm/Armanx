@@ -741,8 +741,8 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         val stop = state.busy && empty
         // 0 = idle (nothing to send), 1 = send, 2 = stop
         val mode = if (stop) 2 else if (empty) 0 else 1
-        // the mic inside the pill steps aside once there is text (send takes over)
-        if (::micBtn.isInitialized) micBtn.visibility = if (input.text.isNullOrBlank()) View.VISIBLE else View.GONE
+        // Dictation remains available for inserting speech into an existing draft.
+        if (::micBtn.isInitialized) micBtn.visibility = View.VISIBLE
         if (mode == sendMode) return
         val first = sendMode == -1
         sendMode = mode
