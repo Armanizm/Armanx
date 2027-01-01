@@ -1,8 +1,8 @@
 {
-  "versionCode": 77,
-  "versionName": "5.30",
-  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.30.apk",
-  "sha256": "d99b9dc2a980ea67bbbfb1d56ecfd4db7be8e3630ff9e43551c7155ad84efa7d",
-  "notes_fa": "5.30: رابط گفت‌وگوی Nova بازطراحی شد: نوار اطلاعات اضافی حذف شد، گزینه‌های گفتگو از منوی سه‌نقطه در سمت چپ در دسترس‌اند و منوی جغد در سمت راست تنظیمات، مدل، سهمیه، حالت آنلاین/آفلاین و پروژه‌ها را یک‌جا ارائه می‌کند. کادر نوشتار یکپارچه‌تر و خلوت‌تر شده و انتخاب مدل و میکروفون از آن حذف شده‌اند.",
-  "notes_en": "5.30: Nova's chat interface has been redesigned: the extra chat information strip is removed, conversation actions are available from the left overflow menu, and the right-side owl menu brings together Settings, model, quota, online/offline mode and Projects. The composer is now cleaner and unified, with model selection and the microphone removed from the input area."
+  "versionCode": 78,
+  "versionName": "5.31",
+  "apk": "https://github.com/Armanizm/Nova_AI/raw/main/apk/Armanx-5.31.apk",
+  "sha256": "ab74829a8210d90d0ca38c9ba0ce7a75da41c95b9795c6e36f931c56f5aaf2f8",
+  "notes_fa": "5.31: منوی جغد Nova ساده‌تر شد و گزینه‌های مربوط به مدل و وضعیت گفتگو از آن جدا شدند. دکمهٔ ارسال/توقف هم‌اندازهٔ دکمهٔ پیوست شد، بدون تغییر ظاهر اصلی یا عملکرد آن.",
+  "notes_en": "5.31: The Nova owl menu is simpler, with chat-specific model and status entries removed. The send/stop button now matches the attachment button's size without changing its appearance or behavior."
 }
