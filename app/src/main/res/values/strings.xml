@@ -1665,7 +1665,7 @@
     <string name="about_github_address">github.com/Armanizm</string>
     <string name="tl_jump">پرش به آخرین</string>
     <string name="tl_toggle">باز و بسته کردن مراحل</string>
-    <string name="cp_hint">Ask Nova</string>
+    <string name="cp_hint">از نوا بپرس…</string>
     <string name="cp_mode_title">حالت تأیید</string>
     <string name="cp_mode_desc">حالت تأیید: %1$s</string>
     <string name="cp_mode_ask">همیشه بپرس</string>
