@@ -2146,7 +2146,7 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="image_rate_limited">The account request limit has been reached. Try again shortly.</string>
 
     <string name="image_studio">Image studio</string>
-    <string name="image_studio_intro">Describe your image and Nova will create it with Pollinations. Free mode needs no account and allows one image every 45 seconds per IP.</string>
+    <string name="image_studio_intro">Classic mode works without an account and is limited to one image every 45 seconds per IP. Connect a Pollinations account to use the live catalogue of zero-price models.</string>
     <string name="image_prompt_hint">For example: a futuristic owl on a city rooftop, cinematic lighting, highly detailed…</string>
     <string name="image_generate">Generate image</string>
     <string name="image_generating">Generating image…</string>
