@@ -108,8 +108,10 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
             contentDescription = a.getString(R.string.app_settings)
             background = android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(a.color(R.color.accent_soft)), null, null)
-            addView(a.lucide(R.drawable.ic_l_settings, 22, a.color(R.color.icon)),
-                FrameLayout.LayoutParams(a.dp(24), a.dp(24), Gravity.CENTER))
+            addView(a.lucide(R.drawable.ic_l_settings, 22, a.color(R.color.icon)).apply {
+                // The gear glyph has a slightly top-heavy optical box; correct it against the other two icons.
+                translationY = a.dp(2).toFloat()
+            }, FrameLayout.LayoutParams(a.dp(24), a.dp(24), Gravity.CENTER))
             setOnClickListener { a.startActivity(Intent(a, SettingsActivity::class.java)) }
         }
         addView(settings, LinearLayout.LayoutParams(a.dp(48), a.dp(48)))
@@ -150,7 +152,10 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         return frame
     }
 
-    fun select(t: Tab) { if (nav.select(t)) apply() }
+    fun select(t: Tab) {
+        if (!::frame.isInitialized) { openMain(a, t); return }
+        if (nav.select(t)) apply()
+    }
 
     /** Shows the selected destination: swaps visibility (instant), refreshes Projects, and updates Back handling. */
     private fun apply() {

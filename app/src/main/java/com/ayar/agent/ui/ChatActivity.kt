@@ -135,6 +135,8 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     // 4.0: the main chat (tabs «چت · ابزارها · پروژه‌ها», one ongoing thread); null for any other chat
     private var tabs: MainTabs? = null
+    /** Shared three-control header for historical/project chats; kept separate from main-thread navigation state. */
+    private var headerControls: MainTabs? = null
     /** 4.0: this screen shows the main online thread (its context gets the rolling summary; it is compacted by itself). */
     private val mainThread: Boolean get() = tabs != null && sessionId.isNotEmpty() && sessionId == hub.settings.mainSessionId
     private var creatingMain = false
@@ -249,8 +251,9 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     /** 3.1: title + model chip (✦ model ▾) in the header; the chip opens the model sheet. */
     private fun setupActionBar() {
+        if (tabs == null) headerControls = MainTabs(this, com.ayar.agent.chat.ChatMode.ONLINE)
         header = ChatHeader(this) { openModelSheet() }.also {
-            it.install(tabs?.bar) // 4.0: tabs in the bar
+            it.install((tabs ?: headerControls)?.bar) // shared three-control header for main and historical chats
             projectDir?.let { d -> it.pinProject(ProjectChat.name(d)) } ?: it.setSubtitle(projectLabel(hub.settings.activeDirectory)) // 4.1
         }
         renderPrivate()
@@ -267,13 +270,14 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     private fun build() {
         val root = vertical(this)
         // 5.8: clean split header — chat actions left, Nova controls right.
-        tabs?.let { t ->
+        (tabs ?: headerControls)?.let { t ->
             t.configureOwlActions(
                 modelLabel = selectedModel()?.name ?: getString(R.string.default_model),
                 onModel = { openModelSheet() },
                 onQuota = { showUsageDetails() }
             )
             root.addView(t.bar, matchWrap())
+            if (tabs == null) header?.row?.let { root.addView(it, matchWrap()) }
         }
 
         // ---- usage / quota (3.5.1): a thin line + small caption inside the header card, shown only when there is
