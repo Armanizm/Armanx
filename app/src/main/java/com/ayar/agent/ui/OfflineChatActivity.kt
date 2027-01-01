@@ -130,15 +130,14 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         projectDir?.let { header?.pinProject(ProjectChat.name(it)) } // 4.1: «📁 project» at the top of a project's chat
         title = getString(R.string.llm_chat_title)
         val root = vertical(this)
-        // 4.0 main chat: header card at the top of the chat (the action bar holds the tabs) with the online/offline switch
-        tabs?.let { t -> header?.let { h ->
-            h.row.addView(t.modeChip(), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
-            root.addView(h.row, matchWrap())
-            root.addView(t.nova, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-                topMargin = dp(4); bottomMargin = dp(4)
-            })
-        } }
+        // 5.8: clean split header — chat actions left, Nova controls right.
+        tabs?.let { t ->
+            t.configureOwlActions(
+                onModel = { startActivity(Intent(this, OfflineModelActivity::class.java)) },
+                onQuota = null
+            )
+            root.addView(t.bar, matchWrap())
+        }
         // 3.5.2: no status strip under the header (the user asked for less clutter): the model name and its loading
         // state live only in the composer chip; agent / persona / private / thinking are the ⋮ menu's checkmarks.
         list = vertical(this).apply { setPadding(dp(12), dp(4), dp(12), dp(12)) }
