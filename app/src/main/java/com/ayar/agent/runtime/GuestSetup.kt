@@ -40,11 +40,11 @@ object GuestSetup {
     }
 
     /**
-     * OpenCode's global config. Permission tiers: read-only web (websearch/webfetch) always runs without asking —
-     * a plain weather/search question must not nag, and a GET cannot read files or keys by itself (that still
-     * needs an approved bash/edit/external_directory). Everything that can change or leave the sandbox
-     * (bash/edit/external_directory) follows [autoApprove]: allow only on the user's explicit choice, otherwise
-     * ask, and the app shows the approval card (once/always/reject). Auto-update is off: Ayar updates it.
+     * OpenCode's global config. Permission tiers: `websearch` always runs without asking. Everything that can change
+     * or leave the sandbox (bash/edit/external_directory, and `webfetch`) follows [autoApprove]: allow only on the
+     * user's explicit choice, otherwise ask, and the app shows the approval card (once/always/reject). `webfetch` is
+     * in that tier because the model chooses the URL: after reading a project file, a prompt injection could send
+     * its content out inside a GET. Auto-update is off: Ayar updates it.
      */
     fun opencodeConfig(autoApprove: Boolean, existing: String? = null, local: LocalLlm.ProviderSpec? = null,
                        tars: List<Tars.Model> = emptyList(), tarsKey: Boolean = false, privateMode: Boolean = false,
@@ -56,9 +56,10 @@ object GuestSetup {
         val a = if (autoApprove) "allow" else "ask"
         val perm = o.optJSONObject("permission") ?: JSONObject()
         for (k in listOf("bash", "edit", "external_directory")) perm.put(k, a)
-        // read-only web tier: allow in both modes (websearch was unset before, so it fell back to OpenCode's
-        // default; setting both explicitly keeps a search+fetch from asking twice)
-        for (k in listOf("websearch", "webfetch")) perm.put(k, "allow")
+        // the URL is model-controlled, so fetching a page can carry data out: it follows the switch
+        perm.put("webfetch", a)
+        // search sends a query to the search service, not to a host the model picks
+        perm.put("websearch", "allow")
         // 4.1 (OpenCode 2): the interactive «question» tool would wait for an answer the app cannot give; the agent
         // asks in plain text instead
         perm.put("question", "deny")
