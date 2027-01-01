@@ -23,8 +23,8 @@ import org.robolectric.annotation.ConscryptMode
 import java.time.Duration
 
 /**
- * Composer layout: one compact attachment / prompt / send row fits at 360dp and 411dp in LTR and RTL.
- * Model selection and voice input are absent; raw ISO session titles stay hidden.
+ * Composer layout: one compact attachment / optional dictation / prompt / send row fits at 360dp and 411dp in LTR and RTL.
+ * Shared prompt typography, hint and direction stay identical online and offline; raw ISO session titles stay hidden.
  */
 @RunWith(RobolectricTestRunner::class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
@@ -44,11 +44,13 @@ class Layout351Test {
         return out
     }
 
-    private fun composer(a: Activity, rtl: Boolean): LinearLayout {
+    private fun composer(a: Activity, rtl: Boolean, withMic: Boolean = false): LinearLayout {
         val send = android.widget.ImageView(a).apply { setImageResource(R.drawable.ic_l_arrow_up); background = a.gradientOval() }
         val input = EditText(a)
         val attach = a.iconButton(R.drawable.ic_l_plus, "+") {}
-        val card = Composer35.card(a, input, attach, Composer35.Shield(a, online = true).view, send)
+        val mic = if (withMic) a.iconButton(R.drawable.ic_l_mic, a.getString(R.string.voice_input)) {}.apply { tag = "composer-mic" } else null
+        val shield = Composer35.Shield(a, online = true)
+        val card = Composer35.card(a, input, attach, shield.view, send, mic)
         val root = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(a.dp(10), 0, a.dp(10), 0)
@@ -62,11 +64,11 @@ class Layout351Test {
         return card
     }
 
-    private fun checkFits(widthDp: Int) {
+    private fun checkFits(widthDp: Int, withMic: Boolean = false) {
         val a = Robolectric.buildActivity(Activity::class.java).setup().get()
         assertEquals(widthDp, (a.resources.displayMetrics.widthPixels / a.resources.displayMetrics.density + 0.5f).toInt())
         for (rtl in listOf(false, true)) {
-            val card = composer(a, rtl)
+            val card = composer(a, rtl, withMic)
             val what = "${widthDp}dp rtl=$rtl"
             for (v in descendants(card)) {
                 val (x, y) = offsetIn(v, card)
@@ -76,10 +78,16 @@ class Layout351Test {
             }
             val row = card.findViewWithTag<ViewGroup>("composer-row")
             val attach = row.getChildAt(0)
-            val prompt = row.getChildAt(1)
-            val send = row.getChildAt(2)
-            assertEquals("three controls in one row", 3, row.childCount)
-            assertTrue("prompt is between attachment and send", prompt is EditText)
+            val mic = if (withMic) row.getChildAt(1) else null
+            val promptIndex = if (withMic) 2 else 1
+            val prompt = row.getChildAt(promptIndex)
+            val send = row.getChildAt(promptIndex + 1)
+            assertEquals("all composer controls share one row", if (withMic) 4 else 3, row.childCount)
+            if (withMic) assertEquals("dictation follows attachment", "composer-mic", mic?.tag)
+            assertTrue("prompt is between the action controls", prompt is EditText)
+            assertEquals("Ask Nova hint", a.getString(R.string.cp_hint), (prompt as EditText).hint.toString())
+            assertEquals("multiline prompt cap", 6, prompt.maxLines)
+            assertEquals("first-strong text direction", View.TEXT_DIRECTION_FIRST_STRONG, prompt.textDirection)
             assertEquals("attachment target size", a.dp(Tok.ICON_BTN), attach.width)
             assertEquals("send/stop target size", a.dp(Tok.ICON_BTN), send.width)
             assertEquals("both icon buttons have equal target dimensions", attach.width, send.width)
@@ -88,12 +96,15 @@ class Layout351Test {
             if (!rtl) assertTrue("$what: send stays inside card", sx + send.width <= card.width - card.paddingRight + a.dp(6))
             else assertTrue("$what: send stays inside card", sx >= card.paddingLeft - a.dp(6))
             assertEquals("model chip is removed", null, card.findViewWithTag<View>("model-slot"))
-            assertEquals("mic is removed", null, card.findViewWithTag<View>("mic"))
+            assertEquals("approval control stays hidden", View.GONE, card.findViewWithTag<View>("shield")?.visibility ?: View.GONE)
         }
     }
 
     @Config(qualifiers = "w360dp-h740dp-xhdpi") @Test fun composer_fits_at_360dp() = checkFits(360)
     @Config(qualifiers = "w411dp-h914dp-xxhdpi") @Test fun composer_fits_at_411dp() = checkFits(411)
+
+    @Config(qualifiers = "w360dp-h740dp-xhdpi") @Test fun composer_with_inline_dictation_fits_at_360dp() = checkFits(360, withMic = true)
+    @Config(qualifiers = "w411dp-h914dp-xxhdpi") @Test fun composer_with_inline_dictation_fits_at_411dp() = checkFits(411, withMic = true)
 
     @Config(qualifiers = "w411dp-h914dp-xxhdpi")
     @Test fun composer_is_a_single_compact_row() {
