@@ -266,16 +266,11 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     private fun build() {
         val root = vertical(this)
-        // 4.0 main chat: the header card sits at the top of the chat (the action bar holds the tabs), with the
-        // online/offline switch at its end
-        tabs?.let { t -> header?.let { h ->
-            h.row.addView(t.modeChip(), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
-            root.addView(h.row, matchWrap())
-            root.addView(t.nova, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-                topMargin = dp(4); bottomMargin = dp(4)
-            })
-        } }
+        // 5.8: clean split header — chat actions left, Nova controls right.
+        tabs?.let { t ->
+            t.configureOwlActions(onModel = { openModelSheet() }, onQuota = { showUsageDetails() })
+            root.addView(t.bar, matchWrap())
+        }
 
         // ---- usage / quota (3.5.1): a thin line + small caption inside the header card, shown only when there is
         // something to say (no opaque full-width band). Quota errors / «فشرده‌سازی» actions get a card under the header.
