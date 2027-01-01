@@ -220,8 +220,8 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         internal const val MENU_MODE_INFO = 4
         internal const val MENU_MODEL_INFO = 5
         internal const val MENU_MODEL = 6
-        internal const val MENU_QUOTA = 6
-        internal const val MENU_SWITCH_MODE = 7
+        internal const val MENU_QUOTA = 7
+        internal const val MENU_SWITCH_MODE = 8
 
         /** Retained for callers that previously positioned the mascot in the tab strip. */
         const val NOVA_HEADER_DP = 44
