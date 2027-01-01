@@ -2,14 +2,11 @@ package com.ayar.agent.ui
 
 import android.app.ActionBar
 import android.app.AlertDialog
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.speech.RecognizerIntent
-import android.speech.SpeechRecognizer
 import android.widget.ImageView
 import com.ayar.agent.api.FileAttachment
 import com.ayar.agent.chat.AgentDisplay
@@ -17,6 +14,7 @@ import com.ayar.agent.chat.Attachments
 import com.ayar.agent.chat.FastMode
 import com.ayar.agent.data.VoiceLang
 import com.ayar.agent.text.SpeechText
+import com.ayar.agent.voice.InlineSpeechInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.content.res.ColorStateList
@@ -115,6 +113,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     private lateinit var attachStrip: LinearLayout
     private lateinit var attachScroll: HorizontalScrollView
     private lateinit var micBtn: ImageView
+    private var speechInput: InlineSpeechInput? = null
     private val attachments get() = vm.attachments
 
     // toolbar (3.1: title + model chip; new chat, stop and «بیشتر…» moved from the bottom chip row into ⋮)
@@ -393,7 +392,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { startVoice() }
         micBtn.setOnLongClickListener { chooseVoiceLanguage(); true }
         val sh = Composer35.Shield(this, online = true).also { shield = it }
-        val composer = Composer35.card(this, input, attachBtn, sh.view, sendBtn)
+        val composer = Composer35.card(this, input, attachBtn, sh.view, sendBtn, micBtn)
         inputRow.addView(composer, matchWrap())
         root.addView(inputRow, matchWrap())
         setContentView(tabs?.wrap(root) ?: root) // 4.0
@@ -538,6 +537,8 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     override fun onStop() {
         super.onStop()
+        speechInput?.cancel(); speechInput = null
+        if (::micBtn.isInitialized) renderVoiceButton(false)
         VoiceModeView.closeFor(this) // 4.5: nothing listens in the background
         JobConfirmUi.unwatch(this)
         hub.removeListener(onEvent)
@@ -1635,22 +1636,32 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     // ---------------------------------------------------------------- voice input (1.3)
 
     private fun startVoice() {
-        val lang = hub.settings.voiceLang
-        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang.tag)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang.tag)
-            .putExtra(RecognizerIntent.EXTRA_PROMPT, getString(if (lang == VoiceLang.FA) R.string.voice_prompt_fa else R.string.voice_prompt_en))
-            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-        val available = i.resolveActivity(packageManager) != null || SpeechRecognizer.isRecognitionAvailable(this)
-        if (!available) { noRecognizer(); return }
-        try {
-            startActivityForResult(i, REQ_VOICE)
-        } catch (_: ActivityNotFoundException) {
-            noRecognizer()
-        } catch (_: SecurityException) {
-            noRecognizer()
+        if (speechInput != null) { speechInput?.stop(); return }
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_VOICE_PERMISSION)
+            return
         }
+        val lang = hub.settings.voiceLang
+        val recognizer = InlineSpeechInput(this, lang.tag,
+            onResult = { spoken ->
+                speechInput = null; renderVoiceButton(false)
+                if (spoken.isNullOrBlank()) { Toast.makeText(this, R.string.voice_no_speech, Toast.LENGTH_SHORT).show(); return@InlineSpeechInput }
+                val r = SpeechText.insert(input.text.toString(), input.selectionStart, input.selectionEnd, spoken)
+                input.setText(r.text); input.setSelection(r.cursor.coerceIn(0, input.text.length)); input.requestFocus()
+            },
+            onError = {
+                speechInput = null; renderVoiceButton(false)
+                Toast.makeText(this, R.string.voice_error, Toast.LENGTH_LONG).show()
+            })
+        if (!recognizer.start()) { noRecognizer(); return }
+        speechInput = recognizer
+        renderVoiceButton(true)
+    }
+
+    private fun renderVoiceButton(active: Boolean) {
+        micBtn.setImageResource(if (active) R.drawable.ic_l_circle_stop else R.drawable.ic_l_mic)
+        micBtn.imageTintList = ColorStateList.valueOf(color(if (active) R.color.error_text else R.color.icon))
+        micBtn.contentDescription = getString(if (active) R.string.stop else R.string.voice_input)
     }
 
     private fun noRecognizer() {
@@ -1668,13 +1679,6 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode != RESULT_OK || data == null) return
         when (requestCode) {
-            REQ_VOICE -> {
-                val spoken = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return
-                val r = SpeechText.insert(input.text.toString(), input.selectionStart, input.selectionEnd, spoken)
-                input.setText(r.text)
-                input.setSelection(r.cursor.coerceIn(0, input.text.length))
-                input.requestFocus()
-            }
             REQ_ATTACH -> {
                 val uris = ArrayList<Uri>()
                 data.clipData?.let { c -> for (k in 0 until c.itemCount) c.getItemAt(k).uri?.let { uris.add(it) } }
@@ -1767,6 +1771,11 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_VOICE_PERMISSION) {
+            if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startVoice()
+            else Toast.makeText(this, R.string.voice_permission_denied, Toast.LENGTH_LONG).show()
+            return
+        }
         VoiceModeView.onPermission(this, requestCode, grantResults)
     }
 
@@ -1893,7 +1902,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         const val EXTRA_DRAFT = "draft"
         const val EXTRA_NEW_CHAT = "new_chat" // 5.15 share-to-Nova: open a fresh main thread for the shared draft
         private const val REQ_ATTACH = 41
-        private const val REQ_VOICE = 42
+        private const val REQ_VOICE_PERMISSION = 43
     }
 }
 
