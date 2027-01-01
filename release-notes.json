@@ -1,4 +1,4 @@
 {
-  "fa": "سرصفحهٔ چت مرتب شد: منوی سه‌نقطه چپ، جغد Nova وسط و چرخ‌دندهٔ تنظیمات راست. تنظیمات فقط از چرخ‌دنده در دسترس است.",
-  "en": "The chat header now places the three-dot menu left, Nova's owl in the center, and a dedicated Settings gear right. Settings is opened from the gear."
+  "fa": "سرصفحهٔ یکسان Nova در همهٔ گفتگوهای اصلی، قدیمی و پروژه‌ها، آنلاین و آفلاین فعال شد؛ سه‌نقطه چپ، جغد وسط و تنظیمات راست. آیکون تنظیمات هم‌تراز شد.",
+  "en": "The shared Nova header now appears in main, historical and project chats, online and offline: overflow left, owl centered, Settings right. The gear is optically aligned and Projects navigation works from historical chats."
 }
