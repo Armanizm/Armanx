@@ -134,6 +134,10 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         tabs?.let { t -> header?.let { h ->
             h.row.addView(t.modeChip(), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
             root.addView(h.row, matchWrap())
+            root.addView(t.nova, LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(4); bottomMargin = dp(4)
+            })
         } }
         // 3.5.2: no status strip under the header (the user asked for less clutter): the model name and its loading
         // state live only in the composer chip; agent / persona / private / thinking are the ⋮ menu's checkmarks.
