@@ -1,5 +1,11 @@
 # تاریخچهٔ نسخه‌ها / Changelog
 
+## 5.31 — versionCode 78 — 2027-01-01 — «منوی جغد ساده‌تر و کادر نوشتار متعادل‌تر»
+
+- منوی جغد خلوت‌تر شد و گزینه‌های مربوط به مدل و وضعیت گفتگو از آن حذف شدند؛ دسترسی‌های اصلی Nova در منو باقی ماندند. دکمهٔ ارسال/توقف هم‌اندازهٔ دکمهٔ پیوست شد، بدون تغییر آیکون، رنگ یا عملکرد. متن راهنمای کادر نوشتار در فارسی و انگلیسی حفظ شد.
+- EN: Simplified the Nova owl menu by removing chat-specific model and status entries while keeping the main Nova controls. The send/stop button now matches the attachment button's outer size without changing its icon, color or behavior. Persian and English composer hints are preserved.
+
+
 ## 5.30 — versionCode 77 — 2027-01-01 — «بازطراحی گفت‌وگوی Nova»
 
 - رابط چت خلوت‌تر شد: نوار اطلاعات اضافی حذف شد، منوی سه‌نقطهٔ سمت چپ گزینه‌های مخصوص گفتگو را باز می‌کند و منوی جغد سمت راست دسترسی یکپارچه به تنظیمات، مدل، سهمیه، حالت آنلاین/آفلاین و پروژه‌ها می‌دهد. کادر نوشتار یکپارچه شد و انتخاب مدل و میکروفون از آن برداشته شدند.
