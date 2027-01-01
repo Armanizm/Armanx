@@ -94,7 +94,20 @@ class Screens40Test {
         assertTrue("owl menu is clickable", nova.isClickable)
         val density = decor.resources.displayMetrics.density
         assertEquals("small owl avatar is 44dp", (44 * density).toInt(), nova.layoutParams.width)
+        val owlGravity = (nova.layoutParams as android.widget.FrameLayout.LayoutParams).gravity
+        assertTrue("owl stays at the physical right edge in Persian RTL", owlGravity and android.view.Gravity.RIGHT != 0)
+        val brand = decor.findViewWithTag<View>("header-brand")
+        val brandGravity = (brand.layoutParams as android.widget.FrameLayout.LayoutParams).gravity
+        assertTrue("brand stays at the physical left edge", brandGravity and android.view.Gravity.LEFT != 0)
         val mainTabs = priv<MainTabs>(a, "tabs")
+        assertTrue("Projects menu item is handled", mainTabs.handleMainMenuSelection(MainTabs.MENU_PROJECTS))
+        idle()
+        assertEquals(View.VISIBLE, decor.findViewWithTag<View>("tab-projects-panel").visibility)
+        assertTrue("Settings menu item is handled", mainTabs.handleMainMenuSelection(MainTabs.MENU_SETTINGS))
+        assertEquals(com.ayar.agent.ui.SettingsActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
+        assertTrue("More menu item is handled", mainTabs.handleMainMenuSelection(MainTabs.MENU_MORE))
+        assertFalse("unknown menu item is ignored", mainTabs.handleMainMenuSelection(-1))
+        mainTabs.select(com.ayar.agent.chat.TabNav.Tab.CHAT); idle()
         assertEquals("the main thread is remembered", priv<OfflineChatViewModel>(a, "vm").chat.id, App.hub.settings.mainOfflineChatId)
         val frame = decor.findViewWithTag<android.widget.FrameLayout>("main-frame")
         val chat = frame.getChildAt(0)
