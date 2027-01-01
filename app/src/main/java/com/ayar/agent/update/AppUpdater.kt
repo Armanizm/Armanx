@@ -100,8 +100,12 @@ object AppUpdater {
 
     /** Prefer latest Release metadata; keep raw main as a fallback for older and transitional releases. */
     internal fun loadInfo(fa: Boolean, fetch: (String) -> String): Info {
-        val release = runCatching { parse(fetch(RELEASE_VERSION_URL), fa) }
-        return release.getOrElse { parse(fetch(VERSION_URL), fa) }
+        fun read(url: String) = parse(fetch(url), fa).also {
+            require(shaValid(it.sha256)) { "Invalid update SHA-256" }
+            require(urlAllowed(it.apk)) { "Invalid update download URL" }
+        }
+        val release = runCatching { read(RELEASE_VERSION_URL) }
+        return release.getOrElse { read(VERSION_URL) }
     }
 
     private fun latestInfo(fa: Boolean): Info = loadInfo(fa, ::get)
