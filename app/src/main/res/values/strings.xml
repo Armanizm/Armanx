@@ -319,8 +319,8 @@
     <string name="aa_choice_keep_on">روشن بماند</string>
     <string name="aa_choice_turn_off">خاموش شود (پیشنهاد ما)</string>
     <string name="pref_phone_storage">کل حافظهٔ گوشی داخل لینوکس</string>
-    <string name="pref_phone_storage_hint">کل حافظهٔ گوشی (⁦/sdcard⁩) داخل لینوکس داخلی دیده شود؛ جدا از پوشهٔ نوا در Download. پیش‌فرض خاموش است و اجازهٔ «همهٔ فایل‌ها» هم می‌خواهد.</string>
-    <string name="phone_storage_warning">⚠️ با این گزینه کل حافظهٔ گوشی — عکس‌ها، دانلودها و اسناد — داخل لینوکس داخلی در دسترس عامل قرار می‌گیرد، نه فقط پوشهٔ نوا. فقط اگر واقعاً لازم دارید روشنش کنید؛ برای بیشتر کارها همان پوشهٔ مشترک کافی است.</string>
+    <string name="pref_phone_storage_hint">کل حافظهٔ گوشی (⁦/sdcard⁩) در لینوکس داخلی و ابزارهای فایل ایجنت آفلاین در دسترس باشد؛ جدا از پوشهٔ نوا در Download. پیش‌فرض خاموش است و اجازهٔ «همهٔ فایل‌ها» هم می‌خواهد.</string>
+    <string name="phone_storage_warning">⚠️ با این گزینه کل حافظهٔ گوشی — عکس‌ها، دانلودها و اسناد — از طریق لینوکس داخلی و ابزارهای فایل ایجنت آفلاین در دسترس عامل قرار می‌گیرد، نه فقط پوشهٔ نوا. فقط اگر واقعاً لازم دارید روشنش کنید؛ برای بیشتر کارها همان پوشهٔ مشترک کافی است.</string>
     <string name="pref_autostart">روشن شدن خودکار</string>
     <string name="pref_autostart_hint">با باز شدن برنامه، عامل آماده شود.</string>
     <string name="pref_wakelock">کار با صفحهٔ خاموش</string>
