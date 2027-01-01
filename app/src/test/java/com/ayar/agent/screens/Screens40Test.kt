@@ -103,8 +103,10 @@ class Screens40Test {
         val density = decor.resources.displayMetrics.density
         assertEquals("owl avatar is 48dp", (48 * density).toInt(), nova.layoutParams.width)
         val content = header as android.view.ViewGroup
-        assertTrue("chat options are physically left of Nova", content.indexOfChild(chatMenu) < content.indexOfChild(nova))
-        assertTrue("Nova is physically centered before the Settings gear", content.indexOfChild(nova) < content.indexOfChild(settings))
+        val owlSlot = content.findViewWithTag<View>("centered-nova-slot")
+        assertNotNull("centered owl slot is present", owlSlot)
+        assertTrue("chat options are physically left of centered owl slot", content.indexOfChild(chatMenu) < content.indexOfChild(owlSlot))
+        assertTrue("centered owl slot is physically left of Settings gear", content.indexOfChild(owlSlot) < content.indexOfChild(settings))
         assertEquals("menu settings label is localized as Settings", "تنظیمات", a.getString(com.ayar.agent.R.string.app_settings))
         assertFalse("main chat action bar is hidden", a.actionBar?.isShowing ?: true)
         val mainTabs = priv<MainTabs>(a, "tabs")
