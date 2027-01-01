@@ -177,7 +177,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         ocrBtn = smallButton("🔤 " + getString(R.string.ochat_ocr)) { ocrPending() }.apply { visibility = View.GONE }
         root.addView(ocrBtn, wrapWrap().apply { marginStart = dp(10) })
 
-        // 3.5 composer: one rounded card — text on top; ＋, approval shield, model chip ▾, mic and the round send under it
+        // Composer: the same compact row as online — attachment, inline dictation, Ask Nova, existing send / stop
         val row = vertical(this).apply { setPadding(dp(10), dp(4), dp(10), dp(10)) }
         attachBtn = iconButton(R.drawable.ic_l_plus, getString(R.string.ochat_attach)) { chooseAttach() }
         input = EditText(this)
