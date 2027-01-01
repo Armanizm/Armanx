@@ -2167,7 +2167,7 @@
     <string name="image_rate_limited">محدودیت درخواست حساب فعال شده؛ کمی بعد دوباره تلاش کن.</string>
 
     <string name="image_studio">تصویرساز</string>
-    <string name="image_studio_intro">توضیح تصویر را بنویس؛ نوا آن را با Pollinations می‌سازد. حالت رایگان بدون حساب در دسترس است و هر ۴۵ ثانیه برای هر IP یک تصویر می‌دهد.</string>
+    <string name="image_studio_intro">مدل Classic بدون حساب و با محدودیت یک تصویر در ۴۵ ثانیه در دسترس است. همچنین می‌توانی حساب Pollinations را وصل کنی و از فهرست زندهٔ مدل‌های بدون هزینه استفاده کنی.</string>
     <string name="image_prompt_hint">مثلاً: یک جغد آینده‌نگر روی بام شهر، نورپردازی سینمایی، جزئیات بالا…</string>
     <string name="image_generate">ساخت تصویر</string>
     <string name="image_generating">در حال ساخت تصویر…</string>
