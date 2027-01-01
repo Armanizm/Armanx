@@ -54,20 +54,21 @@ class SecurityDefaultsTest {
         assertEquals(false, GuestSetup.isAutoApprove(rewritten.toString()))
     }
 
-    @Test fun readOnlyWebNeverAsksSoSearchDoesNotNag() {
-        // weather/search = websearch + webfetch; both allow even with autoApprove off, in private mode too,
-        // while shell/file actions still ask (private mode: pattern map whose `*` base is ask)
+    @Test fun searchNeverAsksButFetchFollowsTheSwitch() {
+        // with autoApprove off, search is allowed but fetching a model-chosen URL asks (private mode too),
+        // and shell/file actions still ask (private mode: pattern map whose `*` base is ask)
         for (privateMode in listOf(false, true)) {
             val p = JSONObject(GuestSetup.opencodeConfig(autoApprove = false, privateMode = privateMode)).getJSONObject("permission")
-            for (k in listOf("websearch", "webfetch")) assertEquals(k, "allow", p.getString(k))
+            assertEquals("allow", p.getString("websearch"))
+            assertEquals("ask", p.getString("webfetch"))
             assertEquals("ask", com.ayar.agent.runtime.PrivateMode.baseOf(p.opt("bash")))
             assertEquals("ask", p.getString("edit"))
             assertEquals("ask", com.ayar.agent.runtime.PrivateMode.baseOf(p.opt("external_directory")))
         }
-        // an old ask-mode config (webfetch=ask, no websearch) is upgraded on rewrite
-        val old = """{"permission":{"bash":"ask","edit":"ask","webfetch":"ask","external_directory":"ask"}}"""
+        // a 5.27 config (webfetch=allow while asking) is tightened on rewrite
+        val old = """{"permission":{"bash":"ask","edit":"ask","webfetch":"allow","external_directory":"ask"}}"""
         val p = JSONObject(GuestSetup.opencodeConfig(autoApprove = false, existing = old)).getJSONObject("permission")
-        assertEquals("allow", p.getString("webfetch"))
+        assertEquals("ask", p.getString("webfetch"))
         assertEquals("allow", p.getString("websearch"))
         assertEquals("ask", p.getString("bash"))
     }

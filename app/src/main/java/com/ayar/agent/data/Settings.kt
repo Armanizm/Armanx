@@ -208,7 +208,7 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putString("builtin_dir", v).apply()
     /**
      * «تأیید خودکار دستورها»: OpenCode config allows bash/edit/external_directory without asking (built-in only);
-     * read-only web (websearch/webfetch) is always allowed and does not follow this switch.
+     * `webfetch` follows this switch too; only `websearch` is always allowed.
      * Security fix (#37): OFF by default on a fresh install, and an existing install that never made an
      * explicit choice reads as off until the one-time choice dialog is answered ([AutoApproveChoiceUi]);
      * only an explicit user choice (that dialog, Settings, or the composer) can turn it on.
