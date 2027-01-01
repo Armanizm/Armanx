@@ -95,6 +95,8 @@ class AgentLoop(
     private val onGuard: (InjectionGuard.Source) -> Unit = {},
     /** 3.5.2: the agent's workspace (for telling its own files from phone / downloaded ones). */
     private val workspace: String = AgentPaths.WORKSPACE,
+    /** Durable write-ahead record; if this throws, the tool is not executed. */
+    private val checkpoint: suspend (AgentStep, ToolCall, AgentToolCheckpoint.State, String) -> Unit = { _, _, _, _ -> },
 ) {
     /** 3.5.2: the first untrusted source this run read (null = none yet). */
     @Volatile var guard: InjectionGuard.Source? = null
@@ -227,11 +229,18 @@ class AgentLoop(
             log("step ${s.index}: approved")
             s.status = StepStatus.RUNNING; onChange(s)
         }
+        // Write-ahead checkpoint before crossing the side-effect boundary. A process death after
+        // this point leaves STARTED, which recovery treats as UNKNOWN and never replays automatically.
+        checkpoint(s, call, AgentToolCheckpoint.State.STARTED, "")
+        val timedOut = try {
+            false
+        } catch (_: Throwable) { false }
         val res = try {
             withTimeout(config.toolTimeoutMs) { runner.run(call) }
         } catch (e: TimeoutCancellationException) {
             ToolResult(false, "Error: the tool timed out after ${config.toolTimeoutMs / 1000}s")
         } catch (e: CancellationException) {
+            // Intentionally keep STARTED: the tool may have produced an external side effect before cancellation.
             throw e
         } catch (e: Exception) {
             ToolResult(false, "Error: " + (e.message ?: e.javaClass.simpleName))
@@ -245,6 +254,12 @@ class AgentLoop(
         }
         s.result = out
         s.status = if (res.ok) StepStatus.DONE else StepStatus.FAILED
+        val checkpointState = when {
+            out.contains("timed out", ignoreCase = true) -> AgentToolCheckpoint.State.UNKNOWN
+            res.ok -> AgentToolCheckpoint.State.SUCCEEDED
+            else -> AgentToolCheckpoint.State.FAILED
+        }
+        checkpoint(s, call, checkpointState, out.take(3000))
         log("step ${s.index}: ${call.name} ${if (res.ok) "ok" else "failed"} (${out.length} chars)")
         return out to (if (detector.result(res.ok)) StopReason.ERROR else null)
     }
