@@ -1,7 +1,7 @@
 # Auto release: when a push to main raises versionCode in app/build.gradle above version.json,
 # this workflow does the whole release with no manual step:
-#   unit tests -> signed APK (official certificate checked) -> apk/Armanx-<ver>.apk + version.json
-#   committed to main (in-app updater) -> GitHub Release v<ver> with the APK and SHA256SUMS.txt.
+#   unit tests -> signed APK (official certificate checked) -> GitHub Release v<ver> with APK, SHA256SUMS.txt and version.json
+#   version.json is then committed to main for older installed updaters; APKs are no longer added to git.
 # Release notes for the in-app updater come from release-notes.json ({"fa": "...", "en": "..."})
 # when it exists, otherwise from the top CHANGELOG.md entry (first bullet, and its "- EN:" line).
 # See docs/RELEASING.md. Pushes made here use GITHUB_TOKEN, so they never trigger workflows again.
@@ -115,11 +115,11 @@ jobs:
         if: always()
         run: rm -f app/release.jks app/keystore.properties
 
-      - name: Publish to main (apk/ + version.json)
+      - name: Prepare release metadata
         if: steps.ver.outputs.go == 'true'
         env:
-          VER: ${{ steps.ver.outputs.name }}
-          CODE: ${{ steps.ver.outputs.code }}
+          VER: \${{ steps.ver.outputs.name }}
+          CODE: \${{ steps.ver.outputs.code }}
         run: |
           python3 - <<'PY'
           import json, os, re, hashlib
@@ -137,23 +137,18 @@ jobs:
           cut = lambda s: s if len(s) <= 400 else s[:397].rsplit(" ", 1)[0] + "…"
           d = json.load(open("version.json", encoding="utf-8"))
           d.update(versionCode=code, versionName=ver,
-                   apk=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/raw/main/apk/Armanx-{ver}.apk",
+                   apk=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{ver}/Armanx-{ver}.apk",
                    sha256=sha, notes_fa=cut(f"{ver}: {fa}"), notes_en=cut(f"{ver}: {en}"))
-          open("version.json", "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+          with open("out/version.json", "w", encoding="utf-8") as f:
+              json.dump(d, f, ensure_ascii=False, indent=2)
+              f.write("\n")
           PY
-          cp "out/Armanx-$VER.apk" apk/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f "apk/Armanx-$VER.apk" version.json
-          git commit -m "Nova $VER: publish signed APK and version.json (auto release)"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 5; done
-          echo "PUBLISHED_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: GitHub Release
         if: steps.ver.outputs.go == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
-          VER: ${{ steps.ver.outputs.name }}
+          GH_TOKEN: \${{ github.token }}
+          VER: \${{ steps.ver.outputs.name }}
         run: |
           python3 - <<'PY' > notes.md
           import re
@@ -161,5 +156,29 @@ jobs:
           print("\n".join(top.splitlines()[1:]).strip())
           print("\nSee CHANGELOG.md")
           PY
-          gh release create "v$VER" --target "$PUBLISHED_SHA" --title "Nova $VER" --notes-file notes.md \
-            "out/Armanx-$VER.apk" out/SHA256SUMS.txt
+          if gh release view "v$VER" >/dev/null 2>&1; then
+            gh release upload "v$VER" "out/Armanx-$VER.apk" out/SHA256SUMS.txt out/version.json --clobber
+          else
+            gh release create "v$VER" --target "$GITHUB_SHA" --title "Nova $VER" --notes-file notes.md \
+              "out/Armanx-$VER.apk" out/SHA256SUMS.txt out/version.json
+          fi
+
+      - name: Publish compatibility version.json to main
+        if: steps.ver.outputs.go == 'true'
+        env:
+          VER: \${{ steps.ver.outputs.name }}
+        run: |
+          cp out/version.json version.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.json
+          git commit -m "Nova $VER: publish compatibility version.json"
+          pushed=false
+          for i in 1 2 3; do
+            if git pull --rebase -q origin main && git push origin HEAD:main; then
+              pushed=true
+              break
+            fi
+            sleep 5
+          done
+          [ "$pushed" = true ] || { echo "::error::Could not publish version.json to main"; exit 1; }
