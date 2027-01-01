@@ -154,14 +154,12 @@ class PollinationsImageApi(
             val unique = LinkedHashMap<String, ImageModel>()
             for (i in 0 until arr.length()) {
                 val o = arr.optJSONObject(i) ?: continue
-                val id = o.optString("id").ifBlank { o.optString("model") }.trim()
+                val id = o.optString("id").ifBlank { o.optString("model") }.ifBlank { o.optString("name") }.trim()
                 if (id.isBlank() || o.optBoolean("paid_only", false)) continue
-                val endpoints = o.optJSONArray("supported_endpoints")
-                val supportsImage = endpoints == null || (0 until endpoints.length()).any { index ->
-                    endpoints.optString(index).let { it == "/image/{prompt}" || it == "/image/*" || it == "/image" }
-                }
-                if (!supportsImage) continue
-                val name = o.optString("name").ifBlank { o.optString("title") }.ifBlank { id }
+                // /image/models is already scoped to image-capable entries. Some catalogue
+                // versions expose the canonical model id in "name" and omit "id".
+                val name = o.optString("title").ifBlank { o.optString("display_name") }
+                    .ifBlank { o.optString("name") }.ifBlank { id }
                 val source = o.optString("source").ifBlank {
                     if (id.startsWith("community/")) "community" else "official"
                 }
@@ -172,7 +170,7 @@ class PollinationsImageApi(
                     description = o.optString("description"),
                     source = source,
                     health = health,
-                    supportsImageEndpoint = supportsImage,
+                    supportsImageEndpoint = true,
                 )
             }
             unique.values.toList()
