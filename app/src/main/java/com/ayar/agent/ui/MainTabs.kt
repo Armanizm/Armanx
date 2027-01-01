@@ -30,14 +30,13 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * 4.0 main screen: the app opens straight on the chat. The main chat activity of the current mode (ChatActivity online,
- * OfflineChatActivity offline, started with [EXTRA_MAIN]) is the one host: the action bar holds the settings gear and
- * the tabs «چت» · «پروژه‌ها» (4.1: no «ابزارها» tab: the agent opens tools from the chat with in-chat buttons, and the
- * full list stays in Settings → «پیشرفته»). The tabs swap views inside one frame (no new activity, so switching is
- * instant and the chat keeps its scroll, draft and streaming answer). «پروژه‌ها» is the [ProjectsList] plus the history
- * of past chats of every folder ([HistoryList]); tapping a project opens its own chat ([ProjectChat]), never the main
- * one. Back on Projects returns to Chat; Back on Chat leaves the app ([TabNav]). The online/offline switch is a chip in the chat's header row and only
- * the user flips it ([switchMode]); it replaces the host with the other mode's main chat, without animation.
+ * Main chat host: the app opens straight on Chat. The main chat activity of the current mode (ChatActivity online,
+ * OfflineChatActivity offline, started with [EXTRA_MAIN]) keeps the conversation as the primary surface. Nova's owl
+ * opens the secondary menu (Projects, Settings and More); Projects swaps into the [ProjectsList] and [HistoryList]
+ * inside the same frame, so the chat keeps its scroll, draft and streaming answer. Tapping a project opens its own
+ * chat ([ProjectChat]), never the main one. Back on Projects returns to Chat; Back on Chat leaves the app ([TabNav]).
+ * The online/offline switch is a chip in the chat header and only the user flips it ([switchMode]); it replaces the
+ * host with the other mode's main chat, without animation.
  */
 class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     val nav = TabNav(Tab.of(a.intent.getStringExtra(EXTRA_TAB)))
@@ -56,7 +55,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     /** Nova's live face, driven by the chat screen from the run's real status. */
     fun setNovaState(state: NovaState) { if (nova.state != state) nova.setState(state) }
 
-    /** The tab bar (goes into the action bar). */
+    /** The compact chat header (goes into the action bar). */
     val bar: View = buildBar()
 
     init { a.onBackPressedDispatcher.addCallback(a, back) }
@@ -116,7 +115,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
 
     fun select(t: Tab) { if (nav.select(t)) apply() }
 
-    /** Shows the current tab: swaps visibility (instant), refreshes the panel, keeps Back and the ⋮ in step. */
+    /** Shows the selected destination: swaps visibility (instant), refreshes Projects, and updates Back handling. */
     private fun apply() {
         if (!::frame.isInitialized) return
         val t = nav.current
@@ -132,7 +131,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         a.invalidateOptionsMenu()
     }
 
-    /** True while the chat's ⋮ menu belongs on screen. */
+    /** True while the main conversation is the visible destination. */
     val chatShowing: Boolean get() = nav.current == Tab.CHAT
 
     /** Screen came back (onStart): the visible panel re-reads its data. */
@@ -195,7 +194,7 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         /** Retained for callers that previously positioned the mascot in the tab strip. */
         const val NOVA_HEADER_DP = 44
 
-        /** The main chat of its mode (tabs, one ongoing thread). */
+        /** The main chat of its mode (one ongoing thread with secondary destinations behind Nova). */
         const val EXTRA_MAIN = "main_chat"
         const val EXTRA_TAB = "main_tab"
 
