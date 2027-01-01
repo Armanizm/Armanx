@@ -14,36 +14,45 @@ import com.ayar.agent.agent.ApprovalLevel
 import kotlinx.coroutines.launch
 
 /**
- * Minimal unified composer: one rounded card with the text field, attachment action and send / stop button.
+ * Minimal unified composer: one compact row with the text field between attachment and send / stop.
  * Model selection lives in Nova's owl menu; voice input controls are intentionally absent from the composer.
  */
 object Composer35 {
     /**
-     * Composer layout: the text field sits above equally sized attachment and send/stop buttons; the card keeps
-     * consistent inner padding ([Tok.PAD]) and the fixed buttons never move or get cut.
-     * Nothing in the card clips: the send button's soft shadow may draw over the card edge.
+     * The prompt, attachment and send/stop controls share one compact card. Both action targets use the same
+     * dimensions, while the prompt expands into the remaining width. The card never clips button ripples.
      */
     fun card(a: Activity, input: EditText, attach: View, shield: View, send: View): LinearLayout {
         input.hint = a.getString(R.string.cp_hint)
         input.setPadding(a.dp(4), a.dp(4), a.dp(4), a.dp(4))
-        val pad = a.dp(Tok.PAD)
+        input.minHeight = a.dp(Tok.ICON_BTN)
         val card = vertical(a).apply {
             tag = "composer"
             background = a.raisedSurface(Tok.R_L)
             raise(Tok.ELEV_RAISED)
             clipChildren = false; clipToPadding = false
-            // 16dp at the sides (＋ pulls its 10dp transparent touch ring into the padding), 12dp top and bottom
-            setPadding(pad, a.dp(12), pad, a.dp(12))
+            setPadding(a.dp(12), a.dp(4), a.dp(12), a.dp(4))
         }
-        card.addView(input, matchWrap().apply { marginEnd = a.dp(4) })
-        val row = horizontal(a).apply { gravity = Gravity.CENTER_VERTICAL; tag = "composer-row"; clipChildren = false; clipToPadding = false }
-        fun add(v: View, lp: LinearLayout.LayoutParams) { (v.parent as? android.view.ViewGroup)?.removeView(v); row.addView(v, lp) }
-        add(attach, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)).apply { marginStart = -a.dp(10) })
-        add(shield, LinearLayout.LayoutParams(a.dp(Tok.SHIELD), a.dp(Tok.SHIELD)).apply { marginStart = a.dp(2) })
-        shield.visibility = View.GONE // Minimal composer: attachment and send/stop; approvals remain in advanced settings.
-        row.addView(View(a), LinearLayout.LayoutParams(0, a.dp(1), 1f))
-        add(send, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)).apply { marginStart = a.dp(4) })
-        card.addView(row, matchWrap().apply { topMargin = a.dp(4) })
+        val row = horizontal(a).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            tag = "composer-row"
+            clipChildren = false; clipToPadding = false
+        }
+        fun add(v: View, lp: LinearLayout.LayoutParams) {
+            (v.parent as? android.view.ViewGroup)?.removeView(v)
+            row.addView(v, lp)
+        }
+        add(attach, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)).apply {
+            marginStart = -a.dp(6)
+        })
+        add(input, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginStart = a.dp(4); marginEnd = a.dp(4)
+        })
+        shield.visibility = View.GONE // Approvals remain in advanced settings.
+        add(send, LinearLayout.LayoutParams(a.dp(Tok.ICON_BTN), a.dp(Tok.ICON_BTN)).apply {
+            marginEnd = -a.dp(6)
+        })
+        card.addView(row, matchWrap())
         return card
     }
 
