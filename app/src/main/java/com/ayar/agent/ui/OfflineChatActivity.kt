@@ -133,6 +133,7 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         // 5.8: clean split header — chat actions left, Nova controls right.
         tabs?.let { t ->
             t.configureOwlActions(
+                modelLabel = answeringModel().title,
                 onModel = { startActivity(Intent(this, OfflineModelActivity::class.java)) },
                 onQuota = null
             )
