@@ -398,9 +398,8 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
     /** Greeting + tappable suggestions shown while a chat has no messages yet. */
     private fun buildEmptyState(): View {
         val box = vertical(this).apply { gravity = Gravity.CENTER_HORIZONTAL; visibility = View.GONE; setPadding(dp(Tok.GAP_L), dp(24), dp(Tok.GAP_L), dp(Tok.GAP_L)) }
-        // Nova greets the user in an empty chat (was: ill_chat_empty illustration); square so her
-        // rounded clip hugs the artwork instead of the full-width row
-        box.addView(NovaView(this, circular = true), LinearLayout.LayoutParams(dp(152), dp(152)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        // Nova's small live avatar is already present in the persistent header; keep the empty state
+        // focused on the greeting and useful first actions instead of repeating a large mascot.
         box.addView(textView(getString(R.string.empty_greeting), 21f, bold = true).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER },
             matchWrap().apply { topMargin = dp(Tok.GAP_L) })
         box.addView(textView(getString(R.string.empty_sub), 14f, R.color.muted).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER },
@@ -417,15 +416,15 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
                 val s = items[i]
                 val cardV = vertical(this).apply {
                     tag = "suggestion"
-                    setPadding(dp(Tok.PAD), dp(14), dp(Tok.PAD), dp(14))
-                    minimumHeight = dp(96)
+                    setPadding(dp(Tok.PAD), dp(10), dp(Tok.PAD), dp(10))
+                    minimumHeight = dp(80)
                     background = android.graphics.drawable.RippleDrawable(
                         android.content.res.ColorStateList.valueOf(color(R.color.accent_soft)), surfaceCard(Tok.R_M), null)
                     isClickable = true; isFocusable = true
                     contentDescription = s
                     setOnClickListener { useSuggestion(s) }
                     pressable()
-                    addView(lucide(icons[i % icons.size], 20, color(R.color.accent)), LinearLayout.LayoutParams(dp(20), dp(20)))
+                    addView(lucide(icons[i % icons.size], 18, color(R.color.accent)), LinearLayout.LayoutParams(dp(18), dp(18)))
                     addView(textView(s, 14f).apply { maxLines = 3; ellipsize = TextUtils.TruncateAt.END },
                         matchWrap().apply { topMargin = dp(Tok.GAP) })
                 }
