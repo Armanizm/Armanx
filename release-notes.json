@@ -1,4 +1,4 @@
 {
-  "fa": "رابط گفت‌وگوی Nova بازطراحی شد: نوار اطلاعات اضافی حذف شد، گزینه‌های گفتگو از منوی سه‌نقطه در سمت چپ در دسترس‌اند و منوی جغد در سمت راست تنظیمات، مدل، سهمیه، حالت آنلاین/آفلاین و پروژه‌ها را یک‌جا ارائه می‌کند. کادر نوشتار یکپارچه‌تر و خلوت‌تر شده و انتخاب مدل و میکروفون از آن حذف شده‌اند.",
-  "en": "Nova's chat interface has been redesigned: the extra chat information strip is removed, conversation actions are available from the left overflow menu, and the right-side owl menu brings together Settings, model, quota, online/offline mode and Projects. The composer is now cleaner and unified, with model selection and the microphone removed from the input area."
+  "fa": "منوی جغد Nova ساده‌تر شد و گزینه‌های مربوط به مدل و وضعیت گفتگو از آن جدا شدند. دکمهٔ ارسال/توقف هم‌اندازهٔ دکمهٔ پیوست شد، بدون تغییر ظاهر اصلی یا عملکرد آن.",
+  "en": "The Nova owl menu is simpler, with chat-specific model and status entries removed. The send/stop button now matches the attachment button's size without changing its appearance or behavior."
 }
