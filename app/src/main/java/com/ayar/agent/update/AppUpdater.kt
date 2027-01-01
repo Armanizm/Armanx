@@ -129,7 +129,7 @@ object AppUpdater {
     fun manualCheck(a: Activity) {
         Toast.makeText(a, R.string.upd_checking, Toast.LENGTH_SHORT).show()
         thread(name = "armanx-update", isDaemon = true) {
-            val r = runCatching { parse(get(VERSION_URL), fa(a)) }
+            val r = runCatching { latestInfo(fa(a)) }
             main.post {
                 if (a.isFinishing || a.isDestroyed) return@post
                 val info = r.getOrNull()
