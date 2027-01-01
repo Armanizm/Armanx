@@ -23,7 +23,14 @@ class PollinationsImageApi(
         val intervalSeconds: Long,
     )
 
-    data class ImageModel(val id: String, val name: String, val description: String = "")
+    data class ImageModel(
+        val id: String,
+        val name: String,
+        val description: String = "",
+        val source: String = "",
+        val health: String = "",
+        val supportsImageEndpoint: Boolean = true,
+    )
 
     sealed class DeviceStart {
         data class Ready(val value: DeviceCode) : DeviceStart()
@@ -93,9 +100,9 @@ class PollinationsImageApi(
         }
     }
 
-    /** The model endpoint is public; free=true excludes every model with a non-zero price. */
+    /** Public live catalogue. free=true means zero-price models eligible for Quest balance; reliability=all avoids hiding newly listed community models. */
     fun fetchFreeImageModels(): ModelsResult {
-        val response = request("$apiBase/image/models?free=true")
+        val response = request("$apiBase/image/models?free=true&reliability=all")
         if (response.status !in 200..299) return ModelsResult.Failed(response.status)
         val models = parseImageModels(response.text)
         return if (models.isEmpty()) ModelsResult.Failed(response.status) else ModelsResult.Ready(models)
@@ -147,10 +154,24 @@ class PollinationsImageApi(
             val unique = LinkedHashMap<String, ImageModel>()
             for (i in 0 until arr.length()) {
                 val o = arr.optJSONObject(i) ?: continue
-                val id = o.optString("id").ifBlank { o.optString("model") }.trim()
+                val id = o.optString("id").ifBlank { o.optString("model") }.ifBlank { o.optString("name") }.trim()
                 if (id.isBlank() || o.optBoolean("paid_only", false)) continue
-                val name = o.optString("name").ifBlank { o.optString("title") }.ifBlank { id }
-                if (!unique.containsKey(id)) unique[id] = ImageModel(id, name, o.optString("description"))
+                // /image/models is already scoped to image-capable entries. Some catalogue
+                // versions expose the canonical model id in "name" and omit "id".
+                val name = o.optString("title").ifBlank { o.optString("display_name") }
+                    .ifBlank { o.optString("name") }.ifBlank { id }
+                val source = o.optString("source").ifBlank {
+                    if (id.startsWith("community/")) "community" else "official"
+                }
+                val health = o.optJSONObject("health")?.optString("status").orEmpty()
+                if (!unique.containsKey(id)) unique[id] = ImageModel(
+                    id = id,
+                    name = name,
+                    description = o.optString("description"),
+                    source = source,
+                    health = health,
+                    supportsImageEndpoint = true,
+                )
             }
             unique.values.toList()
         }.getOrDefault(emptyList())

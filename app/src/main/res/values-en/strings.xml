@@ -2122,8 +2122,31 @@ Downloaded from Hugging Face (or the hf-mirror.com mirror); resumes after a drop
     <string name="remote_test_fail">The remote server did not answer; check the address and that the sandbox is awake.</string>
     <string name="remote_badge">Remote</string>
     <string name="remote_fallback_notice">The remote server was unreachable; I continued with the built-in phone Linux.</string>
+
+    <string name="image_model">Image model</string>
+    <string name="image_aspect_ratio">Aspect ratio</string>
+    <string name="image_classic_model">Classic · Free without account (Sana)</string>
+    <string name="image_model_community">Community</string>
+    <string name="image_model_official">Official</string>
+    <string name="image_models_loading">Loading the live zero-price model catalogue…</string>
+    <string name="image_models_count">%1$d zero-price models found. Models in this list require a connected Pollinations account for generation.</string>
+    <string name="image_models_unavailable">The model catalogue is unavailable (code %1$d). Classic mode is still available.</string>
+    <string name="image_connect_account">Connect Pollinations account</string>
+    <string name="image_connect_starting">Preparing secure connection…</string>
+    <string name="image_connect_title">Authorize Pollinations</string>
+    <string name="image_connect_instructions">Enter this code on the Pollinations page:\n\n%1$s\n\nAddress: %2$s\n\nNova will connect automatically after approval. Your token is encrypted on this device.</string>
+    <string name="image_open_browser">Open page</string>
+    <string name="image_connect_success">Account connected; zero-price models are ready.</string>
+    <string name="image_connect_expired">The connection request expired. Please try again.</string>
+    <string name="image_connect_denied">The connection request was denied.</string>
+    <string name="image_connect_failed">Could not connect (code %1$d).</string>
+    <string name="image_connect_required">Connect a Pollinations account before using this model.</string>
+    <string name="image_auth_required">The authorization is no longer valid. Please reconnect your account.</string>
+    <string name="image_balance_required">This model has zero generation cost, but the account needs a positive Quest balance for access.</string>
+    <string name="image_rate_limited">The account request limit has been reached. Try again shortly.</string>
+
     <string name="image_studio">Image studio</string>
-    <string name="image_studio_intro">Describe your image and Nova will create it with Pollinations. Free mode needs no account and allows one image every 45 seconds per IP.</string>
+    <string name="image_studio_intro">Classic mode works without an account and is limited to one image every 45 seconds per IP. Connect a Pollinations account to use the live catalogue of zero-price models.</string>
     <string name="image_prompt_hint">For example: a futuristic owl on a city rooftop, cinematic lighting, highly detailed…</string>
     <string name="image_generate">Generate image</string>
     <string name="image_generating">Generating image…</string>

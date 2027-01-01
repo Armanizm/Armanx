@@ -2143,8 +2143,31 @@
     <string name="remote_test_fail">سرور راه دور پاسخ نداد؛ آدرس و روشن بودن سندباکس را بررسی کنید.</string>
     <string name="remote_badge">راه دور</string>
     <string name="remote_fallback_notice">سرور راه دور در دسترس نبود؛ با لینوکس داخلی گوشی ادامه دادم.</string>
+
+    <string name="image_model">مدل تصویرساز</string>
+    <string name="image_aspect_ratio">نسبت تصویر</string>
+    <string name="image_classic_model">Classic · رایگان بدون حساب (Sana)</string>
+    <string name="image_model_community">اجتماعی</string>
+    <string name="image_model_official">رسمی</string>
+    <string name="image_models_loading">در حال دریافت فهرست زندهٔ مدل‌های بدون هزینه…</string>
+    <string name="image_models_count">%1$d مدل بدون هزینه پیدا شد. مدل‌های این فهرست برای تولید به اتصال حساب Pollinations نیاز دارند.</string>
+    <string name="image_models_unavailable">فهرست مدل‌ها در دسترس نیست (کد %1$d). مسیر Classic همچنان قابل استفاده است.</string>
+    <string name="image_connect_account">اتصال حساب Pollinations</string>
+    <string name="image_connect_starting">در حال آماده‌سازی اتصال امن…</string>
+    <string name="image_connect_title">تأیید اتصال Pollinations</string>
+    <string name="image_connect_instructions">این کد را در صفحهٔ Pollinations وارد کن:\n\n%1$s\n\nنشانی: %2$s\n\nپس از تأیید، نوا به‌صورت خودکار متصل می‌شود. توکن روی گوشی رمزگذاری می‌شود.</string>
+    <string name="image_open_browser">باز کردن صفحه</string>
+    <string name="image_connect_success">حساب متصل شد؛ مدل‌های بدون هزینه آماده‌اند.</string>
+    <string name="image_connect_expired">درخواست اتصال منقضی شد. دوباره تلاش کن.</string>
+    <string name="image_connect_denied">درخواست اتصال رد شد.</string>
+    <string name="image_connect_failed">اتصال انجام نشد (کد %1$d).</string>
+    <string name="image_connect_required">برای استفاده از این مدل، ابتدا حساب Pollinations را متصل کن.</string>
+    <string name="image_auth_required">مجوز اتصال معتبر نیست؛ دوباره حساب را متصل کن.</string>
+    <string name="image_balance_required">این مدل هزینهٔ صفر دارد، اما حساب برای دسترسی به موجودی Quest مثبت نیاز دارد.</string>
+    <string name="image_rate_limited">محدودیت درخواست حساب فعال شده؛ کمی بعد دوباره تلاش کن.</string>
+
     <string name="image_studio">تصویرساز</string>
-    <string name="image_studio_intro">توضیح تصویر را بنویس؛ نوا آن را با Pollinations می‌سازد. حالت رایگان بدون حساب در دسترس است و هر ۴۵ ثانیه برای هر IP یک تصویر می‌دهد.</string>
+    <string name="image_studio_intro">مدل Classic بدون حساب و با محدودیت یک تصویر در ۴۵ ثانیه در دسترس است. همچنین می‌توانی حساب Pollinations را وصل کنی و از فهرست زندهٔ مدل‌های بدون هزینه استفاده کنی.</string>
     <string name="image_prompt_hint">مثلاً: یک جغد آینده‌نگر روی بام شهر، نورپردازی سینمایی، جزئیات بالا…</string>
     <string name="image_generate">ساخت تصویر</string>
     <string name="image_generating">در حال ساخت تصویر…</string>

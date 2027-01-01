@@ -1,5 +1,12 @@
 # تاریخچهٔ نسخه‌ها / Changelog
 
+## 5.37 — versionCode 84 — 2027-01-02 — «مدل‌های تصویری زنده»
+
+- استودیوی تصویر اکنون فهرست زندهٔ مدل‌های صفرهزینهٔ Pollinations را دریافت می‌کند؛ مدل‌های رسمی و Community، از جمله مدل‌هایی که هنوز دادهٔ سلامت کافی ندارند، قابل مشاهده‌اند. انتخاب مدل مستقیماً به درخواست تولید وصل است و دیگر انتخاب مدل در رابط با اجرای اجباری Sana اشتباه نمی‌شود.
+- مسیر Classic بدون حساب جدا باقی مانده و محدودیت‌هایش شفاف نمایش داده می‌شود. برای مدل‌های کاتالوگ، اتصال Pollinations با Device Flow و تأیید صریح کاربر انجام می‌شود؛ توکن با Android Keystore رمزگذاری و تاریخ انقضایش کنترل می‌شود. خطاهای احراز هویت، موجودی و محدودیت درخواست از هم تفکیک شده‌اند.
+- آزمون تازه برای قالب کاتالوگی که شناسهٔ مدل را در فیلد `name` می‌دهد.
+- EN: Image Studio now loads the live zero-price Pollinations image catalogue, including official and community models and entries without sufficient health history. The selected model is used for generation instead of silently routing every request to Sana. Anonymous Classic remains separate with its own limits. Catalogue models use explicit Pollinations Device Flow authorization; tokens are encrypted with Android Keystore and expiry is checked. Authentication, balance and rate-limit errors are distinguished. Added coverage for catalogue entries that expose the model id in `name`.
+
 ## 5.36 — versionCode 83 — 2027-01-01 — «ورودی یکپارچه و تشخیص گفتار قابل‌اعتمادتر»
 
 - ورودی متن در گفتگوی آنلاین و آفلاین یکپارچه شد: راست‌به‌چپ/چپ‌به‌راست، اندازه و چینش متن و چندخطی بودن هماهنگ شدند. تشخیص گفتار درون‌خطی در صورت شکست موتور آفلاین، یک بار به سرویس معمول اندروید برمی‌گردد.
