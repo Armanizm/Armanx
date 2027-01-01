@@ -1,8 +1,8 @@
 {
-  "versionCode": 83,
-  "versionName": "5.36",
-  "apk": "https://github.com/Armanizm/Nova_AI/releases/download/v5.36/Armanx-5.36.apk",
-  "sha256": "2f7948dcd02346a72175d70b7e800e81b6f3a634b2ecfd65e8fa645268c19239",
-  "notes_fa": "5.36: تصویرساز داخلی نوا اضافه شد: ساخت تصویر از متن با Pollinations در حالت رایگان بدون حساب، انتخاب نسبت تصویر، پیش‌نمایش و ذخیره در گالری.",
-  "notes_en": "5.36: Nova now includes an image studio: generate images from text with Pollinations’ free no-account mode, choose an aspect ratio, preview results, and save them to your gallery."
+  "versionCode": 84,
+  "versionName": "5.37",
+  "apk": "https://github.com/Armanizm/Nova_AI/releases/download/v5.37/Armanx-5.37.apk",
+  "sha256": "293dd82665754586f24d4aa87e29b1758069b58a5f5e87e66697078cd796a195",
+  "notes_fa": "5.37: تصویرساز داخلی نوا اضافه شد: ساخت تصویر از متن با Pollinations در حالت رایگان بدون حساب، انتخاب نسبت تصویر، پیش‌نمایش و ذخیره در گالری.",
+  "notes_en": "5.37: Nova now includes an image studio: generate images from text with Pollinations’ free no-account mode, choose an aspect ratio, preview results, and save them to your gallery."
 }
