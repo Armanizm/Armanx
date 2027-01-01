@@ -1,6 +1,7 @@
 package com.ayar.agent.ui
 
 import android.app.ActionBar
+import android.content.ActivityNotFoundException
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Bitmap
@@ -389,7 +390,7 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
             setOnClickListener { onSendOrStop() }
         }
         val attachBtn = iconButton(R.drawable.ic_l_plus, getString(R.string.attach)) { pickFiles() }
-        micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { startVoice() }
+        micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { startVoice() }.apply { tag = "composer-mic" }
         micBtn.setOnLongClickListener { chooseVoiceLanguage(); true }
         val sh = Composer35.Shield(this, online = true).also { shield = it }
         val composer = Composer35.card(this, input, attachBtn, sh.view, sendBtn, micBtn)
