@@ -27,9 +27,8 @@ import org.robolectric.annotation.ConscryptMode
 import java.time.Duration
 
 /**
- * 3.5.1 layers & frames: the composer's children (＋, shield, model chip, mic, round send) all fit inside the composer
- * card at 360dp and 411dp, in LTR and RTL, with long model names (the phone showed the send button cut in half); raw
- * "New session - <ISO>" titles never reach the screen (chat header, Home rows); Home's list ends above its floating bar.
+ * Composer layout: attachment and send controls fit inside the unified composer at 360dp and 411dp in LTR and RTL.
+ * Model selection and voice input are absent; the approval shield remains hidden in the row; raw ISO session titles stay hidden.
  */
 @RunWith(RobolectricTestRunner::class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
@@ -57,12 +56,9 @@ class Layout351Test {
         return out
     }
 
-    private fun composer(a: Activity, model: String, rtl: Boolean): Pair<LinearLayout, ChatHeader> {
-        val header = ChatHeader(a) {}
-        header.setModel(model, free = model.contains("free", true))
+    private fun composer(a: Activity, rtl: Boolean): LinearLayout {
         val send = android.widget.ImageView(a).apply { setImageResource(R.drawable.ic_l_arrow_up); background = a.gradientOval() }
-        val card = Composer35.card(a, EditText(a), a.iconButton(R.drawable.ic_l_plus, "+") {}, Composer35.Shield(a, online = true).view,
-            header.chip, a.iconButton(R.drawable.ic_l_mic, "mic") {}, send)
+        val card = Composer35.card(a, EditText(a), a.iconButton(R.drawable.ic_l_plus, "+") {}, Composer35.Shield(a, online = true).view, send)
         val root = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(a.dp(10), 0, a.dp(10), 0)
@@ -73,15 +69,15 @@ class Layout351Test {
         val w = a.resources.displayMetrics.widthPixels
         root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         root.layout(0, 0, w, root.measuredHeight)
-        return card to header
+        return card
     }
 
     private fun checkFits(widthDp: Int) {
         val a = Robolectric.buildActivity(Activity::class.java).setup().get()
         assertEquals(widthDp, (a.resources.displayMetrics.widthPixels / a.resources.displayMetrics.density + 0.5f).toInt())
-        for (rtl in listOf(false, true)) for (name in longNames) {
-            val (card, _) = composer(a, name, rtl)
-            val what = "${widthDp}dp rtl=$rtl «$name»"
+        for (rtl in listOf(false, true)) {
+            val card = composer(a, rtl)
+            val what = "${widthDp}dp rtl=$rtl"
             for (v in descendants(card)) {
                 val (x, y) = offsetIn(v, card)
                 assertTrue("$what: ${v.javaClass.simpleName} tag=${v.tag} x=$x w=${v.width} card=${card.width}",
@@ -95,12 +91,9 @@ class Layout351Test {
             val (sx, _) = offsetIn(send, card)
             if (!rtl) assertTrue("$what: send ends at ${sx + send.width}, card inner edge ${card.width - card.paddingRight}", sx + send.width <= card.width - card.paddingRight)
             else assertTrue("$what: send starts at $sx, card inner edge ${card.paddingLeft}", sx >= card.paddingLeft)
-            // the mic keeps its full size too
-            assertEquals(what, a.dp(Tok.ICON_BTN), row.getChildAt(row.childCount - 2).width)
-            // the chip's name ends in at most one ellipsis
-            val chipText = card.findViewWithTag<TextView>("chip-text")
-            assertFalse(what, chipText.text.contains("……") || chipText.text.toString().count { it == '…' } > 1)
-            assertFalse(what, chipText.text.contains("Free", true))
+            assertEquals("attachment, hidden shield, spacer and send remain in the composer row", 4, row.childCount)
+            assertEquals("model chip is removed", null, card.findViewWithTag<View>("model-slot"))
+            assertEquals("mic is removed", null, card.findViewWithTag<View>("mic"))
         }
     }
 
@@ -108,12 +101,12 @@ class Layout351Test {
     @Config(qualifiers = "w411dp-h914dp-xxhdpi") @Test fun composer_fits_at_411dp() = checkFits(411)
 
     @Config(qualifiers = "w411dp-h914dp-xxhdpi")
-    @Test fun free_tag_and_short_name_on_the_chip() {
+    @Test fun composer_has_no_model_or_microphone_controls() {
         val a = Robolectric.buildActivity(Activity::class.java).setup().get()
-        val (card, _) = composer(a, "DeepSeek: DeepSeek V3.1 Terminus (free) h 1214 Free", rtl = false)
-        val t = card.findViewWithTag<TextView>("chip-text").text.toString()
-        assertTrue(t, t.startsWith("DeepSeek V3"))
-        assertEquals(View.VISIBLE, card.findViewWithTag<View>("chip-free").visibility)
+        val card = composer(a, rtl = false)
+        assertEquals(null, card.findViewWithTag<View>("model-slot"))
+        assertEquals(null, card.findViewWithTag<View>("mic"))
+        assertEquals(4, card.findViewWithTag<ViewGroup>("composer-row").childCount)
     }
 
     @Config(qualifiers = "w411dp-h914dp-xxhdpi")

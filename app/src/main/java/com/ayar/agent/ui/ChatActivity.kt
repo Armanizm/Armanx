@@ -266,12 +266,15 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
 
     private fun build() {
         val root = vertical(this)
-        // 4.0 main chat: the header card sits at the top of the chat (the action bar holds the tabs), with the
-        // online/offline switch at its end
-        tabs?.let { t -> header?.let { h ->
-            h.row.addView(t.modeChip(), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
-            root.addView(h.row, matchWrap())
-        } }
+        // 5.8: clean split header — chat actions left, Nova controls right.
+        tabs?.let { t ->
+            t.configureOwlActions(
+                modelLabel = selectedModel()?.name ?: getString(R.string.default_model),
+                onModel = { openModelSheet() },
+                onQuota = { showUsageDetails() }
+            )
+            root.addView(t.bar, matchWrap())
+        }
 
         // ---- usage / quota (3.5.1): a thin line + small caption inside the header card, shown only when there is
         // something to say (no opaque full-width band). Quota errors / «فشرده‌سازی» actions get a card under the header.
@@ -386,11 +389,8 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { startVoice() }
         micBtn.setOnLongClickListener { chooseVoiceLanguage(); true }
         val sh = Composer35.Shield(this, online = true).also { shield = it }
-        val modelChip = header?.chip ?: View(this)
-        val composer = Composer35.card(this, input, attachBtn, sh.view, modelChip, micBtn, sendBtn)
+        val composer = Composer35.card(this, input, attachBtn, sh.view, sendBtn)
         inputRow.addView(composer, matchWrap())
-        // 4.5: hands-free voice conversation
-        Composer35.addVoice(this, composer, micBtn, iconButton(R.drawable.ic_l_audio_lines, getString(R.string.vc_open)) { VoiceModeView.open(this, voiceHost) })
         root.addView(inputRow, matchWrap())
         setContentView(tabs?.wrap(root) ?: root) // 4.0
     }

@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** 3.1: the chip row moved into the top ⋮ menu; the model lives in the header chip. */
+/** Chat actions remain in the left menu; model selection is owned by Nova, not the composer. */
 class ChatChromeTest {
     private val on = ChatChrome.MenuCtx(online = true, busy = false, agents = true)
     private val off = ChatChrome.MenuCtx(online = false, busy = false, thinking = true, memory = true)
@@ -81,9 +81,10 @@ class ChatChromeTest {
         val f = listOf(File("src/main/java/com/ayar/agent/ui/ChatActivity.kt"), File("app/src/main/java/com/ayar/agent/ui/ChatActivity.kt")).first { it.exists() }
         val src = f.readText()
         assertFalse("chip row helper is back", "addChip(" in src)
-        // 3.5: the model chip lives inside the composer card (spec of 3.5), never in a separate chip row
-        assertTrue("model chip only inside the composer card", "Composer35.card(this, input, attachBtn, sh.view, modelChip, micBtn, sendBtn)" in src)
-        assertFalse("a second model chip view", Regex("addView\\(modelChip").containsMatchIn(src))
+        // 5.8: the unified composer contains no model or microphone controls.
+        assertTrue("unified composer signature", "Composer35.card(this, input, attachBtn, sh.view, sendBtn)" in src)
+        assertFalse("model chip is not wired into the composer", "modelChip" in src)
+        assertFalse("microphone is not wired into the composer", "addVoice(" in src)
         assertTrue("⋮ menu uses ChatChrome", "ChatChrome.MenuCtx" in src)
     }
 }

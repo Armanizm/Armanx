@@ -28,7 +28,7 @@ import org.robolectric.annotation.ConscryptMode
 import java.time.Duration
 
 /**
- * 3.5.2 UI: the offline chat without the status strip / intro paragraph (help in ⋮, loading in the model chip), skills
+ * 5.8 UI: the offline chat without the status strip / intro paragraph (help in ⋮, model selection in Nova), skills
  * switches that match the saved state and look clearly on/off in light and dark, lists that end above the navigation
  * bar (+16dp), the Toolbox's apt mirror line isolated LTR in Persian, and the licenses screen.
  */
@@ -82,11 +82,12 @@ class Ui352Test {
             val off = a.getString(R.string.llm_chat_state_off, "§").substringAfter("§")
             assertFalse("$lang: status strip «$off»", shown.any { it.contains(off) })
             assertFalse(shown.any { it.contains("🧠") || it.contains("🖼") })
-            // the model name is only in the composer chip, not repeated in the header subtitle
-            val header = a.window.decorView.findViewWithTag<TextView>("header-sub")
-            val chip = a.window.decorView.findViewWithTag<TextView>("chip-text")
-            assertTrue(chip.text.isNotBlank())
-            assertFalse("$lang: «${header?.text}»", header != null && header.text.contains(chip.text))
+            // Model selection moved out of the composer and is exposed by Nova's owl menu.
+            assertEquals(null, a.window.decorView.findViewWithTag<View>("chip-text"))
+            val composerRow = a.window.decorView.findViewWithTag<ViewGroup>("composer-row")
+            assertNotNull("unified composer row", composerRow)
+            assertEquals("attachment, hidden shield, spacer and send", 4, composerRow.childCount)
+            assertEquals(null, a.window.decorView.findViewWithTag<View>("mic"))
             // «راهنما» / Help is in the ⋮ menu
             val menu = org.robolectric.fakes.RoboMenu(a)
             a.onCreateOptionsMenu(menu)

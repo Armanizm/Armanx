@@ -86,26 +86,29 @@ class Screens40Test {
     @Test fun mainOfflineChatUsesOwlMenuAndBackReturnsToChat() {
         val a = mainOffline(false, "fa")
         val decor = a.window.decorView
-        assertNotNull("chat-first header", decor.findViewWithTag<View>("main-chat-header"))
-        assertNotNull("Nova brand", decor.findViewWithTag<View>("header-brand"))
-        assertNotNull("online/offline chip", decor.findViewWithTag<View>("mode-chip"))
+        assertNull("the Nova brand label is removed", decor.findViewWithTag<View>("header-brand"))
+        val info = decor.findViewWithTag<View>("header-row")
+        val header = decor.findViewWithTag<View>("main-chat-header")
+        val chatMenu = decor.findViewWithTag<View>("chat-options-menu")
         val nova = decor.findViewWithTag<View>("header-nova-menu")
-        assertNotNull("small circular Nova owl is the menu trigger", nova)
-        assertTrue("owl menu is clickable", nova.isClickable)
+        assertNull("chat-info card is removed", info)
+        assertNotNull("split chat header is present", header)
+        assertNotNull("left chat-options button is present", chatMenu)
+        assertNotNull("right Nova settings button is present", nova)
+        assertTrue("chat-options button is clickable", chatMenu.isClickable)
+        assertTrue("Nova settings button is clickable", nova.isClickable)
         val density = decor.resources.displayMetrics.density
-        assertEquals("small owl avatar is 44dp", (44 * density).toInt(), nova.layoutParams.width)
-        val owlGravity = (nova.layoutParams as android.widget.FrameLayout.LayoutParams).gravity
-        assertTrue("owl stays at the physical right edge in Persian RTL", owlGravity and android.view.Gravity.RIGHT != 0)
-        val brand = decor.findViewWithTag<View>("header-brand")
-        val brandGravity = (brand.layoutParams as android.widget.FrameLayout.LayoutParams).gravity
-        assertTrue("brand stays at the physical left edge", brandGravity and android.view.Gravity.LEFT != 0)
+        assertEquals("owl avatar is 48dp", (48 * density).toInt(), nova.layoutParams.width)
+        val content = header as android.view.ViewGroup
+        assertTrue("chat options are physically left of Nova", content.indexOfChild(chatMenu) < content.indexOfChild(nova))
+        assertEquals("menu settings label is localized as Settings", "تنظیمات", a.getString(com.ayar.agent.R.string.app_settings))
+        assertFalse("main chat action bar is hidden", a.actionBar?.isShowing ?: true)
         val mainTabs = priv<MainTabs>(a, "tabs")
         assertTrue("Projects menu item is handled", mainTabs.handleMainMenuSelection(MainTabs.MENU_PROJECTS))
         idle()
         assertEquals(View.VISIBLE, decor.findViewWithTag<View>("tab-projects-panel").visibility)
         assertTrue("Settings menu item is handled", mainTabs.handleMainMenuSelection(MainTabs.MENU_SETTINGS))
         assertEquals(com.ayar.agent.ui.SettingsActivity::class.java.name, shadowOf(a).nextStartedActivity.component?.className)
-        assertTrue("More menu item is handled", mainTabs.handleMainMenuSelection(MainTabs.MENU_MORE))
         assertFalse("unknown menu item is ignored", mainTabs.handleMainMenuSelection(-1))
         mainTabs.select(com.ayar.agent.chat.TabNav.Tab.CHAT); idle()
         assertEquals("the main thread is remembered", priv<OfflineChatViewModel>(a, "vm").chat.id, App.hub.settings.mainOfflineChatId)
@@ -135,7 +138,7 @@ class Screens40Test {
 
     @Test fun modeChipSwitchesToTheOtherMainChat() {
         val a = mainOffline(false, "en")
-        a.window.decorView.findViewWithTag<View>("mode-chip").performClick(); idle()
+        MainTabs.switchMode(a); idle()
         assertEquals(ChatMode.ONLINE, App.hub.settings.chatMode)
         val next = shadowOf(a).nextStartedActivity
         assertEquals(ChatActivity::class.java.name, next.component?.className)
@@ -150,8 +153,9 @@ class Screens40Test {
         val i = Intent(App.instance, ChatActivity::class.java).putExtra(MainTabs.EXTRA_MAIN, true)
         val a = Robolectric.buildActivity(ChatActivity::class.java, i).setup().get(); idle()
         assertFalse(a.isFinishing)
-        assertNotNull(a.window.decorView.findViewWithTag<View>("main-chat-header"))
-        assertNotNull("Nova owl menu trigger", a.window.decorView.findViewWithTag<View>("header-nova-menu"))
+        assertNotNull("split chat header", a.window.decorView.findViewWithTag<View>("main-chat-header"))
+        assertNotNull("left chat options button", a.window.decorView.findViewWithTag<View>("chat-options-menu"))
+        assertNotNull("right Nova settings button", a.window.decorView.findViewWithTag<View>("header-nova-menu"))
         val vm = priv<Any>(a, "vm")
         assertEquals("ses_main_40", vm.javaClass.getMethod("getSessionId").invoke(vm))
         shot(a, "05-main-online-en-light")
