@@ -49,32 +49,69 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         override fun handleOnBackPressed() { if (nav.back()) apply() }
     }
 
-    /** Nova sits directly below the chat-info card and opens the secondary navigation menu. */
+    /** Nova is the control centre; the physical left button owns chat-specific actions. */
     val nova: NovaView = NovaView(a, circular = true).apply {
         tag = "header-nova-menu"
         setOnClickListener { showMainMenu() }
-        contentDescription = a.getString(R.string.mn_desc)
+        contentDescription = a.getString(R.string.app_settings)
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
     }
 
-    /** Nova's live face, driven by the chat screen from the run's real status. */
+    private var openModel: (() -> Unit)? = null
+    private var openQuota: (() -> Unit)? = null
+
+    fun configureOwlActions(onModel: () -> Unit, onQuota: (() -> Unit)?) {
+        openModel = onModel
+        openQuota = onQuota
+    }
+
     fun setNovaState(state: NovaState) { if (nova.state != state) nova.setState(state) }
 
-    /** The compact chat header (goes into the action bar). */
+    /** Physical LTR row: ⋮ stays left and Nova stays right, including in Persian RTL. */
     val bar: View = buildBar()
 
     init { a.onBackPressedDispatcher.addCallback(a, back) }
 
-    /** The main chat has no branded action-bar row; its chat info and Nova are arranged in the content. */
-    private fun buildBar(): View = FrameLayout(a).apply { tag = "main-chat-header-placeholder" }
+    private fun buildBar(): View = LinearLayout(a).apply {
+        tag = "main-chat-header"
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        layoutDirection = View.LAYOUT_DIRECTION_LTR
+        setPadding(a.dp(12), a.dp(4), a.dp(12), a.dp(4))
+        val chatMenu = android.widget.FrameLayout(a).apply {
+            tag = "chat-options-menu"
+            isClickable = true; isFocusable = true
+            contentDescription = a.getString(R.string.mn_desc)
+            background = android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(a.color(R.color.accent_soft)), null, null)
+            addView(a.lucide(R.drawable.ic_l_ellipsis_vertical, 22, a.color(R.color.icon)),
+                FrameLayout.LayoutParams(a.dp(24), a.dp(24), Gravity.CENTER))
+            setOnClickListener { a.showBranchMenu() }
+        }
+        addView(chatMenu, LinearLayout.LayoutParams(a.dp(48), a.dp(48)))
+        addView(View(a), LinearLayout.LayoutParams(0, 1, 1f))
+        addView(nova, LinearLayout.LayoutParams(a.dp(48), a.dp(48)))
+    }
 
-    /** Secondary destinations live behind Nova, never as permanent tabs. */
+    /** Nova menu: live mode, model, quota and app-wide destinations. */
     private fun showMainMenu() = with(a) {
         val popup = android.widget.PopupMenu(this, nova)
-        popup.menu.add(0, MENU_PROJECTS, 0, getString(R.string.tab_projects))
-        popup.menu.add(0, MENU_SETTINGS, 1, getString(R.string.app_settings))
-        popup.menu.add(0, MENU_MORE, 2, getString(R.string.mn_desc))
-        popup.setOnMenuItemClickListener { item -> handleMainMenuSelection(item.itemId) }
+        val current = if (mode == ChatMode.ONLINE) R.string.mode_online else R.string.mode_offline
+        val other = if (mode == ChatMode.ONLINE) R.string.mode_offline else R.string.mode_online
+        popup.menu.add(0, MENU_MODE_INFO, 0, getString(current)).isEnabled = false
+        popup.menu.add(0, MENU_MODEL, 1, getString(R.string.switch_model))
+        if (openQuota != null) popup.menu.add(0, MENU_QUOTA, 2, getString(R.string.usage_details_title))
+        popup.menu.add(0, MENU_SWITCH_MODE, 3, getString(R.string.mode_switch_desc, getString(current), getString(other)))
+        popup.menu.add(0, MENU_PROJECTS, 4, getString(R.string.tab_projects))
+        popup.menu.add(0, MENU_SETTINGS, 5, getString(R.string.app_settings))
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                MENU_MODEL -> { openModel?.invoke(); true }
+                MENU_QUOTA -> { openQuota?.invoke(); true }
+                MENU_SWITCH_MODE -> { switchMode(this); true }
+                else -> handleMainMenuSelection(item.itemId)
+            }
+        }
         popup.show()
     }
 
@@ -83,7 +120,6 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         when (itemId) {
             MENU_PROJECTS -> { select(Tab.PROJECTS); true }
             MENU_SETTINGS -> { startActivity(Intent(this, SettingsActivity::class.java)); true }
-            MENU_MORE -> { openOptionsMenu(); true }
             else -> false
         }
     }
@@ -174,6 +210,10 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         internal const val MENU_PROJECTS = 1
         internal const val MENU_SETTINGS = 2
         internal const val MENU_MORE = 3
+        internal const val MENU_MODE_INFO = 4
+        internal const val MENU_MODEL = 5
+        internal const val MENU_QUOTA = 6
+        internal const val MENU_SWITCH_MODE = 7
 
         /** Retained for callers that previously positioned the mascot in the tab strip. */
         const val NOVA_HEADER_DP = 44
