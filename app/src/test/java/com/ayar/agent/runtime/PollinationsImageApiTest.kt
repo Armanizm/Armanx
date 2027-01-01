@@ -21,6 +21,7 @@ class PollinationsImageApiTest {
 
     @Test fun redirects_must_remain_on_pollinations_https_hosts() {
         assertTrue(PollinationsImageApi.urlAllowed("https://gen.pollinations.ai/image/test"))
+        assertTrue(PollinationsImageApi.urlAllowed("https://image.pollinations.ai/prompt/test"))
         assertTrue(PollinationsImageApi.urlAllowed("https://media.pollinations.ai/file.png"))
         assertTrue(PollinationsImageApi.urlAllowed("https://enter.pollinations.ai/api/device/token"))
         assertFalse(PollinationsImageApi.urlAllowed("http://gen.pollinations.ai/image/test"))
