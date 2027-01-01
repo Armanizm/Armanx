@@ -3,6 +3,8 @@ package com.ayar.agent.agent
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
@@ -56,7 +58,10 @@ class AgentCheckpointStore(private val root: File) {
         val bounded = JSONArray()
         for (i in maxOf(0, events.length() - MAX_EVENTS) until events.length()) bounded.put(events.getJSONObject(i))
         val temp = File(root, target.name + ".tmp")
-        temp.writeText(bounded.toString())
+        FileOutputStream(temp).use { stream ->
+            stream.write(bounded.toString().toByteArray(StandardCharsets.UTF_8))
+            stream.fd.sync()
+        }
         try {
             Files.move(temp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         } catch (_: Exception) {
