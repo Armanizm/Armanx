@@ -15,7 +15,7 @@ class ChatChromeTest {
     @Test fun top_level_is_short_and_the_same_in_both_modes() {
         val o = ChatChrome.topLevel(on).map { it.first }
         val f = ChatChrome.topLevel(off).map { it.first }
-        assertEquals(listOf(ChatChrome.Slot.NEW_CHAT, ChatChrome.Slot.MODEL, ChatChrome.Slot.THIS_CHAT, ChatChrome.Slot.MORE, ChatChrome.Slot.SETTINGS), o)
+        assertEquals(listOf(ChatChrome.Slot.NEW_CHAT, ChatChrome.Slot.MODEL, ChatChrome.Slot.THIS_CHAT, ChatChrome.Slot.MORE), o)
         assertEquals("4.2: same order online and offline", o, f)
         assertTrue(ChatChrome.topLevel(on.copy(busy = true)).size <= 6)
         assertTrue(ChatChrome.topLevel(off.copy(busy = true)).size <= 6)
@@ -31,7 +31,7 @@ class ChatChromeTest {
 
     @Test fun branches_stay_short_and_shared_entries_keep_their_order() {
         for (c in listOf(on, off, on.copy(busy = true), off.copy(busy = true))) for ((_, es) in ChatChrome.topLevel(c)) assertTrue(es.size <= 7)
-        val shared = listOf(Entry.NEW_CHAT, Entry.MODEL, Entry.RENAME, Entry.SHARE, Entry.DELETE, Entry.HELP, Entry.SETTINGS)
+        val shared = listOf(Entry.NEW_CHAT, Entry.MODEL, Entry.RENAME, Entry.SHARE, Entry.DELETE, Entry.HELP)
         assertEquals(shared, ChatChrome.visible(on).filter { it in shared })
         assertEquals(shared, ChatChrome.visible(off).filter { it in shared })
     }
