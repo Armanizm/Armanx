@@ -14,8 +14,8 @@ import com.ayar.agent.agent.ApprovalLevel
 import kotlinx.coroutines.launch
 
 /**
- * Minimal unified composer: one compact row with the text field between attachment and send / stop.
- * Model selection lives in Nova's owl menu; voice input controls are intentionally absent from the composer.
+ * Minimal unified composer: attachment, optional inline dictation, Ask Nova prompt, and the existing send / stop control.
+ * Model selection lives in Nova's owl menu; approval settings remain in advanced settings.
  */
 object Composer35 {
     /** Keep prompt typography, direction, hint and touch height identical in online and offline chat. */
