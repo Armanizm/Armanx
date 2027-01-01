@@ -91,15 +91,18 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         popup.menu.add(0, MENU_PROJECTS, 0, getString(R.string.tab_projects))
         popup.menu.add(0, MENU_SETTINGS, 1, getString(R.string.settings))
         popup.menu.add(0, MENU_MORE, 2, getString(R.string.mn_desc))
-        popup.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                MENU_PROJECTS -> { select(Tab.PROJECTS); true }
-                MENU_SETTINGS -> { startActivity(Intent(this, SettingsActivity::class.java)); true }
-                MENU_MORE -> { openOptionsMenu(); true }
-                else -> false
-            }
-        }
+        popup.setOnMenuItemClickListener { item -> handleMainMenuSelection(item.itemId) }
         popup.show()
+    }
+
+    /** Keep menu routing in one testable place so every destination stays reachable from Nova. */
+    internal fun handleMainMenuSelection(itemId: Int): Boolean = with(a) {
+        when (itemId) {
+            MENU_PROJECTS -> { select(Tab.PROJECTS); true }
+            MENU_SETTINGS -> { startActivity(Intent(this, SettingsActivity::class.java)); true }
+            MENU_MORE -> { openOptionsMenu(); true }
+            else -> false
+        }
     }
 
     /** The screen's content: [chatRoot] plus the lazily built Projects panel, in one frame. */
@@ -185,9 +188,9 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
 
     companion object {
         /** 5.7: Nova's frame in the main header (84dp in 5.6); larger, with the artwork inset inside her full dark circle so her ears survive the clip. */
-        private const val MENU_PROJECTS = 1
-        private const val MENU_SETTINGS = 2
-        private const val MENU_MORE = 3
+        internal const val MENU_PROJECTS = 1
+        internal const val MENU_SETTINGS = 2
+        internal const val MENU_MORE = 3
 
         /** Retained for callers that previously positioned the mascot in the tab strip. */
         const val NOVA_HEADER_DP = 44
