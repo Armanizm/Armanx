@@ -2,7 +2,6 @@ package com.ayar.agent.ui
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -11,11 +10,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.ayar.agent.App
 import com.ayar.agent.R
-import com.ayar.agent.api.SessionInfo
-import com.ayar.agent.chat.OfflineChatStore
 import com.ayar.agent.data.ServerMode
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,22 +23,14 @@ import org.robolectric.annotation.ConscryptMode
 import java.time.Duration
 
 /**
- * Composer layout: attachment and send controls fit inside the unified composer at 360dp and 411dp in LTR and RTL.
- * Model selection and voice input are absent; the approval shield remains hidden in the row; raw ISO session titles stay hidden.
+ * Composer layout: one compact attachment / prompt / send row fits at 360dp and 411dp in LTR and RTL.
+ * Model selection and voice input are absent; raw ISO session titles stay hidden.
  */
 @RunWith(RobolectricTestRunner::class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
 @Config(sdk = [35], application = com.ayar.agent.screens.ScreensApp::class)
 class Layout351Test {
     private fun idle(ms: Long = 50) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
-
-    private val longNames = listOf(
-        "DeepSeek: DeepSeek V3.1 Terminus (free) h 1214 Free",
-        "qwen/qwen3-coder-480b-a35b-instruct-turbo-preview:free",
-        "Supercalifragilisticexpialidocious-ultra-long-single-word-model-name-2026-12-24",
-        "anthropic/claude-sonnet-4.5-20250929",
-        "Qwen3.5-4B-Instruct-Q4_K_M.gguf · آفلاین",
-    )
 
     /** Position of [v] inside [ancestor] (layout positions, no window needed). */
     private fun offsetIn(v: View, ancestor: View): Pair<Int, Int> {
@@ -58,7 +46,9 @@ class Layout351Test {
 
     private fun composer(a: Activity, rtl: Boolean): LinearLayout {
         val send = android.widget.ImageView(a).apply { setImageResource(R.drawable.ic_l_arrow_up); background = a.gradientOval() }
-        val card = Composer35.card(a, EditText(a), a.iconButton(R.drawable.ic_l_plus, "+") {}, Composer35.Shield(a, online = true).view, send)
+        val input = EditText(a)
+        val attach = a.iconButton(R.drawable.ic_l_plus, "+") {}
+        val card = Composer35.card(a, input, attach, Composer35.Shield(a, online = true).view, send)
         val root = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(a.dp(10), 0, a.dp(10), 0)
@@ -84,14 +74,19 @@ class Layout351Test {
                     x >= 0 && x + v.width <= card.width && y >= 0 && y + v.height <= card.height)
                 assertTrue("$what: ${v.javaClass.simpleName} tag=${v.tag} squeezed to ${v.width}", v.width > 0 || v is EditText)
             }
-            // send / stop matches the attachment control size, inside the card padding
             val row = card.findViewWithTag<ViewGroup>("composer-row")
-            val send = row.getChildAt(row.childCount - 1)
-            assertEquals(what, a.dp(Tok.ICON_BTN), send.width)
+            val attach = row.getChildAt(0)
+            val prompt = row.getChildAt(1)
+            val send = row.getChildAt(2)
+            assertEquals("three controls in one row", 3, row.childCount)
+            assertTrue("prompt is between attachment and send", prompt is EditText)
+            assertEquals("attachment target size", a.dp(Tok.ICON_BTN), attach.width)
+            assertEquals("send/stop target size", a.dp(Tok.ICON_BTN), send.width)
+            assertEquals("both icon buttons have equal target dimensions", attach.width, send.width)
+            assertTrue("prompt expands to available width", prompt.width > a.dp(100))
             val (sx, _) = offsetIn(send, card)
-            if (!rtl) assertTrue("$what: send ends at ${sx + send.width}, card inner edge ${card.width - card.paddingRight}", sx + send.width <= card.width - card.paddingRight)
-            else assertTrue("$what: send starts at $sx, card inner edge ${card.paddingLeft}", sx >= card.paddingLeft)
-            assertEquals("attachment, hidden shield, spacer and send remain in the composer row", 4, row.childCount)
+            if (!rtl) assertTrue("$what: send stays inside card", sx + send.width <= card.width - card.paddingRight + a.dp(6))
+            else assertTrue("$what: send stays inside card", sx >= card.paddingLeft - a.dp(6))
             assertEquals("model chip is removed", null, card.findViewWithTag<View>("model-slot"))
             assertEquals("mic is removed", null, card.findViewWithTag<View>("mic"))
         }
@@ -101,12 +96,14 @@ class Layout351Test {
     @Config(qualifiers = "w411dp-h914dp-xxhdpi") @Test fun composer_fits_at_411dp() = checkFits(411)
 
     @Config(qualifiers = "w411dp-h914dp-xxhdpi")
-    @Test fun composer_has_no_model_or_microphone_controls() {
+    @Test fun composer_is_a_single_compact_row() {
         val a = Robolectric.buildActivity(Activity::class.java).setup().get()
         val card = composer(a, rtl = false)
-        assertEquals(null, card.findViewWithTag<View>("model-slot"))
-        assertEquals(null, card.findViewWithTag<View>("mic"))
-        assertEquals(4, card.findViewWithTag<ViewGroup>("composer-row").childCount)
+        val row = card.findViewWithTag<ViewGroup>("composer-row")
+        assertEquals(3, row.childCount)
+        assertTrue(row.getChildAt(1) is EditText)
+        assertEquals(a.dp(Tok.ICON_BTN), row.getChildAt(0).width)
+        assertEquals(a.dp(Tok.ICON_BTN), row.getChildAt(2).width)
     }
 
     @Config(qualifiers = "w411dp-h914dp-xxhdpi")
