@@ -195,10 +195,8 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         }
         micBtn = iconButton(R.drawable.ic_l_mic, getString(R.string.voice_input)) { onMic() }
         shield = Composer35.Shield(this, online = false)
-        val composer = Composer35.card(this, input, attachBtn, shield!!.view, header?.chip ?: View(this), micBtn, sendBtn)
+        val composer = Composer35.card(this, input, attachBtn, shield!!.view, sendBtn)
         row.addView(composer, matchWrap())
-        // 4.5: hands-free voice conversation
-        Composer35.addVoice(this, composer, micBtn, iconButton(R.drawable.ic_l_audio_lines, getString(R.string.vc_open)) { VoiceModeView.open(this, voiceHost) })
         root.addView(row, matchWrap())
         setContentView(tabs?.wrap(root) ?: root) // 4.0
 
