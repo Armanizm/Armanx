@@ -21,6 +21,13 @@ class AppUpdaterTest {
 
     @Test fun picksPersianNotes() = assertEquals("تازه", AppUpdater.parse(json, fa = true).notes)
 
+    @Test fun acceptsOnlyKnownGitHubDownloadHosts() {
+        assertEquals(true, AppUpdater.urlAllowed("https://github.com/Armanizm/Nova_AI/releases/download/v5.34/Armanx-5.34.apk"))
+        assertEquals(true, AppUpdater.urlAllowed("https://release-assets.githubusercontent.com/download/asset"))
+        assertEquals(false, AppUpdater.urlAllowed("http://github.com/Armanizm/Nova_AI/a.apk"))
+        assertEquals(false, AppUpdater.urlAllowed("https://evil.example/Armanx.apk"))
+    }
+
     @Test fun fallsBackToPlainNotes() =
         assertEquals("x", AppUpdater.parse("""{"versionCode":1,"apk":"u","notes":"x"}""", fa = true).notes)
 
