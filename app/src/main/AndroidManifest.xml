@@ -129,6 +129,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.DiffActivity" android:exported="false" />
         <activity android:name=".ui.SettingsActivity" android:exported="false" />
+        <activity android:name=".ui.ImageStudioActivity" android:exported="false" android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity android:name=".ui.OnboardingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.RuntimeActivity" android:exported="false" />
         <!-- 2.4: full PTY terminal; tabs live in TermManager, so rotation/keyboard changes need no restart -->
