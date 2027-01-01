@@ -177,20 +177,10 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
         ocrBtn = smallButton("🔤 " + getString(R.string.ochat_ocr)) { ocrPending() }.apply { visibility = View.GONE }
         root.addView(ocrBtn, wrapWrap().apply { marginStart = dp(10) })
 
-        // 3.5 composer: one rounded card — text on top; ＋, approval shield, model chip ▾, mic and the round send under it
+        // Composer: the same compact row as online — attachment, inline dictation, Ask Nova, existing send / stop
         val row = vertical(this).apply { setPadding(dp(10), dp(4), dp(10), dp(10)) }
         attachBtn = iconButton(R.drawable.ic_l_plus, getString(R.string.ochat_attach)) { chooseAttach() }
-        input = EditText(this).apply {
-            setHintTextColor(color(R.color.muted))
-            setTextColor(color(R.color.text))
-            background = null
-            minHeight = dp(44)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            maxLines = 6
-            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, hub.settings.fontSize.sp(16f))
-            textDirection = View.TEXT_DIRECTION_FIRST_STRONG
-            textAlignment = View.TEXT_ALIGNMENT_TEXT_START
-        }
+        input = EditText(this)
         sendBtn = android.widget.ImageView(this).apply {
             setImageResource(R.drawable.ic_l_arrow_up)
             scaleType = android.widget.ImageView.ScaleType.CENTER

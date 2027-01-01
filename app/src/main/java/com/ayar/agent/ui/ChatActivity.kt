@@ -359,18 +359,9 @@ open class ChatActivity : BaseActivity(), ChatAdapter.Callbacks {
         attachScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(attachStrip); visibility = View.GONE }
         root.addView(attachScroll, matchWrap())
 
-        // ---- composer (3.5: one rounded card — text on top; ＋, approval shield, model chip ▾, mic, send under it) ----
+        // ---- composer: one rounded row — attachment, inline dictation, Ask Nova, existing send / stop ----
         val inputRow = vertical(this).apply { setPadding(dp(10), dp(4), dp(10), dp(10)) }
         input = EditText(this).apply {
-            background = null
-            setHintTextColor(color(R.color.muted))
-            setTextColor(color(R.color.text))
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            maxLines = 6
-            minHeight = dp(44)
-            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, hub.settings.fontSize.sp(16f))
-            textDirection = View.TEXT_DIRECTION_FIRST_STRONG
-            textAlignment = View.TEXT_ALIGNMENT_TEXT_START
             imeOptions = EditorInfo.IME_ACTION_NONE
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
