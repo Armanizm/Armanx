@@ -173,7 +173,8 @@ class OfflineChatActivity : BaseActivity(), StreamUi {
             background = null
             minHeight = dp(44)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            maxLines = 5
+            maxLines = 6
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, hub.settings.fontSize.sp(16f))
             textDirection = View.TEXT_DIRECTION_FIRST_STRONG
             textAlignment = View.TEXT_ALIGNMENT_TEXT_START
         }
