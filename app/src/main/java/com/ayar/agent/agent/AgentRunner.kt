@@ -194,7 +194,17 @@ object AgentRunner {
                     onChange = { st -> synchronized(run.steps) { if (st != null && st !in run.steps) run.steps += st; run.steps.retainAll(loopSteps(st, run)) }
                         if (ex.storageDenied) run.storageDenied = true; llm.touch(); changed() },
                     log = { synchronized(run.log) { run.log += time() + " " + it } },
-                    onGuard = { src -> run.guard = src; changed() }, workspace = ws)
+                    onGuard = { src -> run.guard = src; changed() }, workspace = ws,
+                    checkpoint = { step, call, state, result ->
+                        val redactor = com.ayar.agent.phone.PersonalRedactor
+                        withContext(Dispatchers.IO) {
+                            AgentCheckpointStore(File(app.filesDir, "agent_checkpoints")).record(
+                                AgentToolCheckpoint(run.id, run.chat.id, step.index, call.id, call.name,
+                                    redactor.args(call.name, AgentLoop.argsText(call)), state,
+                                    result = redactor.result(call.name, result).take(3000))
+                            )
+                        }
+                    })
                 loopRef = loop
                 // 3.5.2: the user's own words of this turn (not attachments, not the chat title) for wiki relevance
                 val question = chat.messages.lastOrNull { it.role == "user" }?.text?.takeIf { it.isNotBlank() } ?: task
@@ -353,6 +363,10 @@ object AgentRunner {
         // keep the newest 100 runs
         dir.listFiles()?.sortedByDescending { it.name }?.drop(100)?.forEach { it.delete() }
     }
+
+    /** Tool calls interrupted between STARTED and a terminal journal record need human reconciliation. */
+    fun unresolvedCheckpoints(ctx: Context): List<AgentToolCheckpoint> =
+        AgentCheckpointStore(File(ctx.filesDir, "agent_checkpoints")).unresolved()
 
     fun savedRuns(ctx: Context, chatId: String? = null): List<JSONObject> =
         (runsDir(ctx).listFiles()?.sortedByDescending { it.name } ?: emptyList()).mapNotNull { f -> runCatching { JSONObject(f.readText()) }.getOrNull() }
