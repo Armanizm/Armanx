@@ -1,8 +1,8 @@
 {
-  "versionCode": 81,
-  "versionName": "5.34",
-  "apk": "https://github.com/Armanizm/Nova_AI/releases/download/v5.34/Armanx-5.34.apk",
-  "sha256": "bddaf2f4445f526e6ddaf8b8f377c960d4095b9299942ecc4fed9095bb95584c",
-  "notes_fa": "5.34: تایپ صوتی سریع به کادر نوشتار اضافه شد؛ گفتار به متن در محل نشانگر درج می‌شود و بدون ارسال خودکار، قابل ویرایش است. این قابلیت در حالت آنلاین و آفلاین در دسترس است.",
-  "notes_en": "5.34: Fast inline voice dictation is now available in online and offline chat. Speech is inserted at the cursor for review and editing; it is never sent automatically."
+  "versionCode": 82,
+  "versionName": "5.35",
+  "apk": "https://github.com/Armanizm/Nova_AI/releases/download/v5.35/Armanx-5.35.apk",
+  "sha256": "f3f616c1a72f9fc310460b2d48240f2f6477680713bfca064051e1762bad8c92",
+  "notes_fa": "5.35: تصویرساز داخلی نوا اضافه شد: ساخت تصویر از متن با Pollinations در حالت رایگان بدون حساب، انتخاب نسبت تصویر، پیش‌نمایش و ذخیره در گالری.",
+  "notes_en": "5.35: Nova now includes an image studio: generate images from text with Pollinations’ free no-account mode, choose an aspect ratio, preview results, and save them to your gallery."
 }
