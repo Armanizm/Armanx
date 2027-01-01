@@ -31,12 +31,11 @@ import java.io.File
 
 /**
  * Main chat host: the app opens straight on Chat. The main chat activity of the current mode (ChatActivity online,
- * OfflineChatActivity offline, started with [EXTRA_MAIN]) keeps the conversation as the primary surface. Nova's owl
- * opens the secondary menu (Projects, Settings and More); Projects swaps into the [ProjectsList] and [HistoryList]
- * inside the same frame, so the chat keeps its scroll, draft and streaming answer. Tapping a project opens its own
- * chat ([ProjectChat]), never the main one. Back on Projects returns to Chat; Back on Chat leaves the app ([TabNav]).
- * The online/offline switch is a chip in the chat header and only the user flips it ([switchMode]); it replaces the
- * host with the other mode's main chat, without animation.
+ * OfflineChatActivity offline, started with [EXTRA_MAIN]) keeps the conversation as the primary surface. The left
+ * three-dot button opens chat-specific actions; Nova's owl opens model, quota, online/offline, Projects and Settings.
+ * Projects swaps into [ProjectsList] and [HistoryList] inside the same frame, so the chat keeps its scroll, draft and
+ * streaming answer. Tapping a project opens its own chat ([ProjectChat]), never the main one. Back on Projects
+ * returns to Chat; Back on Chat leaves the app ([TabNav]).
  */
 class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
     val nav = TabNav(Tab.of(a.intent.getStringExtra(EXTRA_TAB)))
@@ -86,7 +85,12 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
                 android.content.res.ColorStateList.valueOf(a.color(R.color.accent_soft)), null, null)
             addView(a.lucide(R.drawable.ic_l_ellipsis_vertical, 22, a.color(R.color.icon)),
                 FrameLayout.LayoutParams(a.dp(24), a.dp(24), Gravity.CENTER))
-            setOnClickListener { a.showBranchMenu() }
+            setOnClickListener {
+                if (a.showBranchMenu() == null) {
+                    a.invalidateOptionsMenu()
+                    post { a.showBranchMenu() }
+                }
+            }
         }
         addView(chatMenu, LinearLayout.LayoutParams(a.dp(48), a.dp(48)))
         addView(View(a), LinearLayout.LayoutParams(0, 1, 1f))
@@ -209,7 +213,6 @@ class MainTabs(private val a: BaseActivity, val mode: ChatMode) {
         /** 5.7: Nova's frame in the main header (84dp in 5.6); larger, with the artwork inset inside her full dark circle so her ears survive the clip. */
         internal const val MENU_PROJECTS = 1
         internal const val MENU_SETTINGS = 2
-        internal const val MENU_MORE = 3
         internal const val MENU_MODE_INFO = 4
         internal const val MENU_MODEL = 5
         internal const val MENU_QUOTA = 6
